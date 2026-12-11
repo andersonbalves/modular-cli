@@ -8,9 +8,9 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 2. Policy (engine domain)
 
-- [ ] 2.1 REQ-POL-02: failing decoder tests (valid policy, community ceiling with `auth: true`, duplicate package, invalid host) and never-throws property test; implement `validate-policy.ts`
-- [ ] 2.2 REQ-POL-03: failing unit tests for each trust branch and property test (never `official` outside catalog, from tarball or untrusted host; manifest `trustTier` ignored); implement `compute-trust.ts`
-- [ ] 2.3 REQ-POL-04: failing unit tests (official above ceiling with audit item, community `auth` always false, community env needs grant, tarball `auth` denied, module ceiling) and property test (effective ⊆ declared ∩ ceiling); implement `effective-permissions.ts`
+- [x] 2.1 REQ-POL-02: failing decoder tests (valid policy, community ceiling with `auth: true`, duplicate package, invalid host) and never-throws property test; implement `validate-policy.ts`
+- [x] 2.2 REQ-POL-03: failing unit tests for each trust branch and property test (never `official` outside catalog, from tarball or untrusted host; manifest `trustTier` ignored); implement `compute-trust.ts`
+- [x] 2.3 REQ-POL-04: failing unit tests (official above ceiling with audit item, community `auth` always false, community env needs grant, tarball `auth` denied, module ceiling) and property test (effective ⊆ declared ∩ ceiling); implement `effective-permissions.ts`
 
 ## 3. CLI home (engine domain + adapters)
 
