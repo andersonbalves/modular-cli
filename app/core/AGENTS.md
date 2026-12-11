@@ -1,0 +1,22 @@
+# core (agent guide)
+
+The CLI itself: `cli` (entry shell, bin `modular-cli`), `engine` (implementation), `module-api` (privileged contract) and `modules/*` (built-in addons). Includes `acceptance/`, the Cucumber project (PT-BR Gherkin) that runs the built binary.
+
+Consumes `@modular-cli/sdk` and `@modular-cli/tui-components` only through the local registry (see `task dev:sync-api`). No `link:`, `file:` or cross-project `workspace:` references.
+
+## Commands (run inside this directory)
+
+```sh
+pnpm install            # dependencies (local registry must be running: `task registry:up` at the repository root)
+pnpm run build
+pnpm run check          # every gate; the same checks the Git hooks run
+pnpm run test
+pnpm run boundaries     # layer and package boundaries (scripts/boundaries.ts, boundaries.config.ts)
+```
+
+## Rules
+
+- This directory is an independent project: install, build and check using only files inside it.
+- Layout per package: `src/{domain,application,adapters/{inbound,outbound},bootstrap}` plus optional `src/tui`. `domain/` and `*.state.ts` are pure: no I/O, clock, randomness, `process`, `console`, `react` or `ink` (oxlint guards and `new Date()` check in `scripts/boundaries.ts`).
+- Gate fixtures live in `test/gates/fixtures/*.fixture` and are copied to a git-ignored `.scratch/` by the tests; they are never linted or formatted.
+- Commit messages: `type(scope): subject` with scope in `api, core, examples, server, openspec, docs, skills`.

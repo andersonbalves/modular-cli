@@ -1,0 +1,30 @@
+version: "3"
+
+# Task orchestrates; the package.json scripts define what each check does and
+# the Git hooks (.pre-commit-config.yaml) decide when they run.
+tasks:
+  install:
+    desc: Install dependencies (from the registry configured in .npmrc)
+    cmds:
+      - node scripts/require-registry.ts
+      - pnpm install
+
+  build:
+    desc: Build every package
+    cmds:
+      - pnpm run build
+
+  test:
+    desc: Run unit and property tests
+    cmds:
+      - pnpm run test
+
+  check:
+    desc: Run every gate (format, lint, types, boundaries, project refs, tests with coverage)
+    cmds:
+      - pnpm run check
+
+  publish:dev:
+    desc: Publish every package to the local registry as a unique -dev prerelease (tag dev)
+    cmds:
+      - pnpm run publish:dev

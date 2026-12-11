@@ -1,0 +1,25 @@
+# Repository-level hooks (prek): hygiene before a commit and the commit message convention.
+# Each project under app/ has its own .pre-commit-config.yaml for code checks.
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+        args: ["--assume-in-merge"] # reject conflict markers outside an active merge too
+      - id: check-yaml
+      - id: check-json
+      - id: check-case-conflict
+      - id: check-illegal-windows-names
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: commitlint
+        name: conventional commit message (restricted scopes)
+        language: node
+        additional_dependencies: ["@commitlint/cli@21.3.0"]
+        entry: commitlint --config commitlint.config.mjs --edit
+        stages: [commit-msg]

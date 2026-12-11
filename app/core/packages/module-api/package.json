@@ -1,0 +1,19 @@
+{
+  "name": "@modular-cli/module-api",
+  "version": "0.1.0",
+  "description": "Privileged contract for modular-cli modules.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

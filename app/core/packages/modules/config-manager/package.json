@@ -1,0 +1,22 @@
+{
+  "name": "@modular-cli/config-manager",
+  "version": "0.1.0",
+  "description": "Built-in module that reads and edits the CLI configuration.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modular-cli/module-api": "workspace:*"
+  }
+}

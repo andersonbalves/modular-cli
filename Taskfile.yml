@@ -1,0 +1,89 @@
+version: "3"
+
+# Root orchestration across the three independent projects. Each project has its own
+# Taskfile (app/*/Taskfile.yml) that also works when the project lives in its own repository.
+# Commands live in package.json scripts; Git hooks (prek) decide when they run.
+
+includes:
+  api:
+    taskfile: app/api/Taskfile.yml
+    dir: app/api
+  core:
+    taskfile: app/core/Taskfile.yml
+    dir: app/core
+  examples:
+    taskfile: app/addons-examples/Taskfile.yml
+    dir: app/addons-examples
+
+vars:
+  COMPOSE: docker compose -f server/compose.yaml
+  CLI_HOME: "{{.ROOT_DIR}}/.user/.modular-cli"
+
+tasks:
+  setup:
+    desc: Verify the tools, start the registry, install every project and activate the Git hooks
+    cmds:
+      - node scripts/check-tools.mjs
+      - task: registry:up
+      - task: api:install
+      - task: core:install
+      - task: examples:install
+      - prek install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
+
+  default:
+    desc: List the available tasks
+    cmds:
+      - task --list
+
+  check:
+    desc: Run every gate of every project in dependency order (api -> core -> examples)
+    cmds:
+      - task: api:check
+      - task: core:check
+      - task: examples:check
+
+  dev:sync-api:
+    desc: Publish the api packages as a -dev prerelease and update core and examples to it
+    cmds:
+      - task: api:publish:dev
+      # pnpm up does not re-resolve a dist-tag already recorded in a lockfile, so pass the exact version.
+      - |
+        for project in core addons-examples; do
+          for name in sdk tui-components; do
+            version=$(pnpm --dir app/api view "@modular-cli/$name" dist-tags.dev)
+            # Only packages the project declares: pnpm refuses versions for anything else.
+            if grep -qs "\"@modular-cli/$name\"" app/$project/package.json app/$project/packages/*/package.json app/$project/packages/modules/*/package.json; then
+              pnpm --dir app/$project up -r "@modular-cli/$name@$version"
+            fi
+          done
+        done
+
+  verify:isolation:
+    desc: Copy each project alone to a temp directory and run install, build and check there
+    cmds:
+      - scripts/verify-isolation.sh
+
+  cli:
+    desc: Run the CLI with the repository development home (pass arguments after --)
+    cmds:
+      - MODULAR_CLI_HOME="{{.CLI_HOME}}" pnpm --dir app/core --filter @modular-cli/cli exec modular-cli {{.CLI_ARGS}}
+
+  registry:up:
+    desc: Start the local npm registry (Verdaccio) on http://localhost:4873
+    cmds:
+      - "{{.COMPOSE}} up -d --wait"
+
+  registry:down:
+    desc: Stop the local npm registry (published packages are kept)
+    cmds:
+      - "{{.COMPOSE}} down"
+
+  registry:reset:
+    desc: Stop the local npm registry and delete everything published to it
+    cmds:
+      - "{{.COMPOSE}} down --volumes"
+
+  registry:test:
+    desc: Check the registry serves @modular-cli/* locally only and proxies the rest
+    cmds:
+      - server/verdaccio/test-registry.sh

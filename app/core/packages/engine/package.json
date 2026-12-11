@@ -1,0 +1,22 @@
+{
+  "name": "@modular-cli/engine",
+  "version": "0.1.0",
+  "description": "modular-cli platform implementation: addon registry and loading, trust, addon home, configuration and telemetry outbox.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modular-cli/module-api": "workspace:*"
+  }
+}

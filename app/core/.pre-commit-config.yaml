@@ -1,0 +1,44 @@
+# Project hooks (prek). Hooks only call `pnpm run` scripts so a hook and a manual run give the same
+# findings (REQ-GATE-09). Paths are relative to this directory; prek runs a project's hooks only when
+# files of this project are involved (REQ-GATE-02). Moving the project to its own repository needs no change.
+repos:
+  - repo: local
+    hooks:
+      - id: oxfmt
+        name: oxfmt (rewrites unformatted files, then fails so you can stage them)
+        language: system
+        entry: pnpm run format
+        files: \.(?:[cm]?[jt]sx?|jsonc?|ya?ml)$
+        exclude: pnpm-lock\.yaml$
+        stages: [pre-commit]
+      - id: oxlint
+        name: oxlint
+        language: system
+        entry: pnpm run lint
+        types_or: [ts, tsx, javascript]
+        stages: [pre-commit]
+      - id: typecheck
+        name: typecheck (tsc --noEmit, whole project)
+        language: system
+        entry: pnpm run typecheck
+        types_or: [ts, tsx, json]
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: test-coverage
+        name: tests with coverage thresholds
+        language: system
+        entry: pnpm run test:coverage
+        pass_filenames: false
+        stages: [pre-push]
+      - id: boundaries
+        name: layer and package boundaries
+        language: system
+        entry: pnpm run boundaries
+        pass_filenames: false
+        stages: [pre-push]
+      - id: check-project-refs
+        name: no cross-project references
+        language: system
+        entry: pnpm run check-project-refs
+        pass_filenames: false
+        stages: [pre-push]

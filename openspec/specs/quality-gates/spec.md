@@ -1,0 +1,130 @@
+# quality-gates Specification
+
+## Purpose
+
+Defines the automated checks that guard every commit and push in the modular-cli projects, so Flow-First FCIS rules, test coverage and commit conventions are enforced before code leaves a developer's machine.
+
+## Requirements
+
+### Requirement: REQ-GATE-01 Pre-commit checks
+Before a commit is created, the hooks SHALL check formatting, linting and types for each project that has staged files, and MUST block the commit when any check fails.
+
+#### Scenario: Lint violation blocks the commit
+- **WHEN** a developer commits a staged file with a lint error in `app/api`
+- **THEN** the commit is not created
+- **AND** the output names the file and the rule violated
+
+#### Scenario: Type error blocks the commit
+- **WHEN** a staged change introduces a type error in `app/core`
+- **THEN** the commit is not created
+- **AND** the output shows the type error location
+
+#### Scenario: Formatting is fixed or reported
+- **WHEN** a staged file is not formatted according to the project's formatter
+- **THEN** the commit is not created
+- **AND** the file is reformatted in the working tree so the developer can stage it again
+
+### Requirement: REQ-GATE-02 Checks are scoped to the affected projects
+Each project SHALL own its hook configuration, and a hook run MUST execute a project's checks only when files of that project are involved.
+
+#### Scenario: Unaffected project is skipped
+- **WHEN** a commit stages files only under `app/api`
+- **THEN** the checks of `app/core` and `app/addons-examples` do not run
+
+#### Scenario: Project configuration travels with the project
+- **WHEN** a project directory is moved to its own Git repository
+- **THEN** its hook configuration works there without changes
+
+### Requirement: REQ-GATE-03 Conventional commit messages
+Commit messages SHALL follow the Conventional Commits format with a scope from the allowed list (`api`, `core`, `examples`, `server`, `openspec`, `docs`, `skills`), and the hooks MUST reject any other message.
+
+#### Scenario: Valid message
+- **WHEN** a developer commits with the message `feat(api): add manifest contract`
+- **THEN** the message check passes
+
+#### Scenario: Missing or unknown scope
+- **WHEN** a developer commits with the message `feat: add manifest contract` or `feat(web): add manifest contract`
+- **THEN** the commit is not created
+- **AND** the output lists the allowed scopes
+
+#### Scenario: Free-form message
+- **WHEN** a developer commits with the message `updates`
+- **THEN** the commit is not created
+- **AND** the output explains the expected format
+
+### Requirement: REQ-GATE-04 Pre-push tests with coverage thresholds
+Before a push, the hooks SHALL run the unit and property tests of each affected project with coverage, and MUST block the push when a test fails or when line coverage is below 95% for `domain/` and `*.state.ts` files or below 90% for the project as a whole.
+
+#### Scenario: Failing test blocks the push
+- **WHEN** a developer pushes and a unit test of an affected project fails
+- **THEN** the push is aborted
+- **AND** the output names the failing test
+
+#### Scenario: Domain coverage below threshold
+- **WHEN** the tests pass but `domain/` line coverage of an affected project is 94%
+- **THEN** the push is aborted
+- **AND** the output shows the measured coverage and the 95% threshold
+
+#### Scenario: Global coverage below threshold
+- **WHEN** the tests pass, `domain/` coverage is at least 95% and global line coverage is 89%
+- **THEN** the push is aborted
+- **AND** the output shows the measured coverage and the 90% threshold
+
+#### Scenario: Project without source yet
+- **WHEN** an affected project has no source files to measure
+- **THEN** the coverage check passes
+
+### Requirement: REQ-GATE-05 Layer boundaries
+The checks SHALL fail when code in a package violates the Flow-First FCIS layer rules: `domain/` imports only `domain/` and pure libraries; `application/` does not import `adapters/inbound/`, `tui/` or `bootstrap/`; `tui/` and `adapters/inbound/` do not import `adapters/outbound/` or `bootstrap/`; only `bootstrap/` wires everything.
+
+#### Scenario: Domain imports an outbound adapter
+- **WHEN** a file under `src/domain/` imports a module under `src/adapters/outbound/`
+- **THEN** the check fails
+- **AND** the output names the importing file, the imported module and the rule
+
+#### Scenario: Allowed direction
+- **WHEN** a file under `src/application/` imports a module under `src/domain/`
+- **THEN** the check does not report it
+
+### Requirement: REQ-GATE-06 Package boundaries
+The checks SHALL fail when a package depends on a package outside its allowed set: addons only on `sdk` and `tui-components`; modules only on `module-api`, `sdk` and `tui-components`; `engine` only on `sdk` and `module-api`; `module-api` only on `sdk`; `tui-components` only on `sdk`; `sdk` on no `@modular-cli` package.
+
+#### Scenario: Module imports the engine
+- **WHEN** a file in a module package imports `@modular-cli/engine`
+- **THEN** the check fails
+- **AND** the output names the module, the forbidden dependency and the allowed set
+
+#### Scenario: Addon imports the module API
+- **WHEN** an example addon declares or imports `@modular-cli/module-api`
+- **THEN** the check fails
+
+### Requirement: REQ-GATE-07 Purity guards
+The checks SHALL fail when files under `domain/` or named `*.state.ts` use effects: Node.js I/O modules, `process`, `console`, `Date.now()` or `new Date()` without arguments, `Math.random()`, `crypto.randomUUID()`, or imports of `react` or `ink`.
+
+#### Scenario: Clock read in the domain
+- **WHEN** a file under `src/domain/` calls `Date.now()`
+- **THEN** the check fails
+- **AND** the output names the file and the forbidden global
+
+#### Scenario: Ink import in a state module
+- **WHEN** a `*.state.ts` file imports `ink`
+- **THEN** the check fails
+
+### Requirement: REQ-GATE-08 Repository hygiene
+Before a commit, the hooks SHALL reject files that contain private keys or unresolved merge conflict markers, invalid YAML or JSON, files above 500 KiB, and file names that conflict on case-insensitive or Windows file systems.
+
+#### Scenario: Private key staged
+- **WHEN** a developer stages a file containing a private key
+- **THEN** the commit is not created
+- **AND** the output names the file
+
+#### Scenario: Invalid YAML staged
+- **WHEN** a developer stages a YAML file that does not parse
+- **THEN** the commit is not created
+
+### Requirement: REQ-GATE-09 Same checks on demand
+Every check run by the hooks SHALL also be available as a project command, and running it manually MUST produce the same result as the hook for the same files.
+
+#### Scenario: Manual run matches the hook
+- **WHEN** a developer runs the project's check command on a tree where the pre-commit hook would fail
+- **THEN** the command fails with the same findings

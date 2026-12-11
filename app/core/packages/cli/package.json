@@ -1,0 +1,25 @@
+{
+  "name": "@modular-cli/cli",
+  "version": "0.1.0",
+  "description": "modular-cli entry shell: bootstrap, wiring, Commander program and TUI shell.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modular-cli/addon-manager": "workspace:*",
+    "@modular-cli/config-manager": "workspace:*",
+    "@modular-cli/engine": "workspace:*",
+    "@modular-cli/module-api": "workspace:*"
+  }
+}
