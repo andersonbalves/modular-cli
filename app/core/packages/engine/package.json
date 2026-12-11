@@ -17,6 +17,8 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@modular-cli/module-api": "workspace:*"
+    "@modular-cli/module-api": "workspace:*",
+    "@modular-cli/sdk": "0.1.0-dev.20261211T231911802Z",
+    "yaml": "^2.9.1"
   }
 }

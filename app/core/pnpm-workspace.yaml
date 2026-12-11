@@ -6,3 +6,7 @@ packages:
 # @swc/core ships its native binary as an optional platform package; its postinstall is not needed.
 allowBuilds:
   "@swc/core": false
+
+minimumReleaseAgeExclude:
+  - "@modular-cli/sdk@0.1.0-dev.20261211T231911802Z"
+  - "@modular-cli/tui-components@0.1.0-dev.20261211T231911802Z"
