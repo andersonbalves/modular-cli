@@ -51,7 +51,8 @@ export interface AddonHomePort {
 /** A package whose manifest module can be imported (installed package or development directory). */
 export interface ImportTarget {
   readonly packageName: string;
-  readonly directory: string;
+  /** Package directory; absent for code that ships inside the CLI release (modules, built-ins). */
+  readonly directory?: string;
 }
 
 /** Imports addon code. The only place (with stage 2 loading) where addon top-level code runs. */
