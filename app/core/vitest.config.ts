@@ -8,10 +8,14 @@ const root = import.meta.dirname;
 /** Workspace packages: `packages/*` and `packages/modules/*` that have a package.json. */
 const workspacePackages = ["packages", "packages/modules"].flatMap((parent) =>
   readdirSync(join(root, parent), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(root, parent, entry.name, "package.json")))
+    .filter(
+      (entry) => entry.isDirectory() && existsSync(join(root, parent, entry.name, "package.json")),
+    )
     .map((entry) => {
       const dir = join(root, parent, entry.name);
-      const { name } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name: string };
+      const { name } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+        name: string;
+      };
       return { name, dir };
     }),
 );
