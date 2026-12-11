@@ -1,0 +1,72 @@
+# tui-components Specification
+
+## Purpose
+
+Provides the terminal design system shared by addons and modules (theming, keymap, components, error boundary and TUI mounting) so every interactive screen looks and behaves the same and shares one React/Ink instance.
+
+## Requirements
+
+### Requirement: REQ-TUI-01 Single React and Ink instance
+`react` and `ink` SHALL be peer dependencies of the package, never bundled or declared as regular dependencies, so the host's single instance renders every addon view.
+
+#### Scenario: Manifest declares peers
+- **WHEN** the published package manifest is inspected
+- **THEN** `react` and `ink` appear only in `peerDependencies`
+
+### Requirement: REQ-TUI-02 Theme tokens
+Components SHALL take colors only from semantic tokens (e.g. `text.primary`, `status.error`, `accent`) resolved from the active theme. The package SHALL ship `dark` and `light` palettes; an unknown theme name SHALL fall back to `dark`.
+
+#### Scenario: Unknown theme
+- **WHEN** the theme setting is `solarized` and no such palette exists
+- **THEN** tokens resolve from `dark`
+
+#### Scenario: Every token resolves
+- **WHEN** any token is resolved in any built-in palette (property test)
+- **THEN** it yields a color value
+
+### Requirement: REQ-TUI-03 Monochrome output
+When `NO_COLOR` is set or the terminal reports no color support, tokens SHALL resolve to no color, and status SHALL still be distinguishable by text or symbol.
+
+#### Scenario: NO_COLOR
+- **WHEN** a `StatusAlert` of kind error renders with `NO_COLOR=1`
+- **THEN** the output contains no ANSI color codes and contains an error marker text
+
+### Requirement: REQ-TUI-04 Reserved global shortcuts
+The keymap SHALL reserve `ctrl+c` (cancel and exit with `CANCELLED`), `esc` (back) and `?` (help). An addon registering a reserved key SHALL have that registration ignored and reported as a conflict in development.
+
+#### Scenario: Addon tries to override ctrl+c
+- **WHEN** an addon view registers a handler for `ctrl+c`
+- **THEN** pressing `ctrl+c` still cancels, and the conflict is reported naming the addon and the key
+
+#### Scenario: Cancel action
+- **WHEN** a long action is running and the user presses `ctrl+c`
+- **THEN** the action's abort signal is triggered and the view exits with `CANCELLED/OPERATION_CANCELLED`
+
+### Requirement: REQ-TUI-05 Components
+The package SHALL export layout (`Stack`, `Row`, `Panel`, `Divider`, `KeyHintBar`), data display (`Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView`) and input (`SelectList`, `MultiSelectList`, `TextInput`) components.
+
+#### Scenario: Table fits the terminal
+- **WHEN** a `DataTable` renders in a terminal of width W (property test over widths and rows)
+- **THEN** no rendered line exceeds W characters
+
+#### Scenario: Long list scrolls
+- **WHEN** a `SelectList` has more items than visible rows and the cursor moves past the last visible item
+- **THEN** the window scrolls so the selected item is always visible
+
+### Requirement: REQ-TUI-06 Addon error boundary
+A render error in an addon view SHALL be caught by the addon error boundary, shown as a PT-BR error panel naming the addon, and reported to the host as `INTERNAL/UNEXPECTED_FAILURE`; the host process SHALL NOT crash.
+
+#### Scenario: View throws while rendering
+- **WHEN** an addon view throws during render
+- **THEN** the boundary shows an error panel with the addon id and the host receives `INTERNAL/UNEXPECTED_FAILURE`
+
+### Requirement: REQ-TUI-07 Mounting and static rendering
+The package SHALL export `mountTui` (renders a view and resolves with its exit code when it calls `onExit`) and `renderToString` (renders once to text for headless output and tests).
+
+#### Scenario: View exit
+- **WHEN** a mounted view calls `onExit(0)`
+- **THEN** `mountTui` resolves with exit code 0 and the terminal is restored
+
+#### Scenario: Static render
+- **WHEN** `renderToString` renders a `DataTable`
+- **THEN** it returns the table text without leaving an Ink instance running
