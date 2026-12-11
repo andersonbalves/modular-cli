@@ -1,0 +1,51 @@
+# Glossary
+
+Canonical vocabulary for code, specs, ADRs and documentation. Use these terms exactly; the "Avoid" column lists aliases that must not be used.
+
+## Structure
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **CLI** | The `modular-cli` command-line tool as a whole: host, modules and installed addons. | generic CLI |
+| **Host** | The running CLI process that discovers, loads and executes modules and addons. Implemented by `cli` (entry and wiring) and `engine` (behavior). | platform (as a noun for the process) |
+| **SDK** | `@modular-cli/sdk`: the public contract addons depend on (manifest, context, ports, `CliError`, `Result` helpers, testing helpers). | api package, domain package |
+| **TUI components** | `@modular-cli/tui-components`: the terminal design system (Ink components, keymap, theme tokens). | components package |
+| **Engine** | `@modular-cli/engine`: the internal implementation of the platform. Never imported by addons or modules. | core (as a package name) |
+| **Module API** | `@modular-cli/module-api`: the privileged contract modules depend on. Extends the addon context with administration ports. | platform-api |
+| **Module** | A built-in, privileged addon shipped with the CLI (e.g. `addon-manager`, `config-manager`). Depends on the module API, never on the engine. | platform module, native addon |
+| **Addon** | A package installed from npm that adds commands to the CLI through the SDK. | plugin, extension |
+
+## Addons
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Manifest** | Static, side-effect-free description of an addon or module: id, `apiVersion`, commands, requested permissions, and lazy references to handlers and views. Read at boot. | descriptor |
+| **apiVersion** | Version of the addon contract a manifest targets. Used by the host to decide compatibility. | |
+| **Command namespace** | The command prefix an addon owns; prevents addons from registering commands under another addon's or the host's names. | |
+| **Catalog** | The official list shipped with the CLI. It marks modules and built-in addons, lists official addons for discovery, and acts as the trust allowlist. | marketplace (for the data) |
+| **Trust tier** | Computed trust level of an addon: `builtin` (shipped with the CLI), `official` (in the catalog and installed from a trusted registry) or `community` (anything else). Never declared by the addon. | trust level |
+| **Origin** | Where an installed addon came from: `registry`, `tarball` (local `.tgz`) or `local` (development directory). | source |
+| **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`). | scope |
+| **Grant** | The user's decision to allow a permission for an addon, stored in `config.yaml`. The effective permission set is grant ∩ declared. | |
+| **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
+
+## Installation and runtime
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **CLI home** | The CLI's own directory: `~/.modular-cli` by default, overridable with `MODULAR_CLI_HOME`. | config dir |
+| **Addon home** | The npm project inside the CLI home (`addons/`) where addons are installed. | plugin home |
+| **Runtime** | The bundled Node.js binary and npm pinned by a CLI release (`runtime/<node-ver>/` in the CLI home). | embedded node |
+| **Launcher** | The minimal `@modular-cli/cli` entry installed by the user's npm, which sets up the CLI home on first run and delegates to the runtime. | |
+| **Shim** | Native script in `bin/` of the CLI home that starts the active version with its runtime. | |
+| **Self-update** | Installation of a new CLI version into the CLI home followed by an atomic switch of `versions/current`. | upgrade |
+| **Headless mode** | Non-interactive execution (`--json`, `--no-tui`, no TTY) for scripts and CI. | batch mode |
+| **TUI mode** | Interactive execution rendered with Ink. | interactive UI |
+
+## Observability
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Outbox** | Size-bounded JSONL queue in the CLI home (`outbox/`) where the host writes telemetry for later delivery. | |
+| **Telemetry worker** | Detached process that reads the outbox and exports OTLP to the configured collector. | exporter thread |
+| **Propagation targets** | Allowlist of hosts that receive W3C trace context headers from the CLI. | |

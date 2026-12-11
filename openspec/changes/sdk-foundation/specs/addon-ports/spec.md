@@ -1,0 +1,90 @@
+# Spec Delta
+
+## Purpose
+
+Defines the services the host hands to an addon through its context (configuration, logging, telemetry with spans and the authentication broker), so addons reach the outside world only through contracts the host controls.
+
+## ADDED Requirements
+
+### Requirement: REQ-PORT-01 Addon context
+The SDK SHALL define `AddonContext` with `addonId`, the computed `trustTier` (`builtin`, `official` or `community`), `permissions` (granted, not declared), and the ports `config`, `logger`, `telemetry` and `auth`. It SHALL NOT expose the installed-addon list, trust policy, install policy, file system or process access.
+
+#### Scenario: Public surface excludes privileged data
+- **WHEN** the export surface of the SDK is inspected
+- **THEN** it contains no installed-addon list, trusted-registry list or install-policy type
+
+### Requirement: REQ-PORT-02 Environment access is allowlisted
+`config.getEnv(key)` SHALL return a value only when `key` is in the granted `env` permissions; any other key SHALL return `undefined`, even if the variable is set.
+
+#### Scenario: Ungranted variable
+- **WHEN** an addon granted `["GITHUB_TOKEN"]` reads `HOME`
+- **THEN** it receives `undefined`
+
+### Requirement: REQ-PORT-03 Configuration reads
+`ConfigPort` SHALL expose `getCwd()`, `getCliSettings()` returning only public settings (`theme`, `telemetryEnabled`), and `getAddonSettings()` returning the addon's own section of the CLI configuration, decoded with the addon's config schema when one is declared.
+
+#### Scenario: Addon reads only its own section
+- **WHEN** addon `skills` calls `getAddonSettings()`
+- **THEN** it receives the `skills` section and no other addon's section
+
+### Requirement: REQ-PORT-04 Logger
+`LoggerPort` SHALL offer `debug`, `info`, `warn` and `error` that return immediately without awaiting delivery, and `critical` that returns a `ResultAsync` resolved after the record is durably queued.
+
+#### Scenario: Non-blocking log
+- **WHEN** an addon calls `logger.info` with metadata
+- **THEN** the call returns `void` synchronously
+
+#### Scenario: Critical log failure is a value
+- **WHEN** `critical` cannot persist the record
+- **THEN** it resolves to `Err` with a `CliError` instead of throwing
+
+### Requirement: REQ-PORT-05 Telemetry events
+`TelemetryPort` SHALL offer `track(name, attributes)` (fire-and-forget) and `trackImmediate(name, attributes)` returning a `ResultAsync`. Attribute values SHALL be string, number or boolean.
+
+#### Scenario: Fire and forget
+- **WHEN** an addon calls `track("skill.installed", { count: 2 })`
+- **THEN** the call returns `void` synchronously
+
+### Requirement: REQ-PORT-06 Addon spans
+`TelemetryPort` SHALL offer `span(name, fn, attributes?)` that runs `fn` inside a span that is a child of the current command span, passes a handle to set attributes and add events, and returns `fn`'s `ResultAsync` unchanged. An `Err` result SHALL mark the span as error with the `CliError` category and code.
+
+#### Scenario: Result passes through
+- **WHEN** `fn` resolves to `Ok(42)`
+- **THEN** `span` resolves to `Ok(42)` and the span ends with status ok
+
+#### Scenario: Error marks the span
+- **WHEN** `fn` resolves to `Err` `NOT_FOUND/SKILL_NOT_FOUND`
+- **THEN** `span` resolves to the same `Err` and the span records status error with `error.category = NOT_FOUND` and `error.code = SKILL_NOT_FOUND`
+
+#### Scenario: Nested spans
+- **WHEN** `span` is called inside another `span`'s `fn`
+- **THEN** the inner span is a child of the outer span
+
+### Requirement: REQ-PORT-07 Authentication broker contract
+`AuthPort` SHALL offer `getSession()` (session or null), `requireSession({ scopes? })`, `withSession(fn, { scopes? })` and `fetch(input, init?)`. A session SHALL expose `userId`, `userName` and `scopes` only; no port SHALL expose a token or credential.
+
+#### Scenario: No credential in the session
+- **WHEN** an addon obtains a session
+- **THEN** the value has only `userId`, `userName` and `scopes`
+
+### Requirement: REQ-PORT-08 Authentication failures
+Without the `auth` grant, every `AuthPort` method SHALL resolve to `AUTH/CAPABILITY_DENIED`. Without a session, `requireSession`, `withSession` and `fetch` SHALL resolve to `AUTH/NO_SESSION` with a hint to run `modular-cli login`; missing scopes SHALL give `AUTH/INSUFFICIENT_SCOPES` listing them.
+
+#### Scenario: Capability not granted
+- **WHEN** an addon without the `auth` grant calls `getSession()`
+- **THEN** it resolves to `Err` `AUTH/CAPABILITY_DENIED`
+
+#### Scenario: Missing scope
+- **WHEN** the session has `["skills:read"]` and `requireSession({ scopes: ["skills:write"] })` is called
+- **THEN** it resolves to `Err` `AUTH/INSUFFICIENT_SCOPES` with `details.missing = "skills:write"`
+
+### Requirement: REQ-PORT-09 Authenticated fetch semantics
+`auth.fetch` SHALL send the request on behalf of the user and resolve to `Ok(Response)` for every HTTP status, including 4xx and 5xx. A transport failure SHALL resolve to `NETWORK/REQUEST_FAILED`; a session that cannot be refreshed SHALL resolve to `AUTH/SESSION_EXPIRED`.
+
+#### Scenario: HTTP error status is not a failure
+- **WHEN** the server answers 404
+- **THEN** `fetch` resolves to `Ok` with a response whose status is 404
+
+#### Scenario: Transport failure
+- **WHEN** the host is unreachable
+- **THEN** `fetch` resolves to `Err` `NETWORK/REQUEST_FAILED` with the host in `details.host`

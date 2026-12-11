@@ -1,0 +1,107 @@
+# Spec Delta
+
+## Purpose
+
+Defines what an addon declares to the CLI (manifest, commands, lazy loaders, execution mode, namespace and permissions) and the rules the host relies on to interpret those declarations without running addon code.
+
+## ADDED Requirements
+
+### Requirement: REQ-ADDON-01 Manifest shape
+The SDK SHALL define the addon manifest as static, side-effect-free data with `id`, `name`, `version`, `apiVersion`, `description`, `commands`, and optional `permissions`, `commandPrefix`, `configFields` and lazy `loadConfigSchema`. The SDK SHALL export a validator that decodes an untrusted value into a manifest or returns `CliError` `VALIDATION/INVALID_MANIFEST` listing every issue.
+
+#### Scenario: Valid manifest decodes
+- **WHEN** the validator receives a manifest with every required field and `apiVersion: 1`
+- **THEN** it returns `Ok` with the typed manifest unchanged
+
+#### Scenario: Untrusted manifest with missing and wrong fields
+- **WHEN** the validator receives an object without `id` and with `commands` set to a string
+- **THEN** it returns `Err` with category `VALIDATION`, code `INVALID_MANIFEST`, and a message naming both `id` and `commands`
+
+#### Scenario: Non-object input never throws
+- **WHEN** the validator receives `null`, a number, a function or a circular object
+- **THEN** it returns `Err` `VALIDATION/INVALID_MANIFEST` and does not throw
+
+### Requirement: REQ-ADDON-02 Addon id format
+An addon `id` SHALL match `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` with at most 40 characters; any other value SHALL fail validation with `VALIDATION/INVALID_MANIFEST` naming the field `id`.
+
+#### Scenario: Id with uppercase is rejected
+- **WHEN** the validator receives a manifest with `id: "MySkills"`
+- **THEN** it returns `Err` `VALIDATION/INVALID_MANIFEST` naming `id`
+
+#### Scenario: Id format invariant
+- **WHEN** any string is checked as an addon id (property test)
+- **THEN** it is accepted if and only if it matches the pattern and length limit
+
+### Requirement: REQ-ADDON-03 API version 1 only
+The SDK SHALL export the contract version as `API_VERSION = 1`. A manifest whose `apiVersion` is not a supported version SHALL fail with `VALIDATION/UNSUPPORTED_API_VERSION`, carrying the received and supported versions in `details` and a hint to update the CLI or the addon.
+
+#### Scenario: Unknown future version
+- **WHEN** the validator receives a manifest with `apiVersion: 2`
+- **THEN** it returns `Err` `VALIDATION/UNSUPPORTED_API_VERSION` with `details.received = 2` and `details.supported = "1"`
+
+#### Scenario: Missing version
+- **WHEN** the validator receives a manifest without `apiVersion`
+- **THEN** it returns `Err` `VALIDATION/INVALID_MANIFEST` naming `apiVersion`
+
+### Requirement: REQ-ADDON-04 Command definition
+A command definition SHALL declare a non-empty `path` of lowercase kebab-case segments, a `summary`, optional `description`, `examples`, positional `args` (required or optional, variadic only as the last one) and `options`, plus lazy loaders. The validator SHALL reject a variadic argument that is not last and duplicate paths within one manifest.
+
+#### Scenario: Duplicate command path
+- **WHEN** a manifest declares two commands with path `["skills", "list"]`
+- **THEN** validation fails with `VALIDATION/INVALID_MANIFEST` naming the duplicated path
+
+#### Scenario: Variadic argument not last
+- **WHEN** a command declares a variadic argument followed by another argument
+- **THEN** validation fails with `VALIDATION/INVALID_MANIFEST` naming the command path and the argument
+
+### Requirement: REQ-ADDON-05 Lazy command loaders
+Every command SHALL provide `loadHeadless` returning a module with an `execute` handler, and MAY provide `loadTui` returning a module with a `View`. Declaring a manifest SHALL NOT import handler or view code; the handler SHALL return a `Result` or `ResultAsync` of `HeadlessOutput` or `CliError`.
+
+#### Scenario: Manifest import loads no handler code
+- **WHEN** an addon's manifest module is imported and validated
+- **THEN** none of its `loadHeadless` or `loadTui` functions has been called
+
+#### Scenario: Handler output
+- **WHEN** a headless handler succeeds
+- **THEN** it returns `Ok` with `data` and optionally a PT-BR `message` and a `table` presentation for human output
+
+### Requirement: REQ-ADDON-06 Execution mode resolution
+A command MAY declare `resolveMode(input, env)` returning `headless` or `tui`. The SDK SHALL export the pure helpers `canOpenTui`, `tuiWhenMissingArgs`, `tuiWhenFlag` and `tuiWhenInteractive`. Without `resolveMode` or `loadTui`, a command SHALL run headless.
+
+#### Scenario: TUI is never chosen when it cannot open
+- **WHEN** any helper is evaluated with `jsonOutput`, `forceNoTui`, non-TTY or CI set (property test over all inputs)
+- **THEN** it returns `headless`
+
+#### Scenario: Missing argument opens TUI interactively
+- **WHEN** `tuiWhenMissingArgs(["name"])` is evaluated in an interactive TTY with argument `name` empty
+- **THEN** it returns `tui`
+
+#### Scenario: Simulated TUI
+- **WHEN** a helper is evaluated with `simulateTui` set and no condition that forbids TUI
+- **THEN** it returns `tui`
+
+### Requirement: REQ-ADDON-07 Command namespace rules
+The SDK SHALL export the reserved roots (`config`, `addon`, `self`, `login`, `logout`, `auth`, `help`, `version`) and governed groups (`install`, `list`, `init`, `uninstall`, `update`). A command's first segment SHALL be a governed group or equal the manifest's `commandPrefix`; reserved roots SHALL be rejected for addons.
+
+#### Scenario: Addon uses a reserved root
+- **WHEN** the validator receives an addon manifest with a command path starting with `login`
+- **THEN** it returns `Err` `VALIDATION/RESERVED_COMMAND_ROOT` naming the path
+
+#### Scenario: Root outside prefix and groups
+- **WHEN** a manifest with `commandPrefix: "skills"` declares a command starting with `deploy`
+- **THEN** it returns `Err` `VALIDATION/COMMAND_OUTSIDE_NAMESPACE` naming the path and the prefix
+
+#### Scenario: Governed group with owned noun
+- **WHEN** a manifest with `commandPrefix: "skills"` declares `["list", "skills"]`
+- **THEN** validation succeeds
+
+### Requirement: REQ-ADDON-08 Permission declarations
+A manifest MAY declare `permissions.auth` (boolean) and `permissions.env` (list of environment variable names matching `^[A-Z_][A-Z0-9_]*$`). Declarations are requests only: the SDK SHALL model what the host granted as a separate `GrantedPermissions` value, and an addon SHALL NOT be able to declare its trust tier.
+
+#### Scenario: Invalid env name
+- **WHEN** a manifest declares `permissions.env: ["path"]`
+- **THEN** validation fails with `VALIDATION/INVALID_MANIFEST` naming `permissions.env`
+
+#### Scenario: Trust tier in manifest is ignored
+- **WHEN** a manifest contains a `trustTier` field
+- **THEN** the decoded manifest does not contain it
