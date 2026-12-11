@@ -1,0 +1,3 @@
+// new Date() in a comment is not a call
+export const note = "new Date()";
+export const at = (epochMs: number): Date => new Date(epochMs);

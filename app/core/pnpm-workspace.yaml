@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - packages/modules/*
+  - acceptance
+
+# @swc/core ships its native binary as an optional platform package; its postinstall is not needed.
+allowBuilds:
+  "@swc/core": false

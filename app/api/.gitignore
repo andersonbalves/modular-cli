@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+# Gate fixtures are copied here by test/gates and removed afterwards.
+test/gates/.scratch/

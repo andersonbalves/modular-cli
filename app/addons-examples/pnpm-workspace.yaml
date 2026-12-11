@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+
+# @swc/core ships its native binary as an optional platform package; its postinstall is not needed.
+allowBuilds:
+  "@swc/core": false
+
+minimumReleaseAgeExclude:
+  - "@modular-cli/sdk@0.1.0-dev.20261211T224045677Z || 0.1.0-dev.20261211T224125110Z || 0.1.0-dev.20261211T224256505Z"

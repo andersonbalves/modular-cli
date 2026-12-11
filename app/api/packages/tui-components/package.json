@@ -1,0 +1,22 @@
+{
+  "name": "@modular-cli/tui-components",
+  "version": "0.1.0",
+  "description": "Terminal design system for modular-cli addons and modules.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modular-cli/sdk": "workspace:^"
+  }
+}

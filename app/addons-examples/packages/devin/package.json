@@ -1,0 +1,19 @@
+{
+  "name": "@modular-cli/addon-devin",
+  "version": "0.1.0",
+  "description": "Example addon built only on the public SDK: devin.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

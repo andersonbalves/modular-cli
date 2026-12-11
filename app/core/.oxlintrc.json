@@ -1,0 +1,307 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/src/**/domain/**", "**/*.state.ts", "**/*.state.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:fs",
+                "message": "node:fs is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "fs",
+                "message": "fs is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:fs/promises",
+                "message": "node:fs/promises is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "fs/promises",
+                "message": "fs/promises is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:child_process",
+                "message": "node:child_process is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "child_process",
+                "message": "child_process is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:net",
+                "message": "node:net is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "net",
+                "message": "net is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:http",
+                "message": "node:http is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "http",
+                "message": "http is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:https",
+                "message": "node:https is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "https",
+                "message": "https is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:http2",
+                "message": "node:http2 is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "http2",
+                "message": "http2 is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:dgram",
+                "message": "node:dgram is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "dgram",
+                "message": "dgram is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:dns",
+                "message": "node:dns is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "dns",
+                "message": "dns is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:os",
+                "message": "node:os is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "os",
+                "message": "os is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:process",
+                "message": "node:process is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "process",
+                "message": "process is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:worker_threads",
+                "message": "node:worker_threads is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "worker_threads",
+                "message": "worker_threads is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:cluster",
+                "message": "node:cluster is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "cluster",
+                "message": "cluster is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:tls",
+                "message": "node:tls is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "tls",
+                "message": "tls is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:readline",
+                "message": "node:readline is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "readline",
+                "message": "readline is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:stream",
+                "message": "node:stream is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "stream",
+                "message": "stream is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:zlib",
+                "message": "node:zlib is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "zlib",
+                "message": "zlib is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:vm",
+                "message": "node:vm is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "vm",
+                "message": "vm is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:v8",
+                "message": "node:v8 is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "v8",
+                "message": "v8 is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:inspector",
+                "message": "node:inspector is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "inspector",
+                "message": "inspector is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:diagnostics_channel",
+                "message": "node:diagnostics_channel is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "diagnostics_channel",
+                "message": "diagnostics_channel is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:async_hooks",
+                "message": "node:async_hooks is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "async_hooks",
+                "message": "async_hooks is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:perf_hooks",
+                "message": "node:perf_hooks is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "perf_hooks",
+                "message": "perf_hooks is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:timers",
+                "message": "node:timers is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "timers",
+                "message": "timers is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:timers/promises",
+                "message": "node:timers/promises is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "timers/promises",
+                "message": "timers/promises is an effect; keep it in the imperative shell (adapters/ or bootstrap/)."
+              },
+              {
+                "name": "node:crypto",
+                "importNames": [
+                  "randomUUID",
+                  "randomBytes",
+                  "randomInt",
+                  "randomFillSync",
+                  "randomFill"
+                ],
+                "message": "randomUUID/randomBytes: ids and randomness are passed in, not generated in the core."
+              },
+              {
+                "name": "crypto",
+                "importNames": [
+                  "randomUUID",
+                  "randomBytes",
+                  "randomInt",
+                  "randomFillSync",
+                  "randomFill"
+                ],
+                "message": "randomUUID/randomBytes: ids and randomness are passed in, not generated in the core."
+              },
+              {
+                "name": "react",
+                "message": "react: UI belongs in tui/ views, not in domain or *.state.ts."
+              },
+              {
+                "name": "react/jsx-runtime",
+                "message": "react/jsx-runtime: UI belongs in tui/ views, not in domain or *.state.ts."
+              },
+              {
+                "name": "react-dom",
+                "message": "react-dom: UI belongs in tui/ views, not in domain or *.state.ts."
+              },
+              {
+                "name": "ink",
+                "message": "ink: UI belongs in tui/ views, not in domain or *.state.ts."
+              },
+              {
+                "name": "ink-testing-library",
+                "message": "ink-testing-library: UI belongs in tui/ views, not in domain or *.state.ts."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "process",
+            "message": "process is an effect: pass the value in as an argument instead."
+          },
+          {
+            "name": "console",
+            "message": "console is an effect: pass the value in as an argument instead."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "Date.now is an effect: pass the value in as an argument instead."
+          },
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Math.random is an effect: pass the value in as an argument instead."
+          },
+          {
+            "object": "crypto",
+            "property": "randomUUID",
+            "message": "crypto.randomUUID is an effect: pass the value in as an argument instead."
+          },
+          {
+            "object": "crypto",
+            "property": "getRandomValues",
+            "message": "crypto.getRandomValues is an effect: pass the value in as an argument instead."
+          },
+          {
+            "object": "globalThis",
+            "property": "process",
+            "message": "process is an effect: pass the value in as an argument instead."
+          },
+          {
+            "object": "globalThis",
+            "property": "console",
+            "message": "console is an effect: pass the value in as an argument instead."
+          }
+        ]
+      }
+    }
+  ]
+}

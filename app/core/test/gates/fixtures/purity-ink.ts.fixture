@@ -1,0 +1,3 @@
+import { Box } from "ink";
+
+export const view = Box;

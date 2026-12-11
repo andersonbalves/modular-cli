@@ -1,0 +1,19 @@
+name: modular-cli
+
+services:
+  verdaccio:
+    image: verdaccio/verdaccio:6
+    container_name: modular-cli-verdaccio
+    ports:
+      - "4873:4873"
+    volumes:
+      - ./verdaccio/config.yaml:/verdaccio/conf/config.yaml:ro
+      - verdaccio-storage:/verdaccio/storage
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4873/-/ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+volumes:
+  verdaccio-storage:

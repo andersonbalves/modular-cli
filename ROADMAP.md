@@ -16,7 +16,7 @@ Status: `planejada` → `escrita` → `em implementação` → `arquivada`
 
 | # | Change | Projetos | Depende de | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `workspace-foundation` — 3 projetos pnpm com os nomes novos, Verdaccio no `server/compose.yaml` com publish `-dev` (`task dev:sync-api`), gates (tsc 7, oxlint/oxfmt, Vitest 95/90, fronteiras), hooks `prek`, automação `task`, `MODULAR_CLI_HOME` | api, core, addons-examples, server | — | escrita |
+| 1 | `workspace-foundation` — 3 projetos pnpm com os nomes novos, Verdaccio no `server/compose.yaml` com publish `-dev` (`task dev:sync-api`), gates (tsc 7, oxlint/oxfmt, Vitest 95/90, fronteiras), hooks `prek`, automação `task`, `MODULAR_CLI_HOME` | api, core, addons-examples, server | — | em implementação |
 | 2 | `sdk-foundation` — `@modular-cli/sdk` e `@modular-cli/tui-components`: manifesto `apiVersion: 1`, `CliError` como dado, exit codes, envelope `--json` v1, portas (com `span` e contrato do `AuthPort`), `sdk/testing`, design system TUI | api | 1 | escrita |
 | 3 | `engine-host` — `engine`, `module-api` e `cli`: boot lazy com cache de manifestos, CLI home separado por dono (`config.yaml` × `state/`), política embutida (`PolicySourcePort`), Commander/TUI, envelope e exit codes, safety net, portas reais (`AuthPort` → `AUTH/NO_SESSION`), Gherkin inicial | core | 2 | escrita |
 | 4 | `addon-lifecycle` — `addon-manager` e `config-manager`: install/update/uninstall/rollback em gerações com ponteiro, inspeção em processo filho, `--ignore-scripts` com allowlist na política, consentimento, locks, `config set` preservando comentários, `init addon`, exemplos `addon-skills` e `addon-devin` | core, addons-examples | 3 | escrita |

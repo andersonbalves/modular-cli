@@ -1,0 +1,35 @@
+# Local private registry for development (REQ-DEV-04).
+# @modular-cli/* lives only in local storage; every other package is proxied to npmjs.
+storage: /verdaccio/storage
+plugins: /verdaccio/plugins
+
+web:
+  title: modular-cli local registry
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: -1
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+
+packages:
+  "@modular-cli/*":
+    # No proxy: scoped packages are never fetched from the public registry.
+    access: $all
+    publish: $all
+    unpublish: $all
+  "**":
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+server:
+  keepAliveTimeout: 60
+
+log:
+  type: stdout
+  format: pretty
+  level: http

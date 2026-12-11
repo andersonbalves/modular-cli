@@ -1,0 +1,19 @@
+{
+  "name": "@modular-cli/sdk",
+  "version": "0.1.0",
+  "description": "Public contract for modular-cli addons: manifest, context, ports, errors and helpers.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}
