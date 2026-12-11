@@ -1,0 +1,64 @@
+# Spec Delta
+
+## Purpose
+
+Lets addon authors test their commands deterministically without the engine, with faked ports, captured logs, events and spans, and simulated grants, sessions and HTTP responses.
+
+## ADDED Requirements
+
+### Requirement: REQ-TKIT-01 Testing entry point
+The SDK SHALL expose the testing kit only from the `@modular-cli/sdk/testing` entry point. The main entry point SHALL NOT export or load any testing helper.
+
+#### Scenario: Main entry has no test helpers
+- **WHEN** the main entry point's exports are listed
+- **THEN** no testing helper is among them
+
+### Requirement: REQ-TKIT-02 Test context with defaults
+`createTestContext(options?)` SHALL return an `AddonContext` with every port faked and documented defaults: addon id `test-addon`, trust tier `official`, an authenticated session, cwd `/workspace`, and only the env variables passed in options, all granted.
+
+#### Scenario: Defaults
+- **WHEN** a test calls `createTestContext()` without options
+- **THEN** `addonId` is `test-addon` and `auth.getSession()` resolves to a session
+
+### Requirement: REQ-TKIT-03 Simulated grants and sessions
+The options SHALL let a test set the session to `null`, restrict the granted permissions, and set session scopes, so that every failure in REQ-PORT-08 can be reproduced.
+
+#### Scenario: Denied capability
+- **WHEN** the context is created with `grantedPermissions: { auth: false }`
+- **THEN** `auth.getSession()` resolves to `Err` `AUTH/CAPABILITY_DENIED`
+
+#### Scenario: Unauthenticated
+- **WHEN** the context is created with `session: null`
+- **THEN** `auth.requireSession()` resolves to `Err` `AUTH/NO_SESSION`
+
+### Requirement: REQ-TKIT-04 Simulated HTTP
+The options SHALL accept an HTTP handler that receives each `auth.fetch` request and returns a response or a transport failure. Without a handler, `auth.fetch` SHALL resolve to `NETWORK/REQUEST_FAILED` and no real network request SHALL be made.
+
+#### Scenario: Stubbed response
+- **WHEN** the handler returns status 200 with a JSON body
+- **THEN** `auth.fetch` resolves to `Ok` with that response, and the request is recorded with its URL and method
+
+#### Scenario: No handler
+- **WHEN** a command calls `auth.fetch` and no handler is set
+- **THEN** it resolves to `Err` `NETWORK/REQUEST_FAILED`
+
+### Requirement: REQ-TKIT-05 Captures
+The test context SHALL record every log call (level, delivery, message, metadata), telemetry event (name, delivery, attributes) and span (name, parent, attributes, events, status, error code) in call order.
+
+#### Scenario: Span tree captured
+- **WHEN** a command opens span `a` and, inside it, span `b` that fails with `NOT_FOUND/X`
+- **THEN** the captures list `a` and `b` with `b.parent = a` and `b.status = error`, `b.errorCode = X`
+
+### Requirement: REQ-TKIT-06 Running a command
+The kit SHALL offer a runner that takes a command definition, a test context and raw input, calls its `loadHeadless`, runs the handler and returns the outcome as a `Result`. A handler that throws or rejects SHALL be reported as `INTERNAL/UNEXPECTED_FAILURE`, matching the host's safety net.
+
+#### Scenario: Throwing handler
+- **WHEN** a handler throws `new Error("boom")`
+- **THEN** the runner resolves to `Err` `INTERNAL/UNEXPECTED_FAILURE` with the thrown value as `cause`
+
+### Requirement: REQ-TKIT-07 Deterministic
+The kit SHALL NOT read the real clock, random sources, environment, file system or network. Identifiers and timestamps in captures SHALL come from counters or values supplied in options.
+
+#### Scenario: Same test, same captures
+- **WHEN** the same command runs twice with equal options
+- **THEN** both runs produce equal captures
