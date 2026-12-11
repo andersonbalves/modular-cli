@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modular-cli.dev/schemas/envelope.v1.json",
+  "title": "modular-cli --json envelope, version 1",
+  "description": "The single JSON document written to stdout by a headless command run with --json.",
+  "oneOf": [{ "$ref": "#/$defs/success" }, { "$ref": "#/$defs/failure" }],
+  "$defs": {
+    "success": {
+      "type": "object",
+      "required": ["schemaVersion", "ok", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": true },
+        "data": {},
+        "message": { "type": "string" }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "required": ["schemaVersion", "ok", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "required": ["category", "code", "message", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "category": {
+              "enum": [
+                "INTERNAL",
+                "VALIDATION",
+                "AUTH",
+                "NOT_FOUND",
+                "CONFLICT",
+                "NETWORK",
+                "CANCELLED"
+              ]
+            },
+            "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$" },
+            "message": { "type": "string" },
+            "hint": { "type": "string" },
+            "details": {
+              "type": "object",
+              "additionalProperties": { "type": ["string", "number", "boolean"] }
+            },
+            "source": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

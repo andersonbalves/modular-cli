@@ -13,12 +13,14 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run boundaries && pnpm run check-project-refs && pnpm run test:coverage",
-    "publish:dev": "node scripts/publish-dev.ts"
+    "publish:dev": "node scripts/publish-dev.ts",
+    "contract-smoke": "node scripts/contract-smoke.ts"
   },
   "devDependencies": {
     "@swc/core": "1.16.30",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
     "dependency-cruiser": "18.9.1",
     "fast-check": "4.11.0",
     "oxc-parser": "0.162.0",

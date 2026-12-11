@@ -14,9 +14,21 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
     "@modular-cli/sdk": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.3",
+    "ink": "8.0.0",
+    "ink-testing-library": "4.0.0",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.3.0"
   }
 }

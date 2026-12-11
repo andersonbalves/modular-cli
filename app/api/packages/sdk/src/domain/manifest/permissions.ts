@@ -1,0 +1,19 @@
+/** Environment variable names an addon may request: `^[A-Z_][A-Z0-9_]*$` (REQ-ADDON-08). */
+export const ENV_NAME_PATTERN = /^[A-Z_][A-Z0-9_]*$/;
+
+export const isValidEnvName = (value: unknown): value is string =>
+  typeof value === "string" && ENV_NAME_PATTERN.test(value);
+
+/** What an addon asks for in its manifest. A request only: the host decides what is granted. */
+export interface PermissionDeclaration {
+  readonly auth?: boolean;
+  readonly env?: readonly string[];
+}
+
+/** What the host actually granted (declared ∩ approved by the user). Never declared by the addon. */
+export interface GrantedPermissions {
+  readonly auth: boolean;
+  readonly env: readonly string[];
+}
+
+export type TrustTier = "builtin" | "official" | "community";

@@ -1,0 +1,88 @@
+import type { GrantedPermissions, TrustTier } from "../domain/manifest/permissions.js";
+import type { AddonContext } from "../domain/ports/addon-context.js";
+import type { AuthSession } from "../domain/ports/auth-port.js";
+import type { PublicCliSettings } from "../domain/ports/config-port.js";
+import { createAuthFake, type HttpHandler, type RecordedRequest } from "./fakes/auth-fake.js";
+import { createCounterClock, type Clock } from "./fakes/clock.js";
+import { createConfigFake } from "./fakes/config-fake.js";
+import { createLoggerFake, type LogCapture } from "./fakes/logger-fake.js";
+import {
+  createTelemetryFake,
+  type EventCapture,
+  type SpanCapture,
+} from "./fakes/telemetry-fake.js";
+
+export interface TestContextOptions {
+  /** Default `test-addon`. */
+  readonly addonId?: string;
+  /** Default `official`. */
+  readonly trustTier?: TrustTier;
+  /** Environment the addon may see. Default `{}`. */
+  readonly env?: Readonly<Record<string, string>>;
+  /** Default `/workspace`. */
+  readonly cwd?: string;
+  /** Default: every key of `env` is granted, and `auth` is granted. */
+  readonly grantedPermissions?: Partial<GrantedPermissions>;
+  /** The signed-in user, or `null` for no session. Default: user `test-user` with no scopes. */
+  readonly session?: AuthSession | null;
+  /** Scopes of the default session; ignored when `session` is given. */
+  readonly scopes?: readonly string[];
+  /** Answers every `auth.fetch`. Without it, `auth.fetch` fails with `NETWORK/REQUEST_FAILED`. */
+  readonly http?: HttpHandler;
+  readonly cliSettings?: Partial<PublicCliSettings>;
+  /** The addon's own configuration section. Default `{}`. */
+  readonly addonSettings?: unknown;
+  /** Timestamp source for span captures. Default: a counter clock from a fixed epoch. */
+  readonly clock?: Clock;
+}
+
+/** Everything the fakes recorded, in call order. */
+export interface TestCaptures {
+  readonly logs: readonly LogCapture[];
+  readonly events: readonly EventCapture[];
+  readonly spans: readonly SpanCapture[];
+  readonly requests: readonly RecordedRequest[];
+}
+
+export type TestContext = AddonContext & { readonly captures: TestCaptures };
+
+const DEFAULT_USER = { userId: "test-user", userName: "Test User" } as const;
+
+/**
+ * A deterministic `AddonContext` with every port faked (REQ-TKIT-02, 03). It reads no clock, random
+ * source, environment, file system or network (REQ-TKIT-07).
+ */
+export const createTestContext = (options: TestContextOptions = {}): TestContext => {
+  const env = options.env ?? {};
+  const permissions: GrantedPermissions = {
+    auth: options.grantedPermissions?.auth ?? true,
+    env: [...(options.grantedPermissions?.env ?? Object.keys(env))],
+  };
+  const session =
+    options.session === undefined
+      ? { ...DEFAULT_USER, scopes: [...(options.scopes ?? [])] }
+      : options.session;
+
+  const logs: LogCapture[] = [];
+  const events: EventCapture[] = [];
+  const spans: SpanCapture[] = [];
+  const requests: RecordedRequest[] = [];
+  const clock = options.clock ?? createCounterClock();
+
+  return {
+    addonId: options.addonId ?? "test-addon",
+    trustTier: options.trustTier ?? "official",
+    permissions,
+    config: createConfigFake({
+      env,
+      grantedEnv: permissions.env,
+      cwd: options.cwd ?? "/workspace",
+      cliSettings: { theme: "dark", telemetryEnabled: false, ...options.cliSettings },
+      addonSettings: options.addonSettings ?? {},
+    }),
+    logger: createLoggerFake(logs),
+    telemetry: createTelemetryFake(events, spans, clock).port,
+    auth: createAuthFake({ granted: permissions.auth, session, http: options.http }, requests),
+    captures: { logs, events, spans, requests },
+  };
+};

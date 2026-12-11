@@ -1,0 +1,20 @@
+import type { AddonContext, CommandInput } from "@modular-cli/sdk";
+
+interface User {
+  readonly name: string;
+}
+
+/** Looks the user up through the authenticated broker, inside a span that joins the command trace. */
+export const execute = (input: CommandInput, context: AddonContext) =>
+  context.telemetry.span("hello.lookup", (span) =>
+    context.auth
+      .fetch("https://api.example.com/users/me")
+      .map(async (response) => (await response.json()) as User)
+      .map((user) => {
+        span.setAttribute("user", user.name);
+        return {
+          data: { greeting: `Olá, ${String(input.args["name"])}! Eu sou ${user.name}.` },
+          message: "Cumprimento enviado.",
+        };
+      }),
+  );

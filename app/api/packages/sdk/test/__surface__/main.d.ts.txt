@@ -1,0 +1,553 @@
+// domain/decoding/decode.d.ts
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+import { ResultAsync, type Result } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+/** One issue as `path: message`, or just the message when the issue is at the root. */
+export declare const formatIssue: (issue: StandardSchemaV1.Issue) => string;
+/**
+* Decodes untrusted input with any Standard Schema validator without throwing (REQ-ERR-07).
+* A schema that validates asynchronously is a programming error here: use `decode`.
+*/
+export declare const decodeSync: <S extends StandardSchemaV1>(schema: S, input: unknown) => Result<StandardSchemaV1.InferOutput<S>, CliError>;
+/** Same as `decodeSync` for schemas that may validate asynchronously. A rejecting validator is a value too. */
+export declare const decode: <S extends StandardSchemaV1>(schema: S, input: unknown) => ResultAsync<StandardSchemaV1.InferOutput<S>, CliError>;
+
+// domain/errors/categories.d.ts
+/** The seven error categories and the process exit code of each (REQ-ERR-02). */
+export declare const EXIT_CODES: {
+readonly INTERNAL: 1;
+readonly VALIDATION: 2;
+readonly AUTH: 3;
+readonly NOT_FOUND: 4;
+readonly CONFLICT: 5;
+readonly NETWORK: 6;
+readonly CANCELLED: 130;
+};
+export type CliErrorCategory = keyof typeof EXIT_CODES;
+export declare const ERROR_CATEGORIES: readonly CliErrorCategory[];
+/** Exit code of a successful command. */
+export declare const EXIT_SUCCESS = 0;
+
+// domain/errors/cli-error.d.ts
+import type { CliErrorCategory } from "./categories.js";
+/** Stable, machine-readable identifier: UPPER_SNAKE_CASE (REQ-ERR-03). */
+export type ErrorCode = Uppercase<string>;
+export type ErrorDetails = Readonly<Record<string, string | number | boolean>>;
+/** The single failure shape shared by addons, modules and the host (REQ-ERR-01). Plain frozen data, no class. */
+export interface CliError {
+readonly _tag: "CliError";
+readonly category: CliErrorCategory;
+readonly code: ErrorCode;
+readonly message: string;
+readonly hint?: string;
+readonly recoverable: boolean;
+readonly details?: ErrorDetails;
+readonly cause?: unknown;
+}
+export interface CliErrorOptions {
+readonly hint?: string | undefined;
+readonly recoverable?: boolean | undefined;
+readonly details?: ErrorDetails | undefined;
+readonly cause?: unknown;
+}
+/** Runtime counterpart of the `ErrorCode` type: the full pattern of REQ-ERR-03. */
+export declare const isValidErrorCode: (code: unknown) => code is ErrorCode;
+/** Factories, one per category. */
+export declare const cliError: {
+readonly internal: (code: ErrorCode, message: string, options?: CliErrorOptions) => CliError;
+readonly validation: (code: ErrorCode, message: string, options?: CliErrorOptions) => CliError;
+readonly auth: (code: ErrorCode, message: string, options?: CliErrorOptions) => CliError;
+readonly notFound: (code: ErrorCode, message: string, options?: CliErrorOptions) => CliError;
+readonly conflict: (code: ErrorCode, message: string, options?: CliErrorOptions) => CliError;
+readonly network: (code: ErrorCode, message: string, options?: CliErrorOptions) => CliError;
+readonly cancelled: (message?: string, options?: CliErrorOptions, code?: ErrorCode) => CliError;
+};
+/** Recognizes a `CliError` by its tag, so it works across duplicated copies of the SDK (no `instanceof`). */
+export declare const isCliError: (value: unknown) => value is CliError;
+
+// domain/errors/envelope.d.ts
+import type { Result } from "neverthrow";
+import type { HeadlessOutput, JsonValue } from "../execution/headless-output.js";
+import type { CliErrorCategory } from "./categories.js";
+import type { CliError, ErrorCode } from "./cli-error.js";
+export declare const ENVELOPE_SCHEMA_VERSION = 1;
+export interface SuccessEnvelope {
+readonly schemaVersion: 1;
+readonly ok: true;
+readonly data: JsonValue;
+readonly message?: string;
+}
+export interface FailureEnvelope {
+readonly schemaVersion: 1;
+readonly ok: false;
+readonly error: {
+readonly category: CliErrorCategory;
+readonly code: ErrorCode;
+readonly message: string;
+readonly hint?: string;
+readonly details?: Readonly<Record<string, string | number | boolean>>;
+/** The addon id, or `host` for failures raised by the CLI itself. */
+readonly source: string;
+};
+}
+export type Envelope = SuccessEnvelope | FailureEnvelope;
+/**
+* Pure: turns a command outcome into the `--json` document (REQ-ERR-08). `cause`, stacks and
+* `recoverable` are never serialized (REQ-ERR-09).
+*/
+export declare const toEnvelope: (outcome: Result<HeadlessOutput, CliError>, source: string) => Envelope;
+/** 0 on success, otherwise the exit code of the error category. */
+export declare const exitCodeOfOutcome: (outcome: Result<HeadlessOutput, CliError>) => number;
+
+// domain/errors/error-codes.d.ts
+import type { CliErrorCategory } from "./categories.js";
+import { type CliError } from "./cli-error.js";
+export interface ErrorCatalogEntry {
+readonly category: CliErrorCategory;
+/** PT-BR template; `<name>` placeholders are filled by the builders below. */
+readonly message: string;
+/** PT-BR hint, when the failure has a standard remedy. */
+readonly hint?: string;
+}
+/**
+* SDK-owned error codes (REQ-ERR-05). The `code` is the contract; message and hint text may change
+* in any release and must never be matched by consumers (REQ-ERR-06, D8).
+*/
+export declare const ERROR_CATALOG: {
+readonly INVALID_MANIFEST: {
+readonly category: "VALIDATION";
+readonly message: "Manifesto do addon inválido: <issues>";
+readonly hint: "Corrija o manifesto e publique uma nova versão.";
+};
+readonly UNSUPPORTED_API_VERSION: {
+readonly category: "VALIDATION";
+readonly message: "O addon usa a versão de contrato <received>, não suportada por esta CLI.";
+readonly hint: "Atualize a CLI ou instale uma versão compatível do addon.";
+};
+readonly RESERVED_COMMAND_ROOT: {
+readonly category: "VALIDATION";
+readonly message: 'O comando "<path>" usa um nome reservado da CLI.';
+};
+readonly COMMAND_OUTSIDE_NAMESPACE: {
+readonly category: "VALIDATION";
+readonly message: 'O comando "<path>" está fora do prefixo "<prefix>" do addon.';
+};
+readonly SCHEMA_VALIDATION_FAILED: {
+readonly category: "VALIDATION";
+readonly message: "<issues>";
+readonly hint: "Verifique os parâmetros informados ou execute com --help.";
+};
+readonly CAPABILITY_DENIED: {
+readonly category: "AUTH";
+readonly message: "O addon não tem permissão para usar a sessão do usuário.";
+readonly hint: 'Declare "permissions.auth" no manifesto e obtenha a concessão do usuário.';
+};
+readonly NO_SESSION: {
+readonly category: "AUTH";
+readonly message: "Nenhuma sessão ativa.";
+readonly hint: "Execute modular-cli login.";
+};
+readonly INSUFFICIENT_SCOPES: {
+readonly category: "AUTH";
+readonly message: "A sessão não tem os escopos necessários: <scopes>.";
+};
+readonly SESSION_EXPIRED: {
+readonly category: "AUTH";
+readonly message: "A sessão expirou.";
+readonly hint: "Execute modular-cli login.";
+};
+readonly REQUEST_FAILED: {
+readonly category: "NETWORK";
+readonly message: "Falha de comunicação com <host>.";
+readonly hint: "Verifique sua conexão ou VPN.";
+};
+readonly OPERATION_CANCELLED: {
+readonly category: "CANCELLED";
+readonly message: "Operação cancelada pelo usuário.";
+};
+readonly UNEXPECTED_FAILURE: {
+readonly category: "INTERNAL";
+readonly message: "Erro inesperado em <source>.";
+readonly hint: "Execute novamente com --verbose e reporte o problema.";
+};
+readonly ASYNC_SCHEMA_IN_SYNC_PARSE: {
+readonly category: "INTERNAL";
+readonly message: "Esquema assíncrono usado em validação síncrona.";
+};
+readonly SCHEMA_VALIDATOR_CRASHED: {
+readonly category: "INTERNAL";
+readonly message: "Falha inesperada do validador.";
+};
+};
+export type SdkErrorCode = keyof typeof ERROR_CATALOG;
+export declare const SDK_ERROR_CODES: readonly SdkErrorCode[];
+/** One builder per SDK-owned code, so message, hint, category and `details` stay in one place. */
+export declare const sdkErrors: {
+readonly invalidManifest: (issues: readonly string[], addon?: string) => CliError;
+readonly unsupportedApiVersion: (received: number | string, supported: readonly number[]) => CliError;
+readonly reservedCommandRoot: (path: string) => CliError;
+readonly commandOutsideNamespace: (path: string, prefix: string) => CliError;
+readonly schemaValidationFailed: (issues: readonly string[]) => CliError;
+readonly capabilityDenied: () => CliError;
+readonly noSession: () => CliError;
+readonly insufficientScopes: (missing: readonly string[]) => CliError;
+readonly sessionExpired: () => CliError;
+readonly requestFailed: (host: string, cause?: unknown) => CliError;
+readonly operationCancelled: () => CliError;
+readonly unexpectedFailure: (source: string, cause?: unknown) => CliError;
+readonly asyncSchemaInSyncParse: () => CliError;
+readonly schemaValidatorCrashed: (cause?: unknown) => CliError;
+};
+
+// domain/errors/exit-codes.d.ts
+import { type CliErrorCategory } from "./categories.js";
+import type { CliError } from "./cli-error.js";
+export declare const exitCodeOfCategory: (category: CliErrorCategory) => number;
+/** Total over the category: every `CliError` maps to exactly one non-zero exit code (REQ-ERR-02). */
+export declare const exitCodeOf: (error: Pick<CliError, "category">) => number;
+
+// domain/execution/execution-env.d.ts
+/** Facts about the current run that decide between headless and TUI mode (REQ-ADDON-06). */
+export interface ExecutionEnv {
+readonly isTty: boolean;
+readonly isCi: boolean;
+/** `--json` was requested. */
+readonly jsonOutput: boolean;
+/** `--no-tui` or equivalent. */
+readonly forceNoTui: boolean;
+/** Test/acceptance switch: behave as if the user asked for the TUI. */
+readonly simulateTui: boolean;
+}
+export type ExecutionMode = "headless" | "tui";
+/** Parsed command line as the host hands it to a command. */
+export interface CommandInput {
+readonly args: Readonly<Record<string, string | readonly string[] | undefined>>;
+readonly options: Readonly<Record<string, string | number | boolean | undefined>>;
+}
+
+// domain/execution/headless-output.d.ts
+export type JsonValue = string | number | boolean | null | readonly JsonValue[] | {
+readonly [key: string]: JsonValue;
+};
+export type TableCell = string | number | boolean | null;
+/** Human-output presentation of a headless result: the engine renders it as a table when not in `--json`. */
+export interface TablePresentation {
+readonly columns: readonly {
+readonly key: string;
+readonly header: string;
+}[];
+readonly rows: readonly Readonly<Record<string, TableCell>>[];
+}
+/** What a successful headless handler returns (REQ-ADDON-05). */
+export interface HeadlessOutput {
+readonly data: JsonValue;
+/** PT-BR text for human output. */
+readonly message?: string;
+readonly table?: TablePresentation;
+}
+
+// domain/execution/resolve-mode.d.ts
+import type { CommandInput, ExecutionEnv, ExecutionMode } from "./execution-env.js";
+export type ModeResolver = (input: CommandInput, env: ExecutionEnv) => ExecutionMode;
+/** The TUI can open only on an interactive terminal, outside CI, without `--json` or `--no-tui`. */
+export declare const canOpenTui: (env: ExecutionEnv) => boolean;
+/** Opens the TUI when any of the named positional arguments is missing. */
+export declare const tuiWhenMissingArgs: (argNames: readonly string[]) => ModeResolver;
+/** Opens the TUI when the boolean option `flag` (without the dashes) is set. */
+export declare const tuiWhenFlag: (flag: string) => ModeResolver;
+/** Opens the TUI whenever it can open. */
+export declare const tuiWhenInteractive: ModeResolver;
+/**
+* The mode the host runs a command in. Without `resolveMode` or `loadTui` a command is headless, and
+* a resolver can never force the TUI where it cannot open.
+*/
+export declare const resolveExecutionMode: (command: {
+readonly resolveMode?: ModeResolver | undefined;
+readonly loadTui?: unknown;
+}, input: CommandInput, env: ExecutionEnv) => ExecutionMode;
+
+// domain/fp/index.d.ts
+/**
+* D7: the SDK re-exports the functional toolkit so addon authors import it from here and the host's
+* single SDK instance also provides the single `neverthrow` and `ts-pattern`.
+*/
+export { Result, ResultAsync, err, errAsync, fromPromise, fromThrowable, ok, okAsync, safeTry, } from "neverthrow";
+export { P, match } from "ts-pattern";
+
+// domain/manifest/api-version.d.ts
+/** Version of the addon contract this SDK implements (REQ-ADDON-03). */
+export declare const API_VERSION = 1;
+export type ApiVersion = typeof API_VERSION;
+export declare const SUPPORTED_API_VERSIONS: readonly number[];
+export declare const isSupportedApiVersion: (value: unknown) => value is ApiVersion;
+
+// domain/manifest/command-definition.d.ts
+import type { Result, ResultAsync } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+import type { CommandInput } from "../execution/execution-env.js";
+import type { HeadlessOutput } from "../execution/headless-output.js";
+import type { ModeResolver } from "../execution/resolve-mode.js";
+import type { AddonContext } from "../ports/addon-context.js";
+import { type Checked, type Issue } from "./issue.js";
+export interface CommandArg {
+readonly name: string;
+readonly description?: string;
+/** Defaults to false. */
+readonly required?: boolean;
+/** Collects the remaining positional values; only the last argument may be variadic. */
+readonly variadic?: boolean;
+}
+export type CommandOptionType = "string" | "number" | "boolean";
+export interface CommandOption {
+readonly name: string;
+readonly short?: string;
+readonly description?: string;
+readonly type: CommandOptionType;
+readonly required?: boolean;
+}
+/** What `loadHeadless` resolves to (REQ-ADDON-05). */
+export interface HeadlessModule {
+execute(input: CommandInput, context: AddonContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
+}
+export interface TuiViewProps {
+readonly input: CommandInput;
+readonly context: AddonContext;
+/** Ends the view; `mountTui` resolves with this exit code. */
+readonly onExit: (exitCode: number) => void;
+}
+/** A view is a function component; the SDK stays free of `react`, so its result type is open. */
+export type TuiView = (props: TuiViewProps) => unknown;
+export interface TuiModule {
+readonly View: TuiView;
+}
+export interface CommandDefinition {
+/** Lowercase kebab-case segments, e.g. `["skills", "list"]`. */
+readonly path: readonly string[];
+readonly summary: string;
+readonly description?: string;
+readonly examples?: readonly string[];
+readonly args?: readonly CommandArg[];
+readonly options?: readonly CommandOption[];
+readonly resolveMode?: ModeResolver;
+/** Stage 2 of lazy loading: imported only when the command runs headless. */
+readonly loadHeadless: () => Promise<HeadlessModule>;
+readonly loadTui?: () => Promise<TuiModule>;
+}
+/** Identity helper that keeps literal types and checks the shape at the definition site. */
+export declare const defineCommand: <const C extends CommandDefinition>(command: C) => C;
+export declare const isValidSegment: (value: unknown) => value is string;
+/** Shape check of one command. Loader functions are only checked for their type, never called. */
+export declare const checkCommand: (raw: unknown, index: number) => Checked<CommandDefinition>;
+/** Duplicate paths across one manifest (REQ-ADDON-04). */
+export declare const checkDuplicatePaths: (commands: readonly CommandDefinition[]) => Issue[];
+
+// domain/manifest/issue.d.ts
+import type { NamespaceViolation } from "./namespace.js";
+/** A validation finding. Namespace findings keep their structure so they can map to their own codes. */
+export interface Issue {
+readonly text: string;
+readonly namespace?: NamespaceViolation;
+}
+export declare const issue: (text: string) => Issue;
+export type Checked<T> = {
+readonly value: T | undefined;
+readonly issues: readonly Issue[];
+};
+export declare const isRecord: (value: unknown) => value is Readonly<Record<string, unknown>>;
+export declare const isNonEmptyString: (value: unknown) => value is string;
+
+// domain/manifest/manifest.d.ts
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+import type { ApiVersion } from "./api-version.js";
+import type { CommandDefinition } from "./command-definition.js";
+import type { PermissionDeclaration } from "./permissions.js";
+export interface ConfigField {
+readonly key: string;
+readonly description: string;
+readonly type: "string" | "number" | "boolean";
+readonly required?: boolean;
+}
+/**
+* What an addon declares: static, side-effect-free data (REQ-ADDON-01). Importing a manifest module
+* never loads handler or view code.
+*/
+export interface AddonManifest {
+/** `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, at most 40 characters. */
+readonly id: string;
+readonly name: string;
+readonly version: string;
+readonly apiVersion: ApiVersion;
+readonly description: string;
+readonly commands: readonly CommandDefinition[];
+readonly permissions?: PermissionDeclaration;
+/** First command segment the addon owns; defaults to the addon id. */
+readonly commandPrefix?: string;
+readonly configFields?: readonly ConfigField[];
+/** Lazy: resolves to the Standard Schema of the addon's configuration section. */
+readonly loadConfigSchema?: () => Promise<StandardSchemaV1>;
+}
+/** Identity helper that keeps literal types and checks the shape at the definition site. */
+export declare const defineAddon: <const M extends AddonManifest>(manifest: M) => M;
+
+// domain/manifest/namespace.d.ts
+/** Roots only the host may own (REQ-ADDON-07). */
+export declare const RESERVED_ROOTS: readonly ["config", "addon", "self", "login", "logout", "auth", "help", "version"];
+/** Verbs every addon may use as the first segment, followed by its own noun. */
+export declare const GOVERNED_GROUPS: readonly ["install", "list", "init", "uninstall", "update"];
+export declare const isReservedRoot: (segment: string) => boolean;
+export declare const isGovernedGroup: (segment: string) => boolean;
+export type NamespaceViolation = {
+readonly kind: "reserved";
+readonly path: string;
+} | {
+readonly kind: "outside";
+readonly path: string;
+readonly prefix: string;
+};
+/**
+* Namespace rule for one command path: reserved roots are rejected; otherwise the first segment must
+* be a governed group or the addon's prefix.
+*/
+export declare const checkNamespace: (path: readonly string[], prefix: string) => NamespaceViolation | undefined;
+
+// domain/manifest/permissions.d.ts
+/** Environment variable names an addon may request: `^[A-Z_][A-Z0-9_]*$` (REQ-ADDON-08). */
+export declare const ENV_NAME_PATTERN: RegExp;
+export declare const isValidEnvName: (value: unknown) => value is string;
+/** What an addon asks for in its manifest. A request only: the host decides what is granted. */
+export interface PermissionDeclaration {
+readonly auth?: boolean;
+readonly env?: readonly string[];
+}
+/** What the host actually granted (declared ∩ approved by the user). Never declared by the addon. */
+export interface GrantedPermissions {
+readonly auth: boolean;
+readonly env: readonly string[];
+}
+export type TrustTier = "builtin" | "official" | "community";
+
+// domain/manifest/validate-manifest.d.ts
+import { type Result } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+import type { AddonManifest } from "./manifest.js";
+export declare const ADDON_ID_MAX_LENGTH = 40;
+/** REQ-ADDON-02: kebab-case, starting with a letter, at most 40 characters. */
+export declare const isValidAddonId: (value: unknown) => value is string;
+/**
+* Decodes an untrusted value into a manifest, reporting every issue at once (D4). Pure and total:
+* it never throws and never calls a loader. Unknown fields (such as `trustTier`) are dropped.
+*/
+export declare const validateManifest: (value: unknown) => Result<AddonManifest, CliError>;
+
+// domain/ports/addon-context.d.ts
+import type { GrantedPermissions, TrustTier } from "../manifest/permissions.js";
+import type { AuthPort } from "./auth-port.js";
+import type { ConfigPort } from "./config-port.js";
+import type { LoggerPort } from "./logger-port.js";
+import type { TelemetryPort } from "./telemetry-port.js";
+/**
+* The services the host hands to an addon (REQ-PORT-01). No installed-addon list, trust policy,
+* install policy, file system or process access.
+*/
+export interface AddonContext {
+readonly addonId: string;
+/** Computed by the host, never declared by the addon. */
+readonly trustTier: TrustTier;
+/** Granted, not declared. */
+readonly permissions: GrantedPermissions;
+readonly config: ConfigPort;
+readonly logger: LoggerPort;
+readonly telemetry: TelemetryPort;
+readonly auth: AuthPort;
+}
+
+// domain/ports/auth-port.d.ts
+import type { ResultAsync } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+/** What an addon may know about the signed-in user. Never a token or credential (REQ-PORT-07). */
+export interface AuthSession {
+readonly userId: string;
+readonly userName: string;
+readonly scopes: readonly string[];
+}
+export interface SessionRequirement {
+readonly scopes?: readonly string[];
+}
+export interface AuthPort {
+getSession(): ResultAsync<AuthSession | null, CliError>;
+requireSession(requirement?: SessionRequirement): ResultAsync<AuthSession, CliError>;
+withSession<T>(fn: (session: AuthSession) => ResultAsync<T, CliError>, requirement?: SessionRequirement): ResultAsync<T, CliError>;
+/** Resolves to `Ok(Response)` for every HTTP status; only session and transport failures are `Err` (REQ-PORT-09). */
+fetch(input: string | URL, init?: RequestInit): ResultAsync<Response, CliError>;
+}
+
+// domain/ports/config-port.d.ts
+/** The only CLI settings an addon may read (REQ-PORT-03). */
+export interface PublicCliSettings {
+readonly theme: string;
+readonly telemetryEnabled: boolean;
+}
+export interface ConfigPort {
+/** The value of `key` only when it is in the granted `env` permissions; otherwise `undefined` (REQ-PORT-02). */
+getEnv(key: string): string | undefined;
+getCwd(): string;
+getCliSettings(): PublicCliSettings;
+/** The addon's own section of the CLI configuration, decoded with its config schema when declared. */
+getAddonSettings<T = Readonly<Record<string, unknown>>>(): T;
+}
+
+// domain/ports/logger-port.d.ts
+import type { ResultAsync } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+export type LogMetadata = Readonly<Record<string, unknown>>;
+export interface LoggerPort {
+debug(message: string, metadata?: LogMetadata): void;
+info(message: string, metadata?: LogMetadata): void;
+warn(message: string, metadata?: LogMetadata): void;
+error(message: string, metadata?: LogMetadata): void;
+/** Resolves after the record is durably queued; a failure is a value, never a throw. */
+critical(message: string, metadata?: LogMetadata): ResultAsync<void, CliError>;
+}
+
+// domain/ports/telemetry-port.d.ts
+import type { ResultAsync } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+export type TelemetryValue = string | number | boolean;
+export type TelemetryAttributes = Readonly<Record<string, TelemetryValue>>;
+export interface SpanHandle {
+setAttribute(key: string, value: TelemetryValue): void;
+addEvent(name: string, attributes?: TelemetryAttributes): void;
+}
+export interface TelemetryPort {
+/** Fire and forget. */
+track(name: string, attributes?: TelemetryAttributes): void;
+trackImmediate(name: string, attributes?: TelemetryAttributes): ResultAsync<void, CliError>;
+/**
+* Runs `fn` inside a span that is a child of the current command span and returns its result unchanged.
+* An `Err` marks the span as error with the error's category and code (REQ-PORT-06).
+*/
+span<T>(name: string, fn: (span: SpanHandle) => ResultAsync<T, CliError>, attributes?: TelemetryAttributes): ResultAsync<T, CliError>;
+}
+
+// index.d.ts
+export { ERROR_CATEGORIES, EXIT_CODES, EXIT_SUCCESS, type CliErrorCategory, } from "./domain/errors/categories.js";
+export { cliError, isCliError, isValidErrorCode, type CliError, type CliErrorOptions, type ErrorCode, type ErrorDetails, } from "./domain/errors/cli-error.js";
+export { exitCodeOf, exitCodeOfCategory } from "./domain/errors/exit-codes.js";
+export { ERROR_CATALOG, SDK_ERROR_CODES, sdkErrors, type ErrorCatalogEntry, type SdkErrorCode, } from "./domain/errors/error-codes.js";
+export { decode, decodeSync, formatIssue } from "./domain/decoding/decode.js";
+export { ENVELOPE_SCHEMA_VERSION, exitCodeOfOutcome, toEnvelope, type Envelope, type FailureEnvelope, type SuccessEnvelope, } from "./domain/errors/envelope.js";
+export type { HeadlessOutput, JsonValue, TableCell, TablePresentation, } from "./domain/execution/headless-output.js";
+export { P, Result, ResultAsync, err, errAsync, fromPromise, fromThrowable, match, ok, okAsync, safeTry, } from "./domain/fp/index.js";
+export { API_VERSION, SUPPORTED_API_VERSIONS, isSupportedApiVersion, type ApiVersion, } from "./domain/manifest/api-version.js";
+export { defineCommand, type CommandArg, type CommandDefinition, type CommandOption, type CommandOptionType, type HeadlessModule, type TuiModule, type TuiView, type TuiViewProps, } from "./domain/manifest/command-definition.js";
+export { defineAddon, type AddonManifest, type ConfigField } from "./domain/manifest/manifest.js";
+export { ADDON_ID_MAX_LENGTH, isValidAddonId, validateManifest, } from "./domain/manifest/validate-manifest.js";
+export { GOVERNED_GROUPS, RESERVED_ROOTS, isGovernedGroup, isReservedRoot, } from "./domain/manifest/namespace.js";
+export { ENV_NAME_PATTERN, isValidEnvName, type GrantedPermissions, type PermissionDeclaration, type TrustTier, } from "./domain/manifest/permissions.js";
+export type { CommandInput, ExecutionEnv, ExecutionMode, } from "./domain/execution/execution-env.js";
+export { canOpenTui, resolveExecutionMode, tuiWhenFlag, tuiWhenInteractive, tuiWhenMissingArgs, type ModeResolver, } from "./domain/execution/resolve-mode.js";
+export type { AddonContext } from "./domain/ports/addon-context.js";
+export type { AuthPort, AuthSession, SessionRequirement } from "./domain/ports/auth-port.js";
+export type { ConfigPort, PublicCliSettings } from "./domain/ports/config-port.js";
+export type { LogMetadata, LoggerPort } from "./domain/ports/logger-port.js";
+export type { SpanHandle, TelemetryAttributes, TelemetryPort, TelemetryValue, } from "./domain/ports/telemetry-port.js";
