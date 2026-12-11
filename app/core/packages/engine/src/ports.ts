@@ -47,3 +47,15 @@ export interface AddonHomeSnapshot {
 export interface AddonHomePort {
   read(): ResultAsync<AddonHomeSnapshot, CliError>;
 }
+
+/** A package whose manifest module can be imported (installed package or development directory). */
+export interface ImportTarget {
+  readonly packageName: string;
+  readonly directory: string;
+}
+
+/** Imports addon code. The only place (with stage 2 loading) where addon top-level code runs. */
+export interface ManifestImporterPort {
+  /** The default export of the package's entry module, unvalidated. Fails with `ADDON_LOAD_FAILED`. */
+  importManifest(target: ImportTarget): ResultAsync<unknown, CliError>;
+}
