@@ -4,16 +4,31 @@
   "description": "Public contract for modular-cli addons: manifest, context, ports, errors and helpers.",
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "schemas"
   ],
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./schemas/envelope.v1.json": "./schemas/envelope.v1.json"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "1.1.0",
+    "neverthrow": "8.2.0",
+    "ts-pattern": "5.9.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
   }
 }

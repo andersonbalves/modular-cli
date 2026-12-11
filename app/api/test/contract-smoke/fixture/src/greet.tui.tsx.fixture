@@ -1,0 +1,11 @@
+import type { TuiViewProps } from "@modular-cli/sdk";
+import { KeyHintBar, Panel, StatusAlert, Text, TextInput } from "@modular-cli/tui-components";
+
+export const View = ({ onExit }: TuiViewProps) => (
+  <Panel title="Hello">
+    <Text>Qual é o seu nome?</Text>
+    <TextInput placeholder="nome" onSubmit={() => onExit(0)} />
+    <StatusAlert kind="info">Pressione enter para cumprimentar.</StatusAlert>
+    <KeyHintBar hints={[{ key: "enter", label: "confirmar" }]} />
+  </Panel>
+);
