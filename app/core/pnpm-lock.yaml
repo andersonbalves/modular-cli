@@ -236,6 +236,9 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
     devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -254,6 +257,10 @@ importers:
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
 
   packages/module-api:
     dependencies:
@@ -266,12 +273,18 @@ importers:
       '@modular-cli/module-api':
         specifier: workspace:*
         version: link:../../module-api
+      '@modular-cli/sdk':
+        specifier: 0.1.0-dev.20261211T231911802Z
+        version: 0.1.0-dev.20261211T231911802Z
 
   packages/modules/config-manager:
     dependencies:
       '@modular-cli/module-api':
         specifier: workspace:*
         version: link:../../module-api
+      '@modular-cli/sdk':
+        specifier: 0.1.0-dev.20261211T231911802Z
+        version: 0.1.0-dev.20261211T231911802Z
 
 packages:
 

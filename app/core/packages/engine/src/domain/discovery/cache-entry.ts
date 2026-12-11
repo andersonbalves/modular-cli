@@ -169,3 +169,18 @@ export const decodeCache = (text: string | undefined): CacheRead => {
 };
 
 export const encodeCache = (cache: ManifestCache): string => `${JSON.stringify(cache, null, 2)}\n`;
+
+/** Decodes the build-time `builtin-manifests.json` (manifest data of modules and built-in addons by package). */
+export const decodeBuiltinManifests = (
+  text: string,
+): Readonly<Record<string, ManifestData>> | undefined => {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  return isRecord(raw) && Object.values(raw).every(isManifestData)
+    ? (raw as Readonly<Record<string, ManifestData>>)
+    : undefined;
+};

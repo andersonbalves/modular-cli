@@ -4,7 +4,14 @@
     "noEmit": true,
     "types": ["node"],
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    "paths": {
+      "@modular-cli/module-api": ["./packages/module-api/src/index.ts"],
+      "@modular-cli/engine": ["./packages/engine/src/index.ts"],
+      "@modular-cli/cli": ["./packages/cli/src/index.ts"],
+      "@modular-cli/addon-manager": ["./packages/modules/addon-manager/src/index.ts"],
+      "@modular-cli/config-manager": ["./packages/modules/config-manager/src/index.ts"]
+    }
   },
   "include": [
     "packages/*/src",

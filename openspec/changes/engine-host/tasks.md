@@ -25,7 +25,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 - [x] 4.2 REQ-DISC-02/03: failing tests for `plan-cache` (same key keep, version/integrity/resolved/CLI version change rebuild, uninstalled drop) and idempotence property; implement `cache-entry.ts`, `plan-cache.ts`
 - [x] 4.3 REQ-DISC-03/04/05: failing integration tests with fixture packages (stale entry re-imports only that package, corrupt cache rebuilt with one warning, invalid manifest stored as invalid and not re-imported); implement `manifest-importer.ts` and the cache step of the boot flow
 - [x] 4.4 REQ-DISC-01/08 and REQ-CMD-01: failing tests for source order, dev directories (local/community, no cache, ignored when policy forbids community) and path conflicts (first wins, warning names both); implement `source.ts`, `command-tree.ts`
-- [ ] 4.5 Generate `builtin-manifests.json` for modules and built-in catalog addons at `cli` build time (D2); failing test that the generated file validates with the SDK validator and matches the policy module list
+- [x] 4.5 Generate `builtin-manifests.json` for modules and built-in catalog addons at `cli` build time (D2); failing test that the generated file validates with the SDK validator and matches the policy module list
 - [ ] 4.6 Write `application/boot/flow.mmd` and README traceability table from D2; implement `boot.flow.ts` composing 2.x, 3.x, 4.x; failing flow test with in-memory adapters covering every warning and `INVALID_POLICY`/`CLI_HOME_UNAVAILABLE`
 - [ ] 4.7 REQ-DISC-09: failing integration test with a packed fixture addon bundling its own `react` rendering a hook-based view with `tui-components`; implement `shared-instance-hooks.ts` (D6)
 
@@ -40,7 +40,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 6. cli package
 
-- [ ] 6.1 REQ-POL-01/02: write `embedded-policy.ts` (modules `addon-manager`, `config-manager`; empty catalog until `addon-lifecycle`; community ceiling `auth: false`) with a failing validation test; `PolicySourcePort` embedded adapter
+- [x] 6.1 REQ-POL-01/02: write `embedded-policy.ts` (modules `addon-manager`, `config-manager`; empty catalog until `addon-lifecycle`; community ceiling `auth: false`) with a failing validation test; `PolicySourcePort` embedded adapter
 - [ ] 6.2 REQ-CMD-02/03: failing tests for global flags (before/after path), `--version` from manifest, PT-BR labels and usage error exit 2, origin in command help; implement `global-flags.ts`, `ptbr-labels.ts`, `build-program.ts`
 - [ ] 6.3 REQ-CMD-05/06/07/08 and REQ-EXEC-07: failing tests for execution env (TTY, `CI` values, flags), human output (message, table, data, failure with hint), JSON (one envelope, warnings only on stderr, usage error envelope), exit codes including TUI `onExit`; implement `render-human.ts`, `write-output.ts`, `create-cli.ts`
 - [ ] 6.4 REQ-CMD-09: failing integration tests (first SIGINT aborts and exits 130 with no success output; second SIGINT exits immediately); implement `bin.ts` signal and last-resort handlers
