@@ -21,8 +21,8 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 4. Discovery
 
-- [ ] 4.1 REQ-DISC-07: failing tests for reconciliation (hand-installed package without state, orphan state entry, disabled entry); implement `addon-home-reader.ts` (package.json + package-lock.json) and `reconcile-installed.ts`
-- [ ] 4.2 REQ-DISC-02/03: failing tests for `plan-cache` (same key keep, version/integrity/resolved/CLI version change rebuild, uninstalled drop) and idempotence property; implement `cache-entry.ts`, `plan-cache.ts`
+- [x] 4.1 REQ-DISC-07: failing tests for reconciliation (hand-installed package without state, orphan state entry, disabled entry); implement `addon-home-reader.ts` (package.json + package-lock.json) and `reconcile-installed.ts`
+- [x] 4.2 REQ-DISC-02/03: failing tests for `plan-cache` (same key keep, version/integrity/resolved/CLI version change rebuild, uninstalled drop) and idempotence property; implement `cache-entry.ts`, `plan-cache.ts`
 - [ ] 4.3 REQ-DISC-03/04/05: failing integration tests with fixture packages (stale entry re-imports only that package, corrupt cache rebuilt with one warning, invalid manifest stored as invalid and not re-imported); implement `manifest-importer.ts` and the cache step of the boot flow
 - [ ] 4.4 REQ-DISC-01/08 and REQ-CMD-01: failing tests for source order, dev directories (local/community, no cache, ignored when policy forbids community) and path conflicts (first wins, warning names both); implement `source.ts`, `command-tree.ts`
 - [ ] 4.5 Generate `builtin-manifests.json` for modules and built-in catalog addons at `cli` build time (D2); failing test that the generated file validates with the SDK validator and matches the policy module list

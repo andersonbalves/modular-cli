@@ -1,4 +1,4 @@
-import type { CliError, ResultAsync } from "@modular-cli/sdk";
+import type { CliError, Result, ResultAsync } from "@modular-cli/sdk";
 import type { HomePaths } from "./domain/home/cli-home-layout.js";
 import type { HostWarning } from "./domain/home/warnings.js";
 
@@ -6,7 +6,7 @@ export type { HomePaths };
 
 /** Source of the addon policy. Returns raw data that the engine validates (ADR 0009). */
 export interface PolicySourcePort {
-  load(): import("@modular-cli/sdk").Result<unknown, CliError>;
+  load(): Result<unknown, CliError>;
 }
 
 /** Wall clock, injected so the core stays deterministic. */
@@ -35,4 +35,15 @@ export interface CliHomePort {
     content: string,
     options?: { readonly mode?: number },
   ): ResultAsync<void, CliError>;
+}
+
+/** What the active addon home generation contains. */
+export interface AddonHomeSnapshot {
+  readonly packages: readonly import("./domain/discovery/reconcile-installed.js").InstalledPackage[];
+  readonly warnings: readonly HostWarning[];
+}
+
+/** Reads the addon home (npm project) once per run. An absent pointer means no installed addons. */
+export interface AddonHomePort {
+  read(): ResultAsync<AddonHomeSnapshot, CliError>;
 }
