@@ -45,12 +45,12 @@
 - [x] 8.1 REQ-GATE-02: add per-project `.pre-commit-config.yaml` (pre-commit: oxfmt, oxlint, typecheck; pre-push: test:coverage, boundaries, check-project-refs) calling `pnpm run` scripts; verify with `prek run --files app/api/<file>` that core and examples hooks are skipped
 - [x] 8.2 REQ-GATE-08: add the root `.pre-commit-config.yaml` hygiene builtins (D3); verify private-key, merge-conflict, invalid YAML and >500 KiB fixtures are rejected
 - [x] 8.3 REQ-GATE-03: add root commit-msg hook with commitlint and a self-contained `commitlint.config.mjs` (conventional types, required scope in `api, core, examples, server, openspec, docs, skills`); verify `feat(api): x` passes and `feat: x`, `feat(web): x` and `updates` fail listing the allowed scopes or format
-- [ ] 8.4 REQ-DEV-07: add root task `setup` (tool version checks from `packageManager`/`engines` and Task/prek/Docker minimums, `registry:up`, install every project, `prek install` for pre-commit, commit-msg and pre-push); verify on a fresh clone, and verify a PATH without `task` fails naming it before changing anything
+- [x] 8.4 REQ-DEV-07: add root task `setup` (tool version checks from `packageManager`/`engines` and Task/prek/Docker minimums, `registry:up`, install every project, `prek install` for pre-commit, commit-msg and pre-push); verify on a fresh clone, and verify a PATH without `task` fails naming it before changing anything
 
 ## 9. Integration and documentation
 
-- [ ] 9.1 Update root ADR 0007 (oxfmt, boundary checker chosen, any oxlint gaps) and `ROADMAP.md` (change status); verify links in `docs/adr/README.md` resolve
-- [ ] 9.2 End-to-end: on a fresh clone run `task setup`, `task check`, `task dev:sync-api`, one commit and one push exercising all hooks; record the commands and actual results in this change
+- [x] 9.1 Update root ADR 0007 (oxfmt, boundary checker chosen, any oxlint gaps) and `ROADMAP.md` (change status); verify links in `docs/adr/README.md` resolve
+- [x] 9.2 End-to-end: on a fresh clone run `task setup`, `task check`, `task dev:sync-api`, one commit and one push exercising all hooks; record the commands and actual results in this change
 
 ## Workflow follow-up
 
