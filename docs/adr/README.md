@@ -1,0 +1,20 @@
+# Architecture Decision Records
+
+Cross-cutting decisions that apply to every project (api, core, addons). Decisions that belong to a single project live in that project's own `docs/adr/` and travel with it when it moves to its own repository:
+
+- `app/api/docs/adr/`
+- `app/core/docs/adr/`
+
+| # | Decision | Status |
+| :--- | :--- | :--- |
+| [0001](0001-errors-as-values.md) | Errors as values across the addon contract | accepted |
+| [0002](0002-two-stage-lazy-loading.md) | Two-stage lazy loading and a single instance of shared packages | accepted |
+| [0003](0003-bundled-node-runtime.md) | Bundled Node.js runtime and npm | accepted |
+| [0004](0004-cli-home-layout-and-self-update.md) | CLI home layout and atomic self-update | accepted |
+| [0005](0005-host-owned-telemetry-pipeline.md) | Host-owned telemetry pipeline: outbox and detached OTLP worker | accepted |
+| [0006](0006-w3c-trace-context-propagation.md) | W3C trace context propagation to corporate services | accepted |
+| [0007](0007-quality-toolchain.md) | Quality toolchain | accepted |
+| [0008](0008-pkce-loopback-auth-with-pluggable-browser.md) | PKCE loopback authentication with a pluggable browser | accepted |
+| [0009](0009-embedded-addon-policy-behind-policy-source.md) | Embedded addon policy behind a policy source port | accepted |
+
+Format: short MADR (Context, Decision, Consequences, Alternatives considered). New decisions take the next number; superseded ones keep their file and change status to `superseded by NNNN`.

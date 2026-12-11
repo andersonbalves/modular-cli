@@ -1,32 +1,52 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Product: modular-cli, an extensible terminal CLI. Teams ship features as npm addons loaded lazily at runtime.
+  Architecture: Flow-First FCIS (functional core, imperative shell), FP, DDD, TDD, BDD.
+  Workspace layout: three independent pnpm projects, treated as separate repositories:
+    app/api   -> @modular-cli/sdk, @modular-cli/tui-components (public, stable contracts for addon authors)
+    app/core  -> @modular-cli/cli (entry shell, bin "modular-cli"), engine (implementation),
+                 module-api (privileged contract), modules/* (built-in privileged addons)
+    app/addons-examples -> example addons that consume only the public SDK
+  Cross-project dependencies resolve through the private npm registry (Verdaccio in server/compose.yaml);
+  pnpm.overrides with link: is allowed only for local development.
+  Dependency rules: addons -> sdk, tui-components; modules -> module-api, sdk, tui-components;
+  engine -> sdk, module-api; cli -> everything (wiring). Never addon -> engine/module-api.
+  Code layout per package: src/{domain,application,adapters/{inbound,outbound},bootstrap} plus optional src/tui;
+  contract-only packages (sdk, module-api) hold types and pure helpers only.
+  Core is deterministic: branded types, discriminated-union failures, neverthrow Result, no I/O;
+  clock, ids, env and paths are passed in. Effects live in the shell.
+  Runtime: CLI runs on a bundled Node.js + npm pinned per release; user config home ~/.modular-cli
+  (MODULAR_CLI_HOME; ./.user/.modular-cli in development).
+  Stack: Node.js 26, TypeScript 7 (strict), pnpm, Commander.js, Ink + React, neverthrow, ts-pattern,
+  @standard-schema/spec, OpenTelemetry (OTLP) via host outbox + detached worker.
+  Formal contracts: public exports of @modular-cli/sdk and module-api, addon manifest apiVersion,
+  CliError codes, exit codes and the --json output envelope.
+  Domain vocabulary and rationale: GLOSSARY.md and docs/adr/ at the repository root.
+  Testing & gates: Vitest + fast-check, ink-testing-library, @cucumber/cucumber acceptance in app/core/acceptance
+  (runs the built binary), tsc --noEmit, oxlint, dependency-cruiser.
+  Language: EN for code, OpenSpec artifacts, AGENTS.md, GLOSSARY.md and ADRs; PT-BR for Gherkin features,
+  README.md and docs/.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - "Identify affected capabilities, affected pnpm projects/packages, scope, non-goals, impact and risk level (trivial / rules / critical: contract, distribution, trust or security)."
+    - "Flag any change to public contracts (sdk, tui-components, manifest apiVersion) and its compatibility impact on existing addons."
+    - "Reference relevant GLOSSARY.md terms and ADRs in docs/adr/; propose a new ADR for every new architectural decision."
+  specs:
+    - "Give every requirement a stable ID in its title: REQ-<AREA>-NN (e.g., REQ-ADDON-01)."
+    - "Use GLOSSARY.md terminology and normative wording (SHALL/MUST) with WHEN/THEN/AND scenarios."
+    - "Describe observable behavior (stdout/stderr, --json envelope, exit code, files under the CLI home), invariants (property-test candidates) and every expected failure path."
+    - "Cover, where applicable: trust tier and permission grants, untrusted input (manifests, config, install specs), concurrent CLI processes over the same CLI home, interrupted operations (install/update/self-update), offline/registry failure, headless vs TUI behavior."
+  design:
+    - "Draw the planned pipeline in Mermaid with P (pure), D (decision), E (effect) and F (failure) nodes; it becomes the flow's flow.mmd."
+    - "State inputs, outputs, domain types, pure core functions and shell effects, naming the package and layer of each."
+    - "Include a failure mapping table: failure kind -> CliError code -> exit code -> human message and --json output."
+    - "State lazy-loading impact (what loads at boot vs on demand) and any change to the public contract or dependency rules."
+    - "Define the test strategy: unit, property, integration (temp CLI home, in-process or Verdaccio registry), and PT-BR Gherkin scenarios tagged @REQ-<AREA>-NN."
+    - "Explicitly justify any exception to Flow-First FCIS rules."
+  tasks:
+    - "Follow test-first order (Red -> Green -> Refactor), core before shell, per pnpm project in dependency order (api -> core -> addons-examples)."
+    - "Link every task to requirement IDs and name the failing test written first."
+    - "Include tasks to update flow.mmd, the flow README traceability table, Gherkin features, GLOSSARY.md/ADRs and ROADMAP.md when affected."
+    - "End by running the gates of each affected project and recording the actual commands and results."
