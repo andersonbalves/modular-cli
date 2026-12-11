@@ -1,5 +1,13 @@
 # modular-cli
 
+## OpenSpec apply workflow
+
+When applying an OpenSpec change (`openspec-apply-change`, `opsx apply`), follow this process. It overrides the generic skill defaults.
+
+1. **Before starting**: fetch the remote and create a feature branch from the remote `main` (`git fetch origin && git switch -c <type>/<change-id> origin/main`). Never apply a change directly on `main`.
+2. **During apply**: make atomic commits whenever possible (one task, or one coherent group of tasks, per commit), following Conventional Commits as in the existing history.
+3. **After archiving the change**: commit every pending change (including the archive and the spec sync), push the branch and open a PR targeting `main` (`gh pr create --base main`).
+
 ## Agent skills
 
 ### Issue tracker
