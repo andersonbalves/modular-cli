@@ -14,10 +14,10 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 3. CLI home (engine domain + adapters)
 
-- [ ] 3.1 REQ-HOME-01/02: failing tests for path resolution (`MODULAR_CLI_HOME` relative and absolute, default) and layout; implement `cli-home-layout.ts`
-- [ ] 3.2 REQ-HOME-03: failing tests for config decoding (defaults when absent, invalid value warning + default, unknown `cli` key warning incl. `trustedRegistries`, unparseable YAML with line) and never-throws property; implement `decode-config.ts` with `yaml`
-- [ ] 3.3 REQ-HOME-04/05: failing tests for state and secrets decoding (valid, invalid entry ignored, newer `schemaVersion`, no `auth` grant accepted); implement `decode-state.ts`, `decode-secrets.ts`
-- [ ] 3.4 REQ-HOME-01/05/06: failing integration tests in a temp dir (ensure dirs, unwritable home → `CLI_HOME_UNAVAILABLE`, secrets mode warning, atomic write with two concurrent child processes, killed writer leaves original, stale tmp removed); implement `fs-cli-home.ts`
+- [x] 3.1 REQ-HOME-01/02: failing tests for path resolution (`MODULAR_CLI_HOME` relative and absolute, default) and layout; implement `cli-home-layout.ts`
+- [x] 3.2 REQ-HOME-03: failing tests for config decoding (defaults when absent, invalid value warning + default, unknown `cli` key warning incl. `trustedRegistries`, unparseable YAML with line) and never-throws property; implement `decode-config.ts` with `yaml`
+- [x] 3.3 REQ-HOME-04/05: failing tests for state and secrets decoding (valid, invalid entry ignored, newer `schemaVersion`, no `auth` grant accepted); implement `decode-state.ts`, `decode-secrets.ts`
+- [x] 3.4 REQ-HOME-01/05/06: failing integration tests in a temp dir (ensure dirs, unwritable home → `CLI_HOME_UNAVAILABLE`, secrets mode warning, atomic write with two concurrent child processes, killed writer leaves original, stale tmp removed); implement `fs-cli-home.ts`
 
 ## 4. Discovery
 

@@ -1,0 +1,38 @@
+import type { CliError, ResultAsync } from "@modular-cli/sdk";
+import type { HomePaths } from "./domain/home/cli-home-layout.js";
+import type { HostWarning } from "./domain/home/warnings.js";
+
+export type { HomePaths };
+
+/** Source of the addon policy. Returns raw data that the engine validates (ADR 0009). */
+export interface PolicySourcePort {
+  load(): import("@modular-cli/sdk").Result<unknown, CliError>;
+}
+
+/** Wall clock, injected so the core stays deterministic. */
+export interface ClockPort {
+  /** Milliseconds since the Unix epoch. */
+  now(): number;
+}
+
+/** Random identifiers, injected so tests can be deterministic. */
+export interface IdsPort {
+  /** `byteLength` random bytes as lowercase hex. */
+  randomHex(byteLength: number): string;
+}
+
+/** Access to the CLI home. Reads take no locks; writes replace files atomically (REQ-HOME-06). */
+export interface CliHomePort {
+  readonly paths: HomePaths;
+  /** Creates the directories, checks they are writable and removes stale temporary files. */
+  ensure(): ResultAsync<readonly HostWarning[], CliError>;
+  /** File text, or `undefined` when the file does not exist. A failure is a non-fatal read error. */
+  readText(path: string): ResultAsync<string | undefined, CliError>;
+  /** POSIX mode bits of a file, or `undefined` when it does not exist. */
+  fileMode(path: string): ResultAsync<number | undefined, CliError>;
+  writeAtomic(
+    path: string,
+    content: string,
+    options?: { readonly mode?: number },
+  ): ResultAsync<void, CliError>;
+}
