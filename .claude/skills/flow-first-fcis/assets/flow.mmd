@@ -1,0 +1,25 @@
+%% <Context> / <use case> — feature flow
+%% Legend: P = pure transformation, D = decision, E = effect, F = failure.
+%% Authentication happens in the transport adapter before this flow.
+%% Requirements: REQ-XXX-01, REQ-XXX-02 (see README.md)
+flowchart TD
+    A["Authenticated input"] --> V["P: validate and decode input"]
+    V -->|Invalid| E1["F: 400 invalid input"]
+    V -->|Valid| R["E: load state and version"]
+    R -->|Absent| E2["F: 404 not found"]
+    R -->|I/O failure| E5["F: 503 infrastructure"]
+    R -->|Loaded| U{"D: actor authorized?"}
+    U -->|No| E2
+    U -->|Yes| C["P: decide transition"]
+    C -->|Rule violated| E3["F: 409 conflict"]
+    C -->|New state| S["E: persist if version unchanged"]
+    S -->|Version changed| E3
+    S -->|I/O failure| E5
+    S -->|Committed| O["P: map response"]
+    O --> OK["200: result"]
+    classDef pure fill:#dff4e7,stroke:#357249,color:#15351f
+    classDef effect fill:#dceafb,stroke:#315d93,color:#19304d
+    classDef fail fill:#fbe5e5,stroke:#a34545,color:#4c1717
+    class V,U,C,O pure
+    class R,S effect
+    class E1,E2,E3,E5 fail
