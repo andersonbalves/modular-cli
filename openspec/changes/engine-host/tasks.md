@@ -4,7 +4,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 1. module-api contract
 
-- [ ] 1.1 REQ-MOD-01..05: write `module-api` contracts (D1) with type-level tests: module context extends `AddonContext` with `moduleId`, `addons`, `settings`, `policy`; write operations return `Result`/`ResultAsync` of `CliError`; addon context type has no admin members
+- [x] 1.1 REQ-MOD-01..05: write `module-api` contracts (D1) with type-level tests: module context extends `AddonContext` with `moduleId`, `addons`, `settings`, `policy`; write operations return `Result`/`ResultAsync` of `CliError`; addon context type has no admin members
 
 ## 2. Policy (engine domain)
 
