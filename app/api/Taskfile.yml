@@ -28,3 +28,8 @@ tasks:
     desc: Publish every package to the local registry as a unique -dev prerelease (tag dev)
     cmds:
       - pnpm run publish:dev
+
+  contract-smoke:
+    desc: Install the published -dev packages in a temp project outside the repository and type-check and test a minimal addon (run `task dev:sync-api` first)
+    cmds:
+      - pnpm run contract-smoke

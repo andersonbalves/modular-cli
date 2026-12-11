@@ -28,6 +28,9 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`). | scope |
 | **Grant** | The user's decision to allow a permission for an addon, stored in `config.yaml`. The effective permission set is grant ∩ declared. | |
 | **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
+| **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
+| **Error category** | One of the seven classes of failure (`INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK`, `CANCELLED`) every `CliError` belongs to; each maps to exactly one exit code. | error type |
+| **JSON envelope** | The single versioned document (`schemaVersion`, `ok`, `data` or `error`) a headless command writes to stdout with `--json`; published as a JSON Schema by the SDK. | JSON output |
 
 ## Installation and runtime
 
@@ -48,4 +51,5 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | :--- | :--- | :--- |
 | **Outbox** | Size-bounded JSONL queue in the CLI home (`outbox/`) where the host writes telemetry for later delivery. | |
 | **Telemetry worker** | Detached process that reads the outbox and exports OTLP to the configured collector. | exporter thread |
+| **Span** | A timed unit of work in a trace. Addons create child spans of the command span through `TelemetryPort.span`; they never touch the OpenTelemetry API. | trace segment |
 | **Propagation targets** | Allowlist of hosts that receive W3C trace context headers from the CLI. | |

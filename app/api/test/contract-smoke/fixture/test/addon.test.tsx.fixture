@@ -1,0 +1,71 @@
+import {
+  cliError,
+  err,
+  isCliError,
+  resolveExecutionMode,
+  validateManifest,
+  type ExecutionEnv,
+} from "@modular-cli/sdk";
+import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
+import { renderToString } from "@modular-cli/tui-components";
+import { describe, expect, test } from "vitest";
+import addon, { greet } from "../src/manifest.js";
+import { View } from "../src/greet.tui.js";
+
+const interactive: ExecutionEnv = {
+  isTty: true,
+  isCi: false,
+  jsonOutput: false,
+  forceNoTui: false,
+  simulateTui: false,
+};
+
+describe("addon contract smoke", () => {
+  test("the manifest validates and no loader runs", () => {
+    expect(validateManifest(addon).isOk()).toBe(true);
+  });
+
+  test("resolveMode: TUI when the name is missing, headless otherwise and under --json", () => {
+    const input = (name?: string) => ({ args: name === undefined ? {} : { name }, options: {} });
+    expect(resolveExecutionMode(greet, input(), interactive)).toBe("tui");
+    expect(resolveExecutionMode(greet, input("Ana"), interactive)).toBe("headless");
+    expect(resolveExecutionMode(greet, input(), { ...interactive, jsonOutput: true })).toBe("headless");
+  });
+
+  test("headless handler, one span and one authenticated fetch stub", async () => {
+    const context = createTestContext({
+      addonId: "hello",
+      http: () => Response.json({ name: "Beto" }),
+    });
+    const outcome = await runCommand(greet, context, { args: { name: "Ana" }, options: {} });
+    expect(outcome._unsafeUnwrap().data).toEqual({ greeting: "Olá, Ana! Eu sou Beto." });
+    expect(context.captures.requests.map((request) => request.url)).toEqual([
+      "https://api.example.com/users/me",
+    ]);
+    expect(context.captures.spans.map((span) => [span.name, span.status])).toEqual([
+      ["hello.lookup", "ok"],
+    ]);
+  });
+
+  test("without a session the command fails with AUTH/NO_SESSION", async () => {
+    const outcome = await runCommand(greet, createTestContext({ session: null }), {
+      args: { name: "Ana" },
+      options: {},
+    });
+    expect(outcome._unsafeUnwrapErr().code).toBe("NO_SESSION");
+  });
+
+  test("the TUI view renders to text with renderToString", () => {
+    const text = renderToString(
+      <View input={{ args: {}, options: {} }} context={createTestContext()} onExit={() => undefined} />,
+      { colorEnabled: false },
+    );
+    expect(text).toContain("Qual é o seu nome?");
+    expect(text).toContain("ℹ Info:");
+  });
+
+  test("errors are plain data that every copy of the SDK recognizes", () => {
+    expect(isCliError(cliError.notFound("SKILL_NOT_FOUND", "Skill não encontrada."))).toBe(true);
+    expect(err(cliError.cancelled()).isErr()).toBe(true);
+  });
+});

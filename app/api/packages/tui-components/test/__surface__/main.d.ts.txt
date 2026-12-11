@@ -1,0 +1,415 @@
+// domain/keymap/reserved-keys.d.ts
+/** Global shortcuts the host owns; an addon can never rebind them (REQ-TUI-04). */
+export declare const RESERVED_KEYS: {
+readonly "ctrl+c": "cancel";
+readonly esc: "back";
+readonly "?": "help";
+};
+export type ReservedKey = keyof typeof RESERVED_KEYS;
+export type ReservedAction = (typeof RESERVED_KEYS)[ReservedKey];
+export declare const isReservedKey: (key: string) => key is ReservedKey;
+
+// domain/keymap/resolve-bindings.d.ts
+import { type ReservedAction } from "./reserved-keys.js";
+/** An addon asked for a key the host reserves. The registration is ignored and reported. */
+export interface KeyConflict {
+readonly addonId: string;
+readonly key: string;
+readonly reservedFor: ReservedAction;
+}
+export interface ResolvedBindings {
+readonly accepted: readonly string[];
+readonly conflicts: readonly KeyConflict[];
+}
+/** Splits an addon's requested keys into the ones it may use and the reserved ones it may not. */
+export declare const resolveBindings: (addonId: string, requested: readonly string[]) => ResolvedBindings;
+/** The subset of Ink's `Key` the keymap looks at. */
+export interface KeyFlags {
+readonly upArrow?: boolean;
+readonly downArrow?: boolean;
+readonly leftArrow?: boolean;
+readonly rightArrow?: boolean;
+readonly pageUp?: boolean;
+readonly pageDown?: boolean;
+readonly home?: boolean;
+readonly end?: boolean;
+readonly return?: boolean;
+readonly escape?: boolean;
+readonly tab?: boolean;
+readonly backspace?: boolean;
+readonly delete?: boolean;
+readonly ctrl?: boolean;
+readonly shift?: boolean;
+readonly meta?: boolean;
+}
+/**
+* A key press as a chord string such as `ctrl+c`, `esc`, `shift+tab` or `?`. Letters are lowercase;
+* `shift+` appears only on named keys, since a shifted character already carries its own symbol.
+*/
+export declare const chordOf: (input: string, key: KeyFlags) => string | undefined;
+
+// domain/layout/column-widths.d.ts
+export declare const DEFAULT_COLUMN_GAP = 2;
+/**
+* Widths for a table in `totalWidth` columns: the wanted widths when they fit, otherwise the widest
+* columns shrink first (water-filling). The result plus the gaps never exceeds `totalWidth` (REQ-TUI-05).
+*/
+export declare const columnWidths: (wanted: readonly number[], totalWidth: number, gap?: number) => number[];
+/** A cell's text on one line, cut to `width` with an ellipsis. */
+export declare const truncate: (text: string, width: number) => string;
+export declare const padEnd: (text: string, width: number) => string;
+
+// domain/layout/table-lines.d.ts
+export type TableCellValue = string | number | boolean | null | undefined;
+export interface TableColumn {
+readonly key: string;
+readonly header: string;
+/** Wanted width; defaults to the widest cell. */
+readonly width?: number;
+}
+export interface TableLines {
+readonly header: string;
+readonly rule: string;
+readonly rows: readonly string[];
+}
+/** The table as plain lines, each at most `width` characters (REQ-TUI-05). Pure and deterministic. */
+export declare const tableLines: (columns: readonly TableColumn[], rows: readonly Readonly<Record<string, TableCellValue>>[], width: number, gap?: number) => TableLines;
+
+// domain/layout/tree-lines.d.ts
+export interface TreeNode {
+readonly label: string;
+readonly children?: readonly TreeNode[];
+}
+export interface TreeLine {
+readonly text: string;
+readonly depth: number;
+}
+/** The tree as indented lines with box-drawing connectors. */
+export declare const treeLines: (nodes: readonly TreeNode[]) => TreeLine[];
+
+// domain/layout/viewport-window.d.ts
+export interface Viewport {
+/** First visible index. */
+readonly start: number;
+/** One past the last visible index. */
+readonly end: number;
+}
+/**
+* The slice of a long list that is visible. Scrolls the least that keeps the cursor inside the window,
+* starting from the previous `start` (REQ-TUI-05).
+*/
+export declare const viewportWindow: (total: number, visible: number, cursor: number, previousStart?: number) => Viewport;
+
+// domain/theme/palettes.d.ts
+import type { ThemeToken, TokenStyle } from "./tokens.js";
+export type Palette = Readonly<Record<ThemeToken, TokenStyle & {
+readonly color: string;
+}>>;
+/** Built-in palettes by theme name. */
+export declare const PALETTES: {
+readonly dark: Readonly<Record<"accent" | "border" | "selection" | "status.error" | "status.info" | "status.success" | "status.warning" | "text.muted" | "text.primary" | "text.secondary", TokenStyle & {
+readonly color: string;
+}>>;
+readonly light: Readonly<Record<"accent" | "border" | "selection" | "status.error" | "status.info" | "status.success" | "status.warning" | "text.muted" | "text.primary" | "text.secondary", TokenStyle & {
+readonly color: string;
+}>>;
+};
+export type ThemeName = keyof typeof PALETTES;
+export declare const DEFAULT_THEME: ThemeName;
+export declare const THEME_NAMES: readonly ThemeName[];
+
+// domain/theme/resolve-tokens.d.ts
+import { type ThemeName } from "./palettes.js";
+import type { ThemeToken, TokenStyle } from "./tokens.js";
+export declare const isThemeName: (name: string) => name is ThemeName;
+/** An unknown theme name falls back to `dark` (REQ-TUI-02). */
+export declare const resolveThemeName: (name: string) => ThemeName;
+/**
+* The style of a token in a theme. With colors off the style is empty: status stays distinguishable by
+* text or symbol, never by color (REQ-TUI-03).
+*/
+export declare const resolveToken: (theme: string, token: ThemeToken, colorEnabled: boolean) => TokenStyle;
+/**
+* `NO_COLOR` (https://no-color.org): set and not empty. Pure: the caller reads the environment.
+*/
+export declare const colorEnabledFor: (noColor: string | undefined, colorDepth: number | undefined) => boolean;
+
+// domain/theme/tokens.d.ts
+/** Semantic color tokens: components never hard-code colors (REQ-TUI-02). */
+export declare const THEME_TOKENS: readonly ["text.primary", "text.secondary", "text.muted", "status.success", "status.error", "status.warning", "status.info", "accent", "border", "selection"];
+export type ThemeToken = (typeof THEME_TOKENS)[number];
+/** What a component applies to a piece of text. Empty when colors are off (REQ-TUI-03). */
+export interface TokenStyle {
+readonly color?: string;
+readonly bold?: boolean;
+readonly dimColor?: boolean;
+}
+
+// index.d.ts
+export { THEME_NAMES, DEFAULT_THEME, type ThemeName } from "./domain/theme/palettes.js";
+export { THEME_TOKENS, type ThemeToken, type TokenStyle } from "./domain/theme/tokens.js";
+export { colorEnabledFor, isThemeName, resolveThemeName, resolveToken, } from "./domain/theme/resolve-tokens.js";
+export { RESERVED_KEYS, isReservedKey, type ReservedAction, type ReservedKey, } from "./domain/keymap/reserved-keys.js";
+export { chordOf, resolveBindings, type KeyConflict } from "./domain/keymap/resolve-bindings.js";
+export { columnWidths, truncate } from "./domain/layout/column-widths.js";
+export { viewportWindow, type Viewport } from "./domain/layout/viewport-window.js";
+export type { TableCellValue, TableColumn } from "./domain/layout/table-lines.js";
+export type { TreeNode } from "./domain/layout/tree-lines.js";
+export { ThemeProvider, useTheme, useTokenStyle, type ThemeProviderProps, } from "./tui/providers/ThemeProvider.js";
+export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
+export { KeymapProvider, useKeybindings, type KeyHandlers, type KeymapProviderProps, } from "./tui/providers/KeymapProvider.js";
+export { useCancelableAction, type CancelableAction, } from "./tui/providers/use-cancelable-action.js";
+export { Divider, KeyHintBar, Panel, Row, Stack, type KeyHint, type PanelProps, type StackProps, } from "./tui/layout/layout.js";
+export { Badge, DataTable, Spinner, StatusAlert, Text, TreeView, type BadgeProps, type DataTableProps, type Kind, type StatusAlertProps, type TextProps, } from "./tui/data-display/data-display.js";
+export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
+export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
+export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { AddonErrorBoundary, type AddonErrorBoundaryProps, } from "./tui/boundary/AddonErrorBoundary.js";
+export { mountTui, type MountTuiOptions } from "./tui/runtime/mount-tui.js";
+export { renderToString, type RenderToStringOptions } from "./tui/runtime/render-to-string.js";
+
+// tui/boundary/AddonErrorBoundary.d.ts
+import { type CliError } from "@modular-cli/sdk";
+import { Component, type ReactNode } from "react";
+export interface AddonErrorBoundaryProps {
+readonly addonId: string;
+/** Receives `INTERNAL/UNEXPECTED_FAILURE` for the render error; the host decides what to do with it. */
+readonly onError?: (error: CliError) => void;
+readonly children?: ReactNode;
+}
+interface State {
+readonly failed: boolean;
+}
+/** Keeps an addon view's render error from crashing the host (REQ-TUI-06). */
+export declare class AddonErrorBoundary extends Component<AddonErrorBoundaryProps, State> {
+state: State;
+static getDerivedStateFromError(): State;
+componentDidCatch(error: unknown): void;
+render(): ReactNode;
+}
+export {};
+
+// tui/data-display/data-display.d.ts
+import { type ReactNode } from "react";
+import { type TableCellValue, type TableColumn } from "../../domain/layout/table-lines.js";
+import { type TreeNode } from "../../domain/layout/tree-lines.js";
+import type { ThemeToken } from "../../domain/theme/tokens.js";
+export interface TextProps {
+readonly tone?: ThemeToken;
+readonly bold?: boolean;
+readonly children?: ReactNode;
+}
+/** Text colored by a semantic token, never by a literal color. */
+export declare const Text: ({ tone, bold, children }: TextProps) => import("react").JSX.Element;
+export type Kind = "success" | "error" | "warning" | "info";
+export interface BadgeProps {
+readonly kind?: Kind | "neutral";
+readonly children?: ReactNode;
+}
+export declare const Badge: ({ kind, children }: BadgeProps) => import("react").JSX.Element;
+export interface StatusAlertProps {
+readonly kind: Kind;
+readonly children?: ReactNode;
+}
+/** A status line. The symbol and the label carry the meaning, so it reads the same without color (REQ-TUI-03). */
+export declare const StatusAlert: ({ kind, children }: StatusAlertProps) => import("react").JSX.Element;
+export declare const Spinner: ({ label }: {
+readonly label?: string;
+}) => import("react").JSX.Element;
+export interface DataTableProps {
+readonly columns: readonly TableColumn[];
+readonly rows: readonly Readonly<Record<string, TableCellValue>>[];
+/** Width in columns. Default: the terminal width. */
+readonly width?: number;
+}
+/** A table that always fits the terminal: the widest columns shrink and cells are cut with an ellipsis. */
+export declare const DataTable: ({ columns, rows, width }: DataTableProps) => import("react").JSX.Element;
+export declare const TreeView: ({ nodes }: {
+readonly nodes: readonly TreeNode[];
+}) => import("react").JSX.Element;
+
+// tui/inputs/MultiSelectList.d.ts
+import type { SelectItem } from "./SelectList.js";
+export interface MultiSelectListProps<T> {
+readonly items: readonly SelectItem<T>[];
+/** Called with the checked values when the user presses enter. */
+readonly onSubmit: (values: readonly T[]) => void;
+readonly initialSelected?: readonly number[];
+readonly visibleCount?: number;
+readonly isFocused?: boolean;
+}
+export declare const MultiSelectList: <T>({ items, onSubmit, initialSelected, visibleCount, isFocused, }: MultiSelectListProps<T>) => import("react").JSX.Element;
+
+// tui/inputs/SelectList.d.ts
+export interface SelectItem<T> {
+readonly label: string;
+readonly value: T;
+readonly hint?: string;
+}
+export interface SelectListProps<T> {
+readonly items: readonly SelectItem<T>[];
+readonly onSelect: (value: T) => void;
+/** Rows shown at once. Default 7. */
+readonly visibleCount?: number;
+readonly isFocused?: boolean;
+}
+export declare const SelectList: <T>({ items, onSelect, visibleCount, isFocused, }: SelectListProps<T>) => import("react").JSX.Element;
+
+// tui/inputs/TextInput.d.ts
+export interface TextInputProps {
+readonly initialValue?: string;
+readonly placeholder?: string;
+readonly onChange?: (value: string) => void;
+readonly onSubmit?: (value: string) => void;
+readonly isFocused?: boolean;
+}
+export declare const TextInput: ({ initialValue, placeholder, onChange, onSubmit, isFocused, }: TextInputProps) => import("react").JSX.Element;
+
+// tui/layout/layout.d.ts
+import type { ReactNode } from "react";
+export interface StackProps {
+readonly gap?: number;
+readonly children?: ReactNode;
+}
+/** Children one under another. */
+export declare const Stack: ({ gap, children }: StackProps) => import("react").JSX.Element;
+/** Children side by side. */
+export declare const Row: ({ gap, children }: StackProps) => import("react").JSX.Element;
+export interface PanelProps {
+readonly title?: string;
+/** Border and title color token. Default `border`. */
+readonly tone?: "border" | "status.error" | "status.warning" | "status.success" | "status.info" | "accent";
+readonly children?: ReactNode;
+}
+export declare const Panel: ({ title, tone, children }: PanelProps) => import("react").JSX.Element;
+/** A horizontal rule as wide as its container. */
+export declare const Divider: () => import("react").JSX.Element;
+export interface KeyHint {
+readonly key: string;
+readonly label: string;
+}
+/** `enter confirmar · esc voltar`: the keys that work on this screen. */
+export declare const KeyHintBar: ({ hints }: {
+readonly hints: readonly KeyHint[];
+}) => import("react").JSX.Element;
+
+// tui/providers/KeymapProvider.d.ts
+import { type CliError } from "@modular-cli/sdk";
+import { type ReactNode } from "react";
+import { type KeyConflict } from "../../domain/keymap/resolve-bindings.js";
+export type KeyHandlers = Readonly<Record<string, () => void>>;
+export interface KeymapValue {
+readonly addonId: string;
+/** Aborted when the user cancels with `ctrl+c`. */
+readonly signal: AbortSignal;
+/** Registers addon shortcuts; reserved keys are ignored and reported. Returns the unregister function. */
+readonly register: (handlers: {
+current: KeyHandlers;
+}) => () => void;
+/** A text field is focused: typed characters, `?` included, must reach it instead of opening help. */
+readonly captureText: () => () => void;
+}
+export interface KeymapProviderProps {
+readonly addonId: string;
+/** Called for each addon registration of a reserved key (the engine logs it in development). */
+readonly onConflict?: (conflict: KeyConflict) => void;
+/** Called after `ctrl+c`, once the abort signal has fired, with `CANCELLED/OPERATION_CANCELLED`. */
+readonly onCancel?: (error: CliError) => void;
+readonly onBack?: () => void;
+readonly onHelp?: () => void;
+readonly children?: ReactNode;
+}
+export declare const KeymapProvider: ({ addonId, onConflict, onCancel, onBack, onHelp, children, }: KeymapProviderProps) => import("react").JSX.Element;
+/**
+* Registers addon shortcuts for the lifetime of the component. `ctrl+c`, `esc` and `?` are reserved:
+* registering them has no effect and is reported through `onConflict`.
+*/
+export declare const useKeybindings: (handlers: KeyHandlers) => void;
+/** Marks a text field as focused while `active`, so `?` is typed instead of opening help. No-op without a provider. */
+export declare const useTextCapture: (active: boolean) => void;
+export declare const useKeymapSignal: () => AbortSignal;
+
+// tui/providers/TerminalProvider.d.ts
+import { type ReactNode } from "react";
+/** Fixes the terminal width for static rendering and tests; live runs read it from Ink. */
+export declare const TerminalProvider: ({ columns, children, }: {
+readonly columns: number;
+readonly children?: ReactNode;
+}) => import("react").JSX.Element;
+export declare const useTerminalColumns: () => number;
+
+// tui/providers/ThemeProvider.d.ts
+import { type ReactNode } from "react";
+import type { ThemeToken, TokenStyle } from "../../domain/theme/tokens.js";
+export interface ThemeValue {
+readonly theme: string;
+/** Decided once by the shell (NO_COLOR, color depth) and passed down as data. */
+readonly colorEnabled: boolean;
+readonly style: (token: ThemeToken) => TokenStyle;
+}
+export interface ThemeProviderProps {
+readonly theme?: string;
+readonly colorEnabled?: boolean;
+readonly children?: ReactNode;
+}
+export declare const ThemeProvider: ({ theme, colorEnabled, children, }: ThemeProviderProps) => import("react").JSX.Element;
+export declare const useTheme: () => ThemeValue;
+/** The style of one token in the active theme. */
+export declare const useTokenStyle: (token: ThemeToken) => TokenStyle;
+
+// tui/providers/use-cancelable-action.d.ts
+import { ResultAsync, type CliError } from "@modular-cli/sdk";
+export interface CancelableAction {
+/** Aborted when the user presses `ctrl+c`. Pass it to `fetch`, timers and other cancelable work. */
+readonly signal: AbortSignal;
+/**
+* Runs `work`; resolves to `Err` `CANCELLED/OPERATION_CANCELLED` when the user cancelled, whatever
+* `work` returned or threw, and to `INTERNAL/UNEXPECTED_FAILURE` for any other throw.
+*/
+readonly run: <T>(work: (signal: AbortSignal) => Promise<T>) => ResultAsync<T, CliError>;
+}
+export declare const useCancelableAction: (addonId?: string) => CancelableAction;
+
+// tui/runtime/mount-tui.d.ts
+import { type AddonContext, type CliError, type CommandInput, type TuiView } from "@modular-cli/sdk";
+import type { KeyConflict } from "../../domain/keymap/resolve-bindings.js";
+export interface MountTuiOptions {
+readonly addonId: string;
+readonly view: TuiView;
+readonly input: CommandInput;
+readonly context: AddonContext;
+/** Theme name. Default: the CLI setting from `context.config`. */
+readonly theme?: string;
+readonly stdout?: NodeJS.WriteStream;
+readonly stdin?: NodeJS.ReadStream;
+/** Environment to read `NO_COLOR` from. Default `process.env`. */
+readonly env?: Readonly<Record<string, string | undefined>>;
+/** An addon asked for a reserved key (the engine logs it in development). */
+readonly onConflict?: (conflict: KeyConflict) => void;
+/** The view threw while rendering: `INTERNAL/UNEXPECTED_FAILURE`. */
+readonly onError?: (error: CliError) => void;
+}
+/**
+* Renders an addon view with the host's single `react`/`ink` and resolves with its exit code when it
+* calls `onExit` (REQ-TUI-07). `ctrl+c` resolves 130 and a render error resolves 1; the terminal is
+* restored in every case. This is the package's only shell: it reads `NO_COLOR` and the color depth
+* once and passes the result down as data.
+*/
+export declare const mountTui: (options: MountTuiOptions) => Promise<number>;
+
+// tui/runtime/render-to-string.d.ts
+import type { ReactNode } from "react";
+export interface RenderToStringOptions {
+/** Width of the virtual terminal. Default 80. */
+readonly columns?: number;
+readonly theme?: string;
+/** Overrides the `NO_COLOR` decision. */
+readonly colorEnabled?: boolean;
+/** Environment to read `NO_COLOR` from. Default `process.env`. */
+readonly env?: Readonly<Record<string, string | undefined>>;
+}
+/**
+* Renders once to text, for headless output and tests (REQ-TUI-07). No terminal listeners and no
+* running Ink instance are left behind. Honors `NO_COLOR` (REQ-TUI-03).
+*/
+export declare const renderToString: (tree: ReactNode, options?: RenderToStringOptions) => string;
