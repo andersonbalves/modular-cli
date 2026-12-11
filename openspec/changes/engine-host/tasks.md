@@ -26,8 +26,8 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 - [x] 4.3 REQ-DISC-03/04/05: failing integration tests with fixture packages (stale entry re-imports only that package, corrupt cache rebuilt with one warning, invalid manifest stored as invalid and not re-imported); implement `manifest-importer.ts` and the cache step of the boot flow
 - [x] 4.4 REQ-DISC-01/08 and REQ-CMD-01: failing tests for source order, dev directories (local/community, no cache, ignored when policy forbids community) and path conflicts (first wins, warning names both); implement `source.ts`, `command-tree.ts`
 - [x] 4.5 Generate `builtin-manifests.json` for modules and built-in catalog addons at `cli` build time (D2); failing test that the generated file validates with the SDK validator and matches the policy module list
-- [ ] 4.6 Write `application/boot/flow.mmd` and README traceability table from D2; implement `boot.flow.ts` composing 2.x, 3.x, 4.x; failing flow test with in-memory adapters covering every warning and `INVALID_POLICY`/`CLI_HOME_UNAVAILABLE`
-- [ ] 4.7 REQ-DISC-09: failing integration test with a packed fixture addon bundling its own `react` rendering a hook-based view with `tui-components`; implement `shared-instance-hooks.ts` (D6)
+- [x] 4.6 Write `application/boot/flow.mmd` and README traceability table from D2; implement `boot.flow.ts` composing 2.x, 3.x, 4.x; failing flow test with in-memory adapters covering every warning and `INVALID_POLICY`/`CLI_HOME_UNAVAILABLE`
+- [x] 4.7 REQ-DISC-09: failing integration test with a packed fixture addon bundling its own `react` rendering a hook-based view with `tui-components`; implement `shared-instance-hooks.ts` (D6)
 
 ## 5. Execution
 

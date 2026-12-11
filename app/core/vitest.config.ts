@@ -28,6 +28,7 @@ const alias = Object.fromEntries(
 export default defineConfig({
   test: {
     passWithNoTests: true,
+    globalSetup: ["./test/global-setup.ts"],
     coverage,
     projects: [
       {

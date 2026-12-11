@@ -21,3 +21,8 @@ export type {
   PolicySourcePort,
 } from "./ports.js";
 export { engineErrors } from "./domain/errors/engine-errors.js";
+export {
+  installSharedInstanceHooks,
+  type SharedInstanceOptions,
+} from "./adapters/outbound/shared-instance-hooks.js";
+export { SHARED_PACKAGES } from "./domain/discovery/shared-packages.js";
