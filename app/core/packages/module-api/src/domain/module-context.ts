@@ -7,6 +7,7 @@ import type { SettingsAdminPort } from "./settings-admin-port.js";
 /** Context of a module: the public addon context plus the administration ports (REQ-MOD-01). */
 export interface ModuleContext extends AddonContext {
   readonly moduleId: string;
+  readonly hostSdkVersion?: string;
   readonly addons: AddonAdminPort;
   readonly settings: SettingsAdminPort;
   readonly policy: PolicyView;

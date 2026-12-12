@@ -55,7 +55,9 @@ export default defineAddon({
           type: "string",
         },
       ],
+      resolveMode: tuiWhenInteractive,
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).updateHandler,
+      loadTui: () => import("./tui/install-progress/UpdateProgressView.js"),
     }),
     defineCommand({
       path: ["addon", "uninstall"],

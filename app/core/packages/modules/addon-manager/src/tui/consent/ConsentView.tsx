@@ -31,7 +31,10 @@ export const ConsentView = ({ preview, onConfirm, onCancel }: ConsentViewProps) 
     }
   });
 
-  const effectiveEnv = [...state.selectedEnv].filter((v) => envVars.includes(v));
+  const ceilingWildcard = preview.ceiling.env.includes("*");
+  const effectiveEnv = [...state.selectedEnv].filter(
+    (v) => envVars.includes(v) && (ceilingWildcard || preview.ceiling.env.includes(v)),
+  );
   const originLabel = preview.resolvedHost
     ? `${preview.origin} (${preview.resolvedHost})`
     : preview.origin;

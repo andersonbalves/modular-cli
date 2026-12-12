@@ -1,4 +1,4 @@
-import { defineAddon, defineCommand, tuiWhenFlag } from "@modular-cli/sdk";
+import { defineAddon, defineCommand, tuiWhenFlag, tuiWhenInteractive } from "@modular-cli/sdk";
 
 /** Manifest of the configuration manager module (REQ-CFG-01..05). */
 export default defineAddon({
@@ -52,7 +52,10 @@ export default defineAddon({
       options: [
         { name: "yes", description: "Confirma a redefinição sem perguntar", type: "boolean" },
       ],
+      resolveMode: (input, env) =>
+        input.options["yes"] === true ? "headless" : tuiWhenInteractive(input, env),
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).resetHandler,
+      loadTui: () => import("./tui/config/ConfigResetView.js"),
     }),
   ],
 });

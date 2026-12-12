@@ -110,6 +110,20 @@ export const runUpdateFlow = (
               version: v.version,
               trustTier: v.trustTier,
             })),
+            previews: prepared.previews.map((preview) => ({
+              packageName: preview.packageName,
+              version: preview.version,
+              trustTier: preview.trustTier,
+              origin: preview.origin,
+              declared: {
+                auth: preview.declared.auth ?? false,
+                env: [...(preview.declared.env ?? [])],
+              },
+              effective: {
+                auth: preview.effective.auth,
+                env: [...preview.effective.env],
+              },
+            })),
           },
         }));
     });
@@ -170,11 +184,10 @@ export const runPermissionsFlow = (
 
   const toGrant = parseCsvOption(input.grantEnv);
   const toRevoke = new Set(parseCsvOption(input.revokeEnv));
+  const currentGranted = target.granted?.env ?? target.effective.env;
 
   if (toGrant.length > 0 || toRevoke.size > 0) {
-    const nextEnv = [
-      ...new Set([...target.effective.env.filter((e) => !toRevoke.has(e)), ...toGrant]),
-    ];
+    const nextEnv = [...new Set([...currentGranted.filter((e) => !toRevoke.has(e)), ...toGrant])];
     return context.addons.setGrants(input.packageName, { env: nextEnv }).map(() => ({
       message: `Permissões de ${input.packageName} atualizadas.`,
       data: {
@@ -199,7 +212,7 @@ export const runPermissionsFlow = (
       trustTier: target.trustTier,
       declared: { auth: target.declared.auth ?? false, env: [...(target.declared.env ?? [])] },
       ceiling: { auth: ceiling.auth, env: [...ceiling.env] },
-      granted: { env: [...target.effective.env] },
+      granted: { env: [...currentGranted] },
       effective: { auth: target.effective.auth, env: [...target.effective.env] },
     },
   });
@@ -221,7 +234,7 @@ export const runInitAddonFlow = (
     packageName: input.packageName,
     description: input.description,
     commandPrefix: input.commandPrefix,
-    hostSdkVersion: input.hostSdkVersion ?? "0.1.0",
+    hostSdkVersion: input.hostSdkVersion ?? context.hostSdkVersion ?? "0.1.0",
   });
   if (planned.isErr()) return errAsync(planned.error);
 

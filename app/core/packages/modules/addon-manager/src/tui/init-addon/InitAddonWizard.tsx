@@ -27,9 +27,21 @@ export const View = ({ input, context, onExit }: TuiViewProps) => {
   );
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
 
+  const activeFieldValue = (): string | undefined => {
+    if (state.step === "id") return state.id;
+    if (state.step === "package") return state.packageName;
+    if (state.step === "description") return state.description;
+    if (state.step === "prefix") return state.commandPrefix;
+    return undefined;
+  };
+
   useInput((ch, key) => {
     if (key.escape || (key.ctrl && ch === "c")) {
       onExit(130);
+      return;
+    }
+    if (key.leftArrow || (key.shift && key.tab)) {
+      dispatch({ type: "back" });
       return;
     }
     if (key.return) {
@@ -52,6 +64,16 @@ export const View = ({ input, context, onExit }: TuiViewProps) => {
       } else {
         dispatch({ type: "next" });
       }
+      return;
+    }
+    const current = activeFieldValue();
+    if (current === undefined) return;
+    if (key.backspace || key.delete) {
+      dispatch({ type: "set_field", value: current.slice(0, -1) });
+      return;
+    }
+    if (!key.ctrl && !key.meta && ch.length > 0) {
+      dispatch({ type: "set_field", value: current + ch });
     }
   });
 

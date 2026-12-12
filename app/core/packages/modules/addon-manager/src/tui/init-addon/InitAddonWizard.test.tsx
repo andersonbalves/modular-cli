@@ -64,4 +64,41 @@ describe("REQ-SCAF-02 InitAddonWizard", () => {
     expect(onExit).toHaveBeenCalledWith(130);
     app.unmount();
   });
+
+  test("edits active field via typing/backspace and navigates back with left arrow", async () => {
+    const context = createTestContext({ addonId: "addon-manager" });
+    const mod = {
+      ...context,
+      moduleId: "addon-manager",
+      scaffold: { writeProject: vi.fn(() => okAsync(undefined)) },
+    } as unknown as ModuleContext;
+
+    const onExit = vi.fn();
+    const app = render(
+      <ThemeProvider theme="dark" colorEnabled={false}>
+        <InitAddonWizard
+          input={{ args: { directory: "./dir" }, options: { id: "foo" } }}
+          context={mod}
+          onExit={onExit}
+        />
+      </ThemeProvider>,
+    );
+    await tick();
+    app.stdin.write("x");
+    await tick();
+    expect(app.lastFrame()).toContain("ID: foox");
+
+    app.stdin.write("\u007F");
+    await tick();
+    expect(app.lastFrame()).toContain("ID: foo");
+
+    app.stdin.write("\r");
+    await tick();
+    expect(app.lastFrame()).toContain("Etapa atual: package");
+
+    app.stdin.write("\u001B[D");
+    await tick();
+    expect(app.lastFrame()).toContain("Etapa atual: id");
+    app.unmount();
+  });
 });

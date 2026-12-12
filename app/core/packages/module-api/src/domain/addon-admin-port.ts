@@ -21,6 +21,7 @@ export interface InstalledAddonView {
   readonly enabled: boolean;
   readonly installedAt?: string;
   readonly declared: PermissionDeclaration;
+  readonly granted?: { readonly env: readonly string[] };
   readonly effective: GrantedPermissions;
   readonly cache: CacheStatus;
 }
