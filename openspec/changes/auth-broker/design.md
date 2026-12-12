@@ -50,7 +50,7 @@ The adapter is chosen by `policy.identity.browser` (`headless` in development an
 
 ### D3. Token store and refresh
 
-`auth/tokens.json`: `{ schemaVersion: 1, accessToken, refreshToken, expiresAt, scopes, claims: { sub, name } }`. Reads without lock (atomic replace by writers). Refresh takes the `auth` lock, re-reads the file (another process may have refreshed), refreshes only if still expired, writes, releases. `expiresAt` uses a 30 s skew. A failed refresh deletes the file.
+`auth/tokens.json`: `{ schemaVersion: 1, accessToken, refreshToken, expiresAt, scopes, claims: { sub, name } }`. Reads without lock (atomic replace by writers). Refresh takes the `auth` lock and re-reads the file because another process may have refreshed it. For expiry, refresh only if the re-read token is still expired. For a 401, refresh only if the re-read access token is still the token that received the 401; otherwise use the replacement. Write the result and release the lock. `expiresAt` uses a 30 s skew. A failed refresh deletes the file.
 
 ### D4. `fetch` with audiences
 
