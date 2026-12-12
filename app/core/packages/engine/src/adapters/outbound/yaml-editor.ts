@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile, rename } from "node:fs/promises";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import { Document, isAlias, isMap, isNode, isSeq, parseAllDocuments, visit } from "yaml";
 import { writeFileAtomic } from "./atomic-write.js";
@@ -110,4 +110,20 @@ export const writeYamlSetting = async (
   if (edited.isErr()) return err(edited.error);
   await writeFileAtomic(configPath, edited.value);
   return ok(undefined);
+};
+
+/** Moves `configPath` to a timestamped backup next to it if it exists (REQ-CFG-05). */
+export const backupConfigFile = async (
+  configPath: string,
+  timestamp: string,
+): Promise<string | undefined> => {
+  try {
+    await access(configPath);
+  } catch {
+    return undefined;
+  }
+  const safeStamp = timestamp.replace(/[:.]/g, "-");
+  const backupPath = `${configPath}.bak.${safeStamp}`;
+  await rename(configPath, backupPath);
+  return backupPath;
 };
