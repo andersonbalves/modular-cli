@@ -36,7 +36,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 ## 7. Documentation and roadmap
 
 - [x] 7.1 Check root ADR 0008 (provisional note written with this change) against the implementation, including the spike outcome; add `GLOSSARY.md` terms (*Identity provider*, *Audience*); README (PT-BR) and AGENTS (EN) for `auth-manager`
-- [ ] 7.2 Update `ROADMAP.md`: `auth-broker` status
+- [x] 7.2 Update `ROADMAP.md`: `auth-broker` status
 
 ## 8. Gates
 
