@@ -1,0 +1,85 @@
+import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import {
+  createAddonHomeReader,
+  createEngine,
+  createFsCliHome,
+  createManifestImporter,
+  createRecorder,
+  decodeBuiltinManifests,
+  homePathsOf,
+  installSharedInstanceHooks,
+  parseDevDirectories,
+  resolveHomeRoot,
+} from "@modular-cli/engine";
+import type { CliRuntime } from "./create-cli.js";
+import { createEmbeddedPolicySource } from "./embedded-policy.js";
+
+/** Everything `wire` needs from the process, read once by `bin.ts`. */
+export interface ProcessFacts {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly cwd: string;
+  readonly platform: string;
+  readonly userHome: string;
+  readonly version: string;
+  readonly stdinIsTty: boolean;
+  readonly stdoutIsTty: boolean;
+  readonly stdout: (text: string) => void;
+  readonly stderr: (text: string) => void;
+}
+
+const BUILTIN_MANIFESTS = new URL("./builtin-manifests.json", import.meta.url);
+
+/**
+ * Composition root: builds the real engine from the process facts (design D1). The only place that
+ * chooses concrete adapters; the TUI is loaded lazily (REQ-CMD-10).
+ */
+export const wire = async (facts: ProcessFacts): Promise<CliRuntime> => {
+  const root = resolveHomeRoot({
+    envHome: facts.env["MODULAR_CLI_HOME"],
+    cwd: facts.cwd,
+    userHome: facts.userHome,
+  });
+  const paths = homePathsOf(root);
+  const devDirectories = parseDevDirectories(facts.env["MODULAR_CLI_DEV_ADDONS"], facts.cwd);
+
+  // One instance of the shared packages for host and addons (design D6).
+  installSharedInstanceHooks({
+    hostParentUrl: import.meta.url,
+    guardedRoots: [paths.addonsDir, ...devDirectories],
+  });
+
+  const clock = { now: () => Date.now() };
+  const home = createFsCliHome(paths, clock);
+  const builtinText = await readFile(fileURLToPath(BUILTIN_MANIFESTS), "utf8").catch(() => "");
+  const engine = createEngine({
+    policySource: createEmbeddedPolicySource(),
+    home,
+    addonHome: createAddonHomeReader(home),
+    importer: createManifestImporter({ importRelease: (name) => import(name) }),
+    builtinManifests: decodeBuiltinManifests(builtinText) ?? {},
+    recorder: createRecorder({
+      clock,
+      ids: { randomHex: (bytes) => randomBytes(bytes).toString("hex") },
+    }),
+    tui: {
+      run: async (request) => (await import("../tui/launch-tui.js")).launchAddonView(request),
+    },
+    writeStderr: facts.stderr,
+    hostEnv: facts.env,
+    cwd: facts.cwd,
+  });
+  return {
+    engine,
+    version: facts.version,
+    writers: { stdout: facts.stdout, stderr: facts.stderr },
+    stdinIsTty: facts.stdinIsTty,
+    stdoutIsTty: facts.stdoutIsTty,
+    env: facts.env,
+    cwd: facts.cwd,
+    platform: facts.platform,
+    openGroupSelector: async (request) =>
+      (await import("../tui/launch-tui.js")).launchGroupSelector(request),
+  };
+};
