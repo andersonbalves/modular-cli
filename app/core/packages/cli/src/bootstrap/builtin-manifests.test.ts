@@ -1,5 +1,8 @@
-import { decodeBuiltinManifests, validatePolicy } from "@modular-cli/engine";
-import { validateManifest } from "@modular-cli/sdk";
+import {
+  decodeBuiltinManifests,
+  validatePolicy,
+  validateSourceManifest,
+} from "@modular-cli/engine";
 import { describe, expect, test } from "vitest";
 import { generateBuiltinManifests, releasePackages } from "./builtin-manifests.js";
 import { embeddedPolicy } from "./embedded-policy.js";
@@ -17,11 +20,26 @@ describe("builtin-manifests generation (design D2)", () => {
     ]);
   });
 
-  test("every release package default export passes the SDK validator", async () => {
+  test("every release package default export passes the source manifest validator", async () => {
+    const moduleNames = new Set(policy.modules.map((m) => m.packageName));
     for (const name of releasePackages(policy)) {
       const loaded = (await load(name)) as { default: unknown };
-      expect(validateManifest(loaded.default).isOk()).toBe(true);
+      expect(validateSourceManifest(loaded.default, moduleNames.has(name)).isOk()).toBe(true);
     }
+  });
+
+  test("generated builtin manifests expose addon-manager and config-manager commands for lazy boot", async () => {
+    const generated = (await generateBuiltinManifests(policy, load))._unsafeUnwrap();
+    const addonCmds = generated["@modular-cli/addon-manager"]?.commands.map((c) => c.path.join(" "));
+    const configCmds = generated["@modular-cli/config-manager"]?.commands.map((c) =>
+      c.path.join(" "),
+    );
+    expect(addonCmds).toContain("addon install");
+    expect(addonCmds).toContain("addon list");
+    expect(addonCmds).toContain("init addon");
+    expect(configCmds).toContain("config show");
+    expect(configCmds).toContain("config set");
+    expect(configCmds).toContain("config reset");
   });
 
   test("the generated JSON survives the engine decoder", async () => {
