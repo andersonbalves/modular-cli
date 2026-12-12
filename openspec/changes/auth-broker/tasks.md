@@ -4,7 +4,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 
 ## 1. Mock identity provider
 
-- [ ] 1.1 Spike D5: add the mock OAuth2 server to `server/compose.yaml` (`localhost:8085`, auto-approve); write integration tests asserting wrong `code_verifier` is rejected, refresh works, claims and short lifetimes are configurable; if PKCE is not enforced, implement `server/auth-mock/` and point the tests to it; record the outcome in this change
+- [x] 1.1 Spike D5: add the mock OAuth2 server to `server/compose.yaml` (`localhost:8085`, auto-approve); write integration tests asserting wrong `code_verifier` is rejected, refresh works, claims and short lifetimes are configurable; if PKCE is not enforced, implement `server/auth-mock/` and point the tests to it; record the outcome in this change
 - [ ] 1.2 Add `task auth:up`/`auth:down` (or include in `registry:up`); verify with the tests from 1.1
 
 ## 2. Policy
@@ -43,6 +43,8 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 - [ ] 8.1 Run `task check` in `app/core` and `app/addons-examples` and the acceptance suite with registry and mock up; record the exact commands and results in this change
 
 ## Workflow follow-up
+
+- D5 spike: `ghcr.io/navikt/mock-oauth2-server:8.0.1` enforces S256 PKCE and supports refresh, configured claims and a 60-second lifetime. `node --test --test-reporter=spec server/auth-mock.test.mjs`: 2 passed against the compose service.
 
 - Run `openspec validate auth-broker --strict` before applying.
 - Archive only after `engine-host` is archived (MODIFIED deltas on `addon-execution` and `addon-policy`), and after `addon-lifecycle` if both modify `addon-policy` in the same period.
