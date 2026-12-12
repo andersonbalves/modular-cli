@@ -14,7 +14,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 ## 3. Engine domain
 
 - [x] 3.1 REQ-AUTH-01: failing unit/property tests for PKCE (RFC 7636 vector), state, authorization URL, claim decoding (malformed never throws) and expiry with skew; implement `domain/auth/`
-- [ ] 3.2 REQ-EXEC-05 (modified): failing property test that the token is never attached to a non-audience host; implement audience matching
+- [x] 3.2 REQ-EXEC-05 (modified): failing property test that the token is never attached to a non-audience host; implement audience matching
 
 ## 4. Engine adapters and flows
 
