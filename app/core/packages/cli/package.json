@@ -1,6 +1,7 @@
 {
   "name": "@modular-cli/cli",
   "version": "0.1.0",
+  "modularCli": { "nodeVersion": "26.15.0" },
   "description": "modular-cli entry shell: bootstrap, wiring, Commander program and TUI shell.",
   "license": "MIT",
   "bin": {

@@ -4,7 +4,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 ## 1. Runtime packages
 
-- [ ] 1.1 REQ-RT-02: add tampered-archive and bad-signature fixtures with failing build tests; implement download, signature and checksum verification in `packages/runtime/build-runtimes.mjs` with vendored keys and a `task runtime:refresh-keys`
+- [x] 1.1 REQ-RT-02: add tampered-archive and bad-signature fixtures with failing build tests; implement download, signature and checksum verification in `packages/runtime/build-runtimes.mjs` with vendored keys and a `task runtime:refresh-keys`
 - [ ] 1.2 REQ-RT-01/03: failing structural tests for the five generated packages (entries, `os`/`cpu`, exact version, `runtime.json`); implement extraction and package generation
 - [ ] 1.3 REQ-RT-04: failing test for Node version drift between `cli` and runtime packages; implement the check in the release build
 - [ ] 1.4 Raise Verdaccio `max_body_size` in `server/verdaccio/config.yaml`; verify publishing a runtime package succeeds
