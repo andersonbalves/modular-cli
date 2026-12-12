@@ -157,6 +157,7 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 *:Zone.Identifier
+.notes
 
 *.code-workspace
 .vscode/settings.json

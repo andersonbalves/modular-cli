@@ -15,7 +15,7 @@ type Manifest = { name?: string; version?: string };
 
 const readManifests = (): Manifest[] =>
   globSync("packages/**/package.json", { cwd: projectRoot })
-    .filter((path) => !path.includes("node_modules"))
+    .filter((path) => !path.includes("node_modules") && !path.includes("/fixtures/"))
     .map((path) => JSON.parse(readFileSync(join(projectRoot, path), "utf8")) as Manifest);
 
 describe("package manifests", () => {

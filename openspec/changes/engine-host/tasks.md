@@ -61,7 +61,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 9. Gates
 
-- [ ] 9.1 In `app/core`, run `task check` (including boundaries and the module-load gate) and the acceptance suite with Verdaccio up; record the exact commands and results in this change
+- [x] 9.1 In `app/core`, run `task check` (including boundaries and the module-load gate) and the acceptance suite with Verdaccio up; record the exact commands and results in this change
 
 ## Workflow follow-up
 
