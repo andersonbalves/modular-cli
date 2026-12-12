@@ -188,6 +188,7 @@ const buildContext = (
         ...(deps.getNpm === undefined ? {} : { getNpm: deps.getNpm }),
         ...(deps.getInspector === undefined ? {} : { getInspector: deps.getInspector }),
         signal: input.signal,
+        writeStderr: deps.writeStderr,
         ...(deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe }),
       })
     : base;

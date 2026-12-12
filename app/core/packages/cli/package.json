@@ -20,6 +20,7 @@
     "build": "tsc -p tsconfig.json && node scripts/generate-builtin-manifests.ts"
   },
   "dependencies": {
+    "@modular-cli/auth-manager": "workspace:*",
     "@modular-cli/addon-manager": "workspace:*",
     "@modular-cli/config-manager": "workspace:*",
     "@modular-cli/engine": "workspace:*",

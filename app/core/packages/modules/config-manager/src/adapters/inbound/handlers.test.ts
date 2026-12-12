@@ -38,6 +38,7 @@ const makeFakeModuleContext = () => {
   const mod: ModuleContext = {
     ...context,
     moduleId: "config-manager",
+    session: {} as ModuleContext["session"],
     addons: {} as AddonAdminPort,
     settings,
     policy: {} as PolicyView,

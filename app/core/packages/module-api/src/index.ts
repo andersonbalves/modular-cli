@@ -10,6 +10,7 @@ export type {
   UpdateOptions,
 } from "./domain/addon-admin-port.js";
 export type { ModuleContext } from "./domain/module-context.js";
+export type { SessionPort, SessionInfo, SessionStatus } from "./domain/session-port.js";
 export type {
   AddonOrigin,
   CatalogEntryView,

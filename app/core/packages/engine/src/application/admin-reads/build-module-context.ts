@@ -1,5 +1,5 @@
-import { ResultAsync, type AddonContext } from "@modular-cli/sdk";
-import type { ModuleContext, ScaffoldPort } from "@modular-cli/module-api";
+import { ResultAsync, cliError, err, type AddonContext } from "@modular-cli/sdk";
+import type { ModuleContext, ScaffoldPort, SessionPort } from "@modular-cli/module-api";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
@@ -26,6 +26,7 @@ export interface ModuleContextRuntime {
   readonly signal?: AbortSignal;
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly scaffold?: ScaffoldPort;
+  readonly writeStderr?: (text: string) => void;
 }
 
 const lazyDefaultNpm = async (): Promise<NpmClient> => {
@@ -66,6 +67,33 @@ export const buildModuleContext = (
     }));
 
   const manager = runtime?.handleManager ?? createPreparedHandleManager();
+  let sessionPromise: Promise<SessionPort> | undefined;
+  const session = (): Promise<SessionPort> =>
+    (sessionPromise ??=
+      runtime === undefined
+        ? Promise.resolve({
+            login: () =>
+              new ResultAsync(
+                Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Sessão indisponível."))),
+              ),
+            logout: () =>
+              new ResultAsync(
+                Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Sessão indisponível."))),
+              ),
+            status: () =>
+              new ResultAsync(
+                Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Sessão indisponível."))),
+              ),
+          })
+        : import("../../adapters/outbound/session-port.js").then(({ createSessionPort }) =>
+            createSessionPort({
+              root: runtime.home.paths.root,
+              identity: boot.policy.identity,
+              signal: runtime.signal ?? new AbortController().signal,
+              writeStderr: runtime.writeStderr ?? (() => {}),
+              ...(runtime.lockMetadata === undefined ? {} : { lockMetadata: runtime.lockMetadata }),
+            }),
+          ));
   const writeRuntime: AddonWriteRuntime | undefined =
     runtime === undefined
       ? undefined
@@ -112,5 +140,10 @@ export const buildModuleContext = (
     }),
     policy: createPolicyView(boot.policy),
     scaffold: runtime?.scaffold ?? lazyDefaultScaffold,
+    session: {
+      login: () => new ResultAsync(session().then((port) => port.login())),
+      logout: () => new ResultAsync(session().then((port) => port.logout())),
+      status: () => new ResultAsync(session().then((port) => port.status())),
+    },
   };
 };

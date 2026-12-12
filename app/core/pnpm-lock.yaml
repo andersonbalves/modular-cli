@@ -211,6 +211,9 @@ importers:
       '@modular-cli/addon-manager':
         specifier: workspace:*
         version: link:../modules/addon-manager
+      '@modular-cli/auth-manager':
+        specifier: workspace:*
+        version: link:../modules/auth-manager
       '@modular-cli/config-manager':
         specifier: workspace:*
         version: link:../modules/config-manager
@@ -316,6 +319,15 @@ importers:
       ink-testing-library:
         specifier: ^4.0.0
         version: 4.0.0(@types/react@19.3.3)
+
+  packages/modules/auth-manager:
+    dependencies:
+      '@modular-cli/module-api':
+        specifier: workspace:*
+        version: link:../../module-api
+      '@modular-cli/sdk':
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
 
   packages/modules/config-manager:
     dependencies:

@@ -11,6 +11,7 @@ describe("REQ-POL-01/02 embedded policy", () => {
   test("lists the two modules, an empty catalog and a community ceiling without auth", () => {
     const policy = validatePolicy(embeddedPolicy)._unsafeUnwrap();
     expect(policy.modules.map((module) => module.packageName)).toEqual([
+      "@modular-cli/auth-manager",
       "@modular-cli/addon-manager",
       "@modular-cli/config-manager",
     ]);

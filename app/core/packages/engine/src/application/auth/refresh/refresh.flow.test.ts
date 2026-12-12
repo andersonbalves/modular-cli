@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { refreshFlow, type RefreshDependencies } from "./refresh.flow.js";
+import type { StoredTokens } from "../../../adapters/outbound/token-store.js";
 
 const tokens = {
   schemaVersion: 1 as const,
@@ -10,7 +11,7 @@ const tokens = {
   claims: { sub: "u", name: "User" },
 };
 const setup = () => {
-  let current = tokens;
+  let current: StoredTokens = tokens;
   const claims = Buffer.from(JSON.stringify({ sub: "u", name: "User" })).toString("base64url");
   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
     Response.json({
