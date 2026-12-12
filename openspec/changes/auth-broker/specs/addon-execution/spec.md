@@ -9,7 +9,7 @@
 - **WHEN** an official addon with `auth` calls `requireSession()` after the user logged in
 - **THEN** it resolves `Ok` with `userId`, `userName` and `scopes` from the token claims
 
-#### Scenario: Granted but no session
+#### Scenario: Granted but no broker
 - **WHEN** an official addon with `auth` calls `requireSession()` and the user never logged in
 - **THEN** it resolves `Err` `AUTH/NO_SESSION` with the hint to run `modular-cli login`
 
