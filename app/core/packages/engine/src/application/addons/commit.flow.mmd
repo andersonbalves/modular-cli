@@ -1,0 +1,17 @@
+flowchart TD
+  I[/prepared, consent answer/] --> P1[P: decide consent & effective grant]
+  P1 -- refused --> F1[F: AUTH/CONSENT_REQUIRED]
+  P1 -- ok --> E1[E: write locks/addons.journal atomically]
+  E1 --> E2[E: write state-before.json in previous + rename n.tmp to n]
+  E2 --> E3[E: atomically replace addons/current pointer]
+  E3 --> E4[E: atomically write state/addons.json]
+  E4 --> E5[E: atomically write addons/manifest-cache.json]
+  E5 --> E6[E: apply secret deletions in state/secrets.json if any]
+  E6 --> E7[E: remove locks/addons.journal]
+  E7 --> D1{official addon with installScripts?}
+  D1 -- yes --> E8[E: npm rebuild allowlisted packages --foreground-scripts]
+  E8 -- fails --> F2[F: INTERNAL/INSTALL_SCRIPTS_FAILED commit kept]
+  D1 -- no --> E9
+  E8 -- ok --> E9[E: collect old unleased generations + release locks]
+  E9 --> O[/Ok InstalledAddonView/]
+  F1 --> C[E: remove n.tmp + release locks]

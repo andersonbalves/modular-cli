@@ -24,7 +24,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 4. Engine flows and module-api writes
 
-- [ ] 4.1 Write `application/addons/prepare.flow` and `commit.flow` diagrams and README; implement and test idempotent journal replay for install, update, uninstall and rollback, state/cache/secret deletion, read-only fail-closed boot and crashes at each write boundary
+- [x] 4.1 Write `application/addons/prepare.flow` and `commit.flow` diagrams and README; implement and test idempotent journal replay for install, update, uninstall and rollback, state/cache/secret deletion, read-only fail-closed boot and crashes at each write boundary
 - [ ] 4.2 REQ-INST-02: test and implement policy gates before npm for known blocked packages and again after staging with the lockfile origin, before consent or commit
 - [ ] 4.3 REQ-INST-06: failing integration tests (community `postinstall` never runs; official allowlisted rebuild runs only listed packages; rebuild failure → `INSTALL_SCRIPTS_FAILED` with commit kept); implement post-commit rebuild (D5)
 - [ ] 4.4 REQ-INST-09/10/11: failing tests for update (all and one, kept grants, nothing to update), uninstall (state, cache, secrets removed; config section kept; unknown → `ADDON_NOT_INSTALLED`) and rollback (`NO_ROLLBACK_AVAILABLE`); implement

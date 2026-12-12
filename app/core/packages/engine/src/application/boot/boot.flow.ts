@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import {
   ResultAsync,
   err,
@@ -102,14 +102,29 @@ const run = async (deps: BootDeps, input: BootInput): Promise<Result<BootResult,
   if (ensured.isErr()) return err(ensured.error);
   const warnings: HostWarning[] = [...ensured.value];
 
-  const [configText, stateText, secretsText, cacheText, secretsMode, snapshot] = await Promise.all([
-    readTolerant(home, paths.configFile, warnings),
-    readTolerant(home, paths.addonsStateFile, warnings),
-    readTolerant(home, paths.secretsFile, warnings),
-    readTolerant(home, paths.manifestCache, warnings),
-    home.fileMode(paths.secretsFile),
-    deps.addonHome.read(),
-  ]);
+  const [configText, stateText, secretsText, cacheText, secretsMode, snapshot, journalText] =
+    await Promise.all([
+      readTolerant(home, paths.configFile, warnings),
+      readTolerant(home, paths.addonsStateFile, warnings),
+      readTolerant(home, paths.secretsFile, warnings),
+      readTolerant(home, paths.manifestCache, warnings),
+      home.fileMode(paths.secretsFile),
+      deps.addonHome.read(),
+      home.readText(join(paths.locksDir, "addons.journal")).match(
+        (text) => text,
+        () => undefined,
+      ),
+    ]);
+
+  const journalPending = journalText !== undefined;
+  if (journalPending) {
+    warnings.push(
+      warning(
+        "JOURNAL_PENDING_RECOVERY",
+        "Uma operação anterior de addons foi interrompida; execute uma operação de escrita (ex.: addon rollback ou addon install) para recuperar o estado.",
+      ),
+    );
+  }
 
   const config = decodeConfig(configText, paths.configFile);
   const state = decodeState(stateText, paths.addonsStateFile);
@@ -128,10 +143,19 @@ const run = async (deps: BootDeps, input: BootInput): Promise<Result<BootResult,
       ),
     );
   }
-  const packages = snapshot.isOk() ? snapshot.value.packages : [];
+  const packages = !journalPending && snapshot.isOk() ? snapshot.value.packages : [];
   if (snapshot.isOk()) warnings.push(...snapshot.value.warnings);
 
-  const reconciled = reconcileInstalled(packages, state.entries);
+  const effectiveStateEntries = journalPending
+    ? Object.fromEntries(
+        Object.entries(state.entries).map(([pkg, entry]) => [
+          pkg,
+          { ...entry, grants: { env: [] } },
+        ]),
+      )
+    : state.entries;
+
+  const reconciled = reconcileInstalled(packages, effectiveStateEntries);
   warnings.push(...reconciled.warnings);
 
   const refreshed = await refreshManifestCache(

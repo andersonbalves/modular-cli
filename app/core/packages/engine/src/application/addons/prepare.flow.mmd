@@ -1,0 +1,20 @@
+flowchart TD
+  I[/spec, options, policy, hostSdkVersion/] --> P1[P: parse install spec]
+  P1 -- invalid --> F1[F: VALIDATION/INVALID_INSTALL_SPEC]
+  P1 --> D1{policy allows install / known package allowed?}
+  D1 -- no --> F2[F: CONFLICT/ADDON_INSTALL_DISABLED or COMMUNITY_ADDONS_DISABLED]
+  D1 -- yes --> E0[E: take addons lock + recover pending journal]
+  E0 -- contended --> F3[F: CONFLICT/OPERATION_IN_PROGRESS]
+  E0 --> E1[E: npm view versions + sdk peer ranges for registry specs]
+  E1 -- unreachable --> F4[F: NETWORK/REGISTRY_UNAVAILABLE]
+  E1 --> P2[P: pick highest compatible version]
+  P2 -- none --> F5[F: CONFLICT/NO_COMPATIBLE_VERSION]
+  P2 --> E2[E: stage generations/n.tmp + npm install --ignore-scripts --legacy-peer-deps]
+  E2 -- fails --> F6[F: NPM_FAILED / REGISTRY_UNAVAILABLE / OPERATION_CANCELLED]
+  E2 --> E3[E: inspect manifest in child process]
+  E3 -- invalid / timeout --> F7[F: SDK validation code / INSPECTION_TIMEOUT]
+  E3 --> P3[P: compute trust tier + effective permissions from lockfile resolved host and policy]
+  P3 --> D2{policy allows resolved trust tier?}
+  D2 -- community disabled --> F8[F: CONFLICT/COMMUNITY_ADDONS_DISABLED]
+  D2 -- allowed --> O[/Ok PreparedAddonOperation with lock held and preview/]
+  F4 & F5 & F6 & F7 & F8 --> C[E: remove generations/n.tmp, release lock]
