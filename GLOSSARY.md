@@ -22,11 +22,14 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Manifest** | Static, side-effect-free description of an addon or module: id, `apiVersion`, commands, requested permissions, and lazy references to handlers and views. Read at boot. | descriptor |
 | **apiVersion** | Version of the addon contract a manifest targets. Used by the host to decide compatibility. | |
 | **Command namespace** | The command prefix an addon owns; prevents addons from registering commands under another addon's or the host's names. | |
+| **Policy** | The data the CLI release carries about what addons may do: modules, catalog, trusted registries, `allowAddonInstall`, `allowCommunityAddons` and the community ceiling. Validated at boot; nothing in the CLI home changes it (ADR 0009). | settings, config |
+| **Policy source** | The `PolicySourcePort` the engine reads the policy through. Today an embedded adapter; a remote one later. | policy loader |
+| **Permission ceiling** | The most an addon of a given tier can receive (`auth` and an `env` list, where `"*"` allows any valid name). Effective permissions never exceed it. | limit, quota |
 | **Catalog** | The official list shipped with the CLI. It marks modules and built-in addons, lists official addons for discovery, and acts as the trust allowlist. | marketplace (for the data) |
 | **Trust tier** | Computed trust level of an addon: `builtin` (shipped with the CLI), `official` (in the catalog and installed from a trusted registry) or `community` (anything else). Never declared by the addon. | trust level |
 | **Origin** | Where an installed addon came from: `registry`, `tarball` (local `.tgz`) or `local` (development directory). | source |
 | **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`). | scope |
-| **Grant** | The user's decision to allow a permission for an addon, stored in `config.yaml`. The effective permission set is grant ∩ declared. | |
+| **Grant** | The user's decision to allow a permission for an addon, recorded in `state/addons.json` at install. For community addons the effective set is declared ∩ community ceiling ∩ grant. | |
 | **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
 | **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
 | **Error category** | One of the seven classes of failure (`INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK`, `CANCELLED`) every `CliError` belongs to; each maps to exactly one exit code. | error type |
@@ -37,6 +40,8 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | Term | Definition | Avoid |
 | :--- | :--- | :--- |
 | **CLI home** | The CLI's own directory: `~/.modular-cli` by default, overridable with `MODULAR_CLI_HOME`. | config dir |
+| **CLI state** | The files the CLI owns under `state/` (`addons.json`: enabled, origin, grants; `secrets.json`: secret addon settings). Distinct from `config.yaml`, which belongs to the user. | settings file |
+| **Manifest cache** | `addons/manifest-cache.json`: the data part of each installed addon's manifest, keyed by package version, integrity, resolved URL and CLI version. Lets stage 1 build the command tree without importing addons. Derived and rebuildable. | command cache |
 | **Addon home** | The npm project inside the CLI home (`addons/`) where addons are installed. | plugin home |
 | **Runtime** | The bundled Node.js binary and npm pinned by a CLI release (`runtime/<node-ver>/` in the CLI home). | embedded node |
 | **Launcher** | The minimal `@modular-cli/cli` entry installed by the user's npm, which sets up the CLI home on first run and delegates to the runtime. | |

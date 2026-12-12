@@ -1,38 +1,38 @@
 ---
-title: Modular CLI Architecture (InnerSource POC)
+title: modular-cli — pacotes e fronteiras (engine-host)
 ---
 flowchart LR
-  subgraph Host["Camada Plataforma (packages/)"]
-    cli["@generic-cli/cli\n(Commander + TUI Views + Farewell)"]
-    core["@generic-cli/core\n(Config YAML, Themes, Outbox Worker, Registry)"]
-    pm["@generic-cli/addon-manager\n(init/install/list addon)"]
+  subgraph Publico["Contrato público (app/api, publicado)"]
+    sdk["@modular-cli/sdk\n(manifesto, portas, CliError, envelope, Result)"]
+    tuic["@modular-cli/tui-components\n(Ink, tema, teclas, mountTui)"]
   end
 
-  subgraph Public["Camada Publica (SDK Estavel - packages/)"]
-    api["@generic-cli/api\n(Contratos, Result, StandardSchemaV1, KeyTypes)"]
-    components["@generic-cli/components\n(Design System Ink + KeymapProvider)"]
+  subgraph Core["app/core (workspace pnpm)"]
+    cli["@modular-cli/cli\n(bin, wiring, Commander, TUI do shell)"]
+    engine["@modular-cli/engine\n(boot, política, descoberta, execução, recorder)"]
+    modapi["@modular-cli/module-api\n(contexto privilegiado dos módulos)"]
+    addonm["@modular-cli/addon-manager\n(módulo)"]
+    configm["@modular-cli/config-manager\n(módulo)"]
+    acc["acceptance\n(Cucumber PT-BR, roda o binário)"]
   end
 
-  subgraph Addons["Camada de Addons de Dominio (addons/ & NPM)"]
-    subgraph Official["Oficiais (Whitelist @generic-cli/*)"]
-      skills["@generic-cli/addon-skills\n(install/list skill)"]
-    end
-    subgraph Community["Modulos NPM Externos (~/.generic-cli/addons)"]
-      hello["@community/addon-hello\n(Trust: Community | apiVersion: 1)"]
-    end
+  subgraph Addons["Addons instalados (addon home) e diretórios de desenvolvimento"]
+    addon["pacote npm do addon\n(oficial ou da comunidade)"]
   end
 
-  cli -->|"usa"| core
-  cli -->|"carrega modulo padrao"| pm
-  cli -->|"monta arvore de manifestos"| api
-  cli -.->|"lazy import() TUI"| components
-  core -.->|"implementa AddonContext"| api
-  components -->|"usa tokens e tipos de tecla"| api
-  pm -.->|"implementa e inspeciona versoes"| api
-  pm -->|"usa UI e Wizard"| components
-
-  cli -.->|"lazy import() sob demanda"| Addons
-
-  skills -.->|"implementa e usa"| api
-  skills -->|"usa UI e atalhos"| components
-  hello -.->|"implementa v1 legado"| api
+  cli --> engine
+  cli --> modapi
+  cli --> addonm
+  cli --> configm
+  cli -.->|"import() dinâmico, só em modo TUI"| tuic
+  engine --> sdk
+  engine --> modapi
+  modapi --> sdk
+  addonm --> modapi
+  configm --> modapi
+  addonm -.-> tuic
+  tuic --> sdk
+  addon -->|"peer"| sdk
+  addon -.->|"peer, view"| tuic
+  cli -.->|"import() só do addon escolhido"| addon
+  acc -.->|"processo filho"| cli
