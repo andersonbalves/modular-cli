@@ -20,7 +20,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 
 - [x] 4.1 REQ-AUTH-03: failing integration tests for `TokenStorePort` file adapter (0600, atomic, delete); implement
 - [x] 4.2 REQ-AUTH-02: failing tests for `headless` (follows redirects to loopback) and `open` (prints URL) adapters; implement
-- [ ] 4.3 REQ-AUTH-01/02: write `application/auth/login.flow` `flow.mmd` + README from D1; failing flow tests (success, wrong state, timeout, issuer down, Ctrl+C closes listener); implement with the loopback listener
+- [x] 4.3 REQ-AUTH-01/02: write `application/auth/login.flow` `flow.mmd` + README from D1; failing flow tests (success, wrong state, timeout, issuer down, Ctrl+C closes listener); implement with the loopback listener
 - [ ] 4.4 REQ-AUTH-06: failing integration tests (expired token refresh, 401 retry once, refresh rejected deletes tokens, concurrent refresh under `auth` lock); implement refresh
 - [ ] 4.5 REQ-EXEC-05 (modified): failing tests for the real `AuthPort` (session from claims, scopes, `NO_SESSION`, `HOST_NOT_ALLOWED` without sending, `CAPABILITY_DENIED` unchanged); replace `auth-unavailable.ts`
 
