@@ -18,6 +18,12 @@
   },
   "dependencies": {
     "@modular-cli/module-api": "workspace:*",
-    "@modular-cli/sdk": "0.1.0-dev.20261212T012007913Z"
+    "@modular-cli/sdk": "0.1.0-dev.20261212T012007913Z",
+    "semver": "^7.8.6",
+    "validate-npm-package-name": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/semver": "^7.8.0",
+    "@types/validate-npm-package-name": "^4.0.2"
   }
 }
