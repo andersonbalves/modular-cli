@@ -1,0 +1,62 @@
+# addon-policy Specification
+
+## Purpose
+
+Defines the policy that decides trust and permissions for addons (catalog, trusted registries, install rules and permission ceilings) and how the effective permissions of an addon are calculated on every run.
+
+## Requirements
+
+### Requirement: REQ-POL-01 Policy source
+The engine SHALL obtain the policy only from a policy source supplied at wiring time. The CLI SHALL ship an embedded policy in its source code; no file in the CLI home, environment variable or flag SHALL change it.
+
+#### Scenario: config.yaml cannot add a trusted registry
+- **WHEN** `config.yaml` contains `trustedRegistries: ["evil.example"]`
+- **THEN** the value is ignored, a warning names the unknown key, and trust is computed from the embedded policy
+
+### Requirement: REQ-POL-02 Policy content
+The policy SHALL contain the module list (package name, permission ceiling), the catalog (package name, label, category, summary, `builtin`, permission ceiling, and `installScripts`: packages whose install scripts may run for that addon), the trusted registry hosts, `allowAddonInstall`, `allowCommunityAddons` and the community permission ceiling, which SHALL have `auth: false`.
+
+#### Scenario: Invalid embedded policy
+- **WHEN** the embedded policy fails validation (e.g. community ceiling with `auth: true`)
+- **THEN** the CLI fails at boot with `INTERNAL/INVALID_POLICY` and exit 1, and a test prevents such a release
+
+### Requirement: REQ-POL-03 Trust tier computation
+The trust tier SHALL be computed on every run and never read from disk: `builtin` for modules and built-in catalog addons; `official` for catalog packages installed from the registry whose resolved host is trusted; `community` for everything else.
+
+#### Scenario: Catalog package from a tarball
+- **WHEN** a catalog package was installed from a local tarball
+- **THEN** its trust tier is `community`
+
+#### Scenario: Catalog package from an untrusted registry
+- **WHEN** a catalog package's lockfile `resolved` host is not in the trusted registries
+- **THEN** its trust tier is `community`
+
+#### Scenario: Trust ignores the manifest
+- **WHEN** a manifest contains `trustTier: "official"` and the package is not in the catalog
+- **THEN** its trust tier is `community`
+
+### Requirement: REQ-POL-04 Effective permissions
+Effective permissions SHALL be: declared ∩ ceiling for `builtin` and `official`; declared ∩ community ceiling ∩ user grant for `community`. Modules SHALL receive their catalog ceiling without a grant. `auth` SHALL always be denied for `tarball` origin.
+
+#### Scenario: Official declares above ceiling
+- **WHEN** an official addon declares `env: ["A", "B"]` and its ceiling is `env: ["A"]`
+- **THEN** it receives `env: ["A"]` and a `security.permission_above_ceiling` audit event names `B`
+
+#### Scenario: Community auth is never granted
+- **WHEN** a community addon declares `auth: true` and `state/addons.json` records `auth: true` as granted
+- **THEN** its effective `auth` is false
+
+#### Scenario: Community env needs a grant
+- **WHEN** a community addon declares `env: ["TOKEN"]` and has no grant
+- **THEN** `getEnv("TOKEN")` returns `undefined`
+
+#### Scenario: Monotonic (property)
+- **WHEN** effective permissions are computed for any inputs
+- **THEN** they are a subset of the declared permissions and of the ceiling
+
+### Requirement: REQ-POL-05 Denied use is audited
+The first use in a run of a permission an addon does not effectively have SHALL record one audit event with addon id, trust tier, origin and the permission.
+
+#### Scenario: Repeated denied env reads
+- **WHEN** an addon reads an ungranted variable three times
+- **THEN** exactly one `security.env_denied` event is recorded for that variable

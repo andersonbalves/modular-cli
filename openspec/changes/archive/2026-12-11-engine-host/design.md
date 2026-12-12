@@ -30,7 +30,7 @@ packages/engine/src/
     policy/       policy.ts, validate-policy.ts, compute-trust.ts, effective-permissions.ts
     discovery/    source.ts, cache-entry.ts, plan-cache.ts, reconcile-installed.ts, command-tree.ts
     home/         cli-home-layout.ts, decode-config.ts, decode-state.ts, decode-secrets.ts, warnings.ts
-    execution/    execution-env.ts, normalize-outcome.ts, render-human.ts
+    execution/    addon-settings.ts, normalize-outcome.ts
     telemetry/    ids.ts, span-record.ts
   application/
     boot/         boot.flow.ts, flow.mmd, README.md
@@ -48,8 +48,10 @@ packages/engine/src/
 
 packages/cli/src/
   bin.ts                    process entry: signals, last-resort handlers
-  bootstrap/                create-cli.ts (wiring), embedded-policy.ts, host-require.ts
-  adapters/inbound/commander/  build-program.ts, ptbr-labels.ts, global-flags.ts, write-output.ts
+  domain/                   execution-env.ts, render-human.ts, group-selector.ts (pure, D9)
+  bootstrap/                create-cli.ts (wiring), wire.ts (shared-instance hooks anchored at import.meta.url), embedded-policy.ts, run-process.ts
+  adapters/inbound/commander/  build-program.ts, ptbr-labels.ts, global-flags.ts
+  adapters/outbound/        write-output.ts (the only writer to stdout/stderr, D9)
   tui/                      root-shell/, group-selector/, command-host/, launch-tui.ts (stage 2 only)
 ```
 
