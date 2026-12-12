@@ -19,6 +19,7 @@ export const parseInstallSpec = (input: string): Result<InstallSpec, CliError> =
       ),
     );
 
+  if (input.includes("\0") || /^[^/\\]+@[^/\\]+:/.test(input)) return invalid();
   if (input.endsWith(".tgz") && !input.includes("://") && !input.startsWith("file:")) {
     return ok({ kind: "tarball", path: input });
   }

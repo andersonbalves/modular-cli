@@ -12,7 +12,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 - [x] 2.2 REQ-INST-03: extend the existing version picker and Verdaccio contract tests for bare names, ranges, tags, one/multiple results, missing peers, prerelease addon and SDK versions; normalize npm output, retain the original selector in state, and implement backward-compatible state decoding
 - [x] 2.3 REQ-INST-07/09: failing decision-table and property tests for `decide-consent.ts` (D8); implement
 - [x] 2.4 REQ-INST-04/11: revise `plan-generation.ts` and `journal.ts` to distinguish pre-commit cleanup, leased generations and post-commit collection; test pointer-at-target recovery, rollback targets, and repeated application of recovery effects
-- [ ] 2.5 Revisit completed tasks 2.1 and 2.3: test tarball paths versus package names and invalid selectors, plus the consent decision table for existing grants, interactive rejection, ceilings and new permissions; correct any divergence from the revised specs
+- [x] 2.5 Revisit completed tasks 2.1 and 2.3: test tarball paths versus package names and invalid selectors, plus the consent decision table for existing grants, interactive rejection, ceilings and new permissions; correct any divergence from the revised specs
 
 ## 3. Engine adapters
 

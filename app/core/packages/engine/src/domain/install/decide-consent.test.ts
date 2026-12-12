@@ -40,6 +40,22 @@ describe("REQ-INST-07/09 consent", () => {
       })._unsafeUnwrapErr().code,
     ).toBe("CONSENT_REQUIRED");
   });
+  test("update keeps only previously granted declared env names within the ceiling", () => {
+    expect(
+      decideConsent({
+        ...base,
+        trust: true,
+        previous: ["A", "B", "OLD"],
+        declared: { env: ["A", "B", "NEW"] },
+        ceiling: { auth: false, env: ["A", "NEW"] },
+      })._unsafeUnwrap(),
+    ).toEqual({ env: ["A"] });
+  });
+  test("interactive acceptance grants only selected names", () => {
+    expect(
+      decideConsent({ ...base, answer: { accepted: true, env: ["B"] } })._unsafeUnwrap(),
+    ).toEqual({ env: ["B"] });
+  });
   test("grants are subsets of declarations and ceiling", () => {
     const names = fc.constantFrom("A", "B", "C");
     fc.assert(
