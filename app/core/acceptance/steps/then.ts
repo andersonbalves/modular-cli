@@ -113,3 +113,18 @@ Then(
     );
   },
 );
+
+Then(
+  "uma execução concorrente termina com código {int} e a outra com código {int} e erro {string}",
+  function (this: CliWorld, okCode: number, errCode: number, errorCode: string) {
+    assert.equal(this.concurrentResults.length, 2, "esperava 2 resultados concorrentes");
+    const winner = this.concurrentResults.find((r) => r.code === okCode);
+    const loser = this.concurrentResults.find((r) => r.code === errCode);
+    assert.ok(
+      winner !== undefined && loser !== undefined,
+      `códigos recebidos: ${this.concurrentResults.map((r) => r.code).join(", ")}`,
+    );
+    const parsed = JSON.parse(loser.stdout) as { error?: { code?: string } };
+    assert.equal(parsed.error?.code, errorCode);
+  },
+);

@@ -16,8 +16,8 @@ Orchestrates staged addon installation, update, uninstall, rollback, journal rec
 | `REQ-INST-03` | `domain/install/pick-version.ts`, `prepare.flow.ts` | `pick-version.test.ts`, `prepare-commit.flow.test.ts` |
 | `REQ-INST-04` | `generations-fs.ts`, `journal-recovery.ts`, `prepare.flow.ts`, `commit.flow.ts` | `generations-fs.test.ts`, `journal-recovery.test.ts` |
 | `REQ-INST-05` | `adapters/outbound/manifest-inspector.ts` | `manifest-inspector.test.ts` |
-| `REQ-INST-06` | `commit.flow.ts` | `commit.flow.test.ts` |
-| `REQ-INST-07` | `domain/install/decide-consent.ts`, `commit.flow.ts` | `decide-consent.test.ts`, `commit.flow.test.ts` |
+| `REQ-INST-06` | `commit.flow.ts` | `prepare-commit.flow.test.ts` |
+| `REQ-INST-07` | `domain/install/decide-consent.ts`, `commit.flow.ts` | `decide-consent.test.ts`, `prepare-commit.flow.test.ts` |
 | `REQ-INST-08` | `journal-recovery.ts`, `commit.flow.ts` | `journal-recovery.test.ts` |
 | `REQ-INST-09` | `update.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-10` | `uninstall.flow.ts` | `lifecycle-ops.test.ts` |

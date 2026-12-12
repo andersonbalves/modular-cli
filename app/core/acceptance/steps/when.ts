@@ -36,3 +36,16 @@ When(
     this.result = await this.running.finished;
   },
 );
+
+When(
+  "executo {string} concorrentemente duas vezes",
+  { timeout: 60_000 },
+  async function (this: CliWorld, line: string) {
+    const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
+    const args = splitArguments(expanded);
+    const first = startCli(args, this.env);
+    const second = startCli(args, this.env);
+    this.concurrentResults = await Promise.all([first.finished, second.finished]);
+    this.result = this.concurrentResults[0];
+  },
+);

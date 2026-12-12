@@ -8,6 +8,7 @@ export class CliWorld extends World {
   env: Record<string, string> = {};
   running: RunningCli | undefined = undefined;
   result: CliResult | undefined = undefined;
+  concurrentResults: CliResult[] = [];
 
   get cliHome(): string {
     if (this.home === undefined) throw new Error("Defina o diretório da CLI antes de executar.");
