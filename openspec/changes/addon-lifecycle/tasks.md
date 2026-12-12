@@ -9,27 +9,28 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 ## 2. Engine domain
 
 - [x] 2.1 REQ-INST-01: failing tests for spec parsing (name, scoped name, range, dist-tag, `.tgz` path, directory rejected); implement `install-spec.ts`
-- [x] 2.2 REQ-INST-03: contract test capturing `npm view <name>@<range> version peerDependencies --json` against Verdaccio fixtures; failing unit and property tests for `pick-version.ts` (max compatible, prerelease handling, none → `NO_COMPATIBLE_VERSION` with list); implement
+- [ ] 2.2 REQ-INST-03: extend the existing version picker and Verdaccio contract tests for bare names, ranges, tags, one/multiple results, missing peers, prerelease addon and SDK versions; normalize npm output, retain the original selector in state, and implement backward-compatible state decoding
 - [x] 2.3 REQ-INST-07/09: failing decision-table and property tests for `decide-consent.ts` (D8); implement
-- [x] 2.4 REQ-INST-04/11: failing tests for `plan-generation.ts` (next number, cleanup set keeps active + previous, leftover `.tmp` removal) and `journal.ts` resolution (pointer at target → complete; otherwise discard; idempotent); implement
+- [ ] 2.4 REQ-INST-04/11: revise `plan-generation.ts` and `journal.ts` to distinguish pre-commit cleanup, leased generations and post-commit collection; test pointer-at-target recovery, rollback targets, and repeated application of recovery effects
+- [ ] 2.5 Revisit completed tasks 2.1 and 2.3: test tarball paths versus package names and invalid selectors, plus the consent decision table for existing grants, interactive rejection, ceilings and new permissions; correct any divergence from the revised specs
 
 ## 3. Engine adapters
 
-- [ ] 3.1 REQ-INST-12: failing integration tests (exclusive create, second taker gets `OPERATION_IN_PROGRESS` with pid, dead pid cleared, other hostname treated as alive); implement `lock-file.ts` (D7)
+- [ ] 3.1 REQ-INST-12: choose and verify a Windows/Unix OS advisory-lock implementation and supported filesystems; implement stable lock files and process-held locks, nonblocking contention diagnostics, crash release, fail-closed unsupported filesystems and total resource ordering; test multiple independent processes and simultaneous stale metadata recovery (D7)
 - [ ] 3.2 REQ-INST-13/14: failing tests with a fake npm binary (flags present, no `--userconfig`, `--registry` only when given, error mapping per pattern, abort kills the process group); implement `npm-client.ts` (D6)
 - [ ] 3.3 REQ-INST-05: failing integration test with a fixture whose manifest writes a file at import (file appears only from the child; invalid manifest → code; hang → `INSPECTION_TIMEOUT`); implement `manifest-inspector.ts` (D4)
-- [ ] 3.4 REQ-INST-04/08/11: failing integration tests for `generations-fs.ts` (create tmp from active, commit rename + pointer replace, rollback pointer, cleanup) and `state-writer.ts` / `secrets-writer.ts` (atomic, 0600); implement
+- [ ] 3.4 REQ-INST-04/08/11: integration tests and implementation for staging, atomic pointer replacement, rollback, shared/exclusive generation leases and safe cleanup of active-reader generations; atomic state and secret writes (0600), including cross-process reader/cleanup races
 - [ ] 3.5 REQ-CFG-02/04: failing tests for `yaml-editor.ts` (comments and order preserved, only target path changes as property, anchors/multi-doc refused with `CONFIG_FILE_INVALID`); implement (D10)
 
 ## 4. Engine flows and module-api writes
 
-- [ ] 4.1 Write `application/addons/prepare.flow` and `commit.flow` `flow.mmd` + README from D2/D3; failing flow tests with in-memory adapters for every failure in the mapping table up to commit and for the journal crash points; implement
-- [ ] 4.2 REQ-INST-02: failing tests for policy gates before any npm call; implement in prepare
+- [ ] 4.1 Write `application/addons/prepare.flow` and `commit.flow` diagrams and README; implement and test idempotent journal replay for install, update, uninstall and rollback, state/cache/secret deletion, read-only fail-closed boot and crashes at each write boundary
+- [ ] 4.2 REQ-INST-02: test and implement policy gates before npm for known blocked packages and again after staging with the lockfile origin, before consent or commit
 - [ ] 4.3 REQ-INST-06: failing integration tests (community `postinstall` never runs; official allowlisted rebuild runs only listed packages; rebuild failure → `INSTALL_SCRIPTS_FAILED` with commit kept); implement post-commit rebuild (D5)
 - [ ] 4.4 REQ-INST-09/10/11: failing tests for update (all and one, kept grants, nothing to update), uninstall (state, cache, secrets removed; config section kept; unknown → `ADDON_NOT_INSTALLED`) and rollback (`NO_ROLLBACK_AVAILABLE`); implement
 - [ ] 4.5 REQ-ADM-02/03: failing tests for enable/disable (module refused, idempotent no rewrite) and grant/revoke rules; implement `admin-writes.ts`
 - [ ] 4.6 REQ-CFG-01..05: failing tests for config flows (show sources, get unknown, set valid/invalid/policy key, addon set secret vs plain, reset with backup and confirmation); implement `application/config/`
-- [ ] 4.7 REQ-MOD-05 (modified): implement the module-api write operations including two-phase `prepareInstall`/`commit`/`abort` (D9) and `scaffold.writeProject`; failing test that none answers `NOT_IMPLEMENTED` and that an uncommitted prepared operation is aborted at command end
+- [ ] 4.7 REQ-MOD-05: implement module-api writes and two-phase prepared handles with command ownership, single-use commit, idempotent abort and automatic cleanup; cover cancellation boundaries, post-commit failures and scaffold target refusal
 
 ## 5. Modules
 
@@ -55,6 +56,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 ## 8. Documentation, ADRs and roadmap
 
 - [ ] 8.1 Check core ADR 0002 (staged install) and root ADRs 0004/0009, written with this change, against the implementation; amend any divergence
+- [ ] 8.1a Reconcile existing engine and CLI AGENTS guides, core ADR 0002 and root ADR 0004 with generation leases, lock semantics, user-owned config writes and secret deletion recovery
 - [ ] 8.2 Rewrite `docs/ADDON_DISTRIBUTION.md` (PT-BR): publishing an addon, peer dependency on the SDK, no install scripts, catalog and trust, consent, rollback; add `GLOSSARY.md` terms (*Generation*, *Install scripts allowlist*, *Consent*)
 - [ ] 8.3 README (PT-BR) and AGENTS (EN) for both modules and both example addons
 - [ ] 8.4 Update `ROADMAP.md`: `addon-lifecycle` status

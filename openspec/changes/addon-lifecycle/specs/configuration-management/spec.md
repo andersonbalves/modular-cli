@@ -42,6 +42,10 @@ Keys that belong to the policy (`trustedRegistries`, `allowAddonInstall`, `allow
 - **WHEN** the user sets field `token` declared `secret: true`
 - **THEN** the value is stored in `state/secrets.json`, `config.yaml` is unchanged, and the command output masks it
 
+#### Scenario: Secret write overlaps uninstall
+- **WHEN** a secret setting is changed while an addon is being uninstalled
+- **THEN** the operations coordinate through the secrets lock and do not overwrite unrelated secrets
+
 #### Scenario: Undeclared key
 - **WHEN** the user sets a key the addon does not declare
 - **THEN** the command fails with `NOT_FOUND/UNKNOWN_SETTING` listing the declared fields

@@ -11,7 +11,7 @@ After `engine-host` the CLI runs whatever is already in the addon home, but user
 - Install scripts never run, except `npm rebuild` for the packages listed in the catalog entry's `installScripts` of an `official` addon.
 - npm runs with the user's own npm configuration (registry and authentication); `--registry <url>` overrides it per operation. Trust still depends only on the lockfile `resolved` host.
 - Consent: the TUI shows trust tier, origin, declared and effective permissions; headless community installs require `--trust` and `--grant-env` for each environment variable.
-- Serialize writers with a lock in `locks/` that detects and clears locks left by dead processes.
+- Serialize writers with process-held OS locks in `locks/`; safely reuse stale metadata and retain generations while readers hold leases.
 - Implement the `config-manager` module: `config show`, `config get`, `config set` (targeted YAML edit preserving comments), `config addon <id>` (view and set, secrets to `state/secrets.json`), `config reset`.
 - Implement the module-api write operations declared in `engine-host` (they no longer answer `NOT_IMPLEMENTED`).
 - Rewrite `app/addons-examples` packages `skills` and `devin` on the new contract and add them to the development catalog; acceptance tests install and update them from Verdaccio.

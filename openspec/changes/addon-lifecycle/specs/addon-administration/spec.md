@@ -28,6 +28,10 @@ Lets the user see which addons are installed and control, after installation, wh
 - **WHEN** the user disables an addon that is already disabled
 - **THEN** the command succeeds and the state file is not rewritten
 
+#### Scenario: Concurrent state writers
+- **WHEN** enable, disable or grant changes overlap with installation, update, removal or rollback
+- **THEN** they serialize through the addons lock and no committed state update is lost
+
 ### Requirement: REQ-ADM-03 Review and revoke grants
 `addon permissions <package>` SHALL show declared, ceiling, granted and effective permissions. `--revoke-env <names>` SHALL remove those variables from the grant and `--grant-env <names>` SHALL add variables only if declared and within the ceiling; anything else SHALL fail with `VALIDATION/PERMISSION_NOT_GRANTABLE` naming it.
 

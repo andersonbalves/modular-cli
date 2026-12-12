@@ -8,3 +8,11 @@ The contract SHALL declare `install`, `update`, `uninstall`, `rollback`, `setEna
 #### Scenario: Write before addon-lifecycle
 - **WHEN** a module calls `addons.install("@modular-cli/addon-skills")` with consent
 - **THEN** it resolves `Ok` with the installed package information, or a `CliError` from the installation capability
+
+#### Scenario: Prepared operation ownership
+- **WHEN** an operation is prepared for a command
+- **THEN** its opaque handle is single-use, is valid only for that command, and is aborted automatically if the command ends without commit or abort
+
+#### Scenario: Abort prepared operation
+- **WHEN** a module aborts a prepared operation more than once
+- **THEN** abort succeeds without changing the active generation or another operation

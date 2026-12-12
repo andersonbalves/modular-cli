@@ -31,6 +31,14 @@ For registry specs, the CLI SHALL choose the highest version that matches the re
 - **WHEN** every version requires an SDK range the host does not satisfy
 - **THEN** the command fails with `CONFLICT/NO_COMPATIBLE_VERSION`, exit 5, listing versions and ranges, and nothing is downloaded
 
+#### Scenario: Bare package with incompatible latest
+- **WHEN** an unrestricted install has an incompatible latest stable version and an earlier compatible stable version
+- **THEN** the earlier compatible version is selected and the unrestricted selector is retained for updates
+
+#### Scenario: Dist-tag and prerelease
+- **WHEN** an install specifies a dist-tag or an explicit prerelease range
+- **THEN** the tag resolves to its tagged version or the range follows npm prerelease rules, and compatibility uses the host SDK version under npm semver rules
+
 ### Requirement: REQ-INST-04 Staged transaction
 Install, update and uninstall SHALL be prepared in a new addon home generation and committed only by atomically replacing the `addons/current` pointer. Before the commit, the active generation, `state/` and the manifest cache SHALL be unchanged.
 
@@ -41,6 +49,10 @@ Install, update and uninstall SHALL be prepared in a new addon home generation a
 #### Scenario: Interrupted before commit
 - **WHEN** the process is killed while npm runs in the new generation
 - **THEN** the next CLI run uses the unchanged active generation, and the next install removes the leftover uncommitted generation
+
+#### Scenario: Older generation in use
+- **WHEN** a running process holds a lease for a generation older than the rollback target
+- **THEN** cleanup keeps that generation until the lease is released
 
 ### Requirement: REQ-INST-05 Inspection in a separate process
 The manifest of a staged package SHALL be imported and validated in a child process, never in the CLI process. A manifest that fails validation SHALL abort the operation with the SDK error code.
@@ -75,6 +87,10 @@ Before commit, the user SHALL see the package, version, trust tier, origin, and 
 - **WHEN** an official addon is installed in headless mode without flags
 - **THEN** it is committed with its effective permissions and no consent flags are required
 
+#### Scenario: Headless preview
+- **WHEN** an operation runs with `--json`
+- **THEN** the operation result includes the permission preview in the JSON envelope without extra stdout output
+
 ### Requirement: REQ-INST-08 Commit effects
 After commit the CLI SHALL record the package in `state/addons.json` (enabled, origin, source, installation time, grants) and write its manifest cache entry, both atomically. Its commands SHALL be available on the next run without a cache rebuild.
 
@@ -93,6 +109,10 @@ After commit the CLI SHALL record the package in `state/addons.json` (enabled, o
 - **WHEN** every addon is already at its highest compatible version
 - **THEN** the command succeeds with a PT-BR message saying no updates are available and nothing is written
 
+#### Scenario: Update all is atomic
+- **WHEN** an update of all registry addons fails before commit for any addon
+- **THEN** none of the selected addon updates is committed
+
 ### Requirement: REQ-INST-10 Uninstall
 `addon uninstall <package>` SHALL remove the package through the staged transaction, its state entry, its cache entry and its secrets; its `config.yaml` section SHALL be kept. An unknown package SHALL fail with `NOT_FOUND/ADDON_NOT_INSTALLED`.
 
@@ -108,7 +128,7 @@ The generation active before the last committed operation SHALL be kept with a s
 - **THEN** the previous version, its state entry and grants are restored and its cache entry is rebuilt
 
 ### Requirement: REQ-INST-12 One writer at a time
-Operations that change the addon home or `state/` SHALL hold the `addons` lock. A second operation SHALL fail immediately with `CONFLICT/OPERATION_IN_PROGRESS` naming the holder's process id; a lock whose process no longer exists SHALL be cleared and taken.
+Operations that change the addon home or addon state SHALL hold the `addons` lock. Secret writes SHALL also hold the `secrets` lock; config secret writes take `config` then `secrets`. A second writer SHALL fail immediately with `CONFLICT/OPERATION_IN_PROGRESS` naming the holder's process id when available. An unlocked file with stale metadata SHALL be reused only after safely acquiring its OS lock.
 
 #### Scenario: Concurrent installs
 - **WHEN** two `addon install` commands start at the same time
@@ -116,7 +136,19 @@ Operations that change the addon home or `state/` SHALL hold the `addons` lock. 
 
 #### Scenario: Stale lock
 - **WHEN** the lock file names a process that is not running
-- **THEN** the next install clears it and proceeds
+- **THEN** the next install acquires the unlocked OS lock, replaces the stale metadata and proceeds
+
+#### Scenario: Concurrent stale recovery
+- **WHEN** two processes recover the same stale lock concurrently
+- **THEN** at most one holds the resource lock, and neither can remove or replace the other's live lock
+
+#### Scenario: Locking unavailable
+- **WHEN** the filesystem cannot provide safe lock semantics
+- **THEN** the operation fails closed with a diagnostic identifying the lock path
+
+#### Scenario: Journal after interruption
+- **WHEN** a process dies after switching the pointer but before writing all state, cache and secret deletions
+- **THEN** boot fails closed for affected addons and the next writer completes the journal under the required locks, even if recovery is interrupted and repeated
 
 ### Requirement: REQ-INST-13 npm configuration and failures
 npm SHALL run with the user's own configuration, overridable per operation by `--registry <url>`, and without installing peer dependencies. An npm failure SHALL fail with `NETWORK/REGISTRY_UNAVAILABLE` when the registry cannot be reached and `INTERNAL/NPM_FAILED` otherwise, including the last lines of npm output in the hint.
