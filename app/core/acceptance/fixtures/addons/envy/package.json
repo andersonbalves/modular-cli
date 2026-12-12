@@ -1,0 +1,7 @@
+{
+  "name": "@modular-cli/fixture-envy",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (envy)",
+  "type": "module",
+  "exports": "./index.js"
+}

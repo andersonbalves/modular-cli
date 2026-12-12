@@ -1,0 +1,7 @@
+{
+  "name": "@modular-cli/fixture-throws",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (throws)",
+  "type": "module",
+  "exports": "./index.js"
+}

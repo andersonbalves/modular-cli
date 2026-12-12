@@ -1,0 +1,7 @@
+{
+  "name": "@modular-cli/fixture-valid",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (valid)",
+  "type": "module",
+  "exports": "./index.js"
+}

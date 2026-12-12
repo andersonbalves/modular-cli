@@ -1,0 +1,7 @@
+{
+  "name": "@modular-cli/fixture-future",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (future)",
+  "type": "module",
+  "exports": "./index.js"
+}

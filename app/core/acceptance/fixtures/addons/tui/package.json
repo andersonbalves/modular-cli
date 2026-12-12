@@ -1,0 +1,7 @@
+{
+  "name": "@modular-cli/fixture-tui",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (tui)",
+  "type": "module",
+  "exports": "./index.js"
+}
