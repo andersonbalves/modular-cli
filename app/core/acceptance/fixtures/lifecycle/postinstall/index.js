@@ -11,7 +11,11 @@ export default {
       path: ["pifx", "ping"],
       summary: "Ping",
       loadHeadless: async () => ({
-        execute: () => ({ isOk: () => true, isErr: () => false, value: { data: { ok: true }, message: "pong" } }),
+        execute: () => ({
+          isOk: () => true,
+          isErr: () => false,
+          value: { data: { ok: true }, message: "pong" },
+        }),
       }),
     },
   ],

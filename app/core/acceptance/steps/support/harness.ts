@@ -51,7 +51,9 @@ export const buildTemplateHome = async (): Promise<string> => {
     await npm(["publish", "--ignore-scripts"], join(FIXTURES, name));
   }
 
-  const lifecycleNames = (await readdir(LIFECYCLE_FIXTURES, { withFileTypes: true }).catch(() => []))
+  const lifecycleNames = (
+    await readdir(LIFECYCLE_FIXTURES, { withFileTypes: true }).catch(() => [])
+  )
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
   for (const name of lifecycleNames) {

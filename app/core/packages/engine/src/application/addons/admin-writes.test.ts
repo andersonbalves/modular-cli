@@ -75,7 +75,9 @@ describe("REQ-ADM-02/03 admin-writes", () => {
     const home = await makeTempHome();
     const deps = makeDeps(home, [communitySource]);
 
-    const modErr = (await setAddonEnabled(deps, "@modular-cli/addon-manager", false))._unsafeUnwrapErr();
+    const modErr = (
+      await setAddonEnabled(deps, "@modular-cli/addon-manager", false)
+    )._unsafeUnwrapErr();
     expect(modErr.code).toBe("MODULE_CANNOT_BE_DISABLED");
 
     const unknownErr = (await setAddonEnabled(deps, "@community/nope", false))._unsafeUnwrapErr();

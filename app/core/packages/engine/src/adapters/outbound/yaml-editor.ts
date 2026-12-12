@@ -6,9 +6,14 @@ import { writeFileAtomic } from "./atomic-write.js";
 const configInvalid = (detail: string, line?: number): CliError =>
   cliError.validation(
     "CONFIG_FILE_INVALID",
-    line === undefined ? `config.yaml inválido: ${detail}.` : `config.yaml inválido na linha ${line}.`,
+    line === undefined
+      ? `config.yaml inválido: ${detail}.`
+      : `config.yaml inválido na linha ${line}.`,
     {
-      hint: line === undefined ? "Corrija config.yaml manualmente ou use modular-cli config reset." : detail,
+      hint:
+        line === undefined
+          ? "Corrija config.yaml manualmente ou use modular-cli config reset."
+          : detail,
       ...(line === undefined ? {} : { details: { line } }),
     },
   );
@@ -21,7 +26,12 @@ const hasAnchorsOrAliases = (doc: Document.Parsed): boolean => {
         found = true;
         return visit.BREAK;
       }
-      if (isNode(node) && "anchor" in node && typeof node.anchor === "string" && node.anchor.length > 0) {
+      if (
+        isNode(node) &&
+        "anchor" in node &&
+        typeof node.anchor === "string" &&
+        node.anchor.length > 0
+      ) {
         found = true;
         return visit.BREAK;
       }

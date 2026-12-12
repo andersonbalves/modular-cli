@@ -3,7 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { npmViewSelector, pickVersion, type NpmViewVersions } from "./pick-version.js";
+import {
+  npmViewSelector,
+  pickVersion,
+  type NpmViewVersions,
+} from "../../domain/install/pick-version.js";
 
 describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
   "npm view contract with Verdaccio",

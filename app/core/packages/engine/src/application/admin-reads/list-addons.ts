@@ -1,11 +1,4 @@
-import {
-  cliError,
-  err,
-  ok,
-  ResultAsync,
-  type CliError,
-  type Result,
-} from "@modular-cli/sdk";
+import { cliError, err, ok, ResultAsync, type CliError, type Result } from "@modular-cli/sdk";
 import type {
   AddonAdminPort,
   ConsentPreview,

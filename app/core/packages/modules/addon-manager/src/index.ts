@@ -1,4 +1,9 @@
-import { defineAddon, defineCommand, tuiWhenInteractive, tuiWhenMissingArgs } from "@modular-cli/sdk";
+import {
+  defineAddon,
+  defineCommand,
+  tuiWhenInteractive,
+  tuiWhenMissingArgs,
+} from "@modular-cli/sdk";
 
 /** Manifest of the addon manager module (D11, REQ-INST-01..14, REQ-ADM-01..03, REQ-SCAF-01..03). */
 export default defineAddon({
@@ -11,11 +16,21 @@ export default defineAddon({
     defineCommand({
       path: ["addon", "install"],
       summary: "Instala um addon a partir do registry ou de um arquivo .tgz",
-      args: [{ name: "spec", description: "Pacote (nome[@faixa|tag]) ou caminho .tgz", required: true }],
+      args: [
+        { name: "spec", description: "Pacote (nome[@faixa|tag]) ou caminho .tgz", required: true },
+      ],
       options: [
         { name: "registry", description: "URL de registry para esta operação", type: "string" },
-        { name: "trust", description: "Confirma instalação de addon da comunidade", type: "boolean" },
-        { name: "grant-env", description: "Variáveis de ambiente concedidas (separadas por vírgula)", type: "string" },
+        {
+          name: "trust",
+          description: "Confirma instalação de addon da comunidade",
+          type: "boolean",
+        },
+        {
+          name: "grant-env",
+          description: "Variáveis de ambiente concedidas (separadas por vírgula)",
+          type: "string",
+        },
       ],
       resolveMode: tuiWhenInteractive,
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).installHandler,
@@ -24,11 +39,21 @@ export default defineAddon({
     defineCommand({
       path: ["addon", "update"],
       summary: "Atualiza um ou todos os addons instalados do registry",
-      args: [{ name: "package", description: "Nome do pacote (opcional; sem valor atualiza todos)" }],
+      args: [
+        { name: "package", description: "Nome do pacote (opcional; sem valor atualiza todos)" },
+      ],
       options: [
         { name: "registry", description: "URL de registry para esta operação", type: "string" },
-        { name: "trust", description: "Confirma atualização de addon da comunidade", type: "boolean" },
-        { name: "grant-env", description: "Novas variáveis de ambiente concedidas", type: "string" },
+        {
+          name: "trust",
+          description: "Confirma atualização de addon da comunidade",
+          type: "boolean",
+        },
+        {
+          name: "grant-env",
+          description: "Novas variáveis de ambiente concedidas",
+          type: "string",
+        },
       ],
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).updateHandler,
     }),

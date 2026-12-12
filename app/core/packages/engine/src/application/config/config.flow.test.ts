@@ -122,7 +122,9 @@ describe("REQ-CFG-01..05 config flows", () => {
     const yamlBeforeSecret = await readFile(home.paths.configFile, "utf8");
     expect(yamlBeforeSecret).toContain("baseUrl: https://api.devin.ai");
 
-    const secret = (await setAddonSettingFlow(deps, "devin", "token", "top-secret"))._unsafeUnwrap();
+    const secret = (
+      await setAddonSettingFlow(deps, "devin", "token", "top-secret")
+    )._unsafeUnwrap();
     expect(secret.secret).toBe(true);
     // config.yaml untouched by secret write
     expect(await readFile(home.paths.configFile, "utf8")).toBe(yamlBeforeSecret);

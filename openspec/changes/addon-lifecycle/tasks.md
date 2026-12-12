@@ -63,7 +63,15 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 9. Gates
 
-- [ ] 9.1 Run `task check` in `app/core` and `app/addons-examples`, the acceptance suite with Verdaccio up and the generated-project test; record the exact commands and results in this change
+- [x] 9.1 Run `task check` in `app/core` and `app/addons-examples`, the acceptance suite with Verdaccio up and the generated-project test; record the exact commands and results in this change
+
+### Gate results (2026-12-11)
+
+- `task core:check`: exit 0 (`oxfmt --check` 252 files, `oxlint` 0 warnings / 0 errors on 224 files, `tsc --noEmit`, `boundaries` 209 modules, `check-project-refs` 7 manifests, Vitest 73 test files with coverage thresholds met)
+- `task examples:check`: exit 0 (`oxfmt --check` 37 files, `oxlint` 0 warnings / 0 errors, `tsc --noEmit`, `boundaries` 15 modules, `check-project-refs` 3 manifests, Vitest 10 test files / 82 tests, 100% line coverage)
+- `task examples:publish-dev`: exit 0 (`@modular-cli/addon-devin` and `@modular-cli/addon-skills` published to `http://localhost:4873/` under `dev`)
+- `pnpm --dir app/core --filter modular-cli-acceptance run test`: exit 0 (70 scenarios, 485 steps passed against Verdaccio)
+- `pnpm --dir app/core --filter modular-cli-acceptance run test:generated`: exit 0 (`init addon`, install from Verdaccio, `build`, `typecheck`, `lint`, `test`, and execution via `MODULAR_CLI_DEV_ADDONS`)
 
 ## Workflow follow-up
 

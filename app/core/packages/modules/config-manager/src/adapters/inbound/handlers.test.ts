@@ -55,7 +55,9 @@ describe("REQ-CFG-01..05 config-manager handlers", () => {
   test("config show, get, set, addon and reset delegate to SettingsAdminPort", async () => {
     const { mod, settings } = makeFakeModuleContext();
 
-    const shown = (await runCommand(cmd(["config", "show"]), mod, { args: {}, options: {} }))._unsafeUnwrap();
+    const shown = (
+      await runCommand(cmd(["config", "show"]), mod, { args: {}, options: {} })
+    )._unsafeUnwrap();
     expect(shown.table).toBeDefined();
     expect(shown.message).toContain("/tmp/home/config.yaml");
 

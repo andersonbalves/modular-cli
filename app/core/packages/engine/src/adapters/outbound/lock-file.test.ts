@@ -195,7 +195,9 @@ describe("REQ-INST-12 resource locks and filesystem safety", () => {
     await addonsNow.release();
     await heldSecrets.release();
 
-    const both = (await takeResourceLocks(dir, ["secrets", "config", "addons"], metadata))._unsafeUnwrap();
+    const both = (
+      await takeResourceLocks(dir, ["secrets", "config", "addons"], metadata)
+    )._unsafeUnwrap();
     expect((await takeLock(join(dir, "addons.lock"), metadata))._unsafeUnwrapErr().code).toBe(
       "OPERATION_IN_PROGRESS",
     );

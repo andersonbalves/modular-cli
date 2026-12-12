@@ -49,9 +49,7 @@ export const ConsentView = ({ preview, onConfirm, onCancel }: ConsentViewProps) 
             {envVars.map((envName, idx) => {
               const checked = state.selectedEnv.has(envName);
               const pointer = idx === state.cursor ? ">" : " ";
-              return (
-                <Text key={envName}>{`${pointer} [${checked ? "x" : " "}] ${envName}`}</Text>
-              );
+              return <Text key={envName}>{`${pointer} [${checked ? "x" : " "}] ${envName}`}</Text>;
             })}
           </Stack>
         ) : null}

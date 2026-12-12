@@ -89,9 +89,7 @@ export const buildModuleContext = (
     moduleId,
     addons: createAddonAdmin(
       boot.installedViews,
-      writeRuntime === undefined
-        ? undefined
-        : { ownerId: runtime!.ownerId, manager, writeRuntime },
+      writeRuntime === undefined ? undefined : { ownerId: runtime!.ownerId, manager, writeRuntime },
     ),
     settings: createSettingsAdmin({
       configPath: boot.paths.configFile,

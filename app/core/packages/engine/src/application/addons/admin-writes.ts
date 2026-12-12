@@ -33,9 +33,13 @@ export const setAddonEnabled = async (
 ): Promise<Result<void, CliError>> => {
   if (findModule(deps.policy, packageName) !== undefined) {
     return err(
-      cliError.conflict("MODULE_CANNOT_BE_DISABLED", "Módulos da CLI não podem ser desabilitados.", {
-        details: { package: packageName },
-      }),
+      cliError.conflict(
+        "MODULE_CANNOT_BE_DISABLED",
+        "Módulos da CLI não podem ser desabilitados.",
+        {
+          details: { package: packageName },
+        },
+      ),
     );
   }
 

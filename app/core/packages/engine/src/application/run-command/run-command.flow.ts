@@ -31,7 +31,10 @@ import type { Recorder } from "../../adapters/outbound/recorder.js";
 import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
 import type { CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
 import { buildModuleContext } from "../admin-reads/build-module-context.js";
-import { createPreparedHandleManager, type PreparedHandleManager } from "../admin-reads/list-addons.js";
+import {
+  createPreparedHandleManager,
+  type PreparedHandleManager,
+} from "../admin-reads/list-addons.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
@@ -261,7 +264,12 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
   const outcome = await span.run(async (): Promise<RunOutcome> => {
     try {
       if (mode === "tui") return await executeTui(deps, command, input, context, scope);
-      const normalized = await executeHeadless(command, input.commandInput, context, source.addonId);
+      const normalized = await executeHeadless(
+        command,
+        input.commandInput,
+        context,
+        source.addonId,
+      );
       if (normalized.audit !== undefined) deps.recorder.audit(normalized.audit, scope, {});
       // A cancelled command never reports success (REQ-CMD-09).
       return outputOf(

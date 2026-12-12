@@ -30,7 +30,9 @@ describe("builtin-manifests generation (design D2)", () => {
 
   test("generated builtin manifests expose addon-manager and config-manager commands for lazy boot", async () => {
     const generated = (await generateBuiltinManifests(policy, load))._unsafeUnwrap();
-    const addonCmds = generated["@modular-cli/addon-manager"]?.commands.map((c) => c.path.join(" "));
+    const addonCmds = generated["@modular-cli/addon-manager"]?.commands.map((c) =>
+      c.path.join(" "),
+    );
     const configCmds = generated["@modular-cli/config-manager"]?.commands.map((c) =>
       c.path.join(" "),
     );

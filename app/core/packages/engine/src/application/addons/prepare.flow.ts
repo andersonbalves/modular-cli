@@ -11,11 +11,7 @@ import {
 } from "@modular-cli/sdk";
 import type { AddonOrigin, PermissionCeiling } from "@modular-cli/module-api";
 import semver from "semver";
-import {
-  keyOf,
-  type CacheKey,
-  type ManifestData,
-} from "../../domain/discovery/cache-entry.js";
+import { keyOf, type CacheKey, type ManifestData } from "../../domain/discovery/cache-entry.js";
 import { installedPackagesOf } from "../../domain/discovery/read-installed.js";
 import type { HomePaths } from "../../domain/home/cli-home-layout.js";
 import { decodeState } from "../../domain/home/decode-state.js";
@@ -151,7 +147,9 @@ export const prepareInstall = async (
   const lock = lockRes.value;
 
   let staged: StagedGeneration | undefined;
-  const cleanupAndFail = async (error: CliError): Promise<Result<PreparedAddonTransaction, CliError>> => {
+  const cleanupAndFail = async (
+    error: CliError,
+  ): Promise<Result<PreparedAddonTransaction, CliError>> => {
     if (staged !== undefined) await removeStagedGeneration(staged.tempDir).catch(() => undefined);
     await lock.release().catch(() => undefined);
     return err(error);
@@ -202,7 +200,7 @@ export const prepareInstall = async (
     const stagedPkg =
       targetPackageName !== undefined
         ? afterPackages.find((p) => p.packageName === targetPackageName)
-        : afterPackages.find((p) => !beforeNames.has(p.packageName)) ?? afterPackages[0];
+        : (afterPackages.find((p) => !beforeNames.has(p.packageName)) ?? afterPackages[0]);
 
     if (stagedPkg === undefined) {
       return cleanupAndFail(

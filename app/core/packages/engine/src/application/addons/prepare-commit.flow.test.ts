@@ -35,9 +35,7 @@ const stubInspector: ManifestInspector = {
       apiVersion: 1,
       description: "Test addon",
       commandPrefix: "fx",
-      commands: [
-        { path: ["fx", "run"], summary: "Run", args: [], options: [] },
-      ],
+      commands: [{ path: ["fx", "run"], summary: "Run", args: [], options: [] }],
       permissions: { env: ["A"] },
       configFields: [],
     }),
@@ -157,7 +155,9 @@ describe("REQ-INST-02 policy gates before npm and after staging", () => {
 describe("REQ-INST-06 post-commit installScripts allowlist", () => {
   test("community addons never trigger npm rebuild", async () => {
     const home = await makeTempHome();
-    const { npm, rebuildCalls } = makeFakeNpm("https://registry.npmjs.org/@community/x/-/x-1.0.0.tgz");
+    const { npm, rebuildCalls } = makeFakeNpm(
+      "https://registry.npmjs.org/@community/x/-/x-1.0.0.tgz",
+    );
     const deps = makeDeps(home, testPolicy, npm);
 
     const prepared = (await prepareInstall(deps, { spec: "@community/x" }))._unsafeUnwrap();

@@ -150,15 +150,19 @@ export const takeLock = async (
       await file.close();
       const pidSuffix = holder?.pid === undefined ? "" : ` (PID ${holder.pid})`;
       return err(
-        cliError.conflict("OPERATION_IN_PROGRESS", `Outra operação está em andamento${pidSuffix}.`, {
-          hint: `Aguarde a liberação de ${path}.`,
-          details: {
-            path,
-            ...(holder?.pid === undefined ? {} : { pid: holder.pid }),
-            ...(holder?.hostname === undefined ? {} : { hostname: holder.hostname }),
-            ...(holder?.command === undefined ? {} : { command: holder.command }),
+        cliError.conflict(
+          "OPERATION_IN_PROGRESS",
+          `Outra operação está em andamento${pidSuffix}.`,
+          {
+            hint: `Aguarde a liberação de ${path}.`,
+            details: {
+              path,
+              ...(holder?.pid === undefined ? {} : { pid: holder.pid }),
+              ...(holder?.hostname === undefined ? {} : { hostname: holder.hostname }),
+              ...(holder?.command === undefined ? {} : { command: holder.command }),
+            },
           },
-        }),
+        ),
       );
     }
 

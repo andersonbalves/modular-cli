@@ -13,7 +13,8 @@ import {
 } from "../../application/flows.js";
 
 const asModule = (context: unknown): ModuleContext => context as ModuleContext;
-const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 ? v : undefined);
+const str = (v: unknown): string | undefined =>
+  typeof v === "string" && v.length > 0 ? v : undefined;
 
 export const installHandler: HeadlessModule = {
   execute(input, context) {
@@ -109,7 +110,8 @@ export const permissionsHandler: HeadlessModule = {
 export const initAddonHandler: HeadlessModule = {
   execute(input, context) {
     const directory = str(input.args["directory"]) ?? "./my-addon";
-    const id = str(input.options["id"]) ?? directory.replace(/^.*[/\\]/, "").replace(/^@[^/]+\//, "");
+    const id =
+      str(input.options["id"]) ?? directory.replace(/^.*[/\\]/, "").replace(/^@[^/]+\//, "");
     const packageName = str(input.options["package"]) ?? id;
     const description = str(input.options["description"]) ?? `Addon ${id}`;
     const commandPrefix = str(input.options["prefix"]) ?? id;

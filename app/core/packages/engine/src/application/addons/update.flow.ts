@@ -119,13 +119,21 @@ export const prepareUpdate = async (
 
     if (options.packageName !== undefined && candidates.length === 0) {
       return cleanupAndFail(
-        cliError.notFound("ADDON_NOT_INSTALLED", `O addon ${options.packageName} não está instalado.`, {
-          details: { package: options.packageName },
-        }),
+        cliError.notFound(
+          "ADDON_NOT_INSTALLED",
+          `O addon ${options.packageName} não está instalado.`,
+          {
+            details: { package: options.packageName },
+          },
+        ),
       );
     }
 
-    const targets: { readonly packageName: string; readonly selector: string; readonly version: string }[] = [];
+    const targets: {
+      readonly packageName: string;
+      readonly selector: string;
+      readonly version: string;
+    }[] = [];
     for (const pkg of candidates) {
       const entry = state[pkg.packageName];
       if (entry?.origin === "tarball") continue;

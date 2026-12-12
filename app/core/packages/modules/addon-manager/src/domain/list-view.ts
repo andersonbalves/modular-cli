@@ -11,7 +11,10 @@ export interface AddonListRow {
   readonly status: string;
 }
 
-const formatPermissions = (effective: { readonly auth: boolean; readonly env: readonly string[] }): string => {
+const formatPermissions = (effective: {
+  readonly auth: boolean;
+  readonly env: readonly string[];
+}): string => {
   const parts: string[] = [];
   if (effective.auth) parts.push("auth");
   if (effective.env.length > 0) parts.push(`env:${effective.env.join(",")}`);

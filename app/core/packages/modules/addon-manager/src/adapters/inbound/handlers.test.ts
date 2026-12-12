@@ -191,6 +191,18 @@ describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
 
   test("init addon validates and delegates project write to scaffold port", async () => {
     const { mod, scaffold } = makeFakeModuleContext();
+    const permsView = await runCommand(cmd(["addon", "permissions"]), mod, {
+      args: { package: "@community/broken" },
+      options: {},
+    });
+    expect(permsView.isOk()).toBe(true);
+
+    const missingPkg = await runCommand(cmd(["addon", "uninstall"]), mod, {
+      args: {},
+      options: {},
+    });
+    expect(missingPkg._unsafeUnwrapErr().code).toBe("INVALID_USAGE");
+
     const okRes = await runCommand(cmd(["init", "addon"]), mod, {
       args: { directory: "./my-plugin" },
       options: { id: "my-plugin", package: "@acme/my-plugin", prefix: "myplug" },

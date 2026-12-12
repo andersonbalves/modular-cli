@@ -2,10 +2,7 @@ import { access, copyFile, mkdir, readdir, readFile, rename, rm } from "node:fs/
 import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import { generationOfPointer } from "../../domain/discovery/read-installed.js";
-import {
-  planGeneration,
-  planGenerationCollection,
-} from "../../domain/install/plan-generation.js";
+import { planGeneration, planGenerationCollection } from "../../domain/install/plan-generation.js";
 import { writeFileAtomic } from "./atomic-write.js";
 import {
   takeLock,

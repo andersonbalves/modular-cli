@@ -13,8 +13,13 @@ import {
 export const View = ({ input, context, onExit }: TuiViewProps) => {
   const mod = context as unknown as ModuleContext;
   const spec = typeof input.args["spec"] === "string" ? input.args["spec"] : "";
-  const registry = typeof input.options["registry"] === "string" ? input.options["registry"] : undefined;
-  const [state, dispatch] = useReducer(reduceInstallProgressState, spec, createInstallProgressState);
+  const registry =
+    typeof input.options["registry"] === "string" ? input.options["registry"] : undefined;
+  const [state, dispatch] = useReducer(
+    reduceInstallProgressState,
+    spec,
+    createInstallProgressState,
+  );
   const preparedRef = useRef<PreparedOperation | undefined>(undefined);
 
   useEffect(() => {

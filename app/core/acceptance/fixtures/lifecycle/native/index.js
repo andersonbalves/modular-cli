@@ -10,7 +10,11 @@ export default {
       path: ["natfx", "ping"],
       summary: "Ping",
       loadHeadless: async () => ({
-        execute: () => ({ isOk: () => true, isErr: () => false, value: { data: { ok: true }, message: "native-pong" } }),
+        execute: () => ({
+          isOk: () => true,
+          isErr: () => false,
+          value: { data: { ok: true }, message: "native-pong" },
+        }),
       }),
     },
   ],

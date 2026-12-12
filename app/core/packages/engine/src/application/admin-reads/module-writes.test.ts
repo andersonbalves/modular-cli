@@ -112,12 +112,12 @@ describe("REQ-MOD-05 two-phase prepared handles and scaffold writer", () => {
     expect((await cmdB.commit(prepared, { trust: true }))._unsafeUnwrapErr().code).toBe(
       "INVALID_PREPARED_OPERATION",
     );
-    expect((await cmdB.abort(prepared))._unsafeUnwrapErr().code).toBe(
-      "INVALID_PREPARED_OPERATION",
-    );
+    expect((await cmdB.abort(prepared))._unsafeUnwrapErr().code).toBe("INVALID_PREPARED_OPERATION");
 
     // Owner commits once -> succeeds
-    const committed = (await cmdA.commit(prepared, { trust: true, grantEnv: ["TOKEN"] }))._unsafeUnwrap();
+    const committed = (
+      await cmdA.commit(prepared, { trust: true, grantEnv: ["TOKEN"] })
+    )._unsafeUnwrap();
     expect(committed[0]?.packageName).toBe("@community/demo");
 
     // Second commit on same handle is rejected (single-use)
@@ -162,5 +162,35 @@ describe("REQ-MOD-05 two-phase prepared handles and scaffold writer", () => {
     ]);
     expect(conflict._unsafeUnwrapErr().code).toBe("TARGET_NOT_EMPTY");
     await expect(access(join(emptyDir, "extra.txt"))).rejects.toThrow();
+
+    // Path traversal rejected
+    const badPath = await writeScaffoldProject(await makeTempDir("scaffold-bad-"), [
+      { path: "../escape.txt", content: "nope" },
+    ]);
+    expect(badPath._unsafeUnwrapErr().code).toBe("INVALID_SCAFFOLD_PATH");
+  });
+
+  test("single-call install, update, uninstall, rollback, setEnabled and setGrants work through AddonAdminPort", async () => {
+    const runtime = await makeRuntime();
+    const manager = createPreparedHandleManager();
+    const port = manager.createPort("cmd-single", [], runtime);
+
+    const installed = (
+      await port.install({ spec: "@community/one", trust: true, grantEnv: ["TOKEN"] })
+    )._unsafeUnwrap();
+    expect(installed.packageName).toBe("@community/one");
+    expect(port.list()._unsafeUnwrap()).toEqual([]);
+
+    const updated = (await port.update())._unsafeUnwrap();
+    expect(updated).toEqual([]);
+
+    (await port.setEnabled("@community/one", false))._unsafeUnwrap();
+    expect((await port.setGrants("@community/missing", { env: [] }))._unsafeUnwrapErr().code).toBe(
+      "ADDON_NOT_INSTALLED",
+    );
+
+    (await port.uninstall("@community/one"))._unsafeUnwrap();
+    const rolled = (await port.rollback())._unsafeUnwrap();
+    expect(rolled.generation).toBe(1);
   });
 });

@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "main": "./index.js",
-  "peerDependencies": {
-    "@modular-cli/sdk": "^0.1.0"
-  },
   "scripts": {
     "install": "node -e \"if (process.env.NATIVE_MARKER) require('node:fs').writeFileSync(process.env.NATIVE_MARKER, 'rebuilt')\""
+  },
+  "peerDependencies": {
+    "@modular-cli/sdk": "^0.1.0"
   }
 }

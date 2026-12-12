@@ -135,9 +135,7 @@ export const createSettingsAdmin = (snapshot: SettingsSnapshot): SettingsAdminPo
           ),
         );
       }
-      return new ResultAsync(
-        resetConfigFlow(deps, { confirmed: options?.confirmed ?? false }),
-      );
+      return new ResultAsync(resetConfigFlow(deps, { confirmed: options?.confirmed ?? false }));
     },
   };
 };

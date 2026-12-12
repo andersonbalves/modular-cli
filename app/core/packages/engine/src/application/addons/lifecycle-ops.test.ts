@@ -127,7 +127,14 @@ const makeRegistryMock = () => {
         apiVersion: 1,
         description: packageName,
         commandPrefix: packageName.replace(/^@[^/]+\//, ""),
-        commands: [{ path: [packageName.replace(/^@[^/]+\//, ""), "run"], summary: "Run", args: [], options: [] }],
+        commands: [
+          {
+            path: [packageName.replace(/^@[^/]+\//, ""), "run"],
+            summary: "Run",
+            args: [],
+            options: [],
+          },
+        ],
         permissions: { env },
         configFields: [],
       });

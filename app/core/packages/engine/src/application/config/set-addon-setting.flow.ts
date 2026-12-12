@@ -35,9 +35,13 @@ const coerceFieldValue = (
     if (Number.isFinite(parsed)) return ok(parsed);
   }
   return err(
-    cliError.validation("INVALID_SETTING_VALUE", `Valor inválido para ${key}: esperado um número.`, {
-      details: { key },
-    }),
+    cliError.validation(
+      "INVALID_SETTING_VALUE",
+      `Valor inválido para ${key}: esperado um número.`,
+      {
+        details: { key },
+      },
+    ),
   );
 };
 
@@ -66,7 +70,10 @@ export const setAddonSettingFlow = async (
     const declared = source.manifest.configFields.map((f) => f.key).join(", ");
     return err(
       cliError.notFound("UNKNOWN_SETTING", `Configuração desconhecida: ${key}.`, {
-        hint: declared.length > 0 ? `Campos declarados: ${declared}.` : "Este addon não declara configurações.",
+        hint:
+          declared.length > 0
+            ? `Campos declarados: ${declared}.`
+            : "Este addon não declara configurações.",
         details: { addon: addonId, key },
       }),
     );
@@ -114,7 +121,11 @@ export const setAddonSettingFlow = async (
   if (lockRes.isErr()) return err(lockRes.error);
   const lock = lockRes.value;
   try {
-    const written = await writeYamlSetting(deps.home.paths.configFile, [addonId, key], coerced.value);
+    const written = await writeYamlSetting(
+      deps.home.paths.configFile,
+      [addonId, key],
+      coerced.value,
+    );
     return written.map(() => ({ secret: false }));
   } finally {
     await lock.release().catch(() => undefined);

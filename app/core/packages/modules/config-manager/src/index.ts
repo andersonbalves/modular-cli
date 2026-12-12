@@ -11,7 +11,9 @@ export default defineAddon({
     defineCommand({
       path: ["config", "show"],
       summary: "Exibe as configurações efetivas da CLI e a origem de cada valor",
-      options: [{ name: "interactive", description: "Abrir visualização interativa", type: "boolean" }],
+      options: [
+        { name: "interactive", description: "Abrir visualização interativa", type: "boolean" },
+      ],
       resolveMode: tuiWhenFlag("interactive"),
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).showHandler,
       loadTui: () => import("./tui/config/ConfigView.js"),
@@ -19,7 +21,9 @@ export default defineAddon({
     defineCommand({
       path: ["config", "get"],
       summary: "Exibe o valor efetivo de uma configuração da CLI",
-      args: [{ name: "key", description: "Chave da configuração (ex.: cli.theme)", required: true }],
+      args: [
+        { name: "key", description: "Chave da configuração (ex.: cli.theme)", required: true },
+      ],
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).getHandler,
     }),
     defineCommand({
@@ -45,7 +49,9 @@ export default defineAddon({
     defineCommand({
       path: ["config", "reset"],
       summary: "Redefine config.yaml para os padrões salvando um backup",
-      options: [{ name: "yes", description: "Confirma a redefinição sem perguntar", type: "boolean" }],
+      options: [
+        { name: "yes", description: "Confirma a redefinição sem perguntar", type: "boolean" },
+      ],
       loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).resetHandler,
     }),
   ],

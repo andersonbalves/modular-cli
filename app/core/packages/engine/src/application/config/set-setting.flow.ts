@@ -1,10 +1,7 @@
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import type { SettingValue } from "@modular-cli/module-api";
 import { parseDocument } from "yaml";
-import {
-  DEFAULT_CLI_SETTINGS,
-  type CliSettings,
-} from "../../domain/home/decode-config.js";
+import { DEFAULT_CLI_SETTINGS, type CliSettings } from "../../domain/home/decode-config.js";
 import {
   takeResourceLocks,
   type FilesystemSafetyCheck,
@@ -206,7 +203,11 @@ export const setCliSettingFlow = async (
   const lock = lockRes.value;
 
   try {
-    return await writeYamlSetting(deps.home.paths.configFile, KEY_TO_YAML_PATH[canonical], parsed.value);
+    return await writeYamlSetting(
+      deps.home.paths.configFile,
+      KEY_TO_YAML_PATH[canonical],
+      parsed.value,
+    );
   } finally {
     await lock.release().catch(() => undefined);
   }

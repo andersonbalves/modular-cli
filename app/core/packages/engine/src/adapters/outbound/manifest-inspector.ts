@@ -41,7 +41,10 @@ interface SerializedError {
 const resolveCompiledSibling = (name: string): string => {
   const currentPath = fileURLToPath(import.meta.url);
   const compiledPath = currentPath.endsWith(".ts")
-    ? currentPath.replace(/\/src\//, "/dist/").replace(/\\src\\/, "\\dist\\").replace(/\.ts$/, ".js")
+    ? currentPath
+        .replace(/\/src\//, "/dist/")
+        .replace(/\\src\\/, "\\dist\\")
+        .replace(/\.ts$/, ".js")
     : currentPath;
   return fileURLToPath(new URL(`./${name}.js`, pathToFileURL(compiledPath)));
 };

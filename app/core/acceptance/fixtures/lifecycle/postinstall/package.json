@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "main": "./index.js",
-  "peerDependencies": {
-    "@modular-cli/sdk": "^0.1.0"
-  },
   "scripts": {
     "postinstall": "node -e \"require('node:fs').writeFileSync(process.env.POSTINSTALL_MARKER || 'pwned.txt', 'ran')\""
+  },
+  "peerDependencies": {
+    "@modular-cli/sdk": "^0.1.0"
   }
 }

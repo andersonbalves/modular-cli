@@ -75,17 +75,13 @@ try {
   run("pnpm", ["test"], { cwd: projectDir, stdio: "inherit" });
 
   // 3. Run generated addon via MODULAR_CLI_DEV_ADDONS
-  const runOut = run(
-    process.execPath,
-    [entry, "meuaddon", "hello", "dev", "--json"],
-    {
-      env: {
-        ...process.env,
-        MODULAR_CLI_HOME: home,
-        MODULAR_CLI_DEV_ADDONS: projectDir,
-      },
+  const runOut = run(process.execPath, [entry, "meuaddon", "hello", "dev", "--json"], {
+    env: {
+      ...process.env,
+      MODULAR_CLI_HOME: home,
+      MODULAR_CLI_DEV_ADDONS: projectDir,
     },
-  );
+  });
   const runJson = JSON.parse(runOut);
   assert.equal(runJson.ok, true, `generated addon failed: ${runOut}`);
   assert.ok(

@@ -73,7 +73,10 @@ describe("REQ-INST-07/09 consent", () => {
           })._unsafeUnwrap();
           expect(
             result.env.every(
-              (name) => declared.includes(name) && ceiling.includes(name) && granted.includes(name),
+              (name) =>
+                (declared as readonly string[]).includes(name) &&
+                (ceiling as readonly string[]).includes(name) &&
+                (granted as readonly string[]).includes(name),
             ),
           ).toBe(true);
         },

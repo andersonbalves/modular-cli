@@ -9,11 +9,14 @@ import { createInitWizardState, reduceInitWizardState } from "./init-addon.state
 /** Interactive TUI wizard for `init addon` (REQ-SCAF-02). */
 export const View = ({ input, context, onExit }: TuiViewProps) => {
   const mod = context as unknown as ModuleContext;
-  const directory = typeof input.args["directory"] === "string" ? input.args["directory"] : "./my-addon";
+  const directory =
+    typeof input.args["directory"] === "string" ? input.args["directory"] : "./my-addon";
   const [state, dispatch] = useReducer(reduceInitWizardState, {}, () =>
     createInitWizardState({
       ...(typeof input.options["id"] === "string" ? { id: input.options["id"] } : {}),
-      ...(typeof input.options["package"] === "string" ? { packageName: input.options["package"] } : {}),
+      ...(typeof input.options["package"] === "string"
+        ? { packageName: input.options["package"] }
+        : {}),
       ...(typeof input.options["description"] === "string"
         ? { description: input.options["description"] }
         : {}),

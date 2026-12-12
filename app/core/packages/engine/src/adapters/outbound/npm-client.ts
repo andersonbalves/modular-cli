@@ -7,7 +7,11 @@ export interface NpmCallOptions {
 }
 
 export interface NpmClient {
-  view(packageName: string, selector: string, options?: NpmCallOptions): Promise<Result<unknown, CliError>>;
+  view(
+    packageName: string,
+    selector: string,
+    options?: NpmCallOptions,
+  ): Promise<Result<unknown, CliError>>;
   install(
     generationDir: string,
     specs: readonly string[],
@@ -33,7 +37,8 @@ export interface NpmClientOptions {
 const NETWORK_ERROR_PATTERN =
   /\b(ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|ECONNRESET|ERR_SOCKET_TIMEOUT)\b/i;
 
-const NPM_CODE_PATTERN = /\b(E404|E401|E403|EINTEGRITY|ETARGET|EBADPLATFORM|EUNSUPPORTEDPROTOCOL)\b/;
+const NPM_CODE_PATTERN =
+  /\b(E404|E401|E403|EINTEGRITY|ETARGET|EBADPLATFORM|EUNSUPPORTEDPROTOCOL)\b/;
 
 const lastOutputLines = (output: string, maxLines = 8): string => {
   const lines = output
@@ -207,10 +212,14 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
         return ok(JSON.parse(trimmed) as unknown);
       } catch (error) {
         return err(
-          cliError.internal("NPM_FAILED", `O npm retornou JSON inválido ao consultar ${packageName}.`, {
-            hint: lastOutputLines(trimmed),
-            cause: error,
-          }),
+          cliError.internal(
+            "NPM_FAILED",
+            `O npm retornou JSON inválido ao consultar ${packageName}.`,
+            {
+              hint: lastOutputLines(trimmed),
+              cause: error,
+            },
+          ),
         );
       }
     },
@@ -249,13 +258,7 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
     },
 
     async rebuild(generationDir, packageNames, options) {
-      const args = [
-        "rebuild",
-        ...packageNames,
-        "--prefix",
-        generationDir,
-        "--foreground-scripts",
-      ];
+      const args = ["rebuild", ...packageNames, "--prefix", generationDir, "--foreground-scripts"];
       const result = await runNpm("executar scripts de instalação", args, options);
       return result.map(() => undefined);
     },

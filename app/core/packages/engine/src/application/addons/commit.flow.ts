@@ -14,7 +14,10 @@ import {
   collectOldGenerations,
   removeStagedGeneration,
 } from "../../adapters/outbound/generations-fs.js";
-import { JOURNAL_SCHEMA_VERSION, type CommitJournal } from "../../adapters/outbound/journal-store.js";
+import {
+  JOURNAL_SCHEMA_VERSION,
+  type CommitJournal,
+} from "../../adapters/outbound/journal-store.js";
 import { executeJournaledCommit, type CommitBoundaryOptions } from "./journal-recovery.js";
 import type { AddonLifecycleDeps, PreparedAddonTransaction } from "./prepare.flow.js";
 

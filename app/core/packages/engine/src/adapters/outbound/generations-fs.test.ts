@@ -66,7 +66,10 @@ describe("REQ-INST-04/08/11 generations-fs, state-writer and secrets-writer", ()
       join(stage1.tempDir, "package.json"),
       JSON.stringify({ name: "modular-cli-addons", dependencies: { "@acme/a": "1.0.0" } }),
     );
-    await writeFile(join(stage1.tempDir, "package-lock.json"), JSON.stringify({ lockfileVersion: 3 }));
+    await writeFile(
+      join(stage1.tempDir, "package-lock.json"),
+      JSON.stringify({ lockfileVersion: 3 }),
+    );
     await commitStagedGeneration(paths, stage1);
     expect(await readCurrentGeneration(paths.currentPointer)).toBe(1);
     expect(await exists(stage1.finalDir)).toBe(true);
@@ -79,7 +82,10 @@ describe("REQ-INST-04/08/11 generations-fs, state-writer and secrets-writer", ()
     expect(await readFile(join(stage2.tempDir, "package.json"), "utf8")).toContain("@acme/a");
     expect(await exists(join(stage2.tempDir, "package-lock.json"))).toBe(true);
 
-    const stateBefore = JSON.stringify({ schemaVersion: 1, addons: { "@acme/a": { enabled: true } } });
+    const stateBefore = JSON.stringify({
+      schemaVersion: 1,
+      addons: { "@acme/a": { enabled: true } },
+    });
     await commitStagedGeneration(paths, { ...stage2, previousStateJson: stateBefore });
     expect(await readCurrentGeneration(paths.currentPointer)).toBe(2);
 
