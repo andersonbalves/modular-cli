@@ -50,7 +50,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 ## 7. Acceptance
 
 - [x] 7.1 Set up the harness (D10): fixture addons in `acceptance/fixtures/addons/` (valid headless, TUI, broken `apiVersion: 2`, throwing handler, declaring env above ceiling, bundling own `react`), publish to Verdaccio, install into a temp addon home, test entry with fixture policy; failing smoke scenario `modular-cli --version`
-- [ ] 7.2 Write PT-BR features tagged per requirement (design test strategy list, plus `@REQ-ERR-08`, `@REQ-ERR-09`, `@REQ-ADDON-03`) and make them pass against the built CLI
+- [x] 7.2 Write PT-BR features tagged per requirement (design test strategy list, plus `@REQ-ERR-08`, `@REQ-ERR-09`, `@REQ-ADDON-03`) and make them pass against the built CLI
 
 ## 8. Documentation, ADRs and roadmap
 

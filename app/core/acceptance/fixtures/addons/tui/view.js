@@ -5,7 +5,9 @@ export const View = ({ onExit }) => {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
-    onExit(5);
   }, []);
+  useEffect(() => {
+    if (ready) onExit(5);
+  }, [ready]);
   return createElement(Text, null, ready ? "interface pronta" : "carregando");
 };
