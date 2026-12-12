@@ -158,6 +158,7 @@ describe("boot flow warnings (every one reaches the result, none stops the boot)
     expect((await boot(orphan.deps, input()).then(codes)).sort()).toEqual([
       "STATE_INVALID_ENTRY",
       "STATE_ORPHAN",
+      "STATE_SELECTOR_MISSING",
     ]);
   });
 

@@ -8,17 +8,42 @@ export interface PublishedVersion {
 
 export type NpmViewVersions = PublishedVersion | readonly PublishedVersion[];
 
+/** npm emits a string for a lone version without peer dependencies. */
+export const normalizeNpmView = (input: unknown): readonly PublishedVersion[] => {
+  const items: readonly unknown[] = Array.isArray(input) ? input : [input];
+  return items.flatMap((item): PublishedVersion[] => {
+    if (typeof item === "string") return [{ version: item }];
+    if (
+      typeof item !== "object" ||
+      item === null ||
+      !("version" in item) ||
+      typeof item.version !== "string"
+    )
+      return [];
+    const peers = "peerDependencies" in item ? item.peerDependencies : undefined;
+    if (typeof peers !== "object" || peers === null || Array.isArray(peers))
+      return [{ version: item.version }];
+    const sdk = (peers as Record<string, unknown>)["@modular-cli/sdk"];
+    return [
+      {
+        version: item.version,
+        ...(typeof sdk === "string" ? { peerDependencies: { "@modular-cli/sdk": sdk } } : {}),
+      },
+    ];
+  });
+};
+
 /** npm treats `*` as the latest tag, so expand it into a stable version range. */
 export const npmViewSelector = (selector: string): string =>
   selector.trim() === "*" ? ">=0.0.0" : selector;
 
 /** Select the greatest published version satisfying both requested and host SDK ranges. */
 export const pickVersion = (
-  published: NpmViewVersions,
+  published: unknown,
   requestedRange: string,
   hostSdkVersion: string,
 ): Result<PublishedVersion, CliError> => {
-  const versions = Array.isArray(published) ? published : [published];
+  const versions = normalizeNpmView(published);
   const compatible = versions
     .filter((item): item is PublishedVersion => typeof item === "object" && item !== null)
     .filter(({ version, peerDependencies }) => {

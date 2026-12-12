@@ -1,12 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { decodeState } from "./decode-state.js";
+import { decodeState, encodeState } from "./decode-state.js";
 
 const FILE = "/h/state/addons.json";
 const entry = {
   enabled: true,
   origin: "registry",
   source: "@acme/skills@1.0.0",
+  selector: "^1.0.0",
   installedAt: "2026-12-11T10:00:00.000Z",
   grants: { env: ["TOKEN"] },
 };
@@ -14,6 +15,18 @@ const doc = (addons: unknown, schemaVersion: unknown = 1): string =>
   JSON.stringify({ schemaVersion, addons });
 
 describe("REQ-HOME-04 decodeState", () => {
+  test("defaults a legacy registry selector with a warning and preserves explicit selectors", () => {
+    const { selector: _selector, ...legacy } = entry;
+    const decoded = decodeState(doc({ old: legacy, tagged: { ...entry, selector: "next" } }), FILE);
+    expect(decoded.entries["old"]?.selector).toBe("*");
+    expect(decoded.entries["tagged"]?.selector).toBe("next");
+    expect(decoded.warnings.map((item) => item.code)).toContain("STATE_SELECTOR_MISSING");
+  });
+
+  test("retains selectors across state encoding and decoding", () => {
+    const entries = decodeState(doc({ p: { ...entry, selector: "next" } }), FILE).entries;
+    expect(decodeState(encodeState(entries), FILE).entries["p"]?.selector).toBe("next");
+  });
   test("an absent file has no entries and no warnings", () => {
     expect(decodeState(undefined, FILE)).toEqual({ entries: {}, warnings: [] });
   });
