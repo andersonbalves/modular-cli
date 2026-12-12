@@ -36,7 +36,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 - [x] 5.3 REQ-EXEC-05: failing tests for `CAPABILITY_DENIED` and `NO_SESSION` on every method; implement `auth-unavailable.ts`
 - [x] 5.4 REQ-DISC-06 and REQ-EXEC-06: failing tests for stage 2 (path gone → `ADDON_LOAD_FAILED` and entry invalidated; throw, reject, `err("boom")` → `UNEXPECTED_FAILURE` with audit event and redaction); write `application/run-command/flow.mmd` and README from D3; implement `normalize-outcome.ts` and `run-command.flow.ts`
 - [x] 5.5 REQ-MOD-02..05: failing tests for policy view query, `addons.list()` with invalid entries, settings view with masked secrets, writes resolving `NOT_IMPLEMENTED`; implement `admin-reads/` and the module context builder
-- [ ] 5.6 Expose `createEngine(deps)` from `engine/index.ts`; failing test that it wires only ports passed in (no `process` access inside `engine` outside adapters)
+- [x] 5.6 Expose `createEngine(deps)` from `engine/index.ts`; failing test that it wires only ports passed in (no `process` access inside `engine` outside adapters)
 
 ## 6. cli package
 
