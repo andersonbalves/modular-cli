@@ -3,8 +3,8 @@ import { parseInstallSpec } from "./install-spec.js";
 
 describe("REQ-INST-01 install specs", () => {
   test.each([
-    ["skills", "skills", "latest"],
-    ["@acme/skills", "@acme/skills", "latest"],
+    ["skills", "skills", "*"],
+    ["@acme/skills", "@acme/skills", "*"],
     ["@acme/skills@^1.2.0", "@acme/skills", "^1.2.0"],
     ["skills@next", "skills", "next"],
     ["skills@>=1 <2", "skills", ">=1 <2"],

@@ -1,0 +1,52 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, test } from "vitest";
+import { npmViewSelector, pickVersion, type NpmViewVersions } from "./pick-version.js";
+
+describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
+  "npm view contract with Verdaccio",
+  () => {
+    test("returns versions and SDK peers for a range", () => {
+      const dir = mkdtempSync(join(tmpdir(), "addon-versions-"));
+      const name = `@modular-cli/fixture-versions-${Date.now()}-${process.pid}`;
+      const registry = "http://localhost:4873/";
+      const npmrc = new URL("../../../../../.npmrc", import.meta.url).pathname;
+      try {
+        for (const [version, peer] of [
+          ["1.0.0", "^0.1.0"],
+          ["2.0.0", "^1.0.0"],
+        ]) {
+          writeFileSync(
+            join(dir, "package.json"),
+            JSON.stringify({ name, version, peerDependencies: { "@modular-cli/sdk": peer } }),
+          );
+          execFileSync(
+            "npm",
+            ["publish", "--userconfig", npmrc, "--registry", registry, "--ignore-scripts"],
+            { cwd: dir, stdio: "pipe" },
+          );
+        }
+        const output = execFileSync(
+          "npm",
+          [
+            "view",
+            `${name}@${npmViewSelector("*")}`,
+            "version",
+            "peerDependencies",
+            "--json",
+            "--registry",
+            registry,
+          ],
+          { encoding: "utf8" },
+        );
+        const versions = JSON.parse(output) as NpmViewVersions;
+        expect(Array.isArray(versions), output).toBe(true);
+        expect(pickVersion(versions, "*", "0.1.3")._unsafeUnwrap().version).toBe("1.0.0");
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }, 30000);
+  },
+);

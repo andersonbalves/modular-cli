@@ -24,7 +24,7 @@ export const parseInstallSpec = (input: string): Result<InstallSpec, CliError> =
   }
   const separator = input.indexOf("@", input.startsWith("@") ? 1 : 0);
   const name = separator < 0 ? input : input.slice(0, separator);
-  const selector = separator < 0 ? "latest" : input.slice(separator + 1);
+  const selector = separator < 0 ? "*" : input.slice(separator + 1);
   if (
     !validatePackageName(name).validForNewPackages ||
     selector.length === 0 ||

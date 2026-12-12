@@ -8,6 +8,10 @@ export interface PublishedVersion {
 
 export type NpmViewVersions = PublishedVersion | readonly PublishedVersion[];
 
+/** npm treats `*` as the latest tag, so expand it into a stable version range. */
+export const npmViewSelector = (selector: string): string =>
+  selector.trim() === "*" ? ">=0.0.0" : selector;
+
 /** Select the greatest published version satisfying both requested and host SDK ranges. */
 export const pickVersion = (
   published: NpmViewVersions,
@@ -21,7 +25,7 @@ export const pickVersion = (
       const sdkRange = peerDependencies?.["@modular-cli/sdk"];
       return (
         semver.valid(version) !== null &&
-        semver.satisfies(version, requestedRange) &&
+        (semver.validRange(requestedRange) === null || semver.satisfies(version, requestedRange)) &&
         typeof sdkRange === "string" &&
         semver.satisfies(hostSdkVersion, sdkRange)
       );
@@ -35,12 +39,19 @@ export const pickVersion = (
     .filter(({ version }) => semver.valid(version) !== null)
     .sort((a, b) => semver.rcompare(a.version, b.version))
     .slice(0, 5)
-    .map(({ version, peerDependencies }) => `${version} (SDK ${peerDependencies?.["@modular-cli/sdk"] ?? "não declarado"})`)
+    .map(
+      ({ version, peerDependencies }) =>
+        `${version} (SDK ${peerDependencies?.["@modular-cli/sdk"] ?? "não declarado"})`,
+    )
     .join(", ");
   return err(
-    cliError.conflict("NO_COMPATIBLE_VERSION", "Nenhuma versão do addon é compatível com esta CLI.", {
-      hint: newest || "O registry não publicou versões compatíveis.",
-      details: { versions: newest },
-    }),
+    cliError.conflict(
+      "NO_COMPATIBLE_VERSION",
+      "Nenhuma versão do addon é compatível com esta CLI.",
+      {
+        hint: newest || "O registry não publicou versões compatíveis.",
+        details: { versions: newest },
+      },
+    ),
   );
 };

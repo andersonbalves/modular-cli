@@ -9,7 +9,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 ## 2. Engine domain
 
 - [x] 2.1 REQ-INST-01: failing tests for spec parsing (name, scoped name, range, dist-tag, `.tgz` path, directory rejected); implement `install-spec.ts`
-- [ ] 2.2 REQ-INST-03: contract test capturing `npm view <name>@<range> version peerDependencies --json` against Verdaccio fixtures; failing unit and property tests for `pick-version.ts` (max compatible, prerelease handling, none → `NO_COMPATIBLE_VERSION` with list); implement
+- [x] 2.2 REQ-INST-03: contract test capturing `npm view <name>@<range> version peerDependencies --json` against Verdaccio fixtures; failing unit and property tests for `pick-version.ts` (max compatible, prerelease handling, none → `NO_COMPATIBLE_VERSION` with list); implement
 - [ ] 2.3 REQ-INST-07/09: failing decision-table and property tests for `decide-consent.ts` (D8); implement
 - [ ] 2.4 REQ-INST-04/11: failing tests for `plan-generation.ts` (next number, cleanup set keeps active + previous, leftover `.tmp` removal) and `journal.ts` resolution (pointer at target → complete; otherwise discard; idempotent); implement
 

@@ -65,7 +65,7 @@ flowchart TD
   F3 & F4 & F5 & F6 & F7 & F8 --> C[E: remove generation tmp, release lock]
 ```
 
-Version resolution uses `npm view <name>@<range> version peerDependencies --json` (one call; the exact output shape for ranges is confirmed in task 2.2). Tarball specs skip resolution and read `peerDependencies` from the staged package.
+Version resolution uses `npm view <name>@<range> version peerDependencies --json`. npm treats `*` as the latest tag and returns only one version, so an unrestricted stable range is sent as `>=0.0.0` instead; other ranges are preserved, including explicit prerelease ranges. Dist-tags are queried as tags. The response is one object or an array of objects. Tarball specs skip resolution and read `peerDependencies` from the staged package.
 
 ### D3. Commit journal
 
