@@ -2,8 +2,9 @@ import { When } from "@cucumber/cucumber";
 import { splitArguments, startCli } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
-When("executo {string}", async function (this: CliWorld, line: string) {
-  this.running = startCli(splitArguments(line), this.env);
+When("executo {string}", { timeout: 60_000 }, async function (this: CliWorld, line: string) {
+  const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
+  this.running = startCli(splitArguments(expanded), this.env);
   this.result = await this.running.finished;
 });
 
@@ -33,5 +34,18 @@ When(
     await new Promise((resolve) => setTimeout(resolve, 300));
     this.running.child.kill("SIGINT");
     this.result = await this.running.finished;
+  },
+);
+
+When(
+  "executo {string} concorrentemente duas vezes",
+  { timeout: 60_000 },
+  async function (this: CliWorld, line: string) {
+    const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
+    const args = splitArguments(expanded);
+    const first = startCli(args, this.env);
+    const second = startCli(args, this.env);
+    this.concurrentResults = await Promise.all([first.finished, second.finished]);
+    this.result = this.concurrentResults[0];
   },
 );

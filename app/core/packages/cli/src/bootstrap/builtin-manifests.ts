@@ -1,5 +1,11 @@
-import { engineErrors, toManifestData, type ManifestData, type Policy } from "@modular-cli/engine";
-import { validateManifest, type CliError, type Result, ResultAsync } from "@modular-cli/sdk";
+import {
+  engineErrors,
+  toManifestData,
+  validateSourceManifest,
+  type ManifestData,
+  type Policy,
+} from "@modular-cli/engine";
+import { type CliError, type Result, ResultAsync } from "@modular-cli/sdk";
 
 /** Packages that ship inside the CLI release and never need a runtime cache entry (design D2). */
 export const releasePackages = (policy: Policy): readonly string[] => [
@@ -14,15 +20,20 @@ export const releasePackages = (policy: Policy): readonly string[] => [
 export const generateBuiltinManifests = (
   policy: Policy,
   importModule: (packageName: string) => Promise<unknown>,
-): ResultAsync<Record<string, ManifestData>, CliError> =>
-  ResultAsync.combine(
+): ResultAsync<Record<string, ManifestData>, CliError> => {
+  const moduleNames = new Set(policy.modules.map((m) => m.packageName));
+  return ResultAsync.combine(
     releasePackages(policy).map((packageName) =>
       ResultAsync.fromPromise(importModule(packageName), (cause) =>
         engineErrors.addonLoadFailed(packageName, cause),
       )
-        .andThen((loaded): Result<ManifestData, CliError> =>
-          validateManifest((loaded as { default?: unknown }).default).map(toManifestData),
-        )
+        .andThen((loaded): Result<ManifestData, CliError> => {
+          const raw = (loaded as { default?: unknown }).default;
+          return validateSourceManifest(raw, moduleNames.has(packageName)).map((m) =>
+            toManifestData(m, raw),
+          );
+        })
         .map((data) => [packageName, data] as const),
     ),
   ).map((entries) => Object.fromEntries(entries));
+};

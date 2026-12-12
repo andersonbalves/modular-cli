@@ -221,11 +221,11 @@ importers:
         specifier: workspace:*
         version: link:../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261211T231911802Z
-        version: 0.1.0-dev.20261211T231911802Z
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261211T231911802Z
-        version: 0.1.0-dev.20261211T231911802Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -252,11 +252,17 @@ importers:
         specifier: workspace:*
         version: link:../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261211T231911802Z
-        version: 0.1.0-dev.20261211T231911802Z
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
       '@standard-schema/spec':
         specifier: 1.1.0
         version: 1.1.0
+      fs-native-extensions:
+        specifier: ^1.6.0
+        version: 1.6.0
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -264,12 +270,15 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      '@types/semver':
+        specifier: ^7.8.0
+        version: 7.8.0
 
   packages/module-api:
     dependencies:
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261211T231911802Z
-        version: 0.1.0-dev.20261211T231911802Z
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
 
   packages/modules/addon-manager:
     dependencies:
@@ -277,8 +286,36 @@ importers:
         specifier: workspace:*
         version: link:../../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261211T231911802Z
-        version: 0.1.0-dev.20261211T231911802Z
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
+      '@modular-cli/tui-components':
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      ink:
+        specifier: ^8.0.0
+        version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
+      validate-npm-package-name:
+        specifier: ^8.0.0
+        version: 8.0.0
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/semver':
+        specifier: ^7.8.0
+        version: 7.8.0
+      '@types/validate-npm-package-name':
+        specifier: ^4.0.2
+        version: 4.0.2
+      ink-testing-library:
+        specifier: ^4.0.0
+        version: 4.0.0(@types/react@19.3.3)
 
   packages/modules/config-manager:
     dependencies:
@@ -286,8 +323,24 @@ importers:
         specifier: workspace:*
         version: link:../../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261211T231911802Z
-        version: 0.1.0-dev.20261211T231911802Z
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
+      '@modular-cli/tui-components':
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      ink:
+        specifier: ^8.0.0
+        version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      ink-testing-library:
+        specifier: ^4.0.0
+        version: 4.0.0(@types/react@19.3.3)
 
 packages:
 
@@ -396,11 +449,11 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@modular-cli/sdk@0.1.0-dev.20261211T231911802Z':
-    resolution: {integrity: sha512-6fQqc0ozI6HCOLd3dhxzmW5I1ArU0ma9pvvb3xYEEwrszdgQErjTx63qTQBKJXfuq1INfb3R8chfJDALPtDTug==}
+  '@modular-cli/sdk@0.1.0-dev.20261212T012007913Z':
+    resolution: {integrity: sha512-cN57BvCnmT5YI0WylYYk3lb9c6v0RpcTTw4K5/uJCQSsirAKvWtAxeOJuwz3f04qWbgM/RspsW9iHGjMEvcMIQ==}
 
-  '@modular-cli/tui-components@0.1.0-dev.20261211T231911802Z':
-    resolution: {integrity: sha512-WS/68sLhpcgU1/m+lZuRnb7aBQLn3zyKWOSWAac9s7aQXZqEgFVzCwwex4dkJvBZeAAv/OZ2zGMy41Nv5ZDLiQ==}
+  '@modular-cli/tui-components@0.1.0-dev.20261212T012007913Z':
+    resolution: {integrity: sha512-ktm7HR8UWr0ose4IZBiazMyncizzTY73U8rnrq6UtqMCrPvoEcXNZb1/f8AzFIPC0fzlasm2L+VFhIMh0KdyIg==}
     peerDependencies:
       ink: ^8.0.0
       react: ^19.3.0
@@ -1005,6 +1058,12 @@ packages:
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
+
+  '@types/validate-npm-package-name@4.0.2':
+    resolution: {integrity: sha512-lrpDziQipxCEeK5kWxvljWYhUvOiB2A9izZd9B2AFarYAkqZshb4lPbRs7zKEic6eGtH8V/2qJW+dPp9OtF6bw==}
+
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
     engines: {node: '>=16.20.0'}
@@ -1215,6 +1274,28 @@ packages:
     resolution: {integrity: sha512-ooviqdwwgfIfNmDwo94wlshcdzfO64XV0Cg6oDsDYBJfITDz1EngD2z7DkbvCWn+XIMsIqW27sEVF6qcpJrRcg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
+  bare-addon-resolve@1.12.0:
+    resolution: {integrity: sha512-MJHQVQXD2QI0O6Lq6kkRFARfJ2/vlS9NSHdK/aXtKn+0+ysbvFjjOIaKKvNXCBs3PBxX67rny81zo7ne/mceHg==}
+    peerDependencies:
+      bare-url: '*'
+    peerDependenciesMeta:
+      bare-url:
+        optional: true
+
+  bare-host-parser@1.0.0:
+    resolution: {integrity: sha512-Tzb/ty4aliZzZmMETMzQQUYhVs8s8cLSIweoJEA03xkrDfpLUvEyOkaGWunAxRaDBXMskP0HFvjpxMPCuNh7Nw==}
+
+  bare-module-resolve@1.12.6:
+    resolution: {integrity: sha512-tsoOqHmtF6VmNX4LYDBZwvQVkSmEagnbykNjK31LMxz/amyKfjCs4K976n7uJd1bvWfxbpLQ3Fy7qq8an6jR6Q==}
+    peerDependencies:
+      bare-url: '*'
+    peerDependenciesMeta:
+      bare-url:
+        optional: true
+
+  bare-semver@1.1.0:
+    resolution: {integrity: sha512-1Hw5qJ7hXdVt3uPUqjeFTuxyvBUJauvz5A1I2jk8gzjZMHp04n//6nV9MDbG9CMw78JHY2lGV0w6s//LrASm2w==}
+
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
 
@@ -1349,6 +1430,9 @@ packages:
   find-up-simple@1.0.1:
     resolution: {integrity: sha512-afd4O7zpqHeRyg4PfDQsXmlDe2PfdHtJt6Akt8jOWaApLOZk5JXs6VMR29lz03pRe9mpykrRCYIYxaJYcfpncQ==}
     engines: {node: '>=18'}
+
+  fs-native-extensions@1.6.0:
+    resolution: {integrity: sha512-dBS7ZlniT1kbkXQl3xn30X0ukUXGTn7sExgPI474lGkGr+sfB3rcIOgaFKibQwTqbrjekj46cnCGo9U+BXhODA==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -1719,6 +1803,10 @@ packages:
     resolution: {integrity: sha512-PV0dzCYDNfRi1jCDbJzpW7jNNDRuCOG/jI5ctQcGKt/clZD+YcPS3yIlWuTJMmESC8aevCFmWJy5wjAFgNqN6w==}
     engines: {node: '>=0.10'}
 
+  require-addon@1.3.0:
+    resolution: {integrity: sha512-j8pifaPNZI7ShKY3ihXZwF0qaEjua8zmlqPvDil0a8SBnyRvjCbAiEQuzO0UcoXH1sqU5U/ilXSjYd1W5NYwAA==}
+    engines: {bare: '>=1.10.0'}
+
   resolve@1.22.14:
     resolution: {integrity: sha512-1ZjYvR9sbkiwC5+9QHetqW5HmA2pHRMaoupD01t2HlYnV/vydC2zPwLixhsMieSWVZt0JJRg5LVIk0Ow1D/TrA==}
     engines: {node: '>= 0.4'}
@@ -1910,6 +1998,10 @@ packages:
   validate-npm-package-license@3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
 
+  validate-npm-package-name@8.0.0:
+    resolution: {integrity: sha512-SCv6OOV6Xj2/3cXy3dGmADluJTNcL3o7hZAglNPTe+WYuEuvxgJzxPrSDLZhF+CwyQOubqgecjMmTJGMVLWjYQ==}
+    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+
   vite@8.4.2:
     resolution: {integrity: sha512-d4dCHvfwICKgIMhjM/z7jeDck0b8i/Wx+gXXKNPeJ/kWiwssd8b0euHVSV1AXPJfnT/WcTIaxsueWBemexUpzw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1998,6 +2090,9 @@ packages:
     resolution: {integrity: sha512-jfiuDABaxSkC71T6oZ3vCS99roYkSHm/+As+G0Dz8taAHQb+SJBvLEm5RlsgG71XdfAj3rv7eudUBTgwcQUPlQ==}
     engines: {node: ^22.13||^24||>=26}
     hasBin: true
+
+  which-runtime@1.4.0:
+    resolution: {integrity: sha512-0ugbP4CJW4e2D20jvEcC4973dCgIaHI4Rw1PT+26U9zEve7FyYdWAIwUnoeOYvoCfn+wXHoHTKb1KhkYlb60Pw==}
 
   why-is-node-running@3.2.1:
     resolution: {integrity: sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==}
@@ -2167,15 +2262,15 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@modular-cli/sdk@0.1.0-dev.20261211T231911802Z':
+  '@modular-cli/sdk@0.1.0-dev.20261212T012007913Z':
     dependencies:
       '@standard-schema/spec': 1.1.0
       neverthrow: 8.2.0
       ts-pattern: 5.9.2
 
-  '@modular-cli/tui-components@0.1.0-dev.20261211T231911802Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@modular-cli/tui-components@0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@modular-cli/sdk': 0.1.0-dev.20261211T231911802Z
+      '@modular-cli/sdk': 0.1.0-dev.20261212T012007913Z
       ink: 8.0.0(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
 
@@ -2492,6 +2587,10 @@ snapshots:
     dependencies:
       csstype: 3.2.4
 
+  '@types/semver@7.8.0': {}
+
+  '@types/validate-npm-package-name@4.0.2': {}
+
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
 
@@ -2629,6 +2728,20 @@ snapshots:
 
   auto-bind@5.0.1: {}
 
+  bare-addon-resolve@1.12.0:
+    dependencies:
+      bare-host-parser: 1.0.0
+      bare-module-resolve: 1.12.6
+      bare-semver: 1.1.0
+
+  bare-host-parser@1.0.0: {}
+
+  bare-module-resolve@1.12.6:
+    dependencies:
+      bare-semver: 1.1.0
+
+  bare-semver@1.1.0: {}
+
   buffer-from@1.1.2: {}
 
   chai@6.3.0: {}
@@ -2746,6 +2859,13 @@ snapshots:
       is-unicode-supported: 2.1.0
 
   find-up-simple@1.0.1: {}
+
+  fs-native-extensions@1.6.0:
+    dependencies:
+      require-addon: 1.3.0
+      which-runtime: 1.4.0
+    transitivePeerDependencies:
+      - bare-url
 
   fsevents@2.3.3:
     optional: true
@@ -2939,7 +3059,7 @@ snapshots:
   normalize-package-data@8.0.0:
     dependencies:
       hosted-git-info: 9.0.3
-      semver: 7.8.5
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
   obug@3.0.0: {}
@@ -3085,6 +3205,12 @@ snapshots:
   regexp-tree@0.1.27: {}
 
   repeat-string@1.6.1: {}
+
+  require-addon@1.3.0:
+    dependencies:
+      bare-addon-resolve: 1.12.0
+    transitivePeerDependencies:
+      - bare-url
 
   resolve@1.22.14:
     dependencies:
@@ -3283,6 +3409,8 @@ snapshots:
       spdx-correct: 3.2.0
       spdx-expression-parse: 3.0.1
 
+  validate-npm-package-name@8.0.0: {}
+
   vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
@@ -3319,6 +3447,8 @@ snapshots:
       - msw
 
   watskeburt@6.0.0: {}
+
+  which-runtime@1.4.0: {}
 
   why-is-node-running@3.2.1: {}
 

@@ -1,11 +1,6 @@
 # @modular-cli/addon-devin (agent guide)
 
-Example addon. Depends only on the public packages.
+Example addon built exclusively on `@modular-cli/sdk` demonstrating `auth: true` permission and `baseUrl` addon configuration.
 
-**Allowed dependencies:** `@modular-cli/sdk`, `@modular-cli/tui-components`. Enforced by `pnpm run boundaries` (imports and declared dependencies).
-
-## Commands (from the project root)
-
-```sh
-pnpm --filter @modular-cli/addon-devin run build
-```
+- **Layout:** `src/domain/sessions.ts` (pure URL normalization & response decoding), `src/adapters/inbound/handlers.ts` (`devin sessions list` via `context.auth.fetch`), `src/index.ts` (manifest).
+- Tests cover both `AUTH/NO_SESSION` (`session: null`) and stubbed HTTP success/error responses via `@modular-cli/sdk/testing`.

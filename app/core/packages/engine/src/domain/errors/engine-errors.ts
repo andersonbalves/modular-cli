@@ -31,8 +31,6 @@ export const engineErrors = {
     ),
   invalidUsage: (message: string): CliError =>
     cliError.validation("INVALID_USAGE", message, { hint: "Execute com --help." }),
-  notImplemented: (): CliError =>
-    cliError.internal("NOT_IMPLEMENTED", "Operação ainda não disponível."),
   hostFailure: (cause?: unknown): CliError =>
     cliError.internal("UNEXPECTED_FAILURE", "Erro inesperado na CLI.", {
       hint: "Execute novamente com --verbose e reporte o problema.",

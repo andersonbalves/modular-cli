@@ -23,3 +23,8 @@ tasks:
     desc: Run every gate (format, lint, types, boundaries, project refs, tests with coverage)
     cmds:
       - pnpm run check
+
+  publish:dev:
+    desc: Publish every example addon to the local registry under the dev dist-tag
+    cmds:
+      - pnpm run publish:dev

@@ -1,0 +1,9 @@
+flowchart TD
+  I[/CLI args & flags/] --> P1[P: parseInstallSpec / planAddonScaffold / buildAddonListEntries]
+  P1 -- invalid --> F1[F: VALIDATION / SDK error]
+  P1 --> E1[E: context.addons.prepareInstall / prepareUpdate / uninstall / rollback / setEnabled / setGrants / scaffold.writeProject]
+  E1 -- err --> F2[F: CliError from engine]
+  E1 --> D1{Interactive TUI consent?}
+  D1 -- yes --> E2[E: ConsentView -> commit or abort]
+  D1 -- no --> E3[E: commit with headless flags]
+  E2 & E3 --> O[/HeadlessOutput or TUI exit/]

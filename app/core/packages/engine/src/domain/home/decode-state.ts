@@ -9,6 +9,7 @@ export interface AddonStateEntry {
   readonly enabled: boolean;
   readonly origin: AddonOrigin;
   readonly source?: string;
+  readonly selector?: string;
   readonly installedAt: string;
   readonly grants: { readonly env: readonly string[] };
 }
@@ -17,6 +18,10 @@ export interface DecodedState {
   readonly entries: Readonly<Record<string, AddonStateEntry>>;
   readonly warnings: readonly HostWarning[];
 }
+
+/** Encode the state including each registry addon's original update selector. */
+export const encodeState = (entries: Readonly<Record<string, AddonStateEntry>>): string =>
+  `${JSON.stringify({ schemaVersion: STATE_SCHEMA_VERSION, addons: entries }, null, 2)}\n`;
 
 const ORIGINS: readonly unknown[] = ["registry", "tarball", "local"];
 
@@ -44,16 +49,33 @@ const decodeEntry = (
   if (raw["source"] !== undefined && typeof raw["source"] !== "string") {
     return reject("source deve ser um texto");
   }
+  if (
+    raw["selector"] !== undefined &&
+    (typeof raw["selector"] !== "string" || raw["selector"].trim() === "")
+  ) {
+    return reject("selector deve ser um texto não vazio");
+  }
   const grants = raw["grants"] ?? {};
   if (!isRecord(grants)) return reject("grants deve ser um objeto");
   const env = grants["env"] ?? [];
   if (!Array.isArray(env) || !env.every((name) => isValidEnvName(name))) {
     return reject("grants.env deve listar nomes de variáveis válidos");
   }
+  if (raw["origin"] === "registry" && raw["selector"] === undefined) {
+    warnings.push(
+      warning(
+        "STATE_SELECTOR_MISSING",
+        `Addon ${packageName} sem faixa registrada; usando * nas atualizações.`,
+      ),
+    );
+  }
   return {
     enabled: raw["enabled"],
     origin: raw["origin"] as AddonOrigin,
     ...(typeof raw["source"] === "string" ? { source: raw["source"] } : {}),
+    ...(raw["origin"] === "registry"
+      ? { selector: typeof raw["selector"] === "string" ? raw["selector"] : "*" }
+      : {}),
     installedAt: raw["installedAt"],
     // Any `auth` grant in the file is ignored: community addons never receive it (ADR 0009).
     grants: { env: [...(env as string[])] },

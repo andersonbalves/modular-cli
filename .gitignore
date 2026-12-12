@@ -161,6 +161,7 @@ vite.config.ts.timestamp-*
 
 *.code-workspace
 .vscode/settings.json
+.claude/skills
 
 # Development CLI home (MODULAR_CLI_HOME for repository tasks): only the sample config is tracked.
 /.user/*

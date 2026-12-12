@@ -23,6 +23,7 @@ export interface CommandSource {
   readonly origin?: AddonOrigin;
   readonly trustTier: TrustTier;
   readonly declared: PermissionDeclaration;
+  readonly grantedEnv?: readonly string[];
   readonly effective: GrantedPermissions;
   /** Declared permissions above the ceiling (audited when the source runs). */
   readonly aboveCeiling: readonly string[];
@@ -171,6 +172,7 @@ export const buildSources = (input: SourceInput): Sources => {
       origin: addon.origin,
       trustTier,
       declared: manifest.permissions,
+      grantedEnv: addon.grantedEnv,
       effective,
       aboveCeiling,
       manifest,

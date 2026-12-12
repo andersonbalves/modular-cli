@@ -1,0 +1,9 @@
+flowchart TD
+  I[/CLI args & flags/] --> D1{show / get / set / addon / reset}
+  D1 -- show / get --> E1[E: context.settings.cliWithSources / cli]
+  D1 -- set --> E2[E: context.settings.setCliSetting]
+  D1 -- addon --> E3[E: context.settings.addonView / setAddonSetting]
+  D1 -- reset --> D2{--yes or TUI confirm?}
+  D2 -- TUI --> E4[E: ConfigResetView -> resetCliSettings]
+  D2 -- headless --> E5[E: context.settings.resetCliSettings]
+  E1 & E2 & E3 & E4 & E5 --> O[/HeadlessOutput or TUI exit/]

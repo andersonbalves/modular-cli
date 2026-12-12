@@ -1,13 +1,25 @@
 # @modular-cli/addon-manager
 
-Módulo embutido que instala, atualiza e remove addons.
-
-**Dependências permitidas:** `@modular-cli/module-api`, `@modular-cli/sdk`, `@modular-cli/tui-components` (verificado por `pnpm run boundaries`).
+Módulo embutido da `modular-cli` responsável por instalar, atualizar, remover, restaurar, administrar e criar addons.
 
 ## Comandos
 
-A partir da raiz do projeto:
+- `addon install <spec>` — instala um addon do registry ou `.tgz` em transação por gerações (suporta `--registry`, `--trust`, `--grant-env` e tela de consentimento TUI).
+- `addon update [package]` — atualiza um ou todos os addons de registry em uma única transação atômica.
+- `addon uninstall <package>` — remove pacote, estado, cache e segredos preservando `config.yaml`.
+- `addon rollback` — restaura a geração anterior e o snapshot `state-before.json`.
+- `addon list` — lista módulos, built-ins e addons instalados (incluindo entradas inválidas).
+- `addon enable <package>` / `addon disable <package>` — habilita ou desabilita um addon (módulos não podem ser desabilitados).
+- `addon permissions <package>` — consulta ou altera concessões (`--grant-env`, `--revoke-env`).
+- `init addon [directory]` — gera um novo projeto de addon no padrão FCIS.
 
-```sh
-pnpm --filter @modular-cli/addon-manager run build
-```
+## Fluxo e rastreabilidade
+
+Diagrama de fluxo: [src/application/flow.mmd](./src/application/flow.mmd).
+
+| Requisito | Código | Evidência |
+| :--- | :--- | :--- |
+| `REQ-INST-01` | `src/domain/install-spec.ts` | `src/domain/install-spec.test.ts` |
+| `REQ-INST-07..11` | `src/application/flows.ts`, `src/tui/{consent,install-progress}/` | `src/adapters/inbound/handlers.test.ts`, `ConsentView.test.tsx`, `InstallProgressView.test.tsx` |
+| `REQ-ADM-01..03` | `src/domain/list-view.ts`, `src/application/flows.ts` | `src/adapters/inbound/handlers.test.ts` |
+| `REQ-SCAF-01..03` | `src/domain/scaffold/plan-scaffold.ts`, `src/tui/init-addon/` | `plan-scaffold.test.ts`, `InitAddonWizard.test.tsx` |

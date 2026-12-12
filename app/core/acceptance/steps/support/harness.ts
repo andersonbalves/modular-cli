@@ -13,6 +13,7 @@ const coreDir = join(acceptanceDir, "..");
 export const REGISTRY = "http://localhost:4873/";
 export const ENTRY = join(acceptanceDir, "support", "modular-cli-test.mjs");
 const FIXTURES = join(acceptanceDir, "fixtures", "addons");
+const LIFECYCLE_FIXTURES = join(acceptanceDir, "fixtures", "lifecycle");
 const NPMRC = join(coreDir, ".npmrc");
 
 const npm = (args: readonly string[], cwd: string) =>
@@ -48,6 +49,17 @@ export const buildTemplateHome = async (): Promise<string> => {
     packages.push(packageName);
     await npm(["unpublish", packageName, "--force"], FIXTURES).catch(() => undefined);
     await npm(["publish", "--ignore-scripts"], join(FIXTURES, name));
+  }
+
+  const lifecycleNames = (
+    await readdir(LIFECYCLE_FIXTURES, { withFileTypes: true }).catch(() => [])
+  )
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  for (const name of lifecycleNames) {
+    const packageName = `@modular-cli/fixture-${name}`;
+    await npm(["unpublish", packageName, "--force"], LIFECYCLE_FIXTURES).catch(() => undefined);
+    await npm(["publish", "--ignore-scripts"], join(LIFECYCLE_FIXTURES, name));
   }
 
   const home = await mkdtemp(join(tmpdir(), "modular-cli-acceptance-template-"));
@@ -101,7 +113,13 @@ export const startCli = (
   env: Readonly<Record<string, string>>,
 ): RunningCli => {
   const child = spawn(process.execPath, [ENTRY, ...args], {
-    env: { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "", ...env },
+    env: {
+      PATH: process.env["PATH"] ?? "",
+      HOME: process.env["HOME"] ?? "",
+      NPM_CONFIG_USERCONFIG: NPMRC,
+      npm_config_fetch_retries: "0",
+      ...env,
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = "";

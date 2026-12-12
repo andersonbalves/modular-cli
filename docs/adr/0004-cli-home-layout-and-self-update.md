@@ -27,14 +27,14 @@ With a bundled runtime (ADR 0003), the CLI owns its installation: runtime, appli
                             current and previous kept (core ADR 0002)
      addons/manifest-cache.json  derived, rebuildable (ADR 0002)
      auth/                  owner: CLI. Tokens (ADR 0008)
-     locks/                 one lock per resource (addons, state, self-update)
+     locks/                 stable OS advisory lock files (addons, config, secrets), reader leases and addons.journal
      outbox/                pending telemetry (ADR 0005)
    ```
 
 3. **Shims resolve the active version** by reading `versions/current` and executing the application with the runtime that version declares. A pointer file is used instead of a symlink because symlinks need elevated privileges on Windows.
 4. **`self update` is atomic.** It installs the new version with the bundled npm into a new `versions/<cli-ver>/` directory (and a new `runtime/<node-ver>/` if required), verifies it, then replaces `versions/current` with write-to-temp-and-rename. Interruption before the rename leaves the previous version active.
-5. **Concurrent processes are safe.** A lock file serializes updates; running processes keep using the version directory they started with. The previous version is kept for rollback, and older versions are removed only when not in use.
-6. **Ownership rules.** Trust tier is never stored: it is computed on every run from the policy (ADR 0009). Nothing in `config.yaml` can raise privileges. At boot the lockfile and `state/addons.json` are reconciled: a package without state is enabled without grants; state without a package is ignored with a warning. Writers replace files atomically (write to a temporary file in the same directory, then rename; stale temporary files are removed on a later run) and readers never lock. Taking the per-resource lock before writing arrives with the first command that writes shared state (`addon-lifecycle`, `self update`); the host only writes `addons/manifest-cache.json`, a derived file whose concurrent rebuilds are safe because every writer produces the same complete content.
+5. **Concurrent processes are safe.** Process-held OS advisory locks serialize writers in total order (`addons` → `config` → `secrets`) on stable lock files that are never unlinked; unsupported or remote filesystems fail closed. Running readers hold shared OS generation leases and keep using the generation they started with; older generations are removed only after acquiring an exclusive lease.
+6. **Ownership rules.** Trust tier is never stored: it is computed on every run from the policy (ADR 0009). Nothing in `config.yaml` can raise privileges. At boot the lockfile and `state/addons.json` are reconciled: a package without state is enabled without grants; state without a package is ignored with a warning. If `locks/addons.journal` exists at boot, boot stays read-only, suppresses affected addons and grants, and waits for the next writer to replay the journal (including state, cache and secret deletions) idempotently. Writers replace files atomically (write to a temporary file in the same directory, then rename; `state/secrets.json` is created with mode `0600`), and `config.yaml` is edited only via targeted comment-preserving YAML updates under the `config` lock.
 7. **Updates never touch `addons/`, `state/` or `config.yaml`.** After an update, the host checks installed addons against the new SDK `apiVersion` and reports incompatible ones instead of failing the boot.
 
 ## Consequences
