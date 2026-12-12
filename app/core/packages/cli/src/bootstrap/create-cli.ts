@@ -22,17 +22,11 @@ import {
   type GlobalFlags,
 } from "../adapters/inbound/commander/global-flags.js";
 import { writeOutcome, type Writers } from "../adapters/outbound/write-output.js";
+import type { GroupSelectorRequest } from "../domain/group-selector.js";
 import { computeExecutionEnv } from "../domain/execution-env.js";
 import { renderWarning } from "../domain/render-human.js";
 
-/** What the shell hands the group selector TUI (loaded lazily by the caller of `createCli`). */
-export interface GroupSelectorRequest {
-  readonly path: readonly string[];
-  readonly tree: readonly CommandNode[];
-  readonly theme: string;
-  /** Runs the chosen command path through the normal headless/TUI flow; resolves with its exit code. */
-  readonly runPath: (path: readonly string[]) => Promise<number>;
-}
+export type { GroupSelectorRequest };
 
 export interface CliRuntime {
   readonly engine: Engine;
