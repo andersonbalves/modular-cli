@@ -19,6 +19,7 @@
   "dependencies": {
     "@modular-cli/module-api": "workspace:*",
     "@modular-cli/sdk": "0.1.0-dev.20261211T231911802Z",
+    "@standard-schema/spec": "1.1.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

@@ -254,6 +254,9 @@ importers:
       '@modular-cli/sdk':
         specifier: 0.1.0-dev.20261211T231911802Z
         version: 0.1.0-dev.20261211T231911802Z
+      '@standard-schema/spec':
+        specifier: 1.1.0
+        version: 1.1.0
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
