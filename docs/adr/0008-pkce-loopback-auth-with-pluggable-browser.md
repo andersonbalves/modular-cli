@@ -40,5 +40,7 @@ The `auth-broker` change implements this decision provisionally, only to give ad
 - only the `headless` browser adapter is implemented; `open` prints the URL;
 - session data is decoded from token claims without signature validation, which is acceptable only against the local mock;
 - `auth.fetch` sends the token only to `audiences` hosts.
+- The D5 spike selected `ghcr.io/navikt/mock-oauth2-server:8.0.1`: integration tests confirmed S256 verifier enforcement, refresh, configurable claims and short token lifetimes. The mock remains a local testing service.
+- Refresh re-reads tokens under the auth lock; a 401 triggers a refresh only if the stored access token is still the one rejected by the service.
 
 The real corporate integration (system browser, ID token validation or `userinfo`, keychain) is a future change.

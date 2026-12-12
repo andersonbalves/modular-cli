@@ -34,6 +34,8 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Install scripts allowlist** | The `installScripts` list on an `official` catalog entry naming the exact packages allowed to run `npm rebuild` after commit. | |
 | **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
 | **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
+| **Identity provider** | The OAuth2/OIDC service that authenticates the user and issues the tokens used by the auth broker. | IdP |
+| **Audience** | An exact policy-approved host, including a non-default port, that may receive the user's access token. | |
 | **Error category** | One of the seven classes of failure (`INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK`, `CANCELLED`) every `CliError` belongs to; each maps to exactly one exit code. | error type |
 | **JSON envelope** | The single versioned document (`schemaVersion`, `ok`, `data` or `error`) a headless command writes to stdout with `--json`; published as a JSON Schema by the SDK. | JSON output |
 
