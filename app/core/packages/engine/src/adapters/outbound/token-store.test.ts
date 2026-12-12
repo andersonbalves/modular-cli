@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
@@ -32,6 +32,20 @@ test("REQ-AUTH-03 stores tokens atomically with owner-only mode and deletes them
     await store.delete();
     expect(await store.read()).toBeNull();
     await store.delete();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("REQ-AUTH-03 rejects corrupted stored credentials", async () => {
+  const root = await mkdtemp(join(tmpdir(), "auth-corrupt-"));
+  try {
+    await mkdir(join(root, "auth"));
+    const path = join(root, "auth", "tokens.json");
+    for (const contents of ["not json", "{}", JSON.stringify({ schemaVersion: 2 })]) {
+      await writeFile(path, contents);
+      await expect(createTokenStore(root).read()).rejects.toThrow();
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }

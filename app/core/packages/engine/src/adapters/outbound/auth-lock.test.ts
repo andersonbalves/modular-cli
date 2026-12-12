@@ -4,6 +4,37 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
+import { withAuthLock } from "./auth-lock.js";
+
+test("REQ-AUTH-06 waits for a competing lock and can be cancelled", async () => {
+  const root = await mkdtemp(join(tmpdir(), "auth-lock-direct-"));
+  const metadata = { pid: process.pid, hostname: "test", startedAt: "now", command: "test" };
+  try {
+    let release = () => {};
+    let entered = () => {};
+    const ready = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const held = withAuthLock(root, metadata, new AbortController().signal, async () => {
+      entered();
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    });
+    await ready;
+    const controller = new AbortController();
+    const waiting = withAuthLock(root, metadata, controller.signal, async () => "unexpected");
+    controller.abort();
+    await expect(waiting).rejects.toThrow("cancelled");
+    release();
+    await held;
+    expect(await withAuthLock(root, metadata, new AbortController().signal, async () => "ok")).toBe(
+      "ok",
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 test("REQ-AUTH-06 serializes independent processes under the auth lock", async () => {
   const root = await mkdtemp(join(tmpdir(), "auth-lock-"));

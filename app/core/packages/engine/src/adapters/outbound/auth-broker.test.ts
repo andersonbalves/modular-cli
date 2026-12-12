@@ -72,18 +72,18 @@ test("REQ-AUTH-06 a 401 refreshes and retries only once", async () => {
   expect((await broker.fetch("https://api.example/"))._unsafeUnwrap().status).toBe(401);
   expect(refresh).toHaveBeenCalledOnce();
   expect(fetcher).toHaveBeenCalledTimes(2);
-  expect((fetcher.mock.calls[0]?.[0] as Request).headers.get("authorization")).toBe("Bearer token");
-  expect((fetcher.mock.calls[1]?.[0] as Request).headers.get("authorization")).toBe(
+  expect((fetcher.mock.calls[0]![0] as Request).headers.get("authorization")).toBe("Bearer token");
+  expect((fetcher.mock.calls[1]![0] as Request).headers.get("authorization")).toBe(
     "Bearer new-token",
   );
-  expect((fetcher.mock.calls[0]?.[0] as Request).redirect).toBe("manual");
+  expect((fetcher.mock.calls[0]![0] as Request).redirect).toBe("manual");
 });
 
 test("REQ-AUTH-06 an expired session refreshes before an audience request", async () => {
   const { broker, fetcher, refresh } = setup(true, { ...tokens, expiresAt: 0 });
   expect((await broker.fetch("https://api.example/")).isOk()).toBe(true);
   expect(refresh).toHaveBeenCalledWith({ kind: "expired" }, expect.any(AbortSignal));
-  expect((fetcher.mock.calls[0]?.[0] as Request).headers.get("authorization")).toBe(
+  expect((fetcher.mock.calls[0]![0] as Request).headers.get("authorization")).toBe(
     "Bearer new-token",
   );
 });

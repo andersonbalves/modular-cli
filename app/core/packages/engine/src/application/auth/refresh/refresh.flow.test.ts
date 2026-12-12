@@ -81,3 +81,27 @@ test("REQ-AUTH-06 rejected refresh deletes tokens", async () => {
   expect(result._unsafeUnwrapErr().code).toBe("SESSION_EXPIRED");
   expect(remove).toHaveBeenCalledOnce();
 });
+
+test("REQ-AUTH-06 failed identity discovery clears the expired session", async () => {
+  const { deps, fetcher, remove } = setup();
+  fetcher.mockResolvedValue(new Response(null, { status: 503 }));
+  const { tokenEndpoint: _ignored, ...withoutEndpoint } = deps;
+  const result = await refreshFlow(
+    withoutEndpoint,
+    { kind: "expired" },
+    new AbortController().signal,
+  );
+  expect(result._unsafeUnwrapErr().code).toBe("SESSION_EXPIRED");
+  expect(remove).toHaveBeenCalledOnce();
+});
+
+test.each([{}, { access_token: "invalid", expires_in: 60 }])(
+  "REQ-AUTH-06 invalid refresh responses clear the session",
+  async (body) => {
+    const { deps, fetcher, remove } = setup();
+    fetcher.mockResolvedValue(Response.json(body));
+    const result = await refreshFlow(deps, { kind: "expired" }, new AbortController().signal);
+    expect(result._unsafeUnwrapErr().code).toBe("SESSION_EXPIRED");
+    expect(remove).toHaveBeenCalledOnce();
+  },
+);

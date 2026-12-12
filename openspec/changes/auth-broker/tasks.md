@@ -40,12 +40,13 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 
 ## 8. Gates
 
-- [ ] 8.1 Run `task check` in `app/core` and `app/addons-examples` and the acceptance suite with registry and mock up; record the exact commands and results in this change
+- [x] 8.1 Run `task check` in `app/core` and `app/addons-examples` and the acceptance suite with registry and mock up; record the exact commands and results in this change
 
 ## Workflow follow-up
 
 - D5 spike: `ghcr.io/navikt/mock-oauth2-server:8.0.1` enforces S256 PKCE and supports refresh, configured claims and a 60-second lifetime. `node --test --test-reporter=spec server/auth-mock.test.mjs`: 2 passed against the compose service.
 - D6: development initializes `config.yaml` with the stub URL only when the file is absent; existing user configuration is preserved. The shared stub serves both `/sessions` and the addon's existing `/v1/sessions`. `pnpm run publish:dev` in `app/addons-examples`: checks passed and both addons were published to the local registry.
+- Gates: `task registry:up` (repository root): passed; `task check` (`app/core`): passed, 657 tests passed and 1 skipped, 90.08% line coverage; `task check` (`app/addons-examples`): passed, 83 tests; `pnpm --filter modular-cli-acceptance exec cucumber-js features/login.feature features/sessao-em-addons.feature features/logout.feature` (`app/core`): passed, 78 scenarios and 561 steps (the configured paths included the full suite); `openspec validate auth-broker --strict`: passed.
 
 - Run `openspec validate auth-broker --strict` before applying.
 - Archive only after `engine-host` is archived (MODIFIED deltas on `addon-execution` and `addon-policy`), and after `addon-lifecycle` if both modify `addon-policy` in the same period.
