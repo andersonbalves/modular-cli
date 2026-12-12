@@ -17,7 +17,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 ## 3. Engine adapters
 
 - [x] 3.1 REQ-INST-12: choose and verify a Windows/Unix OS advisory-lock implementation and supported filesystems; implement stable lock files and process-held locks, nonblocking contention diagnostics, crash release, fail-closed unsupported filesystems and total resource ordering; test multiple independent processes and simultaneous stale metadata recovery (D7)
-- [ ] 3.2 REQ-INST-13/14: failing tests with a fake npm binary (flags present, no `--userconfig`, `--registry` only when given, error mapping per pattern, abort kills the process group); implement `npm-client.ts` (D6)
+- [x] 3.2 REQ-INST-13/14: failing tests with a fake npm binary (flags present, no `--userconfig`, `--registry` only when given, error mapping per pattern, abort kills the process group); implement `npm-client.ts` (D6)
 - [ ] 3.3 REQ-INST-05: failing integration test with a fixture whose manifest writes a file at import (file appears only from the child; invalid manifest → code; hang → `INSPECTION_TIMEOUT`); implement `manifest-inspector.ts` (D4)
 - [ ] 3.4 REQ-INST-04/08/11: integration tests and implementation for staging, atomic pointer replacement, rollback, shared/exclusive generation leases and safe cleanup of active-reader generations; atomic state and secret writes (0600), including cross-process reader/cleanup races
 - [ ] 3.5 REQ-CFG-02/04: failing tests for `yaml-editor.ts` (comments and order preserved, only target path changes as property, anchors/multi-doc refused with `CONFIG_FILE_INVALID`); implement (D10)
