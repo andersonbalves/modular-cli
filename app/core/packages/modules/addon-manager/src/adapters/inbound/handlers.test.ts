@@ -38,7 +38,7 @@ const sampleInstalled: readonly InstalledAddonView[] = [
 ];
 
 const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
-  const { context } = createTestContext({ addonId: "addon-manager" });
+  const context = createTestContext({ addonId: "addon-manager" });
   const prepared: PreparedOperation = {
     id: "prep-1",
     operation: "install",

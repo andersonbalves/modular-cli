@@ -58,6 +58,11 @@ tasks:
           done
         done
 
+  examples:publish-dev:
+    desc: Publish the example addons as -dev prereleases to the local registry
+    cmds:
+      - task: examples:publish:dev
+
   verify:isolation:
     desc: Copy each project alone to a temp directory and run install, build and check there
     cmds:

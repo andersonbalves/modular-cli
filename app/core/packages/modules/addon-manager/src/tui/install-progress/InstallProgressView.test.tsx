@@ -10,7 +10,7 @@ const tick = () => new Promise((r) => setTimeout(r, 40));
 
 describe("REQ-INST-07/14 InstallProgressView", () => {
   test("cancelling before commit aborts prepared operation and exits 130", async () => {
-    const { context } = createTestContext({ addonId: "addon-manager" });
+    const context = createTestContext({ addonId: "addon-manager" });
     const prepared: PreparedOperation = {
       id: "prep-1",
       operation: "install",

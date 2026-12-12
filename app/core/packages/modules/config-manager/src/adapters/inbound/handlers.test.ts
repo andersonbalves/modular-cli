@@ -12,7 +12,7 @@ import { describe, expect, test, vi } from "vitest";
 import manifest from "../../index.js";
 
 const makeFakeModuleContext = () => {
-  const { context } = createTestContext({ addonId: "config-manager" });
+  const context = createTestContext({ addonId: "config-manager" });
   const settings: SettingsAdminPort = {
     configPath: "/tmp/home/config.yaml",
     cli: () => ({ theme: "dark", telemetryEnabled: true, showFarewell: true }),

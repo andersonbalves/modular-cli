@@ -43,9 +43,9 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 6. Example addons
 
-- [ ] 6.1 Rewrite `app/addons-examples/packages/skills` as `@modular-cli/addon-skills` (FCIS layout, `install skill` / `list skill`, TUI views, tests with `sdk/testing`); verify typecheck, lint, tests and `publish:dev` to Verdaccio
-- [ ] 6.2 Write `app/addons-examples/packages/devin` as `@modular-cli/addon-devin` (`devin sessions list` via `auth.fetch`, `baseUrl` config field, `auth: true`); tests cover the `NO_SESSION` and stubbed-success paths; verify and publish
-- [ ] 6.3 Add an `addons-examples` publish task wired into root `dev:sync-api`-style flow (`task examples:publish-dev`); verify both packages appear under the `dev` tag
+- [x] 6.1 Rewrite `app/addons-examples/packages/skills` as `@modular-cli/addon-skills` (FCIS layout, `install skill` / `list skill`, TUI views, tests with `sdk/testing`); verify typecheck, lint, tests and `publish:dev` to Verdaccio
+- [x] 6.2 Write `app/addons-examples/packages/devin` as `@modular-cli/addon-devin` (`devin sessions list` via `auth.fetch`, `baseUrl` config field, `auth: true`); tests cover the `NO_SESSION` and stubbed-success paths; verify and publish
+- [x] 6.3 Add an `addons-examples` publish task wired into root `dev:sync-api`-style flow (`task examples:publish-dev`); verify both packages appear under the `dev` tag
 
 ## 7. Acceptance
 

@@ -207,7 +207,7 @@ import manifest from "./index.js";
 
 describe("${input.id} addon", () => {
   test("executes hello command in headless mode", async () => {
-    const { context } = createTestContext({ addonId: "${input.id}" });
+    const context = createTestContext({ addonId: "${input.id}" });
     const command = manifest.commands[0]!;
     const result = await runCommand(command, context, {
       args: { name: "dev" },

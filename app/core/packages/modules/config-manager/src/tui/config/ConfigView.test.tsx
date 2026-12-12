@@ -9,7 +9,7 @@ const tick = () => new Promise((r) => setTimeout(r, 30));
 
 describe("REQ-CFG-01 ConfigView", () => {
   test("renders config path and settings with their sources and exits on q", async () => {
-    const { context } = createTestContext({ addonId: "config-manager" });
+    const context = createTestContext({ addonId: "config-manager" });
     const mod = {
       ...context,
       moduleId: "config-manager",
