@@ -89,8 +89,25 @@ const killProcessGroup = (child: ChildProcess): void => {
   forceTimer.unref();
 };
 
-const registryArgs = (registry?: string): readonly string[] =>
-  registry !== undefined && registry.length > 0 ? ["--registry", registry] : [];
+const scopesOf = (items: readonly string[]): readonly string[] => {
+  const scopes = new Set<string>();
+  for (const item of items) {
+    if (item.startsWith("@")) {
+      const slash = item.indexOf("/");
+      if (slash > 1) scopes.add(item.slice(0, slash));
+    }
+  }
+  return [...scopes];
+};
+
+const registryArgs = (registry?: string, targets: readonly string[] = []): readonly string[] => {
+  if (registry === undefined || registry.length === 0) return [];
+  return [
+    "--registry",
+    registry,
+    ...scopesOf(targets).map((scope) => `--${scope}:registry=${registry}`),
+  ];
+};
 
 /**
  * Spawns npm with the user's own configuration (never setting `--userconfig`),
@@ -180,7 +197,7 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
         "version",
         "peerDependencies",
         "--json",
-        ...registryArgs(options?.registry),
+        ...registryArgs(options?.registry, [packageName]),
       ];
       const result = await runNpm(`consultar ${packageName}`, args, options);
       if (result.isErr()) return err(result.error);
@@ -209,7 +226,7 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
         "--save-exact",
         "--no-audit",
         "--no-fund",
-        ...registryArgs(options?.registry),
+        ...registryArgs(options?.registry, specs),
       ];
       const result = await runNpm("instalar", args, options);
       return result.map(() => undefined);
@@ -225,7 +242,7 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
         "--legacy-peer-deps",
         "--no-audit",
         "--no-fund",
-        ...registryArgs(options?.registry),
+        ...registryArgs(options?.registry, packageNames),
       ];
       const result = await runNpm("remover", args, options);
       return result.map(() => undefined);

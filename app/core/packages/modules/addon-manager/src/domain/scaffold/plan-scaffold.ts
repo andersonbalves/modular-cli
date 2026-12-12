@@ -90,7 +90,7 @@ export const planAddonScaffold = (
     scripts: {
       build: "tsc -p tsconfig.json",
       typecheck: "tsc -p tsconfig.json --noEmit",
-      lint: "oxlint",
+      lint: "oxlint src",
       test: "vitest run",
     },
     peerDependencies: {
@@ -250,6 +250,7 @@ Addon built for \`modular-cli\` following Flow-First FCIS.
 `;
 
   return ok([
+    { path: ".gitignore", content: "node_modules/\ndist/\n" },
     { path: "package.json", content: `${JSON.stringify(pkgJson, null, 2)}\n` },
     { path: "tsconfig.json", content: `${JSON.stringify(tsconfig, null, 2)}\n` },
     { path: "src/domain/greeting.ts", content: domainFile },

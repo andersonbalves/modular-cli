@@ -6,14 +6,14 @@ import {
   runProcess,
 } from "../../packages/cli/dist/index.js";
 
-const fixture = (name, ceiling) => ({
+const fixture = (name, ceiling, installScripts = []) => ({
   packageName: `@modular-cli/fixture-${name}`,
   label: name,
   category: "fixture",
   summary: `Addon de fixture ${name}`,
   builtin: false,
   ceiling,
-  installScripts: [],
+  installScripts,
 });
 
 const fixturePolicy = {
@@ -24,8 +24,27 @@ const fixturePolicy = {
     fixture("future", { auth: false, env: [] }),
     fixture("envy", { auth: false, env: ["HOME"] }),
     fixture("reactown", { auth: false, env: [] }),
+    fixture("native", { auth: false, env: [] }, ["@modular-cli/fixture-native"]),
+    {
+      packageName: "@modular-cli/addon-skills",
+      label: "Skills",
+      category: "development",
+      summary: "Gerenciamento de skills",
+      builtin: false,
+      ceiling: { auth: false, env: [] },
+      installScripts: [],
+    },
+    {
+      packageName: "@modular-cli/addon-devin",
+      label: "Devin",
+      category: "development",
+      summary: "Sessões Devin",
+      builtin: false,
+      ceiling: { auth: true, env: [] },
+      installScripts: [],
+    },
   ],
-  // `throws` is deliberately left out of the catalog: it is a community addon.
+  // `throws` and `postinstall` are deliberately left out of the catalog: community addons.
   trustedRegistries: ["localhost:4873"],
 };
 

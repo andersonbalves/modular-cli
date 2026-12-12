@@ -4,7 +4,8 @@
   "description": "Acceptance tests (Gherkin, PT-BR) that run the built modular-cli binary.",
   "type": "module",
   "scripts": {
-    "test": "cucumber-js"
+    "test": "cucumber-js",
+    "test:generated": "node scripts/test-generated-project.mjs"
   },
   "devDependencies": {
     "@cucumber/cucumber": "13.3.0"

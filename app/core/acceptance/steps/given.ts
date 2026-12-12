@@ -67,3 +67,10 @@ Given(
 Given("o cache de manifestos foi gravado por outra versão da CLI", async function (this: CliWorld) {
   await editCache(this, (text) => text.replace(/"cliVersion": ?"[^"]*"/, '"cliVersion":"0.0.1"'));
 });
+
+Given(
+  "o marcador de script {string} apontando para {string} no diretório da CLI",
+  function (this: CliWorld, envName: string, relative: string) {
+    this.env[envName] = join(this.cliHome, relative);
+  },
+);
