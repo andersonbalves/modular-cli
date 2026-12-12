@@ -1,0 +1,18 @@
+flowchart TD
+  I[/policy.identity/] --> E1[E: discovery GET issuer/.well-known/openid-configuration]
+  E1 -- unreachable --> F1[F: NETWORK/IDENTITY_PROVIDER_UNAVAILABLE]
+  E1 --> P1[P: verifier, S256 challenge, state from injected random source]
+  P1 --> E2[E: listen 127.0.0.1:0/callback]
+  E2 --> P2[P: authorization URL]
+  P2 --> E3[E: BrowserPort.open url]
+  E3 --> E4[E: await callback or 120 s]
+  E4 -- timeout --> F2[F: AUTH/LOGIN_TIMEOUT]
+  E4 --> D1{state matches and code present?}
+  D1 -- no --> F3[F: AUTH/LOGIN_FAILED]
+  D1 -- yes --> E5[E: POST token endpoint code + verifier]
+  E5 -- error --> F3
+  E5 --> P3[P: decode claims -> session, expiry]
+  P3 --> E6[E: write auth/tokens.json under auth lock, 0600]
+  E6 --> C[E: close listener]
+  F2 & F3 --> C
+  C --> O[/Return session or failure/]

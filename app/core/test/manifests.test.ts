@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 const projectRoot = join(import.meta.dirname, "..");
 const expectedNames = [
   "@modular-cli/addon-manager",
+  "@modular-cli/auth-manager",
   "@modular-cli/cli",
   "@modular-cli/config-manager",
   "@modular-cli/engine",

@@ -1,6 +1,7 @@
 import { setWorldConstructor, World } from "@cucumber/cucumber";
 import { rm } from "node:fs/promises";
 import type { CliResult, RunningCli } from "./harness.ts";
+import type { Server } from "node:http";
 
 /** Per-scenario state: the CLI home, the environment and the last result. */
 export class CliWorld extends World {
@@ -9,6 +10,7 @@ export class CliWorld extends World {
   running: RunningCli | undefined = undefined;
   result: CliResult | undefined = undefined;
   concurrentResults: CliResult[] = [];
+  identityServer: Server | undefined;
 
   get cliHome(): string {
     if (this.home === undefined) throw new Error("Defina o diretório da CLI antes de executar.");
@@ -22,6 +24,10 @@ export class CliWorld extends World {
 
   async dispose(): Promise<void> {
     this.running?.child.kill("SIGKILL");
+    if (this.identityServer)
+      await new Promise<void>((resolve, reject) =>
+        this.identityServer!.close((error) => (error ? reject(error) : resolve())),
+      );
     if (this.home !== undefined) await rm(this.home, { recursive: true, force: true });
   }
 }

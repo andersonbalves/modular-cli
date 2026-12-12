@@ -2,7 +2,7 @@ import { When } from "@cucumber/cucumber";
 import { splitArguments, startCli } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
-When("executo {string}", { timeout: 60_000 }, async function (this: CliWorld, line: string) {
+When("executo {string}", { timeout: 140_000 }, async function (this: CliWorld, line: string) {
   const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
   this.running = startCli(splitArguments(expanded), this.env);
   this.result = await this.running.finished;

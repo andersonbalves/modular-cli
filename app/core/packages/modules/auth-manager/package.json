@@ -1,0 +1,23 @@
+{
+  "name": "@modular-cli/auth-manager",
+  "version": "0.1.0",
+  "description": "Built-in session commands.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modular-cli/module-api": "workspace:*",
+    "@modular-cli/sdk": "0.1.0-dev.20261212T012007913Z"
+  }
+}

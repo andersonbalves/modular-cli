@@ -2,6 +2,13 @@ import type { Policy } from "./policy.js";
 
 /** Policy used by unit tests: one module, one built-in addon, two official addons. */
 export const testPolicy: Policy = {
+  identity: {
+    issuer: "http://localhost:8085/default",
+    clientId: "modular-cli",
+    scopes: ["openid", "profile"],
+    audiences: ["localhost:8086"],
+    browser: "headless",
+  },
   modules: [{ packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: ["HOME"] } }],
   catalog: [
     {

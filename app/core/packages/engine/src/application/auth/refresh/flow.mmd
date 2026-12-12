@@ -1,0 +1,17 @@
+%% REQ-AUTH-06 / REQ-EXEC-05: authenticated audience request
+flowchart TD
+  I[/Request/] --> D1{Permission and audience allowed?}
+  D1 -- no --> F1[Return authorization failure]
+  D1 -- yes --> E1[Read stored session]
+  E1 --> D2{Token expired?}
+  D2 -- yes --> E2[Refresh under auth lock]
+  D2 -- no --> E3[Send request]
+  E2 -- failure --> F2[Return refresh failure]
+  E2 -- success --> E4[Send request with refreshed token]
+  E4 --> O[/Return response/]
+  E3 --> D3{Response is 401?}
+  D3 -- no --> O
+  D3 -- yes --> E5[Refresh under auth lock]
+  E5 -- failure --> F2
+  E5 -- success --> E6[Retry request once]
+  E6 --> O

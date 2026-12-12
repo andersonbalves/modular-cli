@@ -15,6 +15,7 @@ describe("builtin-manifests generation (design D2)", () => {
     const generated = (await generateBuiltinManifests(policy, load))._unsafeUnwrap();
     expect(Object.keys(generated)).toEqual(releasePackages(policy));
     expect(Object.keys(generated)).toEqual([
+      "@modular-cli/auth-manager",
       "@modular-cli/addon-manager",
       "@modular-cli/config-manager",
     ]);

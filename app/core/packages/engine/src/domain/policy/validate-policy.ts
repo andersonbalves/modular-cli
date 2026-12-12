@@ -114,10 +114,58 @@ const decodeHost = (value: unknown, index: number, issues: string[]): string | u
 const findDuplicates = (names: readonly string[]): string[] =>
   names.filter((name, index) => names.indexOf(name) !== index);
 
+const decodeIdentity = (value: unknown, issues: string[]): Policy["identity"] | undefined => {
+  if (!isRecord(value)) {
+    issues.push("identity: deve ser um objeto");
+    return undefined;
+  }
+  const issuer = value["issuer"];
+  const parsed = typeof issuer === "string" && URL.canParse(issuer) ? new URL(issuer) : undefined;
+  if (
+    !parsed ||
+    (parsed.protocol !== "https:" &&
+      !(parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname)))
+  ) {
+    issues.push("identity.issuer: URL https obrigatória fora do loopback");
+  }
+  const clientId = value["clientId"];
+  if (!isText(clientId)) issues.push("identity.clientId: deve ser um texto não vazio");
+  const scopes = value["scopes"];
+  if (!Array.isArray(scopes) || !scopes.every(isText))
+    issues.push("identity.scopes: deve ser uma lista de textos");
+  const audiences = value["audiences"];
+  if (
+    !Array.isArray(audiences) ||
+    !audiences.every((host: unknown) => typeof host === "string" && HOST_PATTERN.test(host))
+  )
+    issues.push("identity.audiences: deve ser uma lista de hosts");
+  const browser = value["browser"];
+  if (browser !== "open" && browser !== "headless")
+    issues.push("identity.browser: adaptador inválido");
+  if (
+    !parsed ||
+    !isText(clientId) ||
+    !Array.isArray(scopes) ||
+    !scopes.every(isText) ||
+    !Array.isArray(audiences) ||
+    !audiences.every((host: unknown) => typeof host === "string" && HOST_PATTERN.test(host)) ||
+    (browser !== "open" && browser !== "headless")
+  )
+    return undefined;
+  return {
+    issuer: parsed.href.replace(/\/$/, ""),
+    clientId,
+    scopes: [...scopes],
+    audiences: [...audiences],
+    browser,
+  };
+};
+
 /** Decodes whatever a policy source returned. Total: never throws (REQ-POL-02). */
 export const validatePolicy = (raw: unknown): Result<Policy, CliError> => {
   if (!isRecord(raw)) return err(engineErrors.invalidPolicy(["a política deve ser um objeto"]));
   const issues: string[] = [];
+  const identity = decodeIdentity(raw["identity"], issues);
   const modules = decodeList(raw["modules"], "modules", decodeModule, issues);
   const catalog = decodeList(raw["catalog"], "catalog", decodeEntry, issues);
   const trustedRegistries = decodeList(
@@ -136,9 +184,10 @@ export const validatePolicy = (raw: unknown): Result<Policy, CliError> => {
   for (const name of findDuplicates([...modules, ...catalog].map((item) => item.packageName))) {
     issues.push(`pacote duplicado: ${name}`);
   }
-  if (issues.length > 0 || communityCeiling === undefined)
+  if (issues.length > 0 || communityCeiling === undefined || identity === undefined)
     return err(engineErrors.invalidPolicy(issues));
   return ok({
+    identity,
     modules,
     catalog,
     trustedRegistries,

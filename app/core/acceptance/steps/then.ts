@@ -24,6 +24,40 @@ Then("o stderr não contém {string}", function (this: CliWorld, text: string) {
   assert.ok(!this.last.stderr.includes(text), `stderr contém "${text}":\n${this.last.stderr}`);
 });
 
+Then("os tokens armazenados não aparecem na saída", async function (this: CliWorld) {
+  const tokens = JSON.parse(await readFile(join(this.cliHome, "auth", "tokens.json"), "utf8")) as {
+    accessToken: string;
+    refreshToken: string;
+  };
+  for (const token of [tokens.accessToken, tokens.refreshToken]) {
+    assert.ok(token.length > 0);
+    assert.ok(!this.last.stdout.includes(token));
+    assert.ok(!this.last.stderr.includes(token));
+  }
+});
+
+Then("o arquivo de tokens tem permissão 0600", async function (this: CliWorld) {
+  assert.equal((await stat(join(this.cliHome, "auth", "tokens.json"))).mode & 0o777, 0o600);
+});
+
+Then("o token de acesso armazenado não está expirado", async function (this: CliWorld) {
+  const tokens = JSON.parse(await readFile(join(this.cliHome, "auth", "tokens.json"), "utf8")) as {
+    expiresAt: number;
+  };
+  assert.ok(tokens.expiresAt > Date.now());
+});
+
+Then(
+  "ambas as execuções concorrentes têm código {int} e contêm {string}",
+  function (this: CliWorld, code: number, text: string) {
+    assert.equal(this.concurrentResults.length, 2);
+    for (const result of this.concurrentResults) {
+      assert.equal(result.code, code, result.stderr || result.stdout);
+      assert.ok(result.stdout.includes(text), result.stdout);
+    }
+  },
+);
+
 Then("o stdout está vazio", function (this: CliWorld) {
   assert.equal(this.last.stdout, "");
 });

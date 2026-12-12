@@ -25,7 +25,7 @@ import {
   type NormalizedOutcome,
 } from "../../domain/execution/normalize-outcome.js";
 import type { AddonScope } from "../../domain/telemetry/span-record.js";
-import { createAuthUnavailable } from "../../adapters/outbound/auth-unavailable.js";
+import { createLazyAuthBroker } from "../../adapters/outbound/lazy-auth-broker.js";
 import { createConfigPort } from "../../adapters/outbound/config-port.js";
 import type { Recorder } from "../../adapters/outbound/recorder.js";
 import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
@@ -166,9 +166,14 @@ const buildContext = (
       secretValues,
     }),
     telemetry: recorder.telemetryFor(scope, secretValues),
-    auth: createAuthUnavailable(source.effective.auth, () =>
-      recorder.audit("security.auth_denied", scope, {}, "auth"),
-    ),
+    auth: createLazyAuthBroker({
+      root: deps.home.paths.root,
+      identity: boot.policy.identity,
+      granted: source.effective.auth,
+      signal: input.signal,
+      onDenied: () => recorder.audit("security.auth_denied", scope, {}, "auth"),
+      ...(deps.lockMetadata === undefined ? {} : { lockMetadata: deps.lockMetadata }),
+    }),
     signal: input.signal,
   };
   // Only a source the policy lists as a module, loaded from the release, receives admin ports (REQ-MOD-01).
@@ -183,6 +188,7 @@ const buildContext = (
         ...(deps.getNpm === undefined ? {} : { getNpm: deps.getNpm }),
         ...(deps.getInspector === undefined ? {} : { getInspector: deps.getInspector }),
         signal: input.signal,
+        writeStderr: deps.writeStderr,
         ...(deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe }),
       })
     : base;
