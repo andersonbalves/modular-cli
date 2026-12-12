@@ -32,8 +32,8 @@ const buildEntry = (
 ): ResultAsync<CacheEntry, never> =>
   importer
     .importManifest({ packageName: pkg.packageName, directory: pkg.directory })
-    .andThen((raw) => validateManifest(raw))
-    .map((manifest) => entryOfOutcome(keyOf(pkg), { manifest }))
+    .andThen((raw) => validateManifest(raw).map((manifest) => ({ manifest, raw })))
+    .map((validated) => entryOfOutcome(keyOf(pkg), validated))
     .orElse((error: CliError) => okAsync<CacheEntry, never>(entryOfOutcome(keyOf(pkg), { error })));
 
 /**

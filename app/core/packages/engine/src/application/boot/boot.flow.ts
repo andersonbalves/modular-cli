@@ -82,9 +82,9 @@ const loadDevAddon = async (
   const packageName = basename(directory);
   const imported = await importer.importManifest({ packageName, directory });
   const outcome = imported
-    .andThen((raw) => validateManifest(raw))
+    .andThen((raw) => validateManifest(raw).map((manifest) => ({ manifest, raw })))
     .match(
-      (manifest) => ({ manifest: toManifestData(manifest) }),
+      ({ manifest, raw }) => ({ manifest: toManifestData(manifest, raw) }),
       (error: CliError) => ({ errorCode: error.code }),
     );
   return { directory, packageName, outcome };

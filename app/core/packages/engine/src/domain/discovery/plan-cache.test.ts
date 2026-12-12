@@ -6,6 +6,7 @@ import {
   encodeCache,
   entryOfOutcome,
   keyOf,
+  secretFlagsOf,
   toManifestData,
   type CacheEntry,
   type ManifestCache,
@@ -268,5 +269,37 @@ describe("REQ-DISC-02 cache content", () => {
       },
     };
     expect(decodeCache(encodeCache(cache))).toEqual({ kind: "ok", cache });
+  });
+});
+
+describe("secret config fields", () => {
+  test("the secret flag is read from the raw manifest, which the SDK validator drops", () => {
+    const raw = {
+      configFields: [
+        { key: "token", description: "t", type: "string", secret: true },
+        { key: "limit", description: "l", type: "number", secret: false },
+        null,
+        { description: "no key", secret: true },
+      ],
+    };
+    const manifest = defineAddon({
+      id: "skills",
+      name: "S",
+      version: "1",
+      apiVersion: 1,
+      description: "d",
+      commands: [],
+      configFields: [
+        { key: "token", description: "t", type: "string" },
+        { key: "limit", description: "l", type: "number" },
+      ],
+    });
+    expect(toManifestData(manifest, raw).configFields).toEqual([
+      { key: "token", description: "t", type: "string", secret: true },
+      { key: "limit", description: "l", type: "number" },
+    ]);
+    expect(toManifestData(manifest).configFields.some((field) => "secret" in field)).toBe(false);
+    expect(secretFlagsOf(undefined).size).toBe(0);
+    expect(secretFlagsOf({ configFields: "x" }).size).toBe(0);
   });
 });

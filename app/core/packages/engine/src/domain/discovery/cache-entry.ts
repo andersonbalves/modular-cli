@@ -67,8 +67,23 @@ export const keyOf = (pkg: InstalledPackage): CacheKey => ({
 export const sameKey = (a: CacheKey, b: CacheKey): boolean =>
   a.version === b.version && a.integrity === b.integrity && a.resolved === b.resolved;
 
+/**
+ * Config field keys the raw manifest declares `secret: true`. The SDK validator keeps only the fields of
+ * its contract and drops `secret`, so the host reads the flag from the imported value (REQ-EXEC-02).
+ */
+export const secretFlagsOf = (raw: unknown): ReadonlySet<string> => {
+  const fields = (raw as { configFields?: unknown } | null | undefined)?.configFields;
+  if (!Array.isArray(fields)) return new Set();
+  return new Set(
+    fields.flatMap((field: unknown) => {
+      const candidate = field as { key?: unknown; secret?: unknown } | null;
+      return candidate?.secret === true && typeof candidate.key === "string" ? [candidate.key] : [];
+    }),
+  );
+};
+
 /** Strips loaders and functions: the cache holds data only (REQ-DISC-02). */
-export const toManifestData = (manifest: AddonManifest): ManifestData => ({
+export const toManifestData = (manifest: AddonManifest, raw?: unknown): ManifestData => ({
   id: manifest.id,
   apiVersion: manifest.apiVersion,
   description: manifest.description,
@@ -85,15 +100,20 @@ export const toManifestData = (manifest: AddonManifest): ManifestData => ({
     ...(manifest.permissions?.auth === undefined ? {} : { auth: manifest.permissions.auth }),
     ...(manifest.permissions?.env === undefined ? {} : { env: [...manifest.permissions.env] }),
   },
-  configFields: (manifest.configFields ?? []).map((field) => ({ ...field })),
+  configFields: (manifest.configFields ?? []).map((field) => ({
+    ...field,
+    ...(secretFlagsOf(raw).has(field.key) ? { secret: true } : {}),
+  })),
 });
 
 export const entryOfOutcome = (
   key: CacheKey,
-  outcome: { readonly manifest: AddonManifest } | { readonly error: CliError },
+  outcome:
+    | { readonly manifest: AddonManifest; readonly raw?: unknown }
+    | { readonly error: CliError },
 ): CacheEntry =>
   "manifest" in outcome
-    ? { key, status: "valid", manifest: toManifestData(outcome.manifest) }
+    ? { key, status: "valid", manifest: toManifestData(outcome.manifest, outcome.raw) }
     : { key, status: "invalid", error: outcome.error.code };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
