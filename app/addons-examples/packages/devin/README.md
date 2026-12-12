@@ -1,13 +1,13 @@
 # @modular-cli/addon-devin
 
-Addon de exemplo: devin. Usa somente o SDK público.
-
-**Dependências permitidas:** `@modular-cli/sdk`, `@modular-cli/tui-components` (verificado por `pnpm run boundaries`).
+Addon de exemplo construído apenas sobre o `@modular-cli/sdk`, demonstrando configuração por addon (`baseUrl`) e chamadas autenticadas via `context.auth.fetch` (`permissions: { auth: true }`).
 
 ## Comandos
 
-A partir da raiz do projeto:
+- `devin sessions list` — lista sessões Devin usando `auth.fetch` (retorna `AUTH/NO_SESSION` quando não há sessão ativa).
 
-```sh
-pnpm --filter @modular-cli/addon-devin run build
+## Configuração
+
+```bash
+modular-cli config addon devin set baseUrl https://api.devin.ai
 ```

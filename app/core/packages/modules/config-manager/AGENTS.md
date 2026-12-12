@@ -1,11 +1,7 @@
 # @modular-cli/config-manager (agent guide)
 
-Built-in module that reads and edits CLI configuration. Never imports `@modular-cli/engine`.
+Built-in privileged module implementing `config show|get|set|addon|reset`.
 
-**Allowed dependencies:** `@modular-cli/module-api`, `@modular-cli/sdk`, `@modular-cli/tui-components`. Enforced by `pnpm run boundaries` (imports and declared dependencies).
-
-## Commands (from the project root)
-
-```sh
-pnpm --filter @modular-cli/config-manager run build
-```
+- **Allowed dependencies:** `@modular-cli/sdk`, `@modular-cli/module-api`, `@modular-cli/tui-components`, `react`, `ink`. Never imports `@modular-cli/engine`.
+- **Layout:** `src/application/` (flows over `ModuleContext.settings`), `src/adapters/inbound/` (lazy-loaded headless handlers), `src/tui/config/` (`ConfigView`), `src/index.ts` (stage-1 manifest).
+- All YAML editing, locking and `state/secrets.json` writes live in `@modular-cli/engine` behind `SettingsAdminPort`.

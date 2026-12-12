@@ -1,11 +1,7 @@
 # @modular-cli/addon-manager (agent guide)
 
-Built-in module that manages addons. Never imports `@modular-cli/engine`.
+Built-in privileged module implementing `addon *` and `init addon` commands.
 
-**Allowed dependencies:** `@modular-cli/module-api`, `@modular-cli/sdk`, `@modular-cli/tui-components`. Enforced by `pnpm run boundaries` (imports and declared dependencies).
-
-## Commands (from the project root)
-
-```sh
-pnpm --filter @modular-cli/addon-manager run build
-```
+- **Allowed dependencies:** `@modular-cli/sdk`, `@modular-cli/module-api`, `@modular-cli/tui-components`, `react`, `ink`, `semver`, `validate-npm-package-name`. Never imports `@modular-cli/engine`.
+- **Layout:** `src/domain/` (pure spec parsing, list formatting, scaffold planning), `src/application/` (flows over `ModuleContext`), `src/adapters/inbound/` (lazy-loaded headless handlers), `src/tui/` (`ConsentView`, `InstallProgressView`, `InitAddonWizard` with pure `*.state.ts` reducers), `src/index.ts` (stage-1 manifest).
+- All filesystem, lock, npm and journal effects execute in `@modular-cli/engine` behind `ModuleContext.addons` and `ModuleContext.scaffold`.

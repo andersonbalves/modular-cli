@@ -1,13 +1,15 @@
 # @modular-cli/addon-skills
 
-Addon de exemplo: skills. Usa somente o SDK público.
-
-**Dependências permitidas:** `@modular-cli/sdk`, `@modular-cli/tui-components` (verificado por `pnpm run boundaries`).
+Addon de exemplo construído apenas sobre o `@modular-cli/sdk` e `@modular-cli/tui-components`, demonstrando o padrão Flow-First FCIS com comandos headless e TUI.
 
 ## Comandos
 
-A partir da raiz do projeto:
+- `list skill [--interactive]` — lista as skills disponíveis em tabela, `--json` ou TUI.
+- `install skill <name>` — instala uma skill pelo nome.
 
-```sh
-pnpm --filter @modular-cli/addon-skills run build
+## Desenvolvimento
+
+```bash
+pnpm run check
+task examples:publish-dev
 ```

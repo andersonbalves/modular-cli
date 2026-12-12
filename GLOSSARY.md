@@ -30,6 +30,8 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Origin** | Where an installed addon came from: `registry`, `tarball` (local `.tgz`) or `local` (development directory). | source |
 | **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`). | scope |
 | **Grant** | The user's decision to allow a permission for an addon, recorded in `state/addons.json` at install. For community addons the effective set is declared ∩ community ceiling ∩ grant. | |
+| **Consent** | Explicit user approval before committing a community addon (interactive TUI confirmation or `--trust` + `--grant-env` in headless mode). | |
+| **Install scripts allowlist** | The `installScripts` list on an `official` catalog entry naming the exact packages allowed to run `npm rebuild` after commit. | |
 | **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
 | **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
 | **Error category** | One of the seven classes of failure (`INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK`, `CANCELLED`) every `CliError` belongs to; each maps to exactly one exit code. | error type |
@@ -43,6 +45,7 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **CLI state** | The files the CLI owns under `state/` (`addons.json`: enabled, origin, grants; `secrets.json`: secret addon settings). Distinct from `config.yaml`, which belongs to the user. | settings file |
 | **Manifest cache** | `addons/manifest-cache.json`: the data part of each installed addon's manifest, keyed by package version, integrity, resolved URL and CLI version. Lets stage 1 build the command tree without importing addons. Derived and rebuildable. | command cache |
 | **Addon home** | The npm project inside the CLI home (`addons/`) where addons are installed. | plugin home |
+| **Generation** | One immutable directory `addons/generations/<n>/` holding `package.json`, `package-lock.json` and `node_modules/`. `addons/current` points to the active generation while the previous one is kept for rollback. | staging dir |
 | **Runtime** | The bundled Node.js binary and npm pinned by a CLI release (`runtime/<node-ver>/` in the CLI home). | embedded node |
 | **Launcher** | The minimal `@modular-cli/cli` entry installed by the user's npm, which sets up the CLI home on first run and delegates to the runtime. | |
 | **Shim** | Native script in `bin/` of the CLI home that starts the active version with its runtime. | |

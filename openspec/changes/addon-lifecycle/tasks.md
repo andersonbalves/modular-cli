@@ -49,17 +49,17 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 7. Acceptance
 
-- [ ] 7.1 Add fixtures (community with `postinstall`, official with allowlisted native-script fixture, manifest with side effects, versions with different SDK peer ranges, new permission on update) published to Verdaccio; failing smoke `addon install @modular-cli/addon-skills`
-- [ ] 7.2 Write the PT-BR features from the design test strategy tagged per requirement and make them pass, including crash-point scenarios driven by a test hook that kills the CLI at named steps
-- [ ] 7.3 Generated-project test: `init addon`, install deps from Verdaccio, typecheck/lint/test, run via `MODULAR_CLI_DEV_ADDONS`
+- [x] 7.1 Add fixtures (community with `postinstall`, official with allowlisted native-script fixture, manifest with side effects, versions with different SDK peer ranges, new permission on update) published to Verdaccio; failing smoke `addon install @modular-cli/addon-skills`
+- [x] 7.2 Write the PT-BR features from the design test strategy tagged per requirement and make them pass, including crash-point scenarios driven by a test hook that kills the CLI at named steps
+- [x] 7.3 Generated-project test: `init addon`, install deps from Verdaccio, typecheck/lint/test, run via `MODULAR_CLI_DEV_ADDONS`
 
 ## 8. Documentation, ADRs and roadmap
 
-- [ ] 8.1 Check core ADR 0002 (staged install) and root ADRs 0004/0009, written with this change, against the implementation; amend any divergence
-- [ ] 8.1a Reconcile existing engine and CLI AGENTS guides, core ADR 0002 and root ADR 0004 with generation leases, lock semantics, user-owned config writes and secret deletion recovery
-- [ ] 8.2 Rewrite `docs/ADDON_DISTRIBUTION.md` (PT-BR): publishing an addon, peer dependency on the SDK, no install scripts, catalog and trust, consent, rollback; add `GLOSSARY.md` terms (*Generation*, *Install scripts allowlist*, *Consent*)
-- [ ] 8.3 README (PT-BR) and AGENTS (EN) for both modules and both example addons
-- [ ] 8.4 Update `ROADMAP.md`: `addon-lifecycle` status
+- [x] 8.1 Check core ADR 0002 (staged install) and root ADRs 0004/0009, written with this change, against the implementation; amend any divergence
+- [x] 8.1a Reconcile existing engine and CLI AGENTS guides, core ADR 0002 and root ADR 0004 with generation leases, lock semantics, user-owned config writes and secret deletion recovery
+- [x] 8.2 Rewrite `docs/ADDON_DISTRIBUTION.md` (PT-BR): publishing an addon, peer dependency on the SDK, no install scripts, catalog and trust, consent, rollback; add `GLOSSARY.md` terms (*Generation*, *Install scripts allowlist*, *Consent*)
+- [x] 8.3 README (PT-BR) and AGENTS (EN) for both modules and both example addons
+- [x] 8.4 Update `ROADMAP.md`: `addon-lifecycle` status
 
 ## 9. Gates
 

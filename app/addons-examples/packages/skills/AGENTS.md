@@ -1,11 +1,6 @@
 # @modular-cli/addon-skills (agent guide)
 
-Example addon. Depends only on the public packages.
+Example addon built exclusively on `@modular-cli/sdk` and `@modular-cli/tui-components` (never imports `module-api` or `engine`).
 
-**Allowed dependencies:** `@modular-cli/sdk`, `@modular-cli/tui-components`. Enforced by `pnpm run boundaries` (imports and declared dependencies).
-
-## Commands (from the project root)
-
-```sh
-pnpm --filter @modular-cli/addon-skills run build
-```
+- **Layout:** `src/domain/skills.ts` (pure catalog), `src/adapters/inbound/handlers.ts` (lazy-loaded headless handlers), `src/tui/SkillsView.tsx` (Ink view), `src/index.ts` (manifest with `list skill` and `install skill`).
+- Tested with `@modular-cli/sdk/testing` (`createTestContext`, `runCommand`) and `ink-testing-library`.

@@ -1,112 +1,83 @@
-# Distribuição de Addons (npm)
+# Distribuição e Ciclo de Vida de Addons
 
-Como a Generic CLI instala, carrega, atualiza e remove addons — o ciclo de vida completo via npm, sem emular o npm.
+Como a `modular-cli` instala, atualiza, administra, remove e cria addons com segurança usando gerações atômicas, política embutida e a configuração npm do usuário.
 
-## Addon home
+## Addon home e gerações
 
-A CLI é dona de um projeto npm dedicado:
+A CLI mantém um projeto npm dedicado em `~/.modular-cli/addons/` (ou `$MODULAR_CLI_HOME/addons/`), organizado em **gerações**:
 
 ```text
-~/.generic-cli/
-├─ config.yaml             preferências + registro de addons (enabled, grant)
-└─ addons/                addon home
-   ├─ package.json         private: true; dependências = addons instalados (pin exato)
-   ├─ package-lock.json    resolved (URL de origem) + integrity (sha512) por pacote
-   └─ node_modules/@acme/addon-x
+~/.modular-cli/
+├── config.yaml                  # dono: usuário (edições pontuais preservando comentários)
+├── state/
+│   ├── addons.json              # dono: CLI (enabled, origin, selector, installedAt, grants)
+│   └── secrets.json             # dono: CLI (modo 0600; segredos de addons)
+├── locks/
+│   ├── addons.lock              # lock consultivo do SO (ordem total: addons -> config -> secrets)
+│   └── addons.journal           # journal de commit para recuperação idempotente após crash
+└── addons/
+    ├── current                  # ponteiro atômico com o número da geração ativa
+    ├── manifest-cache.json      # cache derivável dos manifestos (estágio 1 do boot)
+    └── generations/
+        ├── 6/                   # geração anterior + state-before.json (alvo de rollback)
+        └── 7/                   # geração ativa (package.json, package-lock.json, node_modules/)
 ```
 
-- **Descoberta em runtime:** lê-se o `package.json` do addon home (fonte da verdade do que está instalado).
-- **Registro em `config.yaml`:** guarda `enabled`, `version`, `origin`, `source` (URL resolved ou sha512 do tgz) e `permissions` (concessão do usuário).
-- O nível de confiança **não** fica no arquivo: é recalculado no boot a partir do catálogo + origem + lockfile.
+- Toda instalação, atualização ou remoção prepara uma nova geração `generations/<n>.tmp/`, valida o manifesto em um **processo filho** isolado e confirma trocando `addons/current` atomicamente.
+- Leitores ativos mantêm um lease compartilhado na geração em uso; a coleta de gerações antigas só remove diretórios após obter lease exclusivo.
 
-## Instalação
+## Publicando um addon
+
+1. Declare `@modular-cli/sdk` (e `@modular-cli/tui-components`, se tiver TUI) em `peerDependencies` com a faixa compatível (por exemplo `^0.1.0`). A CLI usa essa faixa para selecionar a maior versão compatível com o SDK do host.
+2. Publique o pacote pré-compilado (`dist/`) e **não dependa de scripts de instalação** (`preinstall`, `install`, `postinstall`): eles nunca executam por padrão.
+3. Para começar um novo projeto já no padrão FCIS:
 
 ```bash
-# Do registry (padrão: registry configurado no .npmrc do usuário; corporativo: Artifactory)
-generic-cli install addon @acme/addon-x
-generic-cli install addon @acme/addon-x@1.4.2
-
-# De um .tgz local (artefato de pipeline / teste offline)
-generic-cli install addon ./dist/acme-addon-x-1.4.2.tgz --trust
-
-# Com registry explícito (ex.: Verdaccio local)
-generic-cli install addon @acme/addon-x --registry http://localhost:4873
+modular-cli init addon ./meu-addon --id meu-addon --package @acme/meu-addon --prefix meuaddon
 ```
 
-Como o npm é chamado pela CLI:
+## Instalação, scripts e configuração npm
 
 ```bash
-npm install --prefix ~/.generic-cli/addons \
-  --ignore-scripts --no-audit --no-fund --legacy-peer-deps --save-exact \
-  <spec>
+modular-cli addon install @modular-cli/addon-skills
+modular-cli addon install @acme/addon-x@^1.0.0
+modular-cli addon install ./dist/acme-addon-x-1.0.0.tgz --trust
+modular-cli addon install @acme/addon-x --registry http://localhost:4873/
 ```
 
-| Flag                 | Por quê                                                                                                                      |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| `--ignore-scripts`   | Addons são publicados pré-compilados; nenhum `postinstall` roda                                                              |
-| `--legacy-peer-deps` | Não instala `react`/`ink`/SDK no addon home; o host redireciona esses imports para as cópias dele (instância única de React) |
-| `--save-exact`       | Versão exata, atualização só via `update addon`                                                                              |
+- A CLI executa o `npm` com a **configuração do próprio usuário** (`~/.npmrc` / `NPM_CONFIG_USERCONFIG`), sobrescrevível por operação com `--registry <url>`.
+- O `npm` roda sempre com `--ignore-scripts --legacy-peer-deps --save-exact --no-audit --no-fund`.
+- **Install scripts allowlist:** apenas addons `official` cujo item no catálogo da política liste `installScripts` executam `npm rebuild <pacotes> --foreground-scripts` **após** o commit. Se falhar, o commit é mantido e a CLI sugere `modular-cli addon rollback`.
 
-### Origens aceitas e rejeitadas
+## Catálogo, confiança e consentimento
 
-| Spec                                          | Aceita?                                                                                           |
-| :-------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| `@acme/addon-x[@versão]`                      | sim (registry)                                                                                    |
-| `./caminho/x-1.2.0.tgz` (local)               | sim (origem `tarball`; capacidade `auth` sempre negada)                                           |
-| `git+…`, `github:…`, `user/repo`, `https://…` | **não** — `UNSUPPORTED_INSTALL_SOURCE` (toda instalação passa pelo pipeline de CI/CD do registry) |
+O nível de confiança nunca é gravado em disco — é recalculado a cada execução a partir da política embutida (ADR 0009) e do host `resolved` do `package-lock.json`:
 
-## Comunidade sem `--trust`
+- **`builtin`**: módulos e addons embutidos na release da CLI.
+- **`official`**: listado no catálogo da política **e** resolvido de um host em `trustedRegistries`.
+- **`community`**: qualquer outro pacote (incluindo `.tgz` locais e pacotes do catálogo baixados de um registry não confiável). Nunca recebe `auth`.
 
-Addon fora do catálogo oficial é `community`. Sem `--trust`, a CLI **instala, inspeciona o manifesto (permissões pedidas) e desfaz** a instalação, devolvendo `UNTRUSTED_COMMUNITY_ADDON` com a lista das permissões. Com `--trust` (headless) ou confirmação na TUI, a concessão é gravada e vale a partir do próximo boot.
+Antes do commit, addons `community` exigem **consentimento**:
+- Em modo TUI, a tela de consentimento exibe confiança, origem, permissões declaradas × efetivas e caixas de seleção para cada variável de ambiente.
+- Em modo headless (`--json`, `--no-tui` ou sem TTY), exige `--trust` e `--grant-env VAR1,VAR2`; caso contrário falha com `AUTH/CONSENT_REQUIRED` (código de saída `3`) sem confirmar nada.
 
-## Confiança (whitelist)
-
-O catálogo oficial vive na CLI (`packages/cli/src/addons/official-catalog.ts`) e serve três papéis: whitelist de confiança, vitrine do marketplace e lista de built-ins. Regras:
-
-- `builtin`: vem com a CLI (`builtin: true` no catálogo);
-- `official`: está no catálogo **e** veio de registry **e** o host do `resolved` (lockfile) está em `cli.trustedRegistries` (lista vazia = qualquer registry);
-- senão: `community`.
-
-O `id` do manifesto **deve** ser igual ao `name` do `package.json` instalado (`ADDON_ID_MISMATCH`).
-
-## Atualização e remoção
+## Atualização, remoção, rollback e administração
 
 ```bash
-generic-cli update addon                    # todos
-generic-cli update addon @acme/addon-x     # um
-generic-cli uninstall addon @acme/addon-x
+modular-cli addon update                       # atualiza todos os addons de registry em uma transação
+modular-cli addon update @acme/addon-x         # atualiza um addon específico
+modular-cli addon uninstall @acme/addon-x      # remove pacote, estado, cache e segredos (mantém config.yaml)
+modular-cli addon rollback                     # restaura a geração anterior e seu state-before.json
+modular-cli addon list                         # lista módulos, built-ins e addons (válidos ou inválidos)
+modular-cli addon disable @acme/addon-x        # desabilita sem remover (módulos não podem ser desabilitados)
+modular-cli addon enable @acme/addon-x         # reabilita
+modular-cli addon permissions @acme/addon-x --grant-env VAR --revoke-env OUTRA
 ```
 
-Na atualização, a concessão registrada é preservada; a permissão efetiva no boot é sempre **concessão ∩ declarado**, então permissões novas declaradas por uma versão nova exigem nova confirmação via `config addon-permissions`.
+## Desenvolvimento local sem publicar
 
-## Permissões
+Diretórios locais não são aceitos por `addon install` (`VALIDATION/INVALID_INSTALL_SPEC`). Use `MODULAR_CLI_DEV_ADDONS`:
 
 ```bash
-generic-cli config addon-permissions @acme/addon-x                # lista
-generic-cli config addon-permissions @acme/addon-x --grant-auth   # concede auth
-generic-cli config addon-permissions @acme/addon-x --revoke-auth  # revoga auth
+MODULAR_CLI_DEV_ADDONS=./meu-addon modular-cli meuaddon hello
 ```
-
-Capacidades na v1: `auth` (broker — o addon nunca vê o token) e `env` (allow-list declarada no manifesto). Política default:
-
-| Nível / origem         | `auth`                 | `env`                  |
-| :--------------------- | :--------------------- | :--------------------- |
-| `builtin`              | automático             | automático (declarado) |
-| `official` / registry  | automático             | automático (declarado) |
-| `community` / registry | confirmação do usuário | confirmação do usuário |
-| `community` / tarball  | **negado**             | confirmação do usuário |
-
-## Desenvolvendo addons sem publicar
-
-1. **Addon de dev (código-fonte):** `GENERIC_CLI_DEV_ADDONS=./meu-addon generic-cli …` — carrega o manifesto direto do diretório (origem `local`, `community`). Continua disponível e é a porta usada pelo teste anti-drift do scaffolder.
-2. **Simulando o registry corporativo (Verdaccio):**
-   ```bash
-   npx verdaccio -l 4873
-   npm publish --registry http://localhost:4873
-   generic-cli install addon @meu-time/addon-x --registry http://localhost:4873 --trust
-   ```
-   O código é o mesmo usado contra o Artifactory; só muda a URL.
-
-## Testes de integração
-
-`packages/cli/src/__tests__/addon-lifecycle.test.ts` cobre o ciclo completo offline: registry npm mínimo em processo (packument + tarball), fixture de addon empacotado com `npm pack`, instalação via registry e via `.tgz`, boot do addon instalado, grant de `env`, negação de `auth` para tarball, rejeição de specs git, anti-spoof de escopo e `uninstall`.
