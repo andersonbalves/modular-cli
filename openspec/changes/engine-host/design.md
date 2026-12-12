@@ -147,7 +147,7 @@ flowchart TD
 
 ### D9. Output
 
-`write-output.ts` is the only writer to stdout/stderr for command results. JSON mode buffers nothing but the envelope; warnings collected during boot are flushed to stderr before the result, prefixed `⚠`. Human tables use `renderToString` from `tui-components` (`DataTable`), which loads `ink` only for commands that return a `table`; a headless command with a table in `--json` mode never loads it.
+`write-output.ts` is the only writer to stdout/stderr for command results. JSON mode buffers nothing but the envelope; warnings collected during boot are flushed to stderr before the result, prefixed `⚠`. Human tables are rendered by a pure plain-text function in `cli` (`domain/render-human.ts`), so no headless command, with or without a table, loads `ink`; stricter than the first plan of using `renderToString`.
 
 - *Alternative:* plain-text table renderer to keep `ink` out of all headless runs. Rejected for now: one table implementation; revisit if the boot gate shows cost.
 
@@ -195,7 +195,7 @@ Warnings (never change the exit code, always stderr): invalid `config.yaml` valu
 - [`module.registerHooks` is still evolving in Node.js] → pinned Node 26; dedicated integration test with a packed fixture; fallback to `module.register` (async hooks) documented in the flow README.
 - [Cache key misses a change (e.g. npm rewrites a package without version change)] → integrity is in the key; `MODULAR_CLI_REBUILD_CACHE=1` forces a rebuild for support cases.
 - [Importing a stale manifest at boot runs addon top-level code in the host] → only when its key changed; `addon-lifecycle` will import in a child process at install, so boot rebuilds become rare.
-- [Rendering human tables loads `ink` in headless mode] → accepted (D9); measured by the module-load gate.
+- [Rendering human tables loads `ink` in headless mode] → avoided: tables are plain text rendered by a pure function; measured by the module-load gate.
 - [Warnings noise on every run for a persistent problem] → each warning names the fix; cache stores invalid entries so a broken addon is not re-imported.
 - [Acceptance harness uses a test-only entry] → it calls the same `createCli` as `bin.ts`; only the policy differs, and a unit test asserts `bin.ts` passes the embedded policy.
 

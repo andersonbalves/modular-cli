@@ -54,7 +54,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 
 ## 8. Documentation, ADRs and roadmap
 
-- [ ] 8.1 Check root ADRs 0002 (manifest cache), 0004 (ownership split) and 0009 (policy), already updated while writing this change, against the implementation; amend any divergence
+- [x] 8.1 Check root ADRs 0002 (manifest cache), 0004 (ownership split) and 0009 (policy), already updated while writing this change, against the implementation; amend any divergence
 - [ ] 8.2 Rewrite `docs/ARCHITECTURE.md` and `docs/CLI_STRUCTURE.mmd` (PT-BR) for the package names, boot and execution flows; add `GLOSSARY.md` terms (*Manifest cache*, *Policy*, *Permission ceiling*, *Policy source*, *CLI state*); update `.user/.modular-cli/config.yaml` with a commented example of the `cli` section
 - [ ] 8.3 Write `README.md` (PT-BR) and `AGENTS.md` (EN) updates for `cli`, `engine`, `module-api` with run instructions using `task cli`
 - [ ] 8.4 Update `ROADMAP.md`: `engine-host` status
