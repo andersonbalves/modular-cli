@@ -160,11 +160,22 @@ const run = async (deps: BootDeps, input: BootInput): Promise<Result<BootResult,
   const reconciled = reconcileInstalled(packages, effectiveStateEntries);
   warnings.push(...reconciled.warnings);
 
-  const refreshed = await refreshManifestCache(
-    { importer: deps.importer, home },
-    { installed: packages, cacheText, cliVersion: input.cliVersion, force: input.rebuildCache },
-  );
-  const cache = refreshed.isOk() ? refreshed.value : { entries: {}, warnings: [] };
+  const cache = journalPending
+    ? { entries: {}, warnings: [] }
+    : (
+        await refreshManifestCache(
+          { importer: deps.importer, home },
+          {
+            installed: packages,
+            cacheText,
+            cliVersion: input.cliVersion,
+            force: input.rebuildCache,
+          },
+        )
+      ).match(
+        (value) => value,
+        () => ({ entries: {}, warnings: [] }),
+      );
   warnings.push(...cache.warnings);
 
   const devAddons =

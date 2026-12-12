@@ -9,9 +9,7 @@ import type { AddonSections, CliSettings } from "../../domain/home/decode-config
 import type { Secrets } from "../../domain/home/decode-secrets.js";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
 import type { CliHomePort } from "../../ports.js";
-import { resetConfigFlow } from "../config/reset.flow.js";
-import { setAddonSettingFlow } from "../config/set-addon-setting.flow.js";
-import { setCliSettingFlow, showCliSettings } from "../config/set-setting.flow.js";
+import { showCliSettings } from "../config/show-cli-settings.js";
 
 export interface SettingsSnapshot {
   readonly configPath: string;
@@ -101,7 +99,11 @@ export const createSettingsAdmin = (snapshot: SettingsSnapshot): SettingsAdminPo
           ),
         );
       }
-      return new ResultAsync(setCliSettingFlow(deps, key, value));
+      return new ResultAsync(
+        import("../config/set-setting.flow.js").then((mod) =>
+          mod.setCliSettingFlow(deps, key, value),
+        ),
+      );
     },
     setAddonSetting: (addonId, key, value) => {
       const deps = configDeps();
@@ -118,7 +120,9 @@ export const createSettingsAdmin = (snapshot: SettingsSnapshot): SettingsAdminPo
         );
       }
       return new ResultAsync(
-        setAddonSettingFlow({ ...deps, sources: snapshot.sources }, addonId, key, value),
+        import("../config/set-addon-setting.flow.js").then((mod) =>
+          mod.setAddonSettingFlow({ ...deps, sources: snapshot.sources }, addonId, key, value),
+        ),
       );
     },
     resetCliSettings: (options) => {
@@ -135,7 +139,11 @@ export const createSettingsAdmin = (snapshot: SettingsSnapshot): SettingsAdminPo
           ),
         );
       }
-      return new ResultAsync(resetConfigFlow(deps, { confirmed: options?.confirmed ?? false }));
+      return new ResultAsync(
+        import("../config/reset.flow.js").then((mod) =>
+          mod.resetConfigFlow(deps, { confirmed: options?.confirmed ?? false }),
+        ),
+      );
     },
   };
 };

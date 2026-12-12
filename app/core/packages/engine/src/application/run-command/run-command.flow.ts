@@ -231,66 +231,89 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
   const { source } = input;
   const scope = scopeOf(source);
 
-  const loaded = await loadCommand(deps, source, input.commandPath);
-  if ("error" in loaded) return failure(source.addonId, loaded.error);
-  const { command } = loaded;
-
-  const secretKeys = secretKeysOf(source.manifest);
-  const secretValues = secretValuesOf(input.boot.secrets[source.addonId], secretKeys);
-  const settings = await loadAddonSettings(
-    source.addonId,
-    mergeAddonSettings(
-      input.boot.addonSections[source.addonId],
-      input.boot.secrets[source.addonId],
-      secretKeys,
-    ),
-    loaded.loadConfigSchema,
-  );
-  if (settings.isErr()) return failure(source.addonId, settings.error);
-
-  for (const permission of source.aboveCeiling) {
-    deps.recorder.audit("security.permission_above_ceiling", scope, { permission }, permission);
+  let releaseLease: (() => Promise<void>) | undefined;
+  if (source.kind === "installed") {
+    const { acquireGenerationReaderLease } =
+      await import("../../adapters/outbound/generations-fs.js");
+    const metadata: LockMetadata = deps.lockMetadata?.(input.commandPath.join(" ")) ?? {
+      pid: 0,
+      hostname: "host",
+      startedAt: deps.now?.() ?? "1970-01-01T00:00:00.000Z",
+      command: input.commandPath.join(" "),
+    };
+    const lease = await acquireGenerationReaderLease(
+      deps.home.paths,
+      metadata,
+      deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe },
+    );
+    if (lease.isErr()) return failure(source.addonId, lease.error);
+    releaseLease = lease.value.release;
   }
 
-  const handleManager = deps.handleManager ?? createPreparedHandleManager();
-  const ownerId = `${source.addonId}:${input.commandPath.join(".")}`;
-  const context = buildContext(deps, input, settings.value, secretValues, ownerId, handleManager);
-  const mode = resolveExecutionMode(command, input.commandInput, input.env);
-  const span = deps.recorder.openCommandSpan(`command ${input.commandPath.join(" ")}`, scope, {
-    command: input.commandPath.join(" "),
-    mode,
-  });
+  try {
+    const loaded = await loadCommand(deps, source, input.commandPath);
+    if ("error" in loaded) return failure(source.addonId, loaded.error);
+    const { command } = loaded;
 
-  const outcome = await span.run(async (): Promise<RunOutcome> => {
-    try {
-      if (mode === "tui") return await executeTui(deps, command, input, context, scope);
-      const normalized = await executeHeadless(
-        command,
-        input.commandInput,
-        context,
-        source.addonId,
-      );
-      if (normalized.audit !== undefined) deps.recorder.audit(normalized.audit, scope, {});
-      // A cancelled command never reports success (REQ-CMD-09).
-      return outputOf(
-        source.addonId,
-        input.signal.aborted ? err(sdkErrors.operationCancelled()) : normalized.result,
-      );
-    } finally {
-      await handleManager.cleanupOwner(ownerId);
+    const secretKeys = secretKeysOf(source.manifest);
+    const secretValues = secretValuesOf(input.boot.secrets[source.addonId], secretKeys);
+    const settings = await loadAddonSettings(
+      source.addonId,
+      mergeAddonSettings(
+        input.boot.addonSections[source.addonId],
+        input.boot.secrets[source.addonId],
+        secretKeys,
+      ),
+      loaded.loadConfigSchema,
+    );
+    if (settings.isErr()) return failure(source.addonId, settings.error);
+
+    for (const permission of source.aboveCeiling) {
+      deps.recorder.audit("security.permission_above_ceiling", scope, { permission }, permission);
     }
-  });
 
-  const failed =
-    outcome.kind === "output" && outcome.result.isErr() ? outcome.result.error : undefined;
-  span.end(
-    {
-      exitCode: outcome.exitCode,
-      ...(failed === undefined ? {} : { errorCategory: failed.category, errorCode: failed.code }),
-    },
-    outcome.exitCode === 0 ? "ok" : "error",
-  );
-  return outcome;
+    const handleManager = deps.handleManager ?? createPreparedHandleManager();
+    const ownerId = `${source.addonId}:${input.commandPath.join(".")}`;
+    const context = buildContext(deps, input, settings.value, secretValues, ownerId, handleManager);
+    const mode = resolveExecutionMode(command, input.commandInput, input.env);
+    const span = deps.recorder.openCommandSpan(`command ${input.commandPath.join(" ")}`, scope, {
+      command: input.commandPath.join(" "),
+      mode,
+    });
+
+    const outcome = await span.run(async (): Promise<RunOutcome> => {
+      try {
+        if (mode === "tui") return await executeTui(deps, command, input, context, scope);
+        const normalized = await executeHeadless(
+          command,
+          input.commandInput,
+          context,
+          source.addonId,
+        );
+        if (normalized.audit !== undefined) deps.recorder.audit(normalized.audit, scope, {});
+        // A cancelled command never reports success (REQ-CMD-09).
+        return outputOf(
+          source.addonId,
+          input.signal.aborted ? err(sdkErrors.operationCancelled()) : normalized.result,
+        );
+      } finally {
+        await handleManager.cleanupOwner(ownerId);
+      }
+    });
+
+    const failed =
+      outcome.kind === "output" && outcome.result.isErr() ? outcome.result.error : undefined;
+    span.end(
+      {
+        exitCode: outcome.exitCode,
+        ...(failed === undefined ? {} : { errorCategory: failed.category, errorCode: failed.code }),
+      },
+      outcome.exitCode === 0 ? "ok" : "error",
+    );
+    return outcome;
+  } finally {
+    await releaseLease?.().catch(() => undefined);
+  }
 };
 
 /**

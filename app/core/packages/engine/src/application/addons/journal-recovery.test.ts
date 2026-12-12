@@ -207,6 +207,12 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
 
     const pendingJournalPath = journalPathOf(paths.locksDir);
     await writeFile(pendingJournalPath, JSON.stringify({ pending: true }), "utf8");
+    const priorCache = JSON.stringify({
+      version: 1,
+      cliVersion: "0.1.0",
+      entries: { "@acme/skills": { status: "valid", version: "1.0.0" } },
+    });
+    await writeFile(paths.manifestCache, priorCache, "utf8");
 
     const home = createFsCliHome(paths, { now: () => Date.now() });
     const bootResult = await boot(
@@ -232,10 +238,55 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
     if (bootResult.isErr()) throw new Error(JSON.stringify(bootResult.error));
     const booted = bootResult.value;
 
-    // Journal was NOT deleted or altered by boot (read-only)
+    // Journal AND manifest-cache.json were NOT deleted or altered by boot (read-only)
     expect(await readFile(pendingJournalPath, "utf8")).toBe(JSON.stringify({ pending: true }));
+    expect(await readFile(paths.manifestCache, "utf8")).toBe(priorCache);
     expect(booted.warnings.some((w) => w.code === "JOURNAL_PENDING_RECOVERY")).toBe(true);
     expect(booted.installedViews).toEqual([]);
     expect(booted.tree).toEqual([]);
+  });
+
+  test("journal recovery acquires secrets lock when removeSecrets is non-empty", async () => {
+    const { takeResourceLocks } = await import("../../adapters/outbound/lock-file.js");
+    const paths = await makeTempHome();
+    const g1 = await stageGeneration(paths);
+    await commitStagedGeneration(paths, g1);
+    await writeSecrets(paths.secretsFile, { victim: { token: "x" }, keep: { a: "1" } });
+
+    const journal: CommitJournal = {
+      schemaVersion: JOURNAL_SCHEMA_VERSION,
+      operation: "uninstall",
+      kind: "staged",
+      targetGeneration: g1.generation,
+      desiredState: {},
+      desiredCache: sampleCache,
+      removeSecrets: ["victim"],
+    };
+    await writeFile(journalPathOf(paths.locksDir), JSON.stringify(journal), "utf8");
+
+    const held = (
+      await takeResourceLocks(paths.locksDir, ["secrets"], {
+        pid: process.pid,
+        hostname: "test",
+        startedAt: "2026-01-01T00:00:00.000Z",
+        command: "config-secret-write",
+      })
+    )._unsafeUnwrap();
+    try {
+      const blocked = await recoverPendingJournal(paths);
+      expect(blocked.isErr()).toBe(true);
+      expect(blocked._unsafeUnwrapErr().code).toBe("OPERATION_IN_PROGRESS");
+    } finally {
+      await held.release();
+    }
+
+    const recovered = (await recoverPendingJournal(paths))._unsafeUnwrap();
+    expect(recovered).toEqual({ recovered: true, action: "complete", generation: g1.generation });
+    const afterSecrets = decodeSecrets(
+      await readFile(paths.secretsFile, "utf8"),
+      paths.secretsFile,
+    );
+    expect(afterSecrets.secrets["victim"]).toBeUndefined();
+    expect(afterSecrets.secrets["keep"]).toEqual({ a: "1" });
   });
 });

@@ -87,6 +87,7 @@ export const buildModuleContext = (
   return {
     ...base,
     moduleId,
+    hostSdkVersion: runtime?.hostSdkVersion ?? boot.cliVersion,
     addons: createAddonAdmin(
       boot.installedViews,
       writeRuntime === undefined ? undefined : { ownerId: runtime!.ownerId, manager, writeRuntime },

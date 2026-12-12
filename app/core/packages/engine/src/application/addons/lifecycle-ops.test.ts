@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ok } from "@modular-cli/sdk";
+import { cliError, err, ok } from "@modular-cli/sdk";
 import { afterEach, describe, expect, test } from "vitest";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { decodeSecrets } from "../../domain/home/decode-secrets.js";
@@ -196,11 +196,83 @@ describe("REQ-INST-09/10/11 update, uninstall and rollback", () => {
     expect(alphaView?.version).toBe("1.1.0");
     expect(alphaView?.effective.env).toEqual(["OLD_VAR"]);
 
-    // Rollback restores previous generation and state snapshot
+    // Rollback restores previous generation, state snapshot, grants and cache
     const genAfterUpdate = await readCurrentGeneration(home.paths.currentPointer);
     const rolled = (await rollbackAddon(deps))._unsafeUnwrap();
     expect(rolled.generation).toBe(genAfterUpdate! - 1);
     expect(await readCurrentGeneration(home.paths.currentPointer)).toBe(rolled.generation);
+    const rolledState = decodeState(
+      await readFile(home.paths.addonsStateFile, "utf8"),
+      home.paths.addonsStateFile,
+    ).entries;
+    expect(rolledState["@community/alpha"]?.grants.env).toEqual(["OLD_VAR"]);
+    const rolledCache = JSON.parse(await readFile(home.paths.manifestCache, "utf8")) as {
+      entries: Record<string, { status?: string; key?: { version?: string } }>;
+    };
+    expect(rolledCache.entries["@community/alpha"]?.status).toBe("valid");
+    expect(rolledCache.entries["@community/alpha"]?.key?.version).toBe("1.0.0");
+  });
+
+  test("REQ-INST-09: update all is atomic when any addon fails inspection before commit", async () => {
+    const home = await makeTempHome();
+    const { npm, inspector, registryVersions } = makeRegistryMock();
+    const deps = makeDeps(home, npm, inspector);
+
+    const p1 = (await prepareInstall(deps, { spec: "@community/alpha" }))._unsafeUnwrap();
+    (await commitPrepared(deps, p1, { trust: true }))._unsafeUnwrap();
+    const p2 = (await prepareInstall(deps, { spec: "@community/beta" }))._unsafeUnwrap();
+    (await commitPrepared(deps, p2, { trust: true }))._unsafeUnwrap();
+
+    const genBefore = await readCurrentGeneration(home.paths.currentPointer);
+    const stateBefore = await readFile(home.paths.addonsStateFile, "utf8");
+
+    registryVersions.set("@community/alpha", ["1.0.0", "1.1.0"]);
+    registryVersions.set("@community/beta", ["1.0.0", "1.2.0"]);
+
+    const failingInspector: ManifestInspector = {
+      inspect: async (input) => {
+        if (input.packageName === "@community/beta") {
+          return err(cliError.validation("INVALID_MANIFEST", "Manifesto inválido"));
+        }
+        return inspector.inspect(input);
+      },
+    };
+    const res = await prepareUpdate({ ...deps, inspector: failingInspector });
+    expect(res.isErr()).toBe(true);
+    expect(res._unsafeUnwrapErr().code).toBe("INVALID_MANIFEST");
+    expect(await readCurrentGeneration(home.paths.currentPointer)).toBe(genBefore);
+    expect(await readFile(home.paths.addonsStateFile, "utf8")).toBe(stateBefore);
+  });
+
+  test("REQ-INST-02: update rejects community addons before contacting npm when allowCommunityAddons is false", async () => {
+    const home = await makeTempHome();
+    const { npm, inspector } = makeRegistryMock();
+    const deps = makeDeps(home, npm, inspector);
+
+    const p1 = (await prepareInstall(deps, { spec: "@community/alpha" }))._unsafeUnwrap();
+    (await commitPrepared(deps, p1, { trust: true }))._unsafeUnwrap();
+
+    let npmCalled = false;
+    const spyingNpm: NpmClient = {
+      ...npm,
+      view: async (...args) => {
+        npmCalled = true;
+        return npm.view(...args);
+      },
+      install: async (...args) => {
+        npmCalled = true;
+        return npm.install(...args);
+      },
+    };
+    const restrictedDeps: AddonLifecycleDeps = {
+      ...deps,
+      npm: spyingNpm,
+      policy: { ...deps.policy, allowCommunityAddons: false },
+    };
+    const res = await prepareUpdate(restrictedDeps, { packageName: "@community/alpha" });
+    expect(res.isErr()).toBe(true);
+    expect(res._unsafeUnwrapErr().code).toBe("COMMUNITY_ADDONS_DISABLED");
+    expect(npmCalled).toBe(false);
   });
 
   test("uninstall removes state, cache and secrets while keeping config.yaml; unknown fails with ADDON_NOT_INSTALLED", async () => {

@@ -4,7 +4,7 @@ import { keyOf } from "../../domain/discovery/cache-entry.js";
 import { installedPackagesOf } from "../../domain/discovery/read-installed.js";
 import { decodeState } from "../../domain/home/decode-state.js";
 import { npmViewSelector, pickVersion } from "../../domain/install/pick-version.js";
-import { checkPostStagingPolicy } from "../../domain/install/policy-gate.js";
+import { checkPostStagingPolicy, checkPreNpmPolicy } from "../../domain/install/policy-gate.js";
 import { computeTrust, hostOfResolved } from "../../domain/policy/compute-trust.js";
 import { ceilingFor, effectivePermissions } from "../../domain/policy/effective-permissions.js";
 import {
@@ -129,6 +129,18 @@ export const prepareUpdate = async (
       );
     }
 
+    for (const pkg of candidates) {
+      const entry = state[pkg.packageName];
+      if (entry?.origin === "tarball") continue;
+      const selector = entry?.selector ?? "*";
+      const prePolicy = checkPreNpmPolicy(deps.policy, {
+        kind: "registry",
+        name: pkg.packageName,
+        selector,
+      });
+      if (prePolicy.isErr()) return cleanupAndFail(prePolicy.error);
+    }
+
     const targets: {
       readonly packageName: string;
       readonly selector: string;
@@ -144,7 +156,7 @@ export const prepareUpdate = async (
       });
       if (viewed.isErr()) return cleanupAndFail(viewed.error);
 
-      const picked = pickVersion(viewed.value, selector, deps.hostSdkVersion);
+      const picked = pickVersion(viewed.value, selector, deps.hostSdkVersion, pkg.packageName);
       if (picked.isErr()) return cleanupAndFail(picked.error);
 
       if (picked.value.version !== pkg.version) {

@@ -170,7 +170,7 @@ export const prepareInstall = async (
       });
       if (viewed.isErr()) return cleanupAndFail(viewed.error);
 
-      const picked = pickVersion(viewed.value, spec.selector, deps.hostSdkVersion);
+      const picked = pickVersion(viewed.value, spec.selector, deps.hostSdkVersion, spec.name);
       if (picked.isErr()) return cleanupAndFail(picked.error);
 
       npmInstallSpec = `${spec.name}@${picked.value.version}`;

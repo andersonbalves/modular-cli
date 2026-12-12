@@ -150,6 +150,46 @@ describe("REQ-INST-02 policy gates before npm and after staging", () => {
     expect(result._unsafeUnwrapErr().code).toBe("COMMUNITY_ADDONS_DISABLED");
     expect(await readCurrentGeneration(home.paths.currentPointer)).toBeUndefined();
   });
+
+  test("REQ-INST-13: catalog package resolved from untrusted host is classified as community and requires consent", async () => {
+    const home = await makeTempHome();
+    const { npm } = makeFakeNpm("https://evil.example/@acme/skills/-/skills-1.0.0.tgz");
+    const deps = makeDeps(home, testPolicy, npm);
+
+    const prepared = (await prepareInstall(deps, { spec: "@acme/skills" }))._unsafeUnwrap();
+    expect(prepared.items[0]?.trustTier).toBe("community");
+    expect(prepared.items[0]?.requiresConsent).toBe(true);
+
+    const denied = await commitPrepared(deps, prepared, {});
+    expect(denied._unsafeUnwrapErr().code).toBe("CONSENT_REQUIRED");
+    expect(await readCurrentGeneration(home.paths.currentPointer)).toBeUndefined();
+  });
+
+  test("REQ-INST-04: rejected install on a non-empty home leaves current, state and cache byte-for-byte unchanged and removes .tmp", async () => {
+    const home = await makeTempHome();
+    const { npm } = makeFakeNpm("https://registry.acme.test/@acme/skills/-/skills-1.0.0.tgz");
+    const deps = makeDeps(home, testPolicy, npm);
+
+    const first = (await prepareInstall(deps, { spec: "@acme/skills" }))._unsafeUnwrap();
+    (await commitPrepared(deps, first))._unsafeUnwrap();
+
+    const currentBefore = await readFile(home.paths.currentPointer, "utf8");
+    const stateBefore = await readFile(home.paths.addonsStateFile, "utf8");
+    const cacheBefore = await readFile(home.paths.manifestCache, "utf8");
+
+    const communityNpm = makeFakeNpm("https://registry.npmjs.org/@community/x/-/x-1.0.0.tgz").npm;
+    const communityDeps = makeDeps(home, testPolicy, communityNpm);
+    const second = (await prepareInstall(communityDeps, { spec: "@community/x" }))._unsafeUnwrap();
+    const denied = await commitPrepared(communityDeps, second, {});
+    expect(denied._unsafeUnwrapErr().code).toBe("CONSENT_REQUIRED");
+
+    expect(await readFile(home.paths.currentPointer, "utf8")).toBe(currentBefore);
+    expect(await readFile(home.paths.addonsStateFile, "utf8")).toBe(stateBefore);
+    expect(await readFile(home.paths.manifestCache, "utf8")).toBe(cacheBefore);
+    const { readdir } = await import("node:fs/promises");
+    const entries = await readdir(home.paths.generationsDir);
+    expect(entries.some((e) => e.endsWith(".tmp"))).toBe(false);
+  });
 });
 
 describe("REQ-INST-06 post-commit installScripts allowlist", () => {

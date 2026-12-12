@@ -16,6 +16,11 @@ import {
   writeJournal,
   type CommitJournal,
 } from "../../adapters/outbound/journal-store.js";
+import {
+  takeResourceLocks,
+  type FilesystemSafetyCheck,
+  type LockMetadata,
+} from "../../adapters/outbound/lock-file.js";
 import { writeSecrets } from "../../adapters/outbound/secrets-writer.js";
 import { writeAddonState, writeManifestCache } from "../../adapters/outbound/state-writer.js";
 
@@ -31,6 +36,12 @@ export type CommitBoundary =
 export interface CommitBoundaryOptions {
   /** Optional test hook invoked at each write boundary to simulate process crashes. */
   readonly onBoundary?: (boundary: CommitBoundary) => Promise<void> | void;
+  /** True when the caller already holds the `secrets` lock (e.g. uninstall). */
+  readonly secretsLockHeld?: boolean;
+  /** Lock metadata used when recovery needs to acquire the `secrets` lock. */
+  readonly lockMetadata?: LockMetadata;
+  /** Optional filesystem safety override (for tests). */
+  readonly filesystemSafe?: FilesystemSafetyCheck;
 }
 
 const applyPostPointerWrites = async (
@@ -120,6 +131,24 @@ export const recoverPendingJournal = async (
   const resolution = resolveJournal(current, journal.targetGeneration, journal.kind);
 
   if (resolution.action === "complete") {
+    if (journal.removeSecrets.length > 0 && !options.secretsLockHeld) {
+      const metadata: LockMetadata = options.lockMetadata ?? {
+        pid: 0,
+        hostname: "host",
+        startedAt: "1970-01-01T00:00:00.000Z",
+        command: "journal-recovery",
+      };
+      const lockOpts =
+        options.filesystemSafe === undefined ? {} : { filesystemSafe: options.filesystemSafe };
+      const secretsLock = await takeResourceLocks(paths.locksDir, ["secrets"], metadata, lockOpts);
+      if (secretsLock.isErr()) return err(secretsLock.error);
+      try {
+        await applyPostPointerWrites(paths, journal, options);
+      } finally {
+        await secretsLock.value.release().catch(() => undefined);
+      }
+      return ok({ recovered: true, action: "complete", generation: resolution.generation });
+    }
     await applyPostPointerWrites(paths, journal, options);
     return ok({ recovered: true, action: "complete", generation: resolution.generation });
   }

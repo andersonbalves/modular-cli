@@ -11,16 +11,7 @@ import type { ManifestInspector } from "../../adapters/outbound/manifest-inspect
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
 import type { CliHomePort } from "../../ports.js";
 import type { Policy } from "../../domain/policy/policy.js";
-import { setAddonEnabled, setAddonGrants } from "../addons/admin-writes.js";
-import { abortPrepared, commitPrepared } from "../addons/commit.flow.js";
-import {
-  prepareInstall,
-  type AddonLifecycleDeps,
-  type PreparedAddonTransaction,
-} from "../addons/prepare.flow.js";
-import { rollbackAddon } from "../addons/rollback.flow.js";
-import { uninstallAddon } from "../addons/uninstall.flow.js";
-import { prepareUpdate } from "../addons/update.flow.js";
+import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../addons/prepare.flow.js";
 
 const viewOf = (source: CommandSource): InstalledAddonView => ({
   packageName: source.packageName,
@@ -31,6 +22,7 @@ const viewOf = (source: CommandSource): InstalledAddonView => ({
   enabled: source.enabled,
   ...(source.installedAt === undefined ? {} : { installedAt: source.installedAt }),
   declared: source.declared,
+  granted: { env: [...(source.grantedEnv ?? [])] },
   effective: source.effective,
   cache: source.cache,
 });
@@ -128,7 +120,10 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
       const doPrepareInstall: AddonAdminPort["prepareInstall"] = (request) =>
         new ResultAsync(
           (async (): Promise<Result<PreparedOperation, CliError>> => {
-            const deps = await buildLifecycleDeps(runtime);
+            const [{ prepareInstall }, deps] = await Promise.all([
+              import("../addons/prepare.flow.js"),
+              buildLifecycleDeps(runtime),
+            ]);
             const prepared = await prepareInstall(deps, {
               ...request,
               ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
@@ -147,7 +142,10 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
       const doPrepareUpdate: AddonAdminPort["prepareUpdate"] = (packageName, options) =>
         new ResultAsync(
           (async (): Promise<Result<PreparedOperation | null, CliError>> => {
-            const deps = await buildLifecycleDeps(runtime);
+            const [{ prepareUpdate }, deps] = await Promise.all([
+              import("../addons/update.flow.js"),
+              buildLifecycleDeps(runtime),
+            ]);
             const prepared = await prepareUpdate(deps, {
               ...(packageName === undefined ? {} : { packageName }),
               ...(options?.registry === undefined ? {} : { registry: options.registry }),
@@ -173,7 +171,10 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
               return err(invalidHandleError(prepared.id));
             }
             entry.state = "committed";
-            const deps = await buildLifecycleDeps(runtime);
+            const [{ commitPrepared }, deps] = await Promise.all([
+              import("../addons/commit.flow.js"),
+              buildLifecycleDeps(runtime),
+            ]);
             return commitPrepared(deps, entry.transaction, consent);
           })(),
         );
@@ -191,6 +192,7 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
               return ok(undefined);
             }
             entry.state = "aborted";
+            const { abortPrepared } = await import("../addons/commit.flow.js");
             await abortPrepared(entry.transaction);
             return ok(undefined);
           })(),
@@ -220,7 +222,10 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
         uninstall: (packageName) =>
           new ResultAsync(
             (async () => {
-              const deps = await buildLifecycleDeps(runtime);
+              const [{ uninstallAddon }, deps] = await Promise.all([
+                import("../addons/uninstall.flow.js"),
+                buildLifecycleDeps(runtime),
+              ]);
               return uninstallAddon(
                 deps,
                 packageName,
@@ -231,22 +236,37 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
         rollback: () =>
           new ResultAsync(
             (async () => {
-              const deps = await buildLifecycleDeps(runtime);
+              const [{ rollbackAddon }, deps] = await Promise.all([
+                import("../addons/rollback.flow.js"),
+                buildLifecycleDeps(runtime),
+              ]);
               return rollbackAddon(deps);
             })(),
           ),
         setEnabled: (packageName, enabled) =>
-          new ResultAsync(setAddonEnabled(adminDeps, packageName, enabled)),
+          new ResultAsync(
+            import("../addons/admin-writes.js").then((mod) =>
+              mod.setAddonEnabled(adminDeps, packageName, enabled),
+            ),
+          ),
         setGrants: (packageName, grants) =>
-          new ResultAsync(setAddonGrants(adminDeps, packageName, grants)),
+          new ResultAsync(
+            import("../addons/admin-writes.js").then((mod) =>
+              mod.setAddonGrants(adminDeps, packageName, grants),
+            ),
+          ),
       };
     },
 
     async cleanupOwner(ownerId) {
+      let abortFn: ((tx: PreparedAddonTransaction) => Promise<void>) | undefined;
       for (const entry of handles.values()) {
         if (entry.ownerId === ownerId && entry.state === "open") {
           entry.state = "aborted";
-          await abortPrepared(entry.transaction).catch(() => undefined);
+          if (abortFn === undefined) {
+            abortFn = (await import("../addons/commit.flow.js")).abortPrepared;
+          }
+          await abortFn(entry.transaction).catch(() => undefined);
         }
       }
     },

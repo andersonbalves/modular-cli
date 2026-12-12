@@ -61,7 +61,7 @@ export const uninstallAddon = async (
   };
 
   try {
-    const recovered = await recoverPendingJournal(deps.home.paths);
+    const recovered = await recoverPendingJournal(deps.home.paths, { secretsLockHeld: true });
     if (recovered.isErr()) return cleanupAndFail(recovered.error);
 
     const active = await readCurrentGeneration(deps.home.paths.currentPointer);

@@ -42,6 +42,7 @@ export const pickVersion = (
   published: unknown,
   requestedRange: string,
   hostSdkVersion: string,
+  packageName?: string,
 ): Result<PublishedVersion, CliError> => {
   const versions = normalizeNpmView(published);
   const compatible = versions
@@ -72,7 +73,9 @@ export const pickVersion = (
   return err(
     cliError.conflict(
       "NO_COMPATIBLE_VERSION",
-      "Nenhuma versão do addon é compatível com esta CLI.",
+      packageName === undefined
+        ? "Nenhuma versão do addon é compatível com esta CLI."
+        : `Nenhuma versão de ${packageName} é compatível com esta CLI.`,
       {
         hint: newest || "O registry não publicou versões compatíveis.",
         details: { versions: newest },
