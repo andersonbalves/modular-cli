@@ -18,6 +18,13 @@
   },
   "dependencies": {
     "@modular-cli/module-api": "workspace:*",
-    "@modular-cli/sdk": "0.1.0-dev.20261212T012007913Z"
+    "@modular-cli/sdk": "0.1.0-dev.20261212T012007913Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261212T012007913Z",
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "ink-testing-library": "^4.0.0"
   }
 }

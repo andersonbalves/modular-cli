@@ -3,7 +3,6 @@ import {
   exitCodeOfOutcome,
   resolveExecutionMode,
   sdkErrors,
-  validateManifest,
   type AddonContext,
   type CliError,
   type CommandInput,
@@ -13,6 +12,7 @@ import {
 } from "@modular-cli/sdk";
 import type { CommandDefinition } from "@modular-cli/sdk";
 import type { CommandSource } from "../../domain/discovery/source.js";
+import { validateSourceManifest } from "../../domain/discovery/validate-source-manifest.js";
 import { engineErrors } from "../../domain/errors/engine-errors.js";
 import {
   mergeAddonSettings,
@@ -123,7 +123,7 @@ const loadCommand = async (
   };
   const imported = await deps.importer.importManifest(targetOf(source));
   if (imported.isErr()) return fail(imported.error);
-  const manifest = validateManifest(imported.value);
+  const manifest = validateSourceManifest(imported.value, source.kind === "module");
   if (manifest.isErr()) return fail(manifest.error);
   const command = manifest.value.commands.find((candidate) =>
     sameCommandPath(candidate.path, path),

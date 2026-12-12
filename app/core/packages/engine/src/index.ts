@@ -18,6 +18,7 @@ export type {
   ManifestData,
 } from "./domain/discovery/cache-entry.js";
 export { decodeBuiltinManifests, toManifestData } from "./domain/discovery/cache-entry.js";
+export { validateSourceManifest } from "./domain/discovery/validate-source-manifest.js";
 export { findNode, type BoundCommand, type CommandNode } from "./domain/discovery/command-tree.js";
 export { parseDevDirectories } from "./domain/discovery/dev-directories.js";
 export type { CommandSource, SourceKind } from "./domain/discovery/source.js";

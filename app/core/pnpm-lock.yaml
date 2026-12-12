@@ -288,6 +288,15 @@ importers:
       '@modular-cli/sdk':
         specifier: 0.1.0-dev.20261212T012007913Z
         version: 0.1.0-dev.20261212T012007913Z
+      '@modular-cli/tui-components':
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      ink:
+        specifier: ^8.0.0
+        version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
       semver:
         specifier: ^7.8.6
         version: 7.8.6
@@ -295,12 +304,18 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0
     devDependencies:
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
       '@types/semver':
         specifier: ^7.8.0
         version: 7.8.0
       '@types/validate-npm-package-name':
         specifier: ^4.0.2
         version: 4.0.2
+      ink-testing-library:
+        specifier: ^4.0.0
+        version: 4.0.0(@types/react@19.3.3)
 
   packages/modules/config-manager:
     dependencies:
@@ -310,6 +325,22 @@ importers:
       '@modular-cli/sdk':
         specifier: 0.1.0-dev.20261212T012007913Z
         version: 0.1.0-dev.20261212T012007913Z
+      '@modular-cli/tui-components':
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      ink:
+        specifier: ^8.0.0
+        version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      ink-testing-library:
+        specifier: ^4.0.0
+        version: 4.0.0(@types/react@19.3.3)
 
 packages:
 

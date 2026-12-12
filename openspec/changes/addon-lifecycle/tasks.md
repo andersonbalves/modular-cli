@@ -34,10 +34,10 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 5. Modules
 
-- [ ] 5.1 Create `addon-manager` (D11) with manifest commands under root `addon` and `init addon`; failing handler tests using `@modular-cli/sdk/testing` plus a fake module context for install, update, uninstall, rollback, list, enable, disable, permissions; implement handlers and flows
-- [ ] 5.2 REQ-INST-07: failing ink-testing-library tests for `ConsentView` (shows tier, origin, declared vs effective, env checkboxes, confirm/cancel) and `InstallProgressView` (cancel before commit); implement with `*.state.ts` reducers
-- [ ] 5.3 REQ-ADM-01: failing tests for list output (human table and `--json` array, invalid entries); implement
-- [ ] 5.4 REQ-SCAF-01..03: failing tests for the scaffold file plan (names, peer ranges from host SDK, reserved prefix, non-empty target) and wizard reducer; write templates and implement `init addon`
+- [x] 5.1 Create `addon-manager` (D11) with manifest commands under root `addon` and `init addon`; failing handler tests using `@modular-cli/sdk/testing` plus a fake module context for install, update, uninstall, rollback, list, enable, disable, permissions; implement handlers and flows
+- [x] 5.2 REQ-INST-07: failing ink-testing-library tests for `ConsentView` (shows tier, origin, declared vs effective, env checkboxes, confirm/cancel) and `InstallProgressView` (cancel before commit); implement with `*.state.ts` reducers
+- [x] 5.3 REQ-ADM-01: failing tests for list output (human table and `--json` array, invalid entries); implement
+- [x] 5.4 REQ-SCAF-01..03: failing tests for the scaffold file plan (names, peer ranges from host SDK, reserved prefix, non-empty target) and wizard reducer; write templates and implement `init addon`
 - [ ] 5.5 Create `config-manager` with `config show|get|set|addon|reset`; failing handler and `ConfigView` tests; implement
 - [ ] 5.6 Add both modules to the embedded and development policies' module lists and to the build-time `builtin-manifests.json`; failing test that boot exposes their commands without importing them
 
