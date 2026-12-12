@@ -7,7 +7,11 @@ import {
   Text,
 } from "@modular-cli/tui-components";
 import { useState } from "react";
-import { parentPath, selectorItems, type GroupSelectorRequest } from "../domain/group-selector.js";
+import {
+  parentPath,
+  selectorItems,
+  type GroupSelectorRequest,
+} from "../../domain/group-selector.js";
 
 export type SelectorResult =
   | { readonly kind: "run"; readonly path: readonly string[] }
