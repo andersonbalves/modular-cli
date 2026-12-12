@@ -14,6 +14,7 @@ import {
   resolveHomeRoot,
 } from "@modular-cli/engine";
 import type { CliRuntime } from "./create-cli.js";
+import type { PolicySourcePort } from "@modular-cli/engine";
 import { createEmbeddedPolicySource } from "./embedded-policy.js";
 
 /** Everything `wire` needs from the process, read once by `bin.ts`. */
@@ -32,10 +33,14 @@ export interface ProcessFacts {
 const BUILTIN_MANIFESTS = new URL("./builtin-manifests.json", import.meta.url);
 
 /**
- * Composition root: builds the real engine from the process facts (design D1). The only place that
+ * Composition root (`options.policySource` exists for the acceptance entry; `bin.ts` never sets it, so
+ * the shipped CLI always runs the embedded policy, ADR 0009): builds the real engine from the process facts (design D1). The only place that
  * chooses concrete adapters; the TUI is loaded lazily (REQ-CMD-10).
  */
-export const wire = async (facts: ProcessFacts): Promise<CliRuntime> => {
+export const wire = async (
+  facts: ProcessFacts,
+  options: { readonly policySource?: PolicySourcePort } = {},
+): Promise<CliRuntime> => {
   const root = resolveHomeRoot({
     envHome: facts.env["MODULAR_CLI_HOME"],
     cwd: facts.cwd,
@@ -54,7 +59,7 @@ export const wire = async (facts: ProcessFacts): Promise<CliRuntime> => {
   const home = createFsCliHome(paths, clock);
   const builtinText = await readFile(fileURLToPath(BUILTIN_MANIFESTS), "utf8").catch(() => "");
   const engine = createEngine({
-    policySource: createEmbeddedPolicySource(),
+    policySource: options.policySource ?? createEmbeddedPolicySource(),
     home,
     addonHome: createAddonHomeReader(home),
     importer: createManifestImporter({ importRelease: (name) => import(name) }),
