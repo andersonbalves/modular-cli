@@ -2,8 +2,12 @@
 export type {
   AddonAdminPort,
   CacheStatus,
+  ConsentAnswer,
+  ConsentPreview,
   InstallRequest,
   InstalledAddonView,
+  PreparedOperation,
+  UpdateOptions,
 } from "./domain/addon-admin-port.js";
 export type { ModuleContext } from "./domain/module-context.js";
 export type {
@@ -15,11 +19,14 @@ export type {
   PolicyModuleView,
   PolicyView,
 } from "./domain/policy-view.js";
+export type { ScaffoldFile, ScaffoldPort } from "./domain/scaffold-port.js";
 export {
   MASKED_SECRET,
   type AddonSettingEntry,
   type AddonSettingsView,
+  type CliSettingSourceEntry,
   type CliSettingsView,
+  type ResetCliSettingsResult,
   type SettingValue,
   type SettingsAdminPort,
 } from "./domain/settings-admin-port.js";

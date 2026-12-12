@@ -51,8 +51,10 @@ export interface BootInput {
 
 /** Everything stage 1 knows; no addon code has run for installed addons that were not stale. */
 export interface BootResult {
+  readonly cliVersion: string;
   readonly policy: Policy;
   readonly paths: HomePaths;
+  readonly rawConfigText?: string;
   readonly settings: CliSettings;
   readonly addonSections: AddonSections;
   readonly secrets: Secrets;
@@ -186,8 +188,10 @@ const run = async (deps: BootDeps, input: BootInput): Promise<Result<BootResult,
   warnings.push(...tree.warnings);
 
   return ok({
+    cliVersion: input.cliVersion,
     policy,
     paths,
+    ...(configText === undefined ? {} : { rawConfigText: configText }),
     settings: config.settings,
     addonSections: config.addonSections,
     secrets: secrets.secrets,

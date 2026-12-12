@@ -1,6 +1,7 @@
 import type { AddonContext } from "@modular-cli/sdk";
 import type { AddonAdminPort } from "./addon-admin-port.js";
 import type { PolicyView } from "./policy-view.js";
+import type { ScaffoldPort } from "./scaffold-port.js";
 import type { SettingsAdminPort } from "./settings-admin-port.js";
 
 /** Context of a module: the public addon context plus the administration ports (REQ-MOD-01). */
@@ -9,4 +10,5 @@ export interface ModuleContext extends AddonContext {
   readonly addons: AddonAdminPort;
   readonly settings: SettingsAdminPort;
   readonly policy: PolicyView;
+  readonly scaffold: ScaffoldPort;
 }

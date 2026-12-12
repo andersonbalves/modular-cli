@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { hostname } from "node:os";
 import { fileURLToPath } from "node:url";
 import {
   createAddonHomeReader,
@@ -74,6 +75,14 @@ export const wire = async (
     writeStderr: facts.stderr,
     hostEnv: facts.env,
     cwd: facts.cwd,
+    hostSdkVersion: facts.version,
+    now: () => new Date(clock.now()).toISOString(),
+    lockMetadata: (command) => ({
+      pid: process.pid,
+      hostname: hostname(),
+      startedAt: new Date(clock.now()).toISOString(),
+      command,
+    }),
   });
   return {
     engine,

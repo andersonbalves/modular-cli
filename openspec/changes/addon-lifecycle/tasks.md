@@ -30,7 +30,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 - [x] 4.4 REQ-INST-09/10/11: failing tests for update (all and one, kept grants, nothing to update), uninstall (state, cache, secrets removed; config section kept; unknown → `ADDON_NOT_INSTALLED`) and rollback (`NO_ROLLBACK_AVAILABLE`); implement
 - [x] 4.5 REQ-ADM-02/03: failing tests for enable/disable (module refused, idempotent no rewrite) and grant/revoke rules; implement `admin-writes.ts`
 - [x] 4.6 REQ-CFG-01..05: failing tests for config flows (show sources, get unknown, set valid/invalid/policy key, addon set secret vs plain, reset with backup and confirmation); implement `application/config/`
-- [ ] 4.7 REQ-MOD-05: implement module-api writes and two-phase prepared handles with command ownership, single-use commit, idempotent abort and automatic cleanup; cover cancellation boundaries, post-commit failures and scaffold target refusal
+- [x] 4.7 REQ-MOD-05: implement module-api writes and two-phase prepared handles with command ownership, single-use commit, idempotent abort and automatic cleanup; cover cancellation boundaries, post-commit failures and scaffold target refusal
 
 ## 5. Modules
 

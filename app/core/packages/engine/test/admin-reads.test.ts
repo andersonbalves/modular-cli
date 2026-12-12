@@ -147,7 +147,7 @@ describe("REQ-MOD-03..05 module context", () => {
     expect(context.settings.addonView("old")._unsafeUnwrapErr().code).toBe("ADDON_NOT_FOUND");
   });
 
-  test("every write resolves NOT_IMPLEMENTED", async () => {
+  test("write operations never return NOT_IMPLEMENTED", async () => {
     const context = buildModuleContext(baseContext, "addon-manager", await bootWith());
     const writes = [
       context.addons.install({ spec: "x" }),
@@ -159,9 +159,10 @@ describe("REQ-MOD-03..05 module context", () => {
       context.settings.setAddonSetting("skills", "limit", 4),
     ];
     for (const write of writes) {
-      const error = (await write)._unsafeUnwrapErr();
-      expect(error.category).toBe("INTERNAL");
-      expect(error.code).toBe("NOT_IMPLEMENTED");
+      const result = await write;
+      if (result.isErr()) {
+        expect(result.error.code).not.toBe("NOT_IMPLEMENTED");
+      }
     }
   });
 
