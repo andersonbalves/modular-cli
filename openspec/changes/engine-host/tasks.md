@@ -32,7 +32,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 ## 5. Execution
 
 - [x] 5.1 REQ-EXEC-01/02: failing tests for `ConfigPort` (env allowlist, public settings, own section only, secrets merged, schema decode failure `INVALID_ADDON_SETTINGS`); implement `config-port.ts`
-- [ ] 5.2 REQ-EXEC-03/04 and REQ-POL-05: failing tests for logger (quiet without `--verbose`, records with span id), recorder (command span parent of addon spans, shared trace id, W3C id sizes, deterministic ids under test clock/ids) and one audit event per denied permission; implement `stderr-logger.ts`, `recorder.ts`, `domain/telemetry/`
+- [x] 5.2 REQ-EXEC-03/04 and REQ-POL-05: failing tests for logger (quiet without `--verbose`, records with span id), recorder (command span parent of addon spans, shared trace id, W3C id sizes, deterministic ids under test clock/ids) and one audit event per denied permission; implement `stderr-logger.ts`, `recorder.ts`, `domain/telemetry/`
 - [x] 5.3 REQ-EXEC-05: failing tests for `CAPABILITY_DENIED` and `NO_SESSION` on every method; implement `auth-unavailable.ts`
 - [ ] 5.4 REQ-DISC-06 and REQ-EXEC-06: failing tests for stage 2 (path gone → `ADDON_LOAD_FAILED` and entry invalidated; throw, reject, `err("boom")` → `UNEXPECTED_FAILURE` with audit event and redaction); write `application/run-command/flow.mmd` and README from D3; implement `normalize-outcome.ts` and `run-command.flow.ts`
 - [ ] 5.5 REQ-MOD-02..05: failing tests for policy view query, `addons.list()` with invalid entries, settings view with masked secrets, writes resolving `NOT_IMPLEMENTED`; implement `admin-reads/` and the module context builder
