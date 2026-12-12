@@ -29,6 +29,8 @@ export const engineErrors = {
       `Configuração inválida para ${addon}: ${issues.join("; ")}`,
       { hint: "Corrija com modular-cli config.", details: { addon } },
     ),
+  invalidUsage: (message: string): CliError =>
+    cliError.validation("INVALID_USAGE", message, { hint: "Execute com --help." }),
   notImplemented: (): CliError =>
     cliError.internal("NOT_IMPLEMENTED", "Operação ainda não disponível."),
   hostFailure: (cause?: unknown): CliError =>
