@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 const cliDir = fileURLToPath(new URL("..", import.meta.url));
@@ -145,5 +145,36 @@ describe("REQ-CMD-09 cancellation", () => {
     const result = await run.finished;
     expect(result.code).toBe(130);
     expect(result.stdout).toBe("");
+  });
+});
+
+describe("REQ-EXEC-07 host-level failures", () => {
+  const hostCrash = pathToFileURL(
+    fileURLToPath(new URL("./fixtures/host-crash.mjs", import.meta.url)),
+  ).href;
+
+  test("an unhandled rejection outside addon code is one host failure envelope, exit 1, no leaked message", async () => {
+    const run = start(["probe", "stubborn", "--json"], { NODE_OPTIONS: `--import ${hostCrash}` });
+    const result = await run.finished;
+    expect(result.code).toBe(1);
+    expect(JSON.parse(result.stdout)).toEqual({
+      schemaVersion: 1,
+      ok: false,
+      error: {
+        category: "INTERNAL",
+        code: "UNEXPECTED_FAILURE",
+        message: "Erro inesperado na CLI.",
+        source: "host",
+      },
+    });
+    expect(result.stdout + result.stderr).not.toContain("segredo do host");
+  });
+
+  test("without --json the same host failure is one PT-BR line on stderr, stdout empty, exit 1", async () => {
+    const run = start(["probe", "stubborn"], { NODE_OPTIONS: `--import ${hostCrash}` });
+    const result = await run.finished;
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toBe("✖ [INTERNAL] Erro inesperado na CLI.\n");
   });
 });
