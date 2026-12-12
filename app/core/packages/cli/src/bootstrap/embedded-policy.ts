@@ -1,0 +1,24 @@
+import { ok } from "@modular-cli/sdk";
+import type { PolicySourcePort } from "@modular-cli/engine";
+
+/**
+ * The addon policy compiled into the release (ADR 0009). Nothing in the CLI home, no environment
+ * variable and no flag can change it. The catalog stays empty until `addon-lifecycle` publishes
+ * official addons; community addons get at most `env` (never `auth`), and only with a user grant.
+ */
+export const embeddedPolicy = {
+  modules: [
+    { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } },
+    { packageName: "@modular-cli/config-manager", ceiling: { auth: false, env: [] } },
+  ],
+  catalog: [],
+  trustedRegistries: [],
+  allowAddonInstall: true,
+  allowCommunityAddons: true,
+  communityCeiling: { auth: false, env: ["*"] },
+} as const;
+
+/** The embedded adapter of the policy source port. */
+export const createEmbeddedPolicySource = (policy: unknown = embeddedPolicy): PolicySourcePort => ({
+  load: () => ok(policy),
+});

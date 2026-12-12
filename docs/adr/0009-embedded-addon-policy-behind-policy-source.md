@@ -21,6 +21,7 @@ Addons declare permissions (`auth`, `env`) in their manifest, and the host decid
    - `builtin` and `official`: declared ∩ catalog ceiling, no user grant needed. Declarations above the ceiling are denied and audited.
    - `community`: declared ∩ community ceiling ∩ the user's grant, recorded in `state/addons.json` at install. `auth` is therefore never available to community addons.
    - `tarball` origin never receives `auth`.
+   Development directories (`MODULAR_CLI_DEV_ADDONS`) are community sources without grants, and are ignored with a warning when `allowCommunityAddons` is false; installed community addons are then skipped with a warning too.
 5. **Modules are identified by the policy, not by name alone.** Only packages from the module list loaded from the CLI release receive the module context; a same-named package in the addon home is a community addon.
 
 ## Consequences

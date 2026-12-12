@@ -1,0 +1,10 @@
+{
+  "name": "@modular-cli/fixture-reactown",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (reactown)",
+  "type": "module",
+  "exports": "./index.js",
+  "dependencies": {
+    "react": "^19.0.0"
+  }
+}

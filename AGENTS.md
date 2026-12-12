@@ -21,3 +21,7 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context: one root `GLOSSARY.md` and one `docs/adr/`, shared by every workspace. See `docs/agents/domain.md`.
+
+## Running the CLI
+
+`task cli -- <args>` builds `app/core` and runs the CLI with `MODULAR_CLI_HOME=.user/.modular-cli` (for example `task cli -- --help`). Package-level guides: `app/core/packages/{cli,engine,module-api}/AGENTS.md` and `app/core/acceptance/AGENTS.md`.

@@ -61,7 +61,7 @@ const buildRuleSet = (workspace: Workspace) => ({
       comment: rule.comment,
       severity: "error" as const,
       from: { path: rule.from },
-      to: { path: rule.to },
+      to: { path: rule.to, ...(rule.staticOnly === true ? { dynamic: false } : {}) },
     })),
     ...workspace.map((pkg) => ({
       name: "package-boundary",

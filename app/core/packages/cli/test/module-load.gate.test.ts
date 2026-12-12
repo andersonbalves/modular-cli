@@ -1,0 +1,159 @@
+import { spawn } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
+// REQ-CMD-10: the lazy-loading gate. Runs the built CLI with 20 installed addons and records every
+// module it resolves, for `--help`, `--version`, a headless JSON command and a TUI command.
+
+const cliDir = fileURLToPath(new URL("..", import.meta.url));
+const bin = join(cliDir, "dist", "bin.js");
+const recorder = fileURLToPath(new URL("./fixtures/record-loads.mjs", import.meta.url));
+const ADDONS = 20;
+
+const addonName = (index: number): string => `gate-${String(index).padStart(2, "0")}`;
+
+const viewSource = (id: string): string => `
+import { createElement, useEffect } from "react";
+import { Text } from "@modular-cli/tui-components";
+
+export const View = ({ onExit }) => {
+  useEffect(() => { onExit(5); }, []);
+  return createElement(Text, null, "view ${id}");
+};
+`;
+
+// Like a real addon: the manifest module imports nothing; the view is loaded by `loadTui` only.
+const addonSource = (id: string): string => `
+export default {
+  id: "${id}", name: "${id}", version: "1.0.0", apiVersion: 1, description: "Gate addon ${id}",
+  commands: [{
+    path: ["${id}", "run"], summary: "Runs",
+    resolveMode: (_input, env) => (env.isTty && !env.isCi && !env.jsonOutput && !env.forceNoTui ? "tui" : "headless"),
+    loadHeadless: async () => ({ execute: () => ({ isOk: () => true, isErr: () => false, value: { data: { id: "${id}" }, message: "ok ${id}" } }) }),
+    loadTui: async () => ({ View: (await import("./view.js")).View }),
+  }],
+};
+`;
+
+let home: string;
+let addonsRoot: string;
+
+const writeInstalled = async (): Promise<void> => {
+  const generation = join(home, "addons", "generations", "1");
+  const lock: Record<string, unknown> = { "": {} };
+  const dependencies: Record<string, string> = {};
+  for (let index = 1; index <= ADDONS; index += 1) {
+    const id = addonName(index);
+    const name = `@gate/${id}`;
+    const directory = join(generation, "node_modules", name);
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, "package.json"),
+      JSON.stringify({ name, version: "1.0.0", type: "module", exports: "./index.js" }),
+    );
+    await writeFile(join(directory, "index.js"), addonSource(id));
+    await writeFile(join(directory, "view.js"), viewSource(id));
+    dependencies[name] = "*";
+    lock[`node_modules/${name}`] = {
+      version: "1.0.0",
+      resolved: `https://registry.example.test/${name}.tgz`,
+      integrity: `sha512-${id}`,
+    };
+  }
+  await writeFile(join(generation, "package.json"), JSON.stringify({ dependencies }));
+  await writeFile(
+    join(generation, "package-lock.json"),
+    JSON.stringify({ lockfileVersion: 3, packages: lock }),
+  );
+  await writeFile(join(home, "addons", "current"), "1\n");
+};
+
+interface Run {
+  readonly code: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly loaded: readonly string[];
+}
+
+const run = async (args: readonly string[]): Promise<Run> => {
+  const out = join(home, `loads-${Math.random().toString(16).slice(2)}.json`);
+  const child = spawn(process.execPath, ["--import", recorder, bin, ...args], {
+    env: { PATH: process.env["PATH"] ?? "", MODULAR_CLI_HOME: home, RECORD_LOADS_TO: out },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
+  child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+  const code = await new Promise<number | null>((resolve) => child.on("close", resolve));
+  const loaded = JSON.parse(await readFile(out, "utf8").catch(() => "[]")) as string[];
+  return { code, stdout, stderr, loaded };
+};
+
+const mentions = (run: Run, fragment: string): string[] =>
+  run.loaded.filter((url) => url.includes(fragment));
+const addonUrls = (r: Run): string[] => mentions(r, "/node_modules/@gate/");
+const uiUrls = (r: Run): string[] => [
+  ...mentions(r, "/node_modules/react/"),
+  ...mentions(r, "/node_modules/ink/"),
+  ...mentions(r, "tui-components"),
+  ...mentions(r, "/dist/tui/"),
+];
+
+beforeAll(async () => {
+  home = await mkdtemp(join(tmpdir(), "modular-cli-gate-"));
+  addonsRoot = join(home, "addons");
+  await writeInstalled();
+  // First run: builds the manifest cache by importing every addon manifest (REQ-DISC-04).
+  const first = await run(["--version"]);
+  expect(first.code).toBe(0);
+  expect(await readFile(join(addonsRoot, "manifest-cache.json"), "utf8")).toContain(
+    "@gate/gate-20",
+  );
+}, 120_000);
+
+afterAll(async () => {
+  await rm(home, { recursive: true, force: true });
+});
+
+describe("REQ-CMD-10 module-load gate (cache warm, 20 installed addons)", () => {
+  test("--version loads no addon, no react, no ink, no tui-components, no tui layer", async () => {
+    const result = await run(["--version"]);
+    expect(result.code).toBe(0);
+    expect(addonUrls(result)).toEqual([]);
+    expect(uiUrls(result)).toEqual([]);
+    expect(mentions(result, "/node_modules/commander/")).not.toEqual([]);
+  });
+
+  test("--help lists all 20 addons without loading any of them or the UI libraries", async () => {
+    const result = await run(["--help"]);
+    expect(result.code).toBe(0);
+    for (let index = 1; index <= ADDONS; index += 1)
+      expect(result.stdout).toContain(addonName(index));
+    expect(addonUrls(result)).toEqual([]);
+    expect(uiUrls(result)).toEqual([]);
+  });
+
+  test("a headless JSON command loads only the selected addon, and no UI library", async () => {
+    const result = await run(["gate-07", "run", "--json"]);
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({ ok: true, data: { id: "gate-07" } });
+    const addons = new Set(addonUrls(result).map((url) => /@gate\/(gate-\d+)/.exec(url)![1]));
+    expect([...addons]).toEqual(["gate-07"]);
+    expect(uiUrls(result)).toEqual([]);
+  });
+
+  test("a TUI command (--simulate-tui) loads the selected addon and the UI libraries", async () => {
+    const result = await run(["gate-03", "run", "--simulate-tui"]);
+    expect(result.stderr).toBe("");
+    expect(result.code).toBe(5);
+    const addons = new Set(addonUrls(result).map((url) => /@gate\/(gate-\d+)/.exec(url)![1]));
+    expect([...addons]).toEqual(["gate-03"]);
+    expect(mentions(result, "/node_modules/react/")).not.toEqual([]);
+    expect(mentions(result, "/node_modules/ink/")).not.toEqual([]);
+    expect(mentions(result, "tui-components")).not.toEqual([]);
+  });
+});

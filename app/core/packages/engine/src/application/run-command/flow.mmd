@@ -1,0 +1,28 @@
+%% Run command / stage 2: from a selected command to an outcome, importing only the selected source.
+%% Legend: P = pure transformation, D = decision, E = effect, F = failure.
+%% Requirements: REQ-DISC-06, REQ-EXEC-01..07, REQ-POL-05, REQ-MOD-01, REQ-CMD-05, REQ-CMD-09 (see README.md)
+flowchart TD
+    I[/"selected entry, raw input, ExecutionEnv"/] --> E1["E: import manifest module of the source"]
+    E1 -->|"Fails / path gone"| F1["F: INTERNAL/ADDON_LOAD_FAILED + invalidate entry"]
+    E1 --> P0["P: validate manifest, find command by path"]
+    P0 -->|"Path gone"| F1
+    P0 --> E5["E: decode addon settings with its schema"]
+    E5 -->|"Invalid"| F3["F: VALIDATION/INVALID_ADDON_SETTINGS"]
+    E5 --> P1["P: resolveMode or headless"]
+    P1 --> D1{"tui and loadTui?"}
+    D1 -->|Yes| E2["E: import launch-tui, mount view in AddonErrorBoundary"]
+    D1 -->|No| E3["E: build context, open command span, loadHeadless + execute with abort signal"]
+    E3 -->|"throws / rejects / non-CliError"| F2["F: INTERNAL/UNEXPECTED_FAILURE + audit event"]
+    E3 --> P2["P: normalize outcome"]
+    F2 --> P2
+    P2 --> D3{"aborted?"}
+    D3 -->|Yes| F4["F: CANCELLED/OPERATION_CANCELLED"]
+    D3 -->|No| O[/"RunOutcome: result + exit code"/]
+    F4 --> O
+    E2 --> O
+    classDef pure fill:#dff4e7,stroke:#357249,color:#15351f
+    classDef effect fill:#dceafb,stroke:#315d93,color:#19304d
+    classDef fail fill:#fbe5e5,stroke:#a34545,color:#4c1717
+    class P0,P1,P2,D1,D3 pure
+    class E1,E2,E3,E5 effect
+    class F1,F2,F3,F4 fail

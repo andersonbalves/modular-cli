@@ -15,5 +15,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modular-cli/sdk": "0.1.0-dev.20261211T231911802Z"
   }
 }

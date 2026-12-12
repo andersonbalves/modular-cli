@@ -1,0 +1,14 @@
+# Preferências da CLI neste diretório de desenvolvimento (MODULAR_CLI_HOME).
+# Este arquivo é seu: a CLI só o lê. Valores inválidos viram avisos e o padrão é usado.
+#
+# Seção `cli`: preferências globais.
+# cli:
+#   theme: dark            # dark | light | dracula | catppuccin | tokyo-night
+#   telemetry: true        # telemetria de uso (a auditoria de segurança não depende disto)
+#   showFarewell: true
+#
+# Uma seção por addon, com o id do addon como chave. A CLI valida a seção com o schema do addon.
+# skills:
+#   limit: 10
+#
+# Permissões, grants e política NÃO ficam aqui: ver state/addons.json (da CLI) e a política da release.

@@ -1,0 +1,149 @@
+import { isValidEnvName, type CliError, type Result, err, ok } from "@modular-cli/sdk";
+import { engineErrors } from "../errors/engine-errors.js";
+import {
+  ANY_ENV,
+  type CatalogEntry,
+  type PermissionCeiling,
+  type Policy,
+  type PolicyModule,
+} from "./policy.js";
+
+type Raw = Readonly<Record<string, unknown>>;
+
+const isRecord = (value: unknown): value is Raw =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isText = (value: unknown): value is string =>
+  typeof value === "string" && value.trim() !== "";
+
+const HOST_PATTERN = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?$/;
+
+const decodeCeiling = (
+  value: unknown,
+  where: string,
+  issues: string[],
+): PermissionCeiling | undefined => {
+  if (!isRecord(value)) {
+    issues.push(`${where}: deve ser um objeto`);
+    return undefined;
+  }
+  const before = issues.length;
+  if (typeof value["auth"] !== "boolean") issues.push(`${where}.auth: deve ser booleano`);
+  const env = value["env"];
+  if (!Array.isArray(env)) {
+    issues.push(`${where}.env: deve ser uma lista`);
+  } else {
+    env.forEach((name: unknown, index) => {
+      if (name !== ANY_ENV && !isValidEnvName(name)) {
+        issues.push(`${where}.env[${index}]: nome de variável inválido`);
+      }
+    });
+  }
+  if (issues.length > before) return undefined;
+  return { auth: value["auth"] as boolean, env: [...(env as string[])] };
+};
+
+const decodeModule = (
+  value: unknown,
+  index: number,
+  issues: string[],
+): PolicyModule | undefined => {
+  const where = `modules[${index}]`;
+  if (!isRecord(value)) {
+    issues.push(`${where}: deve ser um objeto`);
+    return undefined;
+  }
+  if (!isText(value["packageName"]))
+    issues.push(`${where}.packageName: deve ser um texto não vazio`);
+  const ceiling = decodeCeiling(value["ceiling"], `${where}.ceiling`, issues);
+  return isText(value["packageName"]) && ceiling !== undefined
+    ? { packageName: value["packageName"], ceiling }
+    : undefined;
+};
+
+const decodeEntry = (value: unknown, index: number, issues: string[]): CatalogEntry | undefined => {
+  const where = `catalog[${index}]`;
+  if (!isRecord(value)) {
+    issues.push(`${where}: deve ser um objeto`);
+    return undefined;
+  }
+  const before = issues.length;
+  for (const key of ["packageName", "label", "category", "summary"] as const) {
+    if (!isText(value[key])) issues.push(`${where}.${key}: deve ser um texto não vazio`);
+  }
+  if (typeof value["builtin"] !== "boolean") issues.push(`${where}.builtin: deve ser booleano`);
+  const scripts = value["installScripts"] ?? [];
+  if (!Array.isArray(scripts) || !scripts.every(isText)) {
+    issues.push(`${where}.installScripts: deve ser uma lista de nomes de pacote`);
+  }
+  const ceiling = decodeCeiling(value["ceiling"], `${where}.ceiling`, issues);
+  if (issues.length > before || ceiling === undefined) return undefined;
+  return {
+    packageName: value["packageName"] as string,
+    label: value["label"] as string,
+    category: value["category"] as string,
+    summary: value["summary"] as string,
+    builtin: value["builtin"] as boolean,
+    ceiling,
+    installScripts: [...(scripts as string[])],
+  };
+};
+
+const decodeList = <T>(
+  value: unknown,
+  where: string,
+  decodeItem: (item: unknown, index: number, issues: string[]) => T | undefined,
+  issues: string[],
+): T[] => {
+  if (!Array.isArray(value)) {
+    issues.push(`${where}: deve ser uma lista`);
+    return [];
+  }
+  return value.flatMap((item: unknown, index) => {
+    const decoded = decodeItem(item, index, issues);
+    return decoded === undefined ? [] : [decoded];
+  });
+};
+
+const decodeHost = (value: unknown, index: number, issues: string[]): string | undefined => {
+  if (typeof value === "string" && HOST_PATTERN.test(value)) return value;
+  issues.push(`trustedRegistries[${index}]: host inválido (use host ou host:porta, em minúsculas)`);
+  return undefined;
+};
+
+const findDuplicates = (names: readonly string[]): string[] =>
+  names.filter((name, index) => names.indexOf(name) !== index);
+
+/** Decodes whatever a policy source returned. Total: never throws (REQ-POL-02). */
+export const validatePolicy = (raw: unknown): Result<Policy, CliError> => {
+  if (!isRecord(raw)) return err(engineErrors.invalidPolicy(["a política deve ser um objeto"]));
+  const issues: string[] = [];
+  const modules = decodeList(raw["modules"], "modules", decodeModule, issues);
+  const catalog = decodeList(raw["catalog"], "catalog", decodeEntry, issues);
+  const trustedRegistries = decodeList(
+    raw["trustedRegistries"],
+    "trustedRegistries",
+    decodeHost,
+    issues,
+  );
+  for (const flag of ["allowAddonInstall", "allowCommunityAddons"] as const) {
+    if (typeof raw[flag] !== "boolean") issues.push(`${flag}: deve ser booleano`);
+  }
+  const communityCeiling = decodeCeiling(raw["communityCeiling"], "communityCeiling", issues);
+  if (communityCeiling?.auth === true) {
+    issues.push("communityCeiling.auth: addons da comunidade nunca recebem auth");
+  }
+  for (const name of findDuplicates([...modules, ...catalog].map((item) => item.packageName))) {
+    issues.push(`pacote duplicado: ${name}`);
+  }
+  if (issues.length > 0 || communityCeiling === undefined)
+    return err(engineErrors.invalidPolicy(issues));
+  return ok({
+    modules,
+    catalog,
+    trustedRegistries,
+    allowAddonInstall: raw["allowAddonInstall"] as boolean,
+    allowCommunityAddons: raw["allowCommunityAddons"] as boolean,
+    communityCeiling,
+  });
+};

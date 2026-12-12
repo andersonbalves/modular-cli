@@ -1,0 +1,88 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, test } from "vitest";
+import { createEngine, type EngineDeps } from "../src/create-engine.js";
+import { createRecorder } from "../src/adapters/outbound/recorder.js";
+import { testPolicy } from "../src/domain/policy/policy-fixtures.js";
+import {
+  manifestSource,
+  memoryAddonHome,
+  memoryHome,
+  memoryImporter,
+  pkg,
+  policySource,
+} from "./support/memory-adapters.js";
+
+const SRC = join(import.meta.dirname, "..", "src");
+
+const filesUnder = (directory: string): string[] =>
+  readdirSync(directory).flatMap((name) => {
+    const path = join(directory, name);
+    return statSync(path).isDirectory() ? filesUnder(path) : [path];
+  });
+
+describe("createEngine wires only the ports it is given", () => {
+  const deps = (): EngineDeps => ({
+    policySource: policySource(testPolicy),
+    home: memoryHome(),
+    addonHome: memoryAddonHome([pkg("@acme/skills")]),
+    importer: memoryImporter({ "/g/@acme/skills": manifestSource("skills") }),
+    builtinManifests: {},
+    recorder: createRecorder({
+      clock: { now: () => 1 },
+      ids: { randomHex: (b) => "cd".repeat(b) },
+    }),
+    tui: { run: async () => 0 },
+    writeStderr: () => undefined,
+    hostEnv: {},
+    cwd: "/work",
+  });
+
+  test("boot and runCommand work end to end with in-memory ports only", async () => {
+    const engine = createEngine(deps());
+    const booted = (
+      await engine.boot({
+        cliVersion: "0.1.0",
+        platform: "linux",
+        devDirectories: [],
+        rebuildCache: false,
+      })
+    )._unsafeUnwrap();
+    const source = booted.sources.find((s) => s.packageName === "@acme/skills")!;
+    const outcome = await engine.runCommand({
+      boot: booted,
+      source,
+      commandPath: ["skills", "list"],
+      commandInput: { args: {}, options: {} },
+      env: { isTty: false, isCi: true, jsonOutput: true, forceNoTui: false, simulateTui: false },
+      verbose: false,
+      theme: "dark",
+      signal: new AbortController().signal,
+    });
+    expect(outcome).toMatchObject({ kind: "output", source: "skills" });
+  });
+
+  test("no file of the engine outside adapters/ touches `process`", () => {
+    const offenders = filesUnder(SRC)
+      .filter((file) => /\.(ts|tsx)$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .filter((file) => !relative(SRC, file).startsWith("adapters"))
+      .filter((file) =>
+        /\bprocess\b/.test(readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")),
+      )
+      .map((file) => relative(SRC, file));
+    expect(offenders).toEqual([]);
+  });
+
+  test("no file of the engine outside adapters/ imports the console or reads the clock directly", () => {
+    const offenders = filesUnder(SRC)
+      .filter(
+        (file) =>
+          /\.ts$/.test(file) &&
+          !/\.test\.ts$/.test(file) &&
+          !relative(SRC, file).startsWith("adapters"),
+      )
+      .filter((file) => /\bconsole\.|Date\.now\(|new Date\(\)/.test(readFileSync(file, "utf8")))
+      .map((file) => relative(SRC, file));
+    expect(offenders).toEqual([]);
+  });
+});

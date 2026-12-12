@@ -1,0 +1,28 @@
+%% Boot / stage 1: from argv context to the command tree, without importing addon code.
+%% Legend: P = pure transformation, D = decision, E = effect, F = failure.
+%% Requirements: REQ-DISC-01..08, REQ-HOME-01..06, REQ-POL-01..03, REQ-CMD-01, REQ-CMD-10 (see README.md)
+flowchart TD
+    A[/"argv, env, cwd"/] --> E1["E: resolve CLI home, ensure dirs"]
+    E1 -->|Fails| F1["F: INTERNAL/CLI_HOME_UNAVAILABLE"]
+    E1 --> E2["E: read config.yaml, state/addons.json, addons lockfile, manifest-cache.json, policy source"]
+    E2 --> P1["P: decode config and state -> settings + warnings"]
+    E2 --> P2["P: validate policy"]
+    P2 -->|Invalid| F2["F: INTERNAL/INVALID_POLICY"]
+    P1 --> P3["P: reconcile lockfile x state -> installed list + warnings"]
+    P2 --> P3
+    P3 --> P4["P: plan cache: keep / rebuild per entry"]
+    P4 --> D1{"entries to rebuild?"}
+    D1 -->|Yes| E3["E: import manifest of each stale package"]
+    E3 --> P5["P: validate with SDK -> valid entry or invalid entry with code"]
+    P5 --> E4["E: write manifest-cache.json atomically"]
+    D1 -->|No| P6
+    E4 --> P6["P: build sources: modules, built-ins, installed, dev dirs"]
+    P6 --> P7["P: trust tier + effective permissions per source"]
+    P7 --> P8["P: command tree + path conflicts -> warnings"]
+    P8 --> O[/"BootResult: tree, sources, settings, warnings"/]
+    classDef pure fill:#dff4e7,stroke:#357249,color:#15351f
+    classDef effect fill:#dceafb,stroke:#315d93,color:#19304d
+    classDef fail fill:#fbe5e5,stroke:#a34545,color:#4c1717
+    class P1,P2,P3,P4,P5,P6,P7,P8,D1 pure
+    class E1,E2,E3,E4 effect
+    class F1,F2 fail
