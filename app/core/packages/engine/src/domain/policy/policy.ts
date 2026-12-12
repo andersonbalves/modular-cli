@@ -23,6 +23,13 @@ export interface CatalogEntry {
  * the single entry `"*"` allows any valid name.
  */
 export interface Policy {
+  readonly identity: {
+    readonly issuer: string;
+    readonly clientId: string;
+    readonly scopes: readonly string[];
+    readonly audiences: readonly string[];
+    readonly browser: "open" | "headless";
+  };
   readonly modules: readonly PolicyModule[];
   readonly catalog: readonly CatalogEntry[];
   /** Registry hosts (host or host:port, lowercase) that can vouch for official addons. */

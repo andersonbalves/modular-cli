@@ -45,6 +45,13 @@ const fixturePolicy = {
     },
   ],
   // `throws` and `postinstall` are deliberately left out of the catalog: community addons.
+  identity: {
+    issuer: "http://localhost:8085/default",
+    clientId: "modular-cli",
+    scopes: ["openid", "profile"],
+    audiences: ["localhost:8086"],
+    browser: "headless",
+  },
   trustedRegistries: ["localhost:4873"],
 };
 

@@ -7,6 +7,13 @@ import type { PolicySourcePort } from "@modular-cli/engine";
  * official addons; community addons get at most `env` (never `auth`), and only with a user grant.
  */
 export const embeddedPolicy = {
+  identity: {
+    issuer: "http://localhost:8085/default",
+    clientId: "modular-cli",
+    scopes: ["openid", "profile"],
+    audiences: ["localhost:8086"],
+    browser: "open",
+  },
   modules: [
     { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } },
     { packageName: "@modular-cli/config-manager", ceiling: { auth: false, env: [] } },

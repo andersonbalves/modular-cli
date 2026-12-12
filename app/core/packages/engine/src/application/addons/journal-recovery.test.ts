@@ -220,6 +220,13 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
         policySource: {
           load: () =>
             ok({
+              identity: {
+                issuer: "http://localhost:8085/default",
+                clientId: "modular-cli",
+                scopes: ["openid"],
+                audiences: ["localhost:8086"],
+                browser: "headless",
+              },
               modules: [],
               catalog: [],
               trustedRegistries: ["localhost:4873"],

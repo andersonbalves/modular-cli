@@ -15,6 +15,48 @@ const issuesOf = (raw: unknown): string => {
 };
 
 describe("REQ-POL-02 validatePolicy", () => {
+  test.each(["issuer", "clientId", "scopes", "audiences", "browser"])(
+    "requires identity.%s",
+    (field) => {
+      const raw = clone();
+      raw["identity"] = {
+        issuer: "http://localhost:8085/default",
+        clientId: "cli",
+        scopes: ["openid"],
+        audiences: ["localhost:8086"],
+        browser: "headless",
+      };
+      delete (raw["identity"] as Record<string, unknown>)[field];
+      expect(issuesOf(raw)).toContain(`identity.${field}`);
+    },
+  );
+
+  test.each(["http://example.org", "ftp://localhost", "not a url"])(
+    "rejects issuer %s",
+    (issuer) => {
+      const raw = clone();
+      raw["identity"] = {
+        issuer,
+        clientId: "cli",
+        scopes: ["openid"],
+        audiences: ["localhost:8086"],
+        browser: "headless",
+      };
+      expect(issuesOf(raw)).toContain("identity.issuer");
+    },
+  );
+
+  test("rejects an unknown browser adapter", () => {
+    const raw = clone();
+    raw["identity"] = {
+      issuer: "https://example.org",
+      clientId: "cli",
+      scopes: ["openid"],
+      audiences: ["localhost:8086"],
+      browser: "unknown",
+    };
+    expect(issuesOf(raw)).toContain("identity.browser");
+  });
   test("accepts a valid policy", () => {
     expect(validatePolicy(clone())._unsafeUnwrap()).toEqual(testPolicy);
   });

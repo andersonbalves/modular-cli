@@ -9,7 +9,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 
 ## 2. Policy
 
-- [ ] 2.1 REQ-POL-02 (modified): failing decoder tests for `identity` (required fields, https outside loopback, browser value); implement in `validate-policy.ts`; add `identity` to embedded (`open`), development and test (`headless`, mock issuer, stub audience) policies
+- [x] 2.1 REQ-POL-02 (modified): failing decoder tests for `identity` (required fields, https outside loopback, browser value); implement in `validate-policy.ts`; add `identity` to embedded (`open`), development and test (`headless`, mock issuer, stub audience) policies
 
 ## 3. Engine domain
 
