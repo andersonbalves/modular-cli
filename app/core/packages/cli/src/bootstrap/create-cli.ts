@@ -1,7 +1,6 @@
 import {
   parseDevDirectories,
   engineErrors,
-  type CommandNode,
   type Engine,
   type BootResult,
 } from "@modular-cli/engine";
