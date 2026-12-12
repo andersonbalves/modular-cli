@@ -31,14 +31,16 @@ export interface AuthBrokerDependencies {
 }
 
 export const createAuthBroker = (deps: AuthBrokerDependencies): AuthPort => {
-  const load = async (): Promise<Result<StoredTokens | null, CliError>> => {
+  const load = async (onRefresh?: () => void): Promise<Result<StoredTokens | null, CliError>> => {
     if (!deps.granted) {
       deps.onDenied?.();
       return err(sdkErrors.capabilityDenied());
     }
     const tokens = await deps.read();
-    if (tokens && isExpired(tokens.expiresAt, deps.now?.() ?? Date.now()))
+    if (tokens && isExpired(tokens.expiresAt, deps.now?.() ?? Date.now())) {
+      onRefresh?.();
       return deps.refresh({ kind: "expired" }, deps.signal);
+    }
     return ok(tokens);
   };
   const session = (tokens: StoredTokens): AuthSession => ({
@@ -75,7 +77,10 @@ export const createAuthBroker = (deps: AuthBrokerDependencies): AuthPort => {
               ),
             );
           }
-          const loaded = await load();
+          let refreshedOnLoad = false;
+          const loaded = await load(() => {
+            refreshedOnLoad = true;
+          });
           if (loaded.isErr()) return err(loaded.error);
           let tokens = loaded.value;
           if (!tokens) return err(sdkErrors.noSession());
@@ -89,7 +94,7 @@ export const createAuthBroker = (deps: AuthBrokerDependencies): AuthPort => {
               );
             };
             let response = await send(tokens.accessToken);
-            if (response.status === 401) {
+            if (response.status === 401 && !refreshedOnLoad) {
               const refreshed = await deps.refresh(
                 { kind: "rejected", accessToken: tokens.accessToken },
                 deps.signal,

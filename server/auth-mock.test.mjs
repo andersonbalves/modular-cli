@@ -40,5 +40,8 @@ test('issues configurable claims and a short-lived token and refreshes it', asyn
   assert.ok(claims.exp - claims.iat <= 60);
   const refreshed = await token({ grant_type: 'refresh_token', client_id: 'modular-cli', refresh_token: tokens.refresh_token });
   assert.equal(refreshed.status, 200, await refreshed.clone().text());
-  assert.ok((await refreshed.json()).access_token);
+  const renewed = await refreshed.json();
+  const renewedClaims = JSON.parse(Buffer.from(renewed.access_token.split('.')[1], 'base64url').toString());
+  assert.equal(renewedClaims.sub, 'test-user');
+  assert.equal(renewedClaims.name, 'Test User');
 });

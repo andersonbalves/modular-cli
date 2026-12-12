@@ -87,3 +87,11 @@ test("REQ-AUTH-06 an expired session refreshes before an audience request", asyn
     "Bearer new-token",
   );
 });
+
+test("REQ-AUTH-06 does not refresh again when the refreshed token receives a 401", async () => {
+  const { broker, fetcher, refresh } = setup(true, { ...tokens, expiresAt: 0 });
+  fetcher.mockResolvedValue(new Response(null, { status: 401 }));
+  expect((await broker.fetch("https://api.example/"))._unsafeUnwrap().status).toBe(401);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(fetcher).toHaveBeenCalledOnce();
+});
