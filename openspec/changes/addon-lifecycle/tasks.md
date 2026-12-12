@@ -4,7 +4,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 1. Development wiring
 
-- [ ] 1.1 Add `.user/.npmrc` (`@modular-cli:registry=http://localhost:4873/`), set `NPM_CONFIG_USERCONFIG` in root task `cli`, and add `packages/cli/dev/bin-dev.mjs` with the development policy (D12) excluded from `files`; failing test that the published `cli` tarball contains no `dev/` and that `bin.ts` wires the embedded policy
+- [x] 1.1 Add `.user/.npmrc` (`@modular-cli:registry=http://localhost:4873/`), set `NPM_CONFIG_USERCONFIG` in root task `cli`, and add `packages/cli/dev/bin-dev.mjs` with the development policy (D12) excluded from `files`; failing test that the published `cli` tarball contains no `dev/` and that `bin.ts` wires the embedded policy
 
 ## 2. Engine domain
 

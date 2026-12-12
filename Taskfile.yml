@@ -67,7 +67,7 @@ tasks:
     desc: Run the CLI with the repository development home (pass arguments after --)
     cmds:
       - pnpm --dir app/core run build
-      - MODULAR_CLI_HOME="{{.CLI_HOME}}" node app/core/packages/cli/dist/bin.js {{.CLI_ARGS}}
+      - MODULAR_CLI_HOME="{{.CLI_HOME}}" NPM_CONFIG_USERCONFIG="{{.ROOT_DIR}}/.user/.npmrc" node app/core/packages/cli/dev/bin-dev.mjs {{.CLI_ARGS}}
 
   registry:up:
     desc: Start the local npm registry (Verdaccio) on http://localhost:4873
