@@ -31,7 +31,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 
 ## 6. Acceptance
 
-- [ ] 6.1 Write `login.feature`, `sessao-em-addons.feature`, `logout.feature` (PT-BR, tagged `@REQ-AUTH-NN`, `@REQ-EXEC-05`) and make them pass; include the no-token-in-output check with `--verbose --json`
+- [x] 6.1 Write `login.feature`, `sessao-em-addons.feature`, `logout.feature` (PT-BR, tagged `@REQ-AUTH-NN`, `@REQ-EXEC-05`) and make them pass; include the no-token-in-output check with `--verbose --json`
 
 ## 7. Documentation and roadmap
 
