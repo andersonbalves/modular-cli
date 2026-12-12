@@ -1,6 +1,19 @@
 name: modular-cli
 
 services:
+  devin:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "devin-server.mjs"]
+    volumes:
+      - ../app/core/acceptance/support:/app:ro
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      DEVIN_JWKS_URL: http://auth:8080/default/jwks
+    depends_on:
+      - auth
+
   auth:
     image: ghcr.io/navikt/mock-oauth2-server:8.0.1
     ports:

@@ -27,7 +27,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 ## 5. Module and example
 
 - [x] 5.1 REQ-AUTH-04/05: create `auth-manager` with `login`, `logout`, `auth status` over a new module-api `session` port; failing handler tests; add to all policies' module lists and `builtin-manifests.json`
-- [ ] 5.2 D6: implement the devin HTTP stub (JWKS validation) for acceptance and a compose service for manual use; update `addon-devin` (`baseUrl` default to the stub in development) and its tests; publish dev
+- [x] 5.2 D6: implement the devin HTTP stub (JWKS validation) for acceptance and a compose service for manual use; update `addon-devin` (`baseUrl` default to the stub in development) and its tests; publish dev
 
 ## 6. Acceptance
 
@@ -45,6 +45,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 ## Workflow follow-up
 
 - D5 spike: `ghcr.io/navikt/mock-oauth2-server:8.0.1` enforces S256 PKCE and supports refresh, configured claims and a 60-second lifetime. `node --test --test-reporter=spec server/auth-mock.test.mjs`: 2 passed against the compose service.
+- D6: development initializes `config.yaml` with the stub URL only when the file is absent; existing user configuration is preserved. The shared stub serves both `/sessions` and the addon's existing `/v1/sessions`. `pnpm run publish:dev` in `app/addons-examples`: checks passed and both addons were published to the local registry.
 
 - Run `openspec validate auth-broker --strict` before applying.
 - Archive only after `engine-host` is archived (MODIFIED deltas on `addon-execution` and `addon-policy`), and after `addon-lifecycle` if both modify `addon-policy` in the same period.
