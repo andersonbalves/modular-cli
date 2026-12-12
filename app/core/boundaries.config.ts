@@ -13,6 +13,8 @@ export type LayerRule = {
   from: string;
   /** Layers it must not import. */
   to: string;
+  /** Only static imports are forbidden; a dynamic `import()` of the layer is the allowed way in. */
+  staticOnly?: boolean;
 };
 
 const SRC = "^packages/(?:[^/]+/|modules/[^/]+/)src/";
@@ -35,6 +37,14 @@ export const layerRules: LayerRule[] = [
     comment: "tui/ and adapters/inbound/ do not import adapters/outbound/ or bootstrap/",
     from: `${SRC}(?:tui|adapters/inbound)/`,
     to: `${SRC}(?:adapters/outbound|bootstrap)/`,
+  },
+  {
+    name: "layer-tui-lazy",
+    comment:
+      "bootstrap/ and adapters/ reach tui/ only through a dynamic import(), so react and ink load only in TUI mode",
+    from: `${SRC}(?:bootstrap|adapters)/`,
+    to: `${SRC}tui/`,
+    staticOnly: true,
   },
 ];
 

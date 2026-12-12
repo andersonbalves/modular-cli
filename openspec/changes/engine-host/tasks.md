@@ -45,7 +45,7 @@ All tasks are in `app/core`. Run `task dev:sync-api` first so `@modular-cli/sdk@
 - [x] 6.3 REQ-CMD-05/06/07/08 and REQ-EXEC-07: failing tests for execution env (TTY, `CI` values, flags), human output (message, table, data, failure with hint), JSON (one envelope, warnings only on stderr, usage error envelope), exit codes including TUI `onExit`; implement `render-human.ts`, `write-output.ts`, `create-cli.ts`
 - [x] 6.4 REQ-CMD-09: failing integration tests (first SIGINT aborts and exits 130 with no success output; second SIGINT exits immediately); implement `bin.ts` signal and last-resort handlers
 - [x] 6.5 REQ-CMD-04: failing ink-testing-library tests for the root shell and group selector (lists groups, selection runs command, `esc` back, `ctrl+c` 130) and a test that CI/no-TTY prints help; implement `tui/` and `launch-tui.ts` loaded only by dynamic import
-- [ ] 6.6 REQ-CMD-10: write the module-load gate (D: lazy-loading impact) for `--help`, `--version`, headless JSON command and `--simulate-tui`, with 20 fixture addons installed; add the boundary rule forbidding static imports of `tui/` from `bootstrap/` and `adapters/`
+- [x] 6.6 REQ-CMD-10: write the module-load gate (D: lazy-loading impact) for `--help`, `--version`, headless JSON command and `--simulate-tui`, with 20 fixture addons installed; add the boundary rule forbidding static imports of `tui/` from `bootstrap/` and `adapters/`
 
 ## 7. Acceptance
 

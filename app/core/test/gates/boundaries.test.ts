@@ -99,6 +99,24 @@ const forbiddenLayers: LayerCase[] = [
     to: "bootstrap/wire.ts",
     specifier: "../../bootstrap/wire.ts",
   },
+  {
+    rule: "layer-tui-lazy",
+    from: "bootstrap/wire.ts",
+    to: "tui/launch.ts",
+    specifier: "../tui/launch.ts",
+  },
+  {
+    rule: "layer-tui-lazy",
+    from: "adapters/inbound/cmd.ts",
+    to: "tui/launch.ts",
+    specifier: "../../tui/launch.ts",
+  },
+  {
+    rule: "layer-tui-lazy",
+    from: "adapters/outbound/out.ts",
+    to: "tui/launch.ts",
+    specifier: "../../tui/launch.ts",
+  },
 ];
 
 // Directions the layer rules must leave alone.
@@ -165,6 +183,29 @@ describe("quality gates: layer boundaries", () => {
       expect(result.status).toBe(0);
     },
   );
+});
+
+describe("quality gates: tui/ is reachable only lazily", () => {
+  test("REQ-CMD-10 a dynamic import() of tui/ from bootstrap/ is allowed", () => {
+    const result = runBoundaries("tui-lazy-ok", {
+      "packages/p/package.json": manifest("@modular-cli/p"),
+      [src("p", "bootstrap/wire.ts")]: `export const open = () => import("../tui/launch.ts");\n`,
+      [src("p", "tui/launch.ts")]: EXPORT,
+    });
+    expect(result.output).not.toContain("error ");
+    expect(result.status).toBe(0);
+  });
+
+  test("REQ-CMD-10 a type-only import of tui/ from bootstrap/ is also a static import and fails", () => {
+    const result = runBoundaries("tui-lazy-type", {
+      "packages/p/package.json": manifest("@modular-cli/p"),
+      [src("p", "bootstrap/wire.ts")]:
+        `import type { value } from "../tui/launch.ts";\nexport type T = typeof value;\n`,
+      [src("p", "tui/launch.ts")]: EXPORT,
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.output).toContain("layer-tui-lazy");
+  });
 });
 
 describe("quality gates: layer boundaries see every import syntax", () => {

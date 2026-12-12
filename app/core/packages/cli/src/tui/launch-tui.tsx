@@ -1,11 +1,27 @@
 import type { TuiRunRequest } from "@modular-cli/engine";
 import { ThemeProvider, colorEnabledFor, mountTui } from "@modular-cli/tui-components";
 import { render } from "ink";
+import { PassThrough } from "node:stream";
 import type { GroupSelectorRequest } from "../domain/group-selector.js";
 import { GroupSelector, type SelectorResult } from "./GroupSelector.js";
 
 // The only door into react/ink for the shell: reached through a dynamic `import()` from `wire.ts`,
 // so `--help`, `--version` and headless runs never load it (REQ-CMD-10).
+
+/**
+ * `--simulate-tui` runs the TUI without a terminal (tests, acceptance): Ink needs a stdin that claims
+ * raw mode, so a quiet stand-in is used. A real terminal always uses the real stdin.
+ */
+const simulatedStdin = (): NodeJS.ReadStream =>
+  Object.assign(new PassThrough(), {
+    isTTY: true,
+    setRawMode: () => undefined,
+    ref: () => undefined,
+    unref: () => undefined,
+  }) as unknown as NodeJS.ReadStream;
+
+const stdinForRun = (): NodeJS.ReadStream | undefined =>
+  process.stdin.isTTY === true ? undefined : simulatedStdin();
 
 /** Mounts an addon view with the host's single react/ink and resolves with its exit code (REQ-CMD-08). */
 export const launchAddonView = (request: TuiRunRequest): Promise<number> =>
@@ -16,7 +32,11 @@ export const launchAddonView = (request: TuiRunRequest): Promise<number> =>
     context: request.context,
     theme: request.theme,
     onError: request.onError,
+    ...optionalStdin(stdinForRun()),
   });
+
+const optionalStdin = (stdin: NodeJS.ReadStream | undefined) =>
+  stdin === undefined ? {} : { stdin };
 
 /** Opens the selector; a chosen command runs through the normal flow once the selector is gone. */
 export const launchGroupSelector = async (request: GroupSelectorRequest): Promise<number> => {
@@ -37,7 +57,7 @@ export const launchGroupSelector = async (request: GroupSelectorRequest): Promis
     <ThemeProvider theme={request.theme} colorEnabled={colorEnabled}>
       <GroupSelector tree={request.tree} initialPath={request.path} onDone={finish} />
     </ThemeProvider>,
-    { exitOnCtrlC: false, patchConsole: false },
+    { exitOnCtrlC: false, patchConsole: false, ...optionalStdin(stdinForRun()) },
   );
   handle.instance = instance;
   if (done) instance.unmount();
