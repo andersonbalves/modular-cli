@@ -5,7 +5,7 @@ Projects: `app/core`, `app/addons-examples` (devin), `server/`. Each task starts
 ## 1. Mock identity provider
 
 - [x] 1.1 Spike D5: add the mock OAuth2 server to `server/compose.yaml` (`localhost:8085`, auto-approve); write integration tests asserting wrong `code_verifier` is rejected, refresh works, claims and short lifetimes are configurable; if PKCE is not enforced, implement `server/auth-mock/` and point the tests to it; record the outcome in this change
-- [ ] 1.2 Add `task auth:up`/`auth:down` (or include in `registry:up`); verify with the tests from 1.1
+- [x] 1.2 Add `task auth:up`/`auth:down` (or include in `registry:up`); verify with the tests from 1.1
 
 ## 2. Policy
 

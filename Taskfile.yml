@@ -79,6 +79,17 @@ tasks:
     cmds:
       - "{{.COMPOSE}} up -d --wait"
 
+  auth:up:
+    desc: Start the local mock identity provider on http://localhost:8085
+    cmds:
+      - "{{.COMPOSE}} up -d auth"
+      - curl --fail --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8085/default/.well-known/openid-configuration
+
+  auth:down:
+    desc: Stop the local mock identity provider
+    cmds:
+      - "{{.COMPOSE}} stop auth"
+
   registry:down:
     desc: Stop the local npm registry (published packages are kept)
     cmds:
