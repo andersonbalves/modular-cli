@@ -24,7 +24,7 @@ Runs one selected command: imports only that source's manifest module, builds th
 | REQ-EXEC-01 | E3 | `run-command.flow.test.ts` (scoped identity), `admin-reads.test.ts` |
 | REQ-EXEC-02 | E5 → F3 | `load-settings.test.ts`, `config-port.test.ts`, `run-command.flow.test.ts` |
 | REQ-EXEC-03/04 | E3 | `recorder.test.ts`, `run-command.flow.test.ts` (command span) |
-| REQ-EXEC-05 | E3 | `auth-unavailable.test.ts` |
+| REQ-EXEC-05 | E3 | `auth-broker.test.ts`, `audience.test.ts` |
 | REQ-EXEC-06 | E3 → F2 → P2 | `normalize-outcome.test.ts`, `run-command.flow.test.ts` |
 | REQ-POL-05 | E3 | `recorder.test.ts`, `run-command.flow.test.ts` (one event per denied variable) |
 | REQ-MOD-01 | E3 | `run-command.flow.test.ts` (module vs addon vs impersonator) |
