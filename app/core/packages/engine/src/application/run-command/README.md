@@ -1,0 +1,39 @@
+# Run command / stage 2
+
+Runs one selected command: imports only that source's manifest module, builds the addon context with real ports and turns whatever the addon does (return, throw, reject, wrong shape, cancellation) into a contract-conforming outcome. Rendering and exit are the shell's job (`cli`).
+
+- Spec: `openspec/changes/engine-host/specs/{addon-execution,addon-discovery,module-contract,command-dispatch}` (merged into `openspec/specs/` on archive)
+- Flow: [flow.mmd](flow.mmd)
+- Acceptance features: `app/core/acceptance/features/{rede-de-seguranca,politica-e-permissoes,cancelamento}.feature`
+
+## External contract
+
+| Condition | Result |
+|---|---|
+| Manifest cannot be imported, or no longer declares the path | `INTERNAL/ADDON_LOAD_FAILED` (source = addon), the cache entry is invalidated, exit 1 |
+| Addon section fails its schema | `VALIDATION/INVALID_ADDON_SETTINGS`, exit 2 |
+| Handler throws, rejects, or returns a non-`Result` / non-`CliError` | `INTERNAL/UNEXPECTED_FAILURE` (redacted), audit event, exit 1 |
+| Cancelled by the first SIGINT | `CANCELLED/OPERATION_CANCELLED`, exit 130, never a success |
+| Success | `RunOutcome` with the addon's `HeadlessOutput`, or the TUI exit code |
+
+## Traceability
+
+| Requirement | Flow path | Evidence |
+|---|---|---|
+| REQ-DISC-06 | E1 → P0 → F1 | `run-command.flow.test.ts` (path gone, import fails, entry invalidated) |
+| REQ-EXEC-01 | E3 | `run-command.flow.test.ts` (scoped identity), `admin-reads.test.ts` |
+| REQ-EXEC-02 | E5 → F3 | `load-settings.test.ts`, `config-port.test.ts`, `run-command.flow.test.ts` |
+| REQ-EXEC-03/04 | E3 | `recorder.test.ts`, `run-command.flow.test.ts` (command span) |
+| REQ-EXEC-05 | E3 | `auth-unavailable.test.ts` |
+| REQ-EXEC-06 | E3 → F2 → P2 | `normalize-outcome.test.ts`, `run-command.flow.test.ts` |
+| REQ-POL-05 | E3 | `recorder.test.ts`, `run-command.flow.test.ts` (one event per denied variable) |
+| REQ-MOD-01 | E3 | `run-command.flow.test.ts` (module vs addon vs impersonator) |
+| REQ-CMD-05 | P1 → D1 | `run-command.flow.test.ts` (mode) |
+| REQ-CMD-09 | D3 → F4 | `run-command.flow.test.ts` (abort) |
+
+## Local decisions
+
+- `AddonContext` in `sdk` has no abort signal. The host adds `signal: AbortSignal` to the context object at run time (`HostContext`); addons written in JS or with a cast can use it, and the host waits for the command to settle after the first SIGINT. A typed `signal` in the public contract belongs to a later `sdk` change.
+- `ConfigField.secret` is not part of the validated SDK type either; the host reads the flag from the raw imported manifest when it builds the cache entry (`secretFlagsOf`).
+- A `loadHeadless`/`loadTui` failure is a crash of the addon (`UNEXPECTED_FAILURE`), not `ADDON_LOAD_FAILED`, which is reserved for the manifest module.
+- Audit events are recorded in memory by the recorder; `observability` adds the sink.

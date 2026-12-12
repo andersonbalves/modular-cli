@@ -60,3 +60,18 @@ export interface ManifestImporterPort {
   /** The default export of the package's entry module, unvalidated. Fails with `ADDON_LOAD_FAILED`. */
   importManifest(target: ImportTarget): ResultAsync<unknown, CliError>;
 }
+
+export interface TuiRunRequest {
+  readonly addonId: string;
+  readonly view: import("@modular-cli/sdk").TuiView;
+  readonly input: import("@modular-cli/sdk").CommandInput;
+  readonly context: import("@modular-cli/sdk").AddonContext;
+  readonly theme: string;
+  /** The view threw while rendering. */
+  readonly onError: (error: CliError) => void;
+}
+
+/** Mounts a TUI view and resolves with its exit code. Implemented by the `cli` shell (loads `react`/`ink` lazily). */
+export interface TuiPort {
+  run(request: TuiRunRequest): Promise<number>;
+}
