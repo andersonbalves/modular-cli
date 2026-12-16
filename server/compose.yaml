@@ -21,6 +21,27 @@ services:
     environment:
       JSON_CONFIG: '{"interactiveLogin":false,"tokenCallbacks":[{"issuerId":"default","tokenExpiry":60,"requestMappings":[{"requestParam":"code","match":"*","claims":{"sub":"test-user","name":"Test User","scope":"openid profile"}},{"requestParam":"refresh_token","match":"*","claims":{"sub":"test-user","name":"Test User","scope":"openid profile"}}]}]}'
 
+  # Stands in for the corporate OpenTelemetry Collector (ADR 0005). The CLI worker posts OTLP/HTTP here.
+  otel-gateway:
+    image: otel/opentelemetry-collector-contrib:0.152.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./otel/gateway.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:54318:4318"
+    depends_on:
+      - datadog-emu
+
+  # Stands in for Datadog: writes what it receives to server/.data/otel/{traces,logs}.json.
+  # Runs as the host user so the files are readable and removable from the host.
+  datadog-emu:
+    image: otel/opentelemetry-collector-contrib:0.152.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    user: "${OTEL_UID:-1000}:${OTEL_GID:-1000}"
+    volumes:
+      - ./otel/datadog-emu.yaml:/etc/otelcol/config.yaml:ro
+      - ./.data/otel:/data
+
   verdaccio:
     image: verdaccio/verdaccio:6
     container_name: modular-cli-verdaccio

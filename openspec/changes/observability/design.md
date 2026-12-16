@@ -62,7 +62,7 @@ Audit events are the events named `security.*`, `addon.throw_violation` and `com
 
 ### D6. Local collectors
 
-`server/otel/gateway.yaml`: OTLP HTTP receiver on `4318`, batch processor, OTLP exporter to `datadog-emu:4318`. `server/otel/datadog-emu.yaml`: OTLP receiver, `debug` exporter and `file` exporter to `/data/traces.json` and `/data/logs.json` on a mounted volume (`server/.data/otel/`, gitignored). Development and test policies point `telemetry.endpoint` to `http://localhost:4318`.
+`server/otel/gateway.yaml`: OTLP HTTP receiver on `4318`, batch processor, OTLP exporter to `datadog-emu:4318`. `server/otel/datadog-emu.yaml`: OTLP receiver, `debug` exporter and `file` exporter to `/data/traces.json` and `/data/logs.json` on a mounted volume (`server/.data/otel/`, gitignored). The gateway is published on host port `54318` (container `4318`), following the `5xxxx` host-port convention of the compose file and avoiding clashes with other local collectors; development and test policies point `telemetry.endpoint` to `http://localhost:54318`. The `datadog-emu` service runs as the host user (`OTEL_UID`/`OTEL_GID`, set by `task otel:up`) so the files in `server/.data/otel/` stay removable.
 
 ### D7. Stub service for propagation
 

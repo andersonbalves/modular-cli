@@ -96,6 +96,25 @@ tasks:
     cmds:
       - "{{.COMPOSE}} stop auth"
 
+  otel:up:
+    desc: Start the local OpenTelemetry collectors (gateway on http://localhost:54318, emulated Datadog writing server/.data/otel)
+    cmds:
+      - mkdir -p server/.data/otel
+      - OTEL_UID=$(id -u) OTEL_GID=$(id -g) {{.COMPOSE}} up -d otel-gateway datadog-emu
+      - curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors -X POST -H 'content-type:application/json' -d '{}' http://localhost:54318/v1/traces
+
+  otel:down:
+    desc: Stop the local OpenTelemetry collectors and delete what the emulated Datadog collected
+    cmds:
+      - "{{.COMPOSE}} stop otel-gateway datadog-emu"
+      - "{{.COMPOSE}} rm -f otel-gateway datadog-emu"
+      - rm -rf server/.data/otel
+
+  otel:test:
+    desc: Check the collectors forward an OTLP trace from the gateway to the emulated Datadog output
+    cmds:
+      - MODULAR_CLI_OTEL_TEST=1 node --test --test-reporter=spec server/otel/otel-collectors.test.mjs
+
   registry:down:
     desc: Stop the local npm registry (published packages are kept)
     cmds:

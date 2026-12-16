@@ -5,7 +5,7 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 ## 1. Spike and local collectors
 
 - [x] 1.1 Spike D4: on the pinned Node, write tests subscribing to `undici:request:create`/`headers`/`error` for global `fetch`, asserting a header can be added at `create` and status/error are observable; record the outcome (channels or `fetch` wrapper fallback) in this change and in root ADR 0005
-- [ ] 1.2 D6: add the gateway and emulated Datadog collectors to `server/compose.yaml` with configs in `server/otel/`; integration test posting an OTLP trace to the gateway and reading it from `server/.data/otel/traces.json`; add `task otel:up`/`otel:down`
+- [x] 1.2 D6: add the gateway and emulated Datadog collectors to `server/compose.yaml` with configs in `server/otel/`; integration test posting an OTLP trace to the gateway and reading it from `server/.data/otel/traces.json`; add `task otel:up`/`otel:down`
 
 ## 2. Policy
 
