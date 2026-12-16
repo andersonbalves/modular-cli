@@ -1,0 +1,84 @@
+"use client";
+
+import DOMPurify from "dompurify";
+import { useEffect, useId, useRef, useState } from "react";
+import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
+
+function currentTheme(): "dark" | "default" {
+  const preference = document.documentElement.dataset.theme;
+  return preference === "dark" || (preference !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "default";
+}
+
+function save(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function Viewer({ chart }: { chart: string }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const panel = useRef<HTMLDivElement>(null);
+  const controls = useRef<ReactZoomPanPinchRef>(null);
+  const [svg, setSvg] = useState("");
+  const [error, setError] = useState("");
+  const [theme, setTheme] = useState<"dark" | "default">("default");
+  useEffect(() => {
+    const update = () => setTheme(currentTheme());
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const media = window.matchMedia("(prefers-color-scheme: dark)"); media.addEventListener("change", update);
+    return () => { observer.disconnect(); media.removeEventListener("change", update); };
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    setSvg(""); setError("");
+    void import("mermaid").then(async ({ default: mermaid }) => {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme, flowchart: { htmlLabels: false } });
+      const rendered = await mermaid.render(`diagram${id}`, chart);
+      const safe = DOMPurify.sanitize(rendered.svg, { USE_PROFILES: { svg: true, svgFilters: true }, FORBID_TAGS: ["a", "foreignObject", "script"], FORBID_ATTR: ["href", "xlink:href"] });
+      if (alive) setSvg(safe);
+    }).catch(() => { if (alive) setError("Não foi possível renderizar este diagrama. Consulte o código abaixo."); });
+    return () => { alive = false; };
+  }, [chart, id, theme]);
+  async function downloadPng() {
+    const image = new Image();
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = reject; image.src = url; });
+      const canvas = document.createElement("canvas"); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d"); if (!context || !canvas.width || !canvas.height) throw new Error("canvas unavailable");
+      context.drawImage(image, 0, 0);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("PNG conversion failed");
+      save(blob, "diagrama.png");
+    } catch { setError("Não foi possível exportar o diagrama em PNG."); } finally { URL.revokeObjectURL(url); }
+  }
+  function fit() {
+    const viewport = panel.current?.querySelector<HTMLElement>(".diagram-viewport");
+    const graphic = panel.current?.querySelector<SVGSVGElement>(".diagram-content svg");
+    if (!viewport || !graphic || !controls.current) return;
+    const box = graphic.viewBox.baseVal;
+    const width = box.width || graphic.getBoundingClientRect().width;
+    const height = box.height || graphic.getBoundingClientRect().height;
+    if (width > 0 && height > 0) void controls.current.centerView(Math.max(0.1, Math.min(8, viewport.clientWidth / width, viewport.clientHeight / height) * 0.9));
+  }
+  async function fullscreen() {
+    try { if (document.fullscreenElement === panel.current) await document.exitFullscreen(); else await panel.current?.requestFullscreen(); }
+    catch { setError("Não foi possível alterar a tela cheia."); }
+  }
+  function pan(dx: number, dy: number) {
+    const instance = controls.current;
+    if (instance) void instance.setTransform(instance.state.positionX + dx, instance.state.positionY + dy, instance.state.scale);
+  }
+  return <div ref={panel} className="diagram-panel"><div className="diagram-controls" aria-label="Controles do diagrama">
+    <button type="button" onClick={() => void controls.current?.zoomIn()}>Ampliar</button><button type="button" onClick={() => void controls.current?.zoomOut()}>Reduzir</button>
+    <button type="button" onClick={fit}>Ajustar</button><button type="button" onClick={() => void controls.current?.resetTransform()}>Redefinir</button>
+    <button type="button" onClick={() => void fullscreen()}>Tela cheia</button><button type="button" onClick={() => void navigator.clipboard.writeText(chart).catch(() => setError("Não foi possível copiar o código."))}>Copiar código</button>
+    <button type="button" disabled={!svg} onClick={() => save(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "diagrama.svg")}>Baixar SVG</button><button type="button" disabled={!svg} onClick={() => void downloadPng()}>Baixar PNG</button>
+  </div>{error && <p role="alert">{error}</p>}
+  <p>Arraste ou use as setas para mover; use os botões para ampliar. A rolagem da página permanece disponível.</p>
+  {svg && <TransformWrapper ref={controls} initialScale={1} minScale={0.1} maxScale={8} centerOnInit wheel={{ disabled: true }} doubleClick={{ disabled: true }}><TransformComponent wrapperClass="diagram-viewport" contentClass="diagram-content"><div tabIndex={0} role="img" aria-label="Diagrama interativo; use as setas para mover" onKeyDown={(event) => { const offsets: Record<string, [number, number]> = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }; const offset = offsets[event.key]; if (offset) { event.preventDefault(); pan(...offset); } }} dangerouslySetInnerHTML={{ __html: svg }} /></TransformComponent></TransformWrapper>}
+  </div>;
+}
