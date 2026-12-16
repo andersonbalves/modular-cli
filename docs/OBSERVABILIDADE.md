@@ -81,12 +81,12 @@ O `server/compose.yaml` traz dois OpenTelemetry Collectors (perfil `otel`) que i
 CLI → coletor → Datadog:
 
 ```sh
-task otel:up      # gateway em http://localhost:54318 e Datadog emulado
+task otel:up      # gateway em http://localhost:44318 e Datadog emulado
 task otel:test    # envia um trace ao gateway e o procura na saída do Datadog emulado
 task otel:down    # para os coletores e apaga o que foi coletado
 ```
 
-As políticas de desenvolvimento e de teste apontam `telemetry.endpoint` para `http://localhost:54318`.
+As políticas de desenvolvimento e de teste apontam `telemetry.endpoint` para `http://localhost:44318`.
 
 ### Como inspecionar `traces.json`
 

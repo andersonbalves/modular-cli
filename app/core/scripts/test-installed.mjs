@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const registry = process.env.MODULAR_CLI_REGISTRY ?? "http://localhost:58873";
+const registry = process.env.MODULAR_CLI_REGISTRY ?? "http://localhost:48873";
 const dir = await mkdtemp(join(tmpdir(), "modular-cli-installed-"));
 try {
   const env = { ...process.env, NPM_CONFIG_USERCONFIG: join(root, ".npmrc") };

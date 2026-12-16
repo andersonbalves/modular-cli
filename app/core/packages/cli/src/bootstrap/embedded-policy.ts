@@ -8,15 +8,15 @@ import type { PolicySourcePort } from "@modular-cli/engine";
  */
 export const embeddedPolicy = {
   identity: {
-    issuer: "http://localhost:58085/default",
+    issuer: "http://localhost:48085/default",
     clientId: "modular-cli",
     scopes: ["openid", "profile"],
-    audiences: ["localhost:58086"],
+    audiences: ["localhost:48086"],
     browser: "open",
   },
   telemetry: {
-    endpoint: "http://localhost:54318",
-    propagationTargets: ["localhost:58086"],
+    endpoint: "http://localhost:44318",
+    propagationTargets: ["localhost:48086"],
     outboxMaxBytes: 5_242_880,
     sampleRate: 1,
     auditAlwaysOn: true,

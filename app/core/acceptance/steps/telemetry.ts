@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { Given, Then } from "@cucumber/cucumber";
 import type { CliWorld } from "./support/world.ts";
 
-const GATEWAY = "http://localhost:54318";
-const STUB = "http://localhost:58086";
+const GATEWAY = "http://localhost:44318";
+const STUB = "http://localhost:48086";
 const COLLECTED = fileURLToPath(new URL("../../../../server/.data/otel/", import.meta.url));
 const WAIT_MS = 30_000;
 

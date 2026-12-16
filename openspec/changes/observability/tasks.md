@@ -62,8 +62,12 @@ Environment: Node 26.15.0, `task registry:up` (Verdaccio, mock IdP, Devin stub r
 
 ## Implementation notes
 
-- Gateway host port is `54318` and both collectors are in the compose profile `otel` (`task otel:up`), so `task registry:up` keeps starting only the original services.
+- Gateway host port is `44318` (all compose host ports use the `4xxxx` range) and both collectors are in the compose profile `otel` (`task otel:up`), so `task registry:up` keeps starting only the original services.
 - The worker entry lives in `engine/src/adapters/outbound/telemetry-worker-entry.ts`, exported as `@modular-cli/engine/telemetry-worker`.
 - `PolicyView` (module-api) gained `telemetry.auditAlwaysOn`, read by `config show`.
 - The sampling decision is one random draw per run (`Recorder.sampleUnit()`), shared by the outbox filter and the `traceparent` flags.
 
+
+## Port standardization (4xxxx)
+
+All compose host ports moved to the `4xxxx` range to avoid clashes with other local projects: mock IdP `58085`→`48085`, Devin stub `58086`→`48086`, Verdaccio `58873`→`48873`, OTLP gateway `54318`→`44318` (also applied to archived changes and ADRs, including the older bare `localhost:8085/8086/4873` mentions). Re-verified after recreating the compose services: `task check` at the root (exit 0), `task otel:test` and `server/auth-mock.test.mjs` passed, acceptance 105 scenarios / 800 steps passed.

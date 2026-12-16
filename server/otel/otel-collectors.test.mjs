@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 // Integration test: needs `task otel:up`. Skipped unless MODULAR_CLI_OTEL_TEST=1.
 const enabled = process.env.MODULAR_CLI_OTEL_TEST === '1';
-const gateway = process.env.OTEL_GATEWAY_URL ?? 'http://localhost:54318';
+const gateway = process.env.OTEL_GATEWAY_URL ?? 'http://localhost:44318';
 const tracesFile = new URL('../.data/otel/traces.json', import.meta.url);
 
 const traceId = `a${randomBytes(15).toString('hex')}1`;

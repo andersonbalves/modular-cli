@@ -4,7 +4,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 ## 1. Development wiring
 
-- [x] 1.1 Add `.user/.npmrc` (`@modular-cli:registry=http://localhost:4873/`), set `NPM_CONFIG_USERCONFIG` in root task `cli`, and add `packages/cli/dev/bin-dev.mjs` with the development policy (D12) excluded from `files`; failing test that the published `cli` tarball contains no `dev/` and that `bin.ts` wires the embedded policy
+- [x] 1.1 Add `.user/.npmrc` (`@modular-cli:registry=http://localhost:48873/`), set `NPM_CONFIG_USERCONFIG` in root task `cli`, and add `packages/cli/dev/bin-dev.mjs` with the development policy (D12) excluded from `files`; failing test that the published `cli` tarball contains no `dev/` and that `bin.ts` wires the embedded policy
 
 ## 2. Engine domain
 
@@ -69,7 +69,7 @@ Projects: `app/core` (engine, modules, cli, acceptance) and `app/addons-examples
 
 - `task core:check`: exit 0 (`oxfmt --check` 255 files, `oxlint` 0 warnings / 0 errors on 227 files, `tsc --noEmit`, `boundaries` 212 modules, `check-project-refs` 7 manifests, Vitest 73 test files / 615 passed with coverage thresholds met)
 - `task examples:check`: exit 0 (`oxfmt --check` 37 files, `oxlint` 0 warnings / 0 errors, `tsc --noEmit`, `boundaries` 15 modules, `check-project-refs` 3 manifests, Vitest 10 test files / 82 tests, 100% line coverage)
-- `task examples:publish-dev`: exit 0 (`@modular-cli/addon-devin` and `@modular-cli/addon-skills` published to `http://localhost:4873/` under `dev`)
+- `task examples:publish-dev`: exit 0 (`@modular-cli/addon-devin` and `@modular-cli/addon-skills` published to `http://localhost:48873/` under `dev`)
 - `pnpm --dir app/core --filter modular-cli-acceptance run test`: exit 0 (73 scenarios, 507 steps passed against Verdaccio)
 - `pnpm --dir app/core --filter modular-cli-acceptance run test:generated`: exit 0 (`init addon`, install from Verdaccio, `build`, `typecheck`, `lint`, `test`, and execution via `MODULAR_CLI_DEV_ADDONS`)
 - `openspec validate addon-lifecycle --strict`: exit 0 (`Change 'addon-lifecycle' is valid`)

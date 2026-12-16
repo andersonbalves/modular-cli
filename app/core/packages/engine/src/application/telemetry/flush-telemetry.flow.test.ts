@@ -87,7 +87,7 @@ const input = (patch: Partial<FlushInput> = {}): FlushInput => ({
   debug: false,
   usageEnabled: true,
   telemetry: {
-    endpoint: "http://localhost:54318",
+    endpoint: "http://localhost:44318",
     propagationTargets: [],
     outboxMaxBytes: 1_000_000,
     sampleRate: 1,
@@ -254,7 +254,7 @@ describe("REQ-TEL-06 the worker is started after the write", () => {
     const { recorder, deps } = setup(memoryOutbox(), { worker });
     runCommand(recorder);
     await flushTelemetry(deps, input());
-    expect(worker.calls).toEqual(["http://localhost:54318"]);
+    expect(worker.calls).toEqual(["http://localhost:44318"]);
   });
 
   test("does not start the worker when nothing was written", async () => {

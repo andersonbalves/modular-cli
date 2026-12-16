@@ -24,13 +24,13 @@ const developmentPolicy = {
     },
   ],
   identity: {
-    issuer: "http://localhost:58085/default",
+    issuer: "http://localhost:48085/default",
     clientId: "modular-cli",
     scopes: ["openid", "profile"],
-    audiences: ["localhost:58086"],
+    audiences: ["localhost:48086"],
     browser: "headless",
   },
-  trustedRegistries: ["localhost:58873"],
+  trustedRegistries: ["localhost:48873"],
 };
 
 await runProcess({

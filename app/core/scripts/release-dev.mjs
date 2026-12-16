@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { rewriteReleaseManifest } from "./release-manifest.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const registry = (process.env.MODULAR_CLI_REGISTRY ?? "http://localhost:58873").replace(/\/$/, "");
+const registry = (process.env.MODULAR_CLI_REGISTRY ?? "http://localhost:48873").replace(/\/$/, "");
 const env = { ...process.env, NPM_CONFIG_USERCONFIG: join(root, ".npmrc") };
 const run = (command, args, cwd = root, quiet = false) => {
   const result = spawnSync(command, args, { cwd, env, stdio: quiet ? "ignore" : "inherit" });

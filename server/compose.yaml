@@ -8,7 +8,7 @@ services:
     volumes:
       - ../app/core/acceptance/support:/app:ro
     ports:
-      - "127.0.0.1:58086:8086"
+      - "127.0.0.1:48086:8086"
     environment:
       DEVIN_JWKS_URL: http://auth:8080/default/jwks
     depends_on:
@@ -17,7 +17,7 @@ services:
   auth:
     image: ghcr.io/navikt/mock-oauth2-server:8.0.1
     ports:
-      - "127.0.0.1:58085:8080"
+      - "127.0.0.1:48085:8080"
     environment:
       JSON_CONFIG: '{"interactiveLogin":false,"tokenCallbacks":[{"issuerId":"default","tokenExpiry":60,"requestMappings":[{"requestParam":"code","match":"*","claims":{"sub":"test-user","name":"Test User","scope":"openid profile"}},{"requestParam":"refresh_token","match":"*","claims":{"sub":"test-user","name":"Test User","scope":"openid profile"}}]}]}'
 
@@ -31,7 +31,7 @@ services:
     volumes:
       - ./otel/gateway.yaml:/etc/otelcol/config.yaml:ro
     ports:
-      - "127.0.0.1:54318:4318"
+      - "127.0.0.1:44318:4318"
     depends_on:
       - datadog-emu
 
@@ -50,7 +50,7 @@ services:
     image: verdaccio/verdaccio:6
     container_name: modular-cli-verdaccio
     ports:
-      - "58873:4873"
+      - "48873:4873"
     volumes:
       - ./verdaccio/config.yaml:/verdaccio/conf/config.yaml:ro
       - verdaccio-storage:/verdaccio/storage

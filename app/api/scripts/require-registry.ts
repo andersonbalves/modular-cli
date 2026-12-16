@@ -3,10 +3,10 @@
  *
  *   node scripts/require-registry.ts
  *
- * The registry URL comes from MODULAR_CLI_REGISTRY (default http://localhost:58873).
+ * The registry URL comes from MODULAR_CLI_REGISTRY (default http://localhost:48873).
  * Tooling script (imperative shell): not product code, excluded from coverage.
  */
-const registry = (process.env["MODULAR_CLI_REGISTRY"] ?? "http://localhost:58873").replace(
+const registry = (process.env["MODULAR_CLI_REGISTRY"] ?? "http://localhost:48873").replace(
   /\/$/,
   "",
 );

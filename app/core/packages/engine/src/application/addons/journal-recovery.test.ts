@@ -199,7 +199,7 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
         packages: {
           "node_modules/@acme/skills": {
             version: "1.0.0",
-            resolved: "http://localhost:58873/@acme/skills/-/skills-1.0.0.tgz",
+            resolved: "http://localhost:48873/@acme/skills/-/skills-1.0.0.tgz",
           },
         },
       }),
@@ -222,16 +222,16 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
           load: () =>
             ok({
               identity: {
-                issuer: "http://localhost:58085/default",
+                issuer: "http://localhost:48085/default",
                 clientId: "modular-cli",
                 scopes: ["openid"],
-                audiences: ["localhost:58086"],
+                audiences: ["localhost:48086"],
                 browser: "headless",
               },
               telemetry: testPolicy.telemetry,
               modules: [],
               catalog: [],
-              trustedRegistries: ["localhost:58873"],
+              trustedRegistries: ["localhost:48873"],
               allowAddonInstall: true,
               allowCommunityAddons: true,
               communityCeiling: { auth: false, env: [] },

@@ -122,7 +122,7 @@ packages/engine/src/
 
 ### D12. Development catalog and example addons
 
-`packages/cli/dev/bin-dev.mjs` (not published) wires a development policy: catalog with `@modular-cli/addon-skills` and `@modular-cli/addon-devin`, `localhost:4873` trusted. `task cli` runs it with `MODULAR_CLI_HOME=.user/.modular-cli` and `NPM_CONFIG_USERCONFIG=.user/.npmrc`. Example addons are rewritten as FCIS projects:
+`packages/cli/dev/bin-dev.mjs` (not published) wires a development policy: catalog with `@modular-cli/addon-skills` and `@modular-cli/addon-devin`, `localhost:48873` trusted. `task cli` runs it with `MODULAR_CLI_HOME=.user/.modular-cli` and `NPM_CONFIG_USERCONFIG=.user/.npmrc`. Example addons are rewritten as FCIS projects:
 
 - `addon-skills` (prefix `skills`): `install skill`, `list skill`, headless and TUI, no permissions.
 - `addon-devin` (prefix `devin`): `devin sessions list` calling a configurable `baseUrl` through `auth.fetch`, declaring `auth: true`; until `auth-broker` it exercises the `AUTH/NO_SESSION` path.

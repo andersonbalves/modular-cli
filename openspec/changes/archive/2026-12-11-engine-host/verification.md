@@ -1,6 +1,6 @@
 # Verification record (task 9.1)
 
-Run on 2026-12-11, branch `feat/engine-host`, Node 26, pnpm 12, Verdaccio up at `http://localhost:4873`.
+Run on 2026-12-11, branch `feat/engine-host`, Node 26, pnpm 12, Verdaccio up at `http://localhost:48873`.
 
 | Command | Result |
 | :--- | :--- |

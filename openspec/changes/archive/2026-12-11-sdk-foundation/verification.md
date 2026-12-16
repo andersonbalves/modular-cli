@@ -1,6 +1,6 @@
 # Verification record (task 9.1)
 
-Run on 2026-12-11 in `app/api` on branch `feat/workspace-foundation`, against the local Verdaccio registry (`http://localhost:4873`).
+Run on 2026-12-11 in `app/api` on branch `feat/workspace-foundation`, against the local Verdaccio registry (`http://localhost:48873`).
 
 | Step | Command | Result |
 | :--- | :--- | :--- |

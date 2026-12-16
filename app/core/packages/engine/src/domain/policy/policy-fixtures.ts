@@ -3,15 +3,15 @@ import type { Policy } from "./policy.js";
 /** Policy used by unit tests: one module, one built-in addon, two official addons. */
 export const testPolicy: Policy = {
   identity: {
-    issuer: "http://localhost:58085/default",
+    issuer: "http://localhost:48085/default",
     clientId: "modular-cli",
     scopes: ["openid", "profile"],
-    audiences: ["localhost:58086"],
+    audiences: ["localhost:48086"],
     browser: "headless",
   },
   telemetry: {
-    endpoint: "http://localhost:54318",
-    propagationTargets: ["localhost:58086"],
+    endpoint: "http://localhost:44318",
+    propagationTargets: ["localhost:48086"],
     outboxMaxBytes: 5_242_880,
     sampleRate: 1,
     auditAlwaysOn: true,
@@ -37,7 +37,7 @@ export const testPolicy: Policy = {
       installScripts: ["esbuild"],
     },
   ],
-  trustedRegistries: ["registry.acme.test", "localhost:58873"],
+  trustedRegistries: ["registry.acme.test", "localhost:48873"],
   allowAddonInstall: true,
   allowCommunityAddons: true,
   communityCeiling: { auth: false, env: ["*"] },

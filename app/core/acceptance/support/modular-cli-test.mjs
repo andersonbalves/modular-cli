@@ -47,13 +47,13 @@ const fixturePolicy = {
   ],
   // `throws` and `postinstall` are deliberately left out of the catalog: community addons.
   identity: {
-    issuer: process.env["ACCEPTANCE_IDENTITY_ISSUER"] ?? "http://localhost:58085/default",
+    issuer: process.env["ACCEPTANCE_IDENTITY_ISSUER"] ?? "http://localhost:48085/default",
     clientId: "modular-cli",
     scopes: ["openid", "profile"],
-    audiences: ["localhost:58086"],
+    audiences: ["localhost:48086"],
     browser: "headless",
   },
-  trustedRegistries: ["localhost:58873"],
+  trustedRegistries: ["localhost:48873"],
 };
 
 await runProcess({ development: true, policySource: createEmbeddedPolicySource(fixturePolicy) });

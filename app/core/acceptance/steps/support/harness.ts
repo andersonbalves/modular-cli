@@ -10,7 +10,7 @@ const run = promisify(execFile);
 const acceptanceDir = fileURLToPath(new URL("../../", import.meta.url));
 const coreDir = join(acceptanceDir, "..");
 
-export const REGISTRY = "http://localhost:58873/";
+export const REGISTRY = "http://localhost:48873/";
 export const ENTRY = join(acceptanceDir, "support", "modular-cli-test.mjs");
 const FIXTURES = join(acceptanceDir, "fixtures", "addons");
 const LIFECYCLE_FIXTURES = join(acceptanceDir, "fixtures", "lifecycle");

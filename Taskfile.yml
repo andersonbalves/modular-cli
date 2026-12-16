@@ -81,15 +81,15 @@ tasks:
       - MODULAR_CLI_HOME="{{.CLI_HOME}}" NPM_CONFIG_USERCONFIG="{{.ROOT_DIR}}/.user/.npmrc" node app/core/packages/cli/dev/bin-dev.mjs {{.CLI_ARGS}}
 
   registry:up:
-    desc: Start the local npm registry (Verdaccio) on http://localhost:58873
+    desc: Start the local npm registry (Verdaccio) on http://localhost:48873
     cmds:
       - "{{.COMPOSE}} up -d --wait"
 
   auth:up:
-    desc: Start the local mock identity provider on http://localhost:58085
+    desc: Start the local mock identity provider on http://localhost:48085
     cmds:
       - "{{.COMPOSE}} up -d auth"
-      - curl --fail --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:58085/default/.well-known/openid-configuration
+      - curl --fail --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:48085/default/.well-known/openid-configuration
 
   auth:down:
     desc: Stop the local mock identity provider
@@ -97,11 +97,11 @@ tasks:
       - "{{.COMPOSE}} stop auth"
 
   otel:up:
-    desc: Start the local OpenTelemetry collectors (gateway on http://localhost:54318, emulated Datadog writing server/.data/otel)
+    desc: Start the local OpenTelemetry collectors (gateway on http://localhost:44318, emulated Datadog writing server/.data/otel)
     cmds:
       - mkdir -p server/.data/otel
       - OTEL_UID=$(id -u) OTEL_GID=$(id -g) {{.COMPOSE}} --profile otel up -d otel-gateway datadog-emu
-      - curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors -X POST -H 'content-type:application/json' -d '{}' http://localhost:54318/v1/traces
+      - curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors -X POST -H 'content-type:application/json' -d '{}' http://localhost:44318/v1/traces
 
   otel:down:
     desc: Stop the local OpenTelemetry collectors and delete what the emulated Datadog collected

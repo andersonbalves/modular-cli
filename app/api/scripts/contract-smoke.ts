@@ -24,7 +24,7 @@ import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const fixtureRoot = join(root, "test", "contract-smoke", "fixture");
-const registry = (process.env["MODULAR_CLI_REGISTRY"] ?? "http://localhost:58873").replace(
+const registry = (process.env["MODULAR_CLI_REGISTRY"] ?? "http://localhost:48873").replace(
   /\/$/,
   "",
 );

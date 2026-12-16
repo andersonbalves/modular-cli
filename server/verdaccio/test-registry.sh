@@ -4,7 +4,7 @@
 #   2. A third-party package is resolved through the uplink (public npm registry).
 set -euo pipefail
 
-REGISTRY="${REGISTRY:-http://localhost:58873}"
+REGISTRY="${REGISTRY:-http://localhost:48873}"
 CONTAINER="${CONTAINER:-modular-cli-verdaccio}"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
