@@ -28,7 +28,7 @@ A CLI process lives for milliseconds to seconds. OpenTelemetry auto-instrumentat
 - Telemetry adds almost no latency to commands and no modules to the boot path.
 - Data arrives seconds after the execution ends, and only if the worker can run; data still in the outbox is sent on a later execution.
 - The recorder and the JSONL-to-OTLP conversion are ours to maintain. If that becomes costly, the worker (not the CLI process) can adopt the OpenTelemetry SDK exporters.
-- The `node:diagnostics_channel` event names and payloads used for `fetch` must be validated in a spike against the pinned Node.js version.
+- The `node:diagnostics_channel` events used for `fetch` (`undici:request:create`, `headers`, `error`) were validated against Node.js 26.15.0: a header can be added at `create` and status and errors are observable, so no `fetch` wrapper is needed. `fetch-channels.contract.test.ts` pins this and runs on every runtime bump; if it breaks, the fallback is wrapping `globalThis.fetch` at boot.
 
 ## Alternatives considered
 
