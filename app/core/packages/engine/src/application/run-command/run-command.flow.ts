@@ -265,6 +265,7 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
 
     const secretKeys = secretKeysOf(source.manifest);
     const secretValues = secretValuesOf(input.boot.secrets[source.addonId], secretKeys);
+    deps.recorder.registerSecrets(secretValues);
     const settings = await loadAddonSettings(
       source.addonId,
       mergeAddonSettings(

@@ -1,5 +1,5 @@
 import { cliError, err, ok, type ExecutionEnv } from "@modular-cli/sdk";
-import type { BootResult, CommandNode, Engine, RunOutcome } from "@modular-cli/engine";
+import type { BootResult, CommandNode, Engine, FlushResult, RunOutcome } from "@modular-cli/engine";
 import { describe, expect, test } from "vitest";
 import { createCli, type CliRuntime, type GroupSelectorRequest } from "./create-cli.js";
 
@@ -51,6 +51,8 @@ interface Harness {
   readonly errs: string[];
   readonly runs: { env: ExecutionEnv; theme: string; verbose: boolean; path: readonly string[] }[];
   readonly selector: GroupSelectorRequest[];
+  /** Writes and flushes, in the order they happened. */
+  readonly timeline: string[];
   readonly cli: ReturnType<typeof createCli>;
 }
 
@@ -63,13 +65,19 @@ const harness = (
     env?: Record<string, string>;
     withSelector?: boolean;
     selectorCode?: number;
+    flush?: () => Promise<FlushResult>;
   } = {},
 ): Harness => {
   const out: string[] = [];
   const errs: string[] = [];
   const runs: Harness["runs"] = [];
   const selector: GroupSelectorRequest[] = [];
+  const timeline: string[] = [];
   const engine: Engine = {
+    flushTelemetry: async () => {
+      timeline.push("flush");
+      return (await options.flush?.()) ?? { kind: "nothing" };
+    },
     boot: () => ({ isErr: () => false, value: bootResult(options.warnings) }) as never,
     runCommand: async (input) => {
       runs.push({
@@ -93,7 +101,10 @@ const harness = (
     engine,
     version: "1.2.3",
     sdkVersion: "0.1.0",
-    writers: { stdout: (t) => out.push(t), stderr: (t) => errs.push(t) },
+    writers: {
+      stdout: (t) => (out.push(t), timeline.push("stdout")),
+      stderr: (t) => (errs.push(t), timeline.push("stderr")),
+    },
     stdinIsTty: options.tty ?? false,
     stdoutIsTty: options.tty ?? false,
     env: options.env ?? {},
@@ -108,7 +119,7 @@ const harness = (
         }
       : {}),
   };
-  return { out, errs, runs, selector, cli: createCli(runtime) };
+  return { out, errs, runs, selector, timeline, cli: createCli(runtime) };
 };
 
 const signal = new AbortController().signal;
@@ -309,5 +320,57 @@ describe("REQ-EXEC-07 host failure", () => {
     const h = harness({ engine: { boot: () => Promise.reject(new Error("x")) as never } });
     expect(await h.cli.run(["skills", "list"], signal)).toBe(1);
     expect(h.errs.join("")).toContain("✖ [INTERNAL] Erro inesperado na CLI.");
+  });
+});
+
+describe("REQ-TEL-01 telemetry flush at the end of the execution", () => {
+  test("runs once, after the output was written", async () => {
+    const h = harness();
+    await h.cli.run(["skills", "list"], signal);
+    expect(h.timeline).toEqual(["stdout", "flush"]);
+  });
+
+  test("runs after a failed command too, and the exit code is unchanged", async () => {
+    const failure = err(cliError.notFound("X", "Nada."));
+    const h = harness({
+      outcome: () => ({ kind: "output", source: "skills", result: failure, exitCode: 4 }),
+    });
+    expect(await h.cli.run(["skills", "fail"], signal)).toBe(4);
+    expect(h.timeline.at(-1)).toBe("flush");
+  });
+
+  test("does not run when boot fails", async () => {
+    const h = harness({
+      engine: { boot: () => ({ isErr: () => true, error: cliError.internal("X", "x") }) as never },
+    });
+    await h.cli.run(["skills", "list"], signal);
+    expect(h.timeline).not.toContain("flush");
+  });
+
+  test("a failed flush is silent without --verbose", async () => {
+    const h = harness({
+      flush: async () => ({ kind: "failed", warning: "Telemetria descartada." }),
+    });
+    expect(await h.cli.run(["skills", "list"], signal)).toBe(0);
+    expect(h.errs).toEqual([]);
+  });
+
+  test("a failed flush is a warning on stderr with --verbose, stdout and exit code unchanged", async () => {
+    const h = harness({
+      flush: async () => ({ kind: "failed", warning: "Telemetria descartada." }),
+    });
+    expect(await h.cli.run(["skills", "list", "--verbose", "--json"], signal)).toBe(0);
+    expect(h.errs.join("")).toBe("⚠ [TELEMETRY_UNAVAILABLE] Telemetria descartada.\n");
+    expect(JSON.parse(h.out.join(""))).toMatchObject({ ok: true });
+  });
+
+  test("a flush that throws changes nothing", async () => {
+    const h = harness({
+      flush: async () => {
+        throw new Error("boom");
+      },
+    });
+    expect(await h.cli.run(["skills", "list"], signal)).toBe(0);
+    expect(h.errs).toEqual([]);
   });
 });

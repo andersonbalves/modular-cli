@@ -75,3 +75,16 @@ export interface TuiRunRequest {
 export interface TuiPort {
   run(request: TuiRunRequest): Promise<number>;
 }
+
+/** A file of `outbox/`: JSONL of one execution's sanitized telemetry (ADR 0005). */
+export interface OutboxEntry {
+  readonly name: string;
+  readonly size: number;
+}
+
+/** The outbox directory. Writes are atomic (temporary file, then rename). */
+export interface OutboxPort {
+  list(): ResultAsync<readonly OutboxEntry[], CliError>;
+  remove(name: string): ResultAsync<void, CliError>;
+  write(name: string, content: string): ResultAsync<void, CliError>;
+}

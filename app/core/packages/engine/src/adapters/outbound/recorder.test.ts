@@ -194,4 +194,32 @@ describe("REQ-EXEC-03 stderr logger", () => {
     expect(lines.join("")).not.toContain("hunter2-token");
     expect(JSON.stringify(recorder.snapshot().logs)).not.toContain("hunter2-token");
   });
+
+  test("the sampling draw is made once, lazily, in [0, 1)", () => {
+    const seq = deterministic();
+    let draws = 0;
+    const recorder = createRecorder({
+      clock: seq.clock,
+      ids: {
+        randomHex: (bytes) => {
+          draws += 1;
+          return seq.ids.randomHex(bytes);
+        },
+      },
+    });
+    const afterTrace = draws;
+    const first = recorder.sampleUnit();
+    expect(draws).toBe(afterTrace + 1);
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(first).toBeLessThan(1);
+    expect(recorder.sampleUnit()).toBe(first);
+    expect(draws).toBe(afterTrace + 1);
+  });
+
+  test("registered secret values are kept without duplicates", () => {
+    const recorder = createRecorder(deterministic());
+    recorder.registerSecrets(["a-secret", "other"]);
+    recorder.registerSecrets(["a-secret"]);
+    expect(recorder.secretValues()).toEqual(["a-secret", "other"]);
+  });
 });

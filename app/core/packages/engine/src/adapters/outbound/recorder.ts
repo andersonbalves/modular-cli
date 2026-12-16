@@ -10,6 +10,7 @@ import {
 } from "@modular-cli/sdk";
 import { redactSecrets } from "../../domain/execution/addon-settings.js";
 import { newSpanId, newTraceId } from "../../domain/telemetry/ids.js";
+import { unitFromHex } from "../../domain/telemetry/select-records.js";
 import {
   auditAttributes,
   type AddonScope,
@@ -36,10 +37,18 @@ export interface CommandSpan {
 
 /**
  * In-memory telemetry for the run (REQ-EXEC-04): spans, events, log records and audit events.
- * Nothing is persisted or exported by this change; `observability` adds a sink behind the same port.
+ * The end-of-execution flow (`application/telemetry`) persists a snapshot to the outbox.
  */
 export interface Recorder {
   readonly traceId: string;
+  /**
+   * The execution's one random draw in [0, 1) for sampling (REQ-TEL-05): the decision is
+   * `decideSampling(policy.sampleRate, sampleUnit())`, so every consumer agrees on it.
+   */
+  sampleUnit(): number;
+  /** Secret config values of the addons that ran; the sanitizer replaces them by exact match. */
+  registerSecrets(values: readonly string[]): void;
+  secretValues(): readonly string[];
   openCommandSpan(name: string, scope: AddonScope, attributes: TelemetryAttributes): CommandSpan;
   telemetryFor(scope: AddonScope, secretValues?: readonly string[]): TelemetryPort;
   log(record: Omit<LogRecord, "atMs" | "traceId" | "spanId">): void;
@@ -59,6 +68,8 @@ export const createRecorder = (deps: {
   const audits: RecordedData["audits"][number][] = [];
   const events: RecordedData["events"][number][] = [];
   const seen = new Set<string>();
+  const secrets = new Set<string>();
+  let unit: number | undefined;
 
   const open = (
     name: string,
@@ -101,6 +112,14 @@ export const createRecorder = (deps: {
 
   return {
     traceId,
+
+    sampleUnit: () => (unit ??= unitFromHex(deps.ids.randomHex(4))),
+
+    registerSecrets: (values) => {
+      for (const value of values) secrets.add(value);
+    },
+
+    secretValues: () => [...secrets],
 
     openCommandSpan: (name, scope, attributes) => {
       const span = open(name, undefined, {
