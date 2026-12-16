@@ -28,7 +28,7 @@ Use an isolated temporary source snapshot per revision, frozen installs and fres
 
 Declare scenario ID, mode, allowed command/argv, terminal size, synthetic inputs, ordered expectations, exit and deadline in YAML. Reject arbitrary shell, environment and path overrides. Use argv spawning, allowlisted environment, temporary HOME, npm config, CLI home and a single built Hello development Addon. Disable telemetry. Strip CI for the PTY child. Never forward user tokens or record input events. Check raw and rendered output for unsafe controls and sensitive data before export.
 
-For hello say Ana collect stdout and stderr independently and check the greeting and exit 0. For hello ask use a fixed UTF-8 PTY, wait for “Qual é o seu nome?”, send Ana and Enter, wait for the greeting, send q and await exit 0. Encode timed output as asciicast. Match visible terminal states after cursor processing, ignoring elapsed time and chunk boundaries. Validate actual playback and style with browser tests. No golden recording comparison.
+For hello say Ana collect stdout and stderr independently and check the greeting and exit 0. For hello ask use a fixed UTF-8 PTY, wait for “Qual é o seu nome?”, send Ana and Enter, wait for the greeting, send q and await exit 0. Encode timed output as asciicast. Match visible terminal states after cursor processing, ignoring elapsed time and chunk boundaries. Validate playback and styling during manual review. No golden recording comparison.
 
 ## Flow-First FCIS design
 
@@ -91,4 +91,4 @@ Fresh builds cost push time. Measure cold and warm verification before consideri
 
 ## Test strategy
 
-Use Vitest for decoding, reference and state transitions, fast-check for chunk/timing invariance and rejected inputs, temporary homes and a real built CLI for integration. Serve the static export under a prefix in Playwright with external requests blocked. Map PT-BR Gherkin in app/docs/acceptance to @REQ-DOC-01 through @REQ-DOC-05 for browser journeys, @REQ-DEV-08/09/11 for isolation and builds and @REQ-GATE-17 for temporary Git remotes. Keep the core acceptance corpus unchanged.
+Use focused unit tests where useful for documentation components and deterministic logic, including decoding, reference mapping and state transitions. Build and review the static export and its interactions manually. Documentation does not require BDD, TDD, or end-to-end tests. Keep the existing CLI acceptance corpus unchanged. Scenario capture and verification remain product requirements for generating faithful terminal examples, not a documentation E2E test suite.
