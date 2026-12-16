@@ -4,3 +4,9 @@ description: Conheça a organização do modular-cli.
 ---
 
 O projeto separa decisões determinísticas dos efeitos externos em fluxos explícitos.
+
+```mermaid
+flowchart LR
+    Entrada --> Decisao[Decisões puras]
+    Decisao --> Efeitos[Efeitos externos]
+```
