@@ -4,7 +4,7 @@ Date: 2026-12-16. Platform: linux-x64. Node.js 26.15.0, pnpm 12.18.0, TypeScript
 
 | Command (from `app/core` unless noted) | Result |
 | --- | --- |
-| `pnpm run check` | passed: 117 test files (2 skipped), 933 tests (9 skipped), line coverage 91.29% |
+| `pnpm run check` | passed: 117 test files (2 skipped), 941 tests (9 skipped), line coverage 91.26% |
 | `pnpm run build` | passed; a build from empty `dist` directories ships no tests, fixtures or steps |
 | `pnpm --filter modular-cli-acceptance run test` | passed: 106 scenarios, 809 steps |
 | `openspec validate harden-runtime-and-test-infrastructure --strict` (root) | valid |
