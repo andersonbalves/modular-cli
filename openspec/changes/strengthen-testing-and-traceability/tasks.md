@@ -7,7 +7,7 @@
 
 ## 2. Traceability
 
-- [ ] 2.1 REQ-GATE-14 — Test grouped IDs, feature tags, suite titles, archived duplicates, stale paths and unknown IDs first. Verify expected fixture counts and locations.
+- [x] 2.1 REQ-GATE-14 — Test grouped IDs, feature tags, suite titles, archived duplicates, stale paths and unknown IDs first. Verify expected fixture counts and locations.
 - [ ] 2.2 REQ-GATE-14 — Generate the active-spec report and link installation README evidence. Verify the warm loader test counts without a Gherkin tag and record reviewed baseline rules.
 
 ## 3. Properties and model
