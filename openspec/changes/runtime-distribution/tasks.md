@@ -34,7 +34,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 ## 5. Publication
 
-- [ ] 5.1 D7: configure publication of `engine`, `module-api`, modules and runtime packages with fixed versioning; failing test that `cli` depends on them with exact versions and that the published `cli` tarball excludes `dev/`
+- [x] 5.1 D7: configure publication of `engine`, `module-api`, modules and runtime packages with fixed versioning; failing test that `cli` depends on them with exact versions and that the published `cli` tarball excludes `dev/`
 - [ ] 5.2 Add `task release:dev` publishing runtime packages, internal packages and `cli` to Verdaccio; verify `npm i -g @modular-cli/cli@dev --prefix <tmp>` and first run on linux-x64
 
 ## 6. Acceptance

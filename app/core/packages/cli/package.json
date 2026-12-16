@@ -40,6 +40,13 @@
     "@types/react": "^19.3.3",
     "ink-testing-library": "^4.0.0"
   },
+  "optionalDependencies": {
+    "@modular-cli/runtime-darwin-arm64": "0.1.0",
+    "@modular-cli/runtime-darwin-x64": "0.1.0",
+    "@modular-cli/runtime-linux-arm64": "0.1.0",
+    "@modular-cli/runtime-linux-x64": "0.1.0",
+    "@modular-cli/runtime-win32-x64": "0.1.0"
+  },
   "modularCli": {
     "nodeVersion": "26.15.0"
   }
