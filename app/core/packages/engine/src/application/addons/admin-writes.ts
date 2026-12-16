@@ -7,8 +7,8 @@ import {
   takeResourceLocks,
   type FilesystemSafetyCheck,
   type LockMetadata,
-} from "../../adapters/outbound/lock-file.js";
-import { writeAddonState } from "../../adapters/outbound/state-writer.js";
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import { writeAddonState } from "../../adapters/outbound/filesystem/state-writer.js";
 import type { CliHomePort } from "../../ports.js";
 import { recoverPendingJournal } from "./journal-recovery.js";
 

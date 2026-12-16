@@ -6,8 +6,8 @@ import type { CommandSource } from "../../domain/discovery/source.js";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { decodeState } from "../../domain/home/decode-state.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
-import { writeAddonState } from "../../adapters/outbound/state-writer.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
+import { writeAddonState } from "../../adapters/outbound/filesystem/state-writer.js";
 import { setAddonEnabled, setAddonGrants, type AdminWritesDeps } from "./admin-writes.js";
 
 const directories: string[] = [];

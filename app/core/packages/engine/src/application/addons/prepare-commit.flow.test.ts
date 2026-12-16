@@ -6,10 +6,10 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
 import type { Policy } from "../../domain/policy/policy.js";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
-import { readCurrentGeneration } from "../../adapters/outbound/generations-fs.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
+import { readCurrentGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
 import { commitPrepared } from "./commit.flow.js";
 import { prepareInstall, type AddonLifecycleDeps } from "./prepare.flow.js";
 

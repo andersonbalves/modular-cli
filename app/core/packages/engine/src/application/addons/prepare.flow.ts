@@ -25,15 +25,15 @@ import {
   removeStagedGeneration,
   stageGeneration,
   type StagedGeneration,
-} from "../../adapters/outbound/generations-fs.js";
+} from "../../adapters/outbound/filesystem/generations-fs.js";
 import {
   takeResourceLocks,
   type FilesystemSafetyCheck,
   type HeldLock,
   type LockMetadata,
-} from "../../adapters/outbound/lock-file.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
 import type { CliHomePort } from "../../ports.js";
 import { recoverPendingJournal } from "./journal-recovery.js";
 

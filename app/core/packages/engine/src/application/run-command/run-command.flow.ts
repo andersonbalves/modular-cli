@@ -33,9 +33,12 @@ import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
 import type { CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
 import { buildModuleContext } from "../admin-reads/build-module-context.js";
 import { createPreparedHandleManager, type PreparedHandleManager } from "../addons/addon-admin.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
-import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
+import type {
+  FilesystemSafetyCheck,
+  LockMetadata,
+} from "../../adapters/outbound/filesystem/lock-file.js";
 import type { BootResult } from "../boot/boot.flow.js";
 import { invalidateCacheEntry } from "./invalidate-cache.js";
 import { loadAddonSettings } from "./load-settings.js";
@@ -240,7 +243,7 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
   let releaseLease: (() => Promise<void>) | undefined;
   if (source.kind === "installed") {
     const { acquireGenerationReaderLease } =
-      await import("../../adapters/outbound/generations-fs.js");
+      await import("../../adapters/outbound/filesystem/generations-fs.js");
     const metadata: LockMetadata = deps.lockMetadata?.(input.commandPath.join(" ")) ?? {
       pid: 0,
       hostname: "host",

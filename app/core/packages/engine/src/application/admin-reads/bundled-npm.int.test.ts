@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddonContext } from "@modular-cli/sdk";
 import { expect, test } from "vitest";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
 import type { BootResult } from "../boot/boot.flow.js";

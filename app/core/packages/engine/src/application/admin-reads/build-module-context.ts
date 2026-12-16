@@ -5,9 +5,12 @@ import type {
   ScaffoldPort,
   SessionPort,
 } from "@modular-cli/module-api";
-import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
+import type {
+  FilesystemSafetyCheck,
+  LockMetadata,
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
 import type { CliHomePort } from "../../ports.js";
 import type { BootResult } from "../boot/boot.flow.js";
 import {
@@ -39,21 +42,21 @@ const lazyDefaultNpm = async (command?: {
   readonly node: string;
   readonly cli: string;
 }): Promise<NpmClient> => {
-  const mod = await import("../../adapters/outbound/npm-client.js");
+  const mod = await import("../../adapters/outbound/registry/npm-client.js");
   return command === undefined
     ? mod.createNpmClient()
     : mod.createNpmClient({ npmBin: command.node, npmArgs: [command.cli] });
 };
 
 const lazyDefaultInspector = async (): Promise<ManifestInspector> => {
-  const mod = await import("../../adapters/outbound/manifest-inspector.js");
+  const mod = await import("../../adapters/outbound/inspection/manifest-inspector.js");
   return mod.createManifestInspector();
 };
 
 const lazyDefaultScaffold: ScaffoldPort = {
   writeProject: (dir, files) =>
     new ResultAsync(
-      import("../../adapters/outbound/scaffold-writer.js").then((mod) =>
+      import("../../adapters/outbound/filesystem/scaffold-writer.js").then((mod) =>
         mod.writeScaffoldProject(dir, files),
       ),
     ),

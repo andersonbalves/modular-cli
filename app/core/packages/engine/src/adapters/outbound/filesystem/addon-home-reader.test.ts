@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { homePathsOf } from "../../domain/home/cli-home-layout.js";
+import { homePathsOf } from "../../../domain/home/cli-home-layout.js";
 import { createAddonHomeReader } from "./addon-home-reader.js";
 import { createFsCliHome } from "./fs-cli-home.js";
 

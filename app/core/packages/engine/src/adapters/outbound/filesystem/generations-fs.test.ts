@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { homePathsOf } from "../../domain/home/cli-home-layout.js";
+import { homePathsOf } from "../../../domain/home/cli-home-layout.js";
 import {
   acquireGenerationReaderLease,
   collectOldGenerations,

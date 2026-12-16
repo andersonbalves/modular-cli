@@ -5,12 +5,12 @@ import {
   takeLock,
   type FilesystemSafetyCheck,
   type LockMetadata,
-} from "../../../../adapters/outbound/lock-file.js";
-import type { NpmClient } from "../../../../adapters/outbound/npm-client.js";
+} from "../../../../adapters/outbound/filesystem/lock-file.js";
+import type { NpmClient } from "../../../../adapters/outbound/registry/npm-client.js";
 import {
   removeStagedPointerDir,
   switchPointer,
-} from "../../../../adapters/outbound/pointer-dir.js";
+} from "../../../../adapters/outbound/filesystem/pointer-dir.js";
 import { readSelfVersion } from "../../../../adapters/outbound/self-version-read.js";
 import { collectSelfVersions } from "../../../../adapters/outbound/self-retention.js";
 import {

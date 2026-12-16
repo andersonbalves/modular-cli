@@ -7,12 +7,12 @@ import { afterEach, describe, expect, test } from "vitest";
 import type { CommandSource } from "../../domain/discovery/source.js";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
-import { readCurrentGeneration } from "../../adapters/outbound/generations-fs.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
-import { takeResourceLocks } from "../../adapters/outbound/lock-file.js";
-import { writeScaffoldProject } from "../../adapters/outbound/scaffold-writer.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
+import { readCurrentGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
+import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
+import { writeScaffoldProject } from "../../adapters/outbound/filesystem/scaffold-writer.js";
 import {
   createPreparedHandleManager,
   type AddonWriteRuntime,

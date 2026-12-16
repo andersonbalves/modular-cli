@@ -179,7 +179,7 @@ test.skipIf(process.platform !== "linux")(
   async () => {
     const { spawn } = await import("node:child_process");
     const { pathToFileURL } = await import("node:url");
-    const { takeLock } = await import("./lock-file.js");
+    const { takeLock } = await import("../filesystem/lock-file.js");
     const dir = await makeTempDir();
     const lockPath = join(dir, "self-update.lock");
     const ready = join(dir, "npm.pid");
@@ -190,10 +190,10 @@ test.skipIf(process.platform !== "linux")(
       `require('node:fs').writeFileSync(${JSON.stringify(ready)}, String(process.pid)); setTimeout(() => process.stdout.write('[]'), 5000);`,
     );
     const lockModule = pathToFileURL(
-      join(import.meta.dirname, "../../../dist/adapters/outbound/lock-file.js"),
+      join(import.meta.dirname, "../../../../dist/adapters/outbound/lock-file.js"),
     ).href;
     const npmModule = pathToFileURL(
-      join(import.meta.dirname, "../../../dist/adapters/outbound/npm-client.js"),
+      join(import.meta.dirname, "../../../../dist/adapters/outbound/npm-client.js"),
     ).href;
     await writeFile(
       worker,

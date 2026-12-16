@@ -5,9 +5,12 @@ import type {
   PreparedOperation,
 } from "@modular-cli/module-api";
 import type { CommandSource } from "../../domain/discovery/source.js";
-import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
+import type {
+  FilesystemSafetyCheck,
+  LockMetadata,
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
 import type { CliHomePort } from "../../ports.js";
 import type { Policy } from "../../domain/policy/policy.js";
 import { listAddons } from "../admin-reads/list-addons.js";

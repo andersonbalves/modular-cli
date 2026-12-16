@@ -2,7 +2,7 @@ import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { parseOutbox } from "../../domain/telemetry/outbox-record.js";
 import { toOtlp } from "../../domain/telemetry/otlp-mapping.js";
-import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./lock-file.js";
+import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./filesystem/lock-file.js";
 
 export const WORKER_LOCK = "telemetry-worker.lock";
 

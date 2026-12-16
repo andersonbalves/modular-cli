@@ -10,11 +10,11 @@ import { decodeState, type AddonStateEntry } from "../../domain/home/decode-stat
 import { decideConsent } from "../../domain/install/decide-consent.js";
 import { findCatalogEntry } from "../../domain/policy/compute-trust.js";
 import { effectivePermissions } from "../../domain/policy/effective-permissions.js";
-import { collectOldGenerations } from "../../adapters/outbound/generations-fs.js";
+import { collectOldGenerations } from "../../adapters/outbound/filesystem/generations-fs.js";
 import {
   JOURNAL_SCHEMA_VERSION,
   type CommitJournal,
-} from "../../adapters/outbound/journal-store.js";
+} from "../../adapters/outbound/filesystem/journal-store.js";
 import { abortPrepared } from "./abort-prepared.js";
 import { executeJournaledCommit, type CommitBoundaryOptions } from "./journal-recovery.js";
 import type { AddonLifecycleDeps, PreparedAddonTransaction } from "./prepare.flow.js";

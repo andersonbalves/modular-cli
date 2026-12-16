@@ -8,21 +8,24 @@ import {
   readCurrentGeneration,
   removeStagedGeneration,
   switchCurrentPointer,
-} from "../../adapters/outbound/generations-fs.js";
+} from "../../adapters/outbound/filesystem/generations-fs.js";
 import {
   readJournal,
   readSecretsText,
   removeJournal,
   writeJournal,
   type CommitJournal,
-} from "../../adapters/outbound/journal-store.js";
+} from "../../adapters/outbound/filesystem/journal-store.js";
 import {
   takeResourceLocks,
   type FilesystemSafetyCheck,
   type LockMetadata,
-} from "../../adapters/outbound/lock-file.js";
-import { writeSecrets } from "../../adapters/outbound/secrets-writer.js";
-import { writeAddonState, writeManifestCache } from "../../adapters/outbound/state-writer.js";
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import { writeSecrets } from "../../adapters/outbound/filesystem/secrets-writer.js";
+import {
+  writeAddonState,
+  writeManifestCache,
+} from "../../adapters/outbound/filesystem/state-writer.js";
 
 export type CommitBoundary =
   | "after_journal"

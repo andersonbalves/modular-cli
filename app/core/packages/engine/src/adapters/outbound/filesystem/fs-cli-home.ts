@@ -1,8 +1,8 @@
 import { access, constants, mkdir, readFile, stat } from "node:fs/promises";
 import { cliError, ResultAsync, type CliError } from "@modular-cli/sdk";
-import { directoriesToEnsure, type HomePaths } from "../../domain/home/cli-home-layout.js";
-import { engineErrors } from "../../domain/errors/engine-errors.js";
-import type { CliHomePort } from "../../ports.js";
+import { directoriesToEnsure, type HomePaths } from "../../../domain/home/cli-home-layout.js";
+import { engineErrors } from "../../../domain/errors/engine-errors.js";
+import type { CliHomePort } from "../../../ports.js";
 import { removeStaleTemps, writeFileAtomic } from "./atomic-write.js";
 
 const isMissing = (error: unknown): boolean =>

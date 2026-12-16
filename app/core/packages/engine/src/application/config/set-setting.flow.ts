@@ -5,8 +5,8 @@ import {
   takeResourceLocks,
   type FilesystemSafetyCheck,
   type LockMetadata,
-} from "../../adapters/outbound/lock-file.js";
-import { writeYamlSetting } from "../../adapters/outbound/yaml-editor.js";
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import { writeYamlSetting } from "../../adapters/outbound/filesystem/yaml-editor.js";
 import type { CliHomePort } from "../../ports.js";
 import { showCliSettings, type CliSettingKey, type CliSettingRow } from "./show-cli-settings.js";
 

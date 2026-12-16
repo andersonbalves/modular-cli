@@ -1,7 +1,12 @@
 import { access, rename } from "node:fs/promises";
 import { join } from "node:path";
 import semver from "semver";
-import { listPointerEntries, readPointer, stagePointerDir, switchPointer } from "./pointer-dir.js";
+import {
+  listPointerEntries,
+  readPointer,
+  stagePointerDir,
+  switchPointer,
+} from "./filesystem/pointer-dir.js";
 
 const validVersion = (value: string): boolean => semver.valid(value) === value;
 

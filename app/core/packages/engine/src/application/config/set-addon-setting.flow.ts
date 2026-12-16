@@ -2,10 +2,10 @@ import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk"
 import type { SettingValue } from "@modular-cli/module-api";
 import type { CommandSource } from "../../domain/discovery/source.js";
 import { decodeSecrets, type SecretValue } from "../../domain/home/decode-secrets.js";
-import { readSecretsText } from "../../adapters/outbound/journal-store.js";
-import { takeResourceLocks } from "../../adapters/outbound/lock-file.js";
-import { writeSecrets } from "../../adapters/outbound/secrets-writer.js";
-import { writeYamlSetting } from "../../adapters/outbound/yaml-editor.js";
+import { readSecretsText } from "../../adapters/outbound/filesystem/journal-store.js";
+import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
+import { writeSecrets } from "../../adapters/outbound/filesystem/secrets-writer.js";
+import { writeYamlSetting } from "../../adapters/outbound/filesystem/yaml-editor.js";
 import type { ConfigFlowDeps } from "./set-setting.flow.js";
 
 const coerceFieldValue = (

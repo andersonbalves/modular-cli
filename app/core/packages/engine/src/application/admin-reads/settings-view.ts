@@ -7,7 +7,10 @@ import {
 import type { CommandSource } from "../../domain/discovery/source.js";
 import type { AddonSections, CliSettings } from "../../domain/home/decode-config.js";
 import type { Secrets } from "../../domain/home/decode-secrets.js";
-import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
+import type {
+  FilesystemSafetyCheck,
+  LockMetadata,
+} from "../../adapters/outbound/filesystem/lock-file.js";
 import type { CliHomePort } from "../../ports.js";
 import { showCliSettings } from "../config/show-cli-settings.js";
 

@@ -6,7 +6,7 @@ import type { CommandSource } from "../../domain/discovery/source.js";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { decodeConfig } from "../../domain/home/decode-config.js";
 import { decodeSecrets } from "../../domain/home/decode-secrets.js";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
 import { resetConfigFlow } from "./reset.flow.js";
 import { setAddonSettingFlow } from "./set-addon-setting.flow.js";
 import {

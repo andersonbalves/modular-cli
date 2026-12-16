@@ -1,7 +1,7 @@
 import { access, cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import semver from "semver";
-import { writeFileAtomic } from "./atomic-write.js";
+import { writeFileAtomic } from "./filesystem/atomic-write.js";
 
 export interface PreparedSelfVersion {
   readonly node: string;
