@@ -7,6 +7,7 @@ import {
   type RunningCli,
   type StartOptions,
 } from "./processes.ts";
+import { excerpt, secretsOf } from "./redact.ts";
 import type { IncomingHttpHeaders, Server } from "node:http";
 
 /** Per-scenario state: the CLI home, the environment and the last result. */
@@ -46,6 +47,11 @@ export class CliWorld extends World {
   /** Runs the test entry with the same CLI code as the shipped binary (fixture policy). */
   startCli(args: readonly string[]): RunningCli {
     return this.start(process.execPath, [ENTRY, ...args]);
+  }
+
+  /** Output of a launch as it may appear in a failure message: redacted and bounded. */
+  safe(output: string): string {
+    return excerpt(output, secretsOf([], this.env));
   }
 
   async dispose(): Promise<void> {

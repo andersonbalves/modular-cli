@@ -101,7 +101,7 @@ const editCache = async (world: CliWorld, edit: (text: string) => string): Promi
 
 Given("o cache de manifestos já foi construído", async function (this: CliWorld) {
   const first = await this.startCli(["--version"]).finished;
-  if (first.code !== 0) throw new Error(`a primeira execução falhou:\n${first.stderr}`);
+  if (first.code !== 0) throw new Error(`a primeira execução falhou:\n${this.safe(first.stderr)}`);
 });
 
 Given(

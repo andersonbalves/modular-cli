@@ -86,7 +86,9 @@ When(
       registry,
     ]);
     const exitedEarly = running.finished.then((result) => {
-      throw new Error(`a CLI encerrou antes do download:\n${result.stderr}${result.stdout}`);
+      throw new Error(
+        `a CLI encerrou antes do download:\n${this.safe(result.stderr)}\n${this.safe(result.stdout)}`,
+      );
     });
     await Promise.race([download.promise, exitedEarly]);
     exitedEarly.catch(() => undefined);

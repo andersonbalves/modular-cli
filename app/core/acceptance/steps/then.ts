@@ -5,23 +5,39 @@ import { join } from "node:path";
 import type { CliWorld } from "./support/world.ts";
 
 Then("o código de saída é {int}", function (this: CliWorld, code: number) {
-  assert.equal(this.last.code, code, `stdout:\n${this.last.stdout}\nstderr:\n${this.last.stderr}`);
+  assert.equal(
+    this.last.code,
+    code,
+    `stdout:\n${this.safe(this.last.stdout)}\nstderr:\n${this.safe(this.last.stderr)}`,
+  );
 });
 
 Then("o stdout contém {string}", function (this: CliWorld, text: string) {
-  assert.ok(this.last.stdout.includes(text), `stdout não contém "${text}":\n${this.last.stdout}`);
+  assert.ok(
+    this.last.stdout.includes(text),
+    `stdout não contém "${text}":\n${this.safe(this.last.stdout)}`,
+  );
 });
 
 Then("o stdout não contém {string}", function (this: CliWorld, text: string) {
-  assert.ok(!this.last.stdout.includes(text), `stdout contém "${text}":\n${this.last.stdout}`);
+  assert.ok(
+    !this.last.stdout.includes(text),
+    `stdout contém "${text}":\n${this.safe(this.last.stdout)}`,
+  );
 });
 
 Then("o stderr contém {string}", function (this: CliWorld, text: string) {
-  assert.ok(this.last.stderr.includes(text), `stderr não contém "${text}":\n${this.last.stderr}`);
+  assert.ok(
+    this.last.stderr.includes(text),
+    `stderr não contém "${text}":\n${this.safe(this.last.stderr)}`,
+  );
 });
 
 Then("o stderr não contém {string}", function (this: CliWorld, text: string) {
-  assert.ok(!this.last.stderr.includes(text), `stderr contém "${text}":\n${this.last.stderr}`);
+  assert.ok(
+    !this.last.stderr.includes(text),
+    `stderr contém "${text}":\n${this.safe(this.last.stderr)}`,
+  );
 });
 
 Then("os tokens armazenados não aparecem na saída", async function (this: CliWorld) {
@@ -52,8 +68,8 @@ Then(
   function (this: CliWorld, code: number, text: string) {
     assert.equal(this.concurrentResults.length, 2);
     for (const result of this.concurrentResults) {
-      assert.equal(result.code, code, result.stderr || result.stdout);
-      assert.ok(result.stdout.includes(text), result.stdout);
+      assert.equal(result.code, code, this.safe(result.stderr || result.stdout));
+      assert.ok(result.stdout.includes(text), this.safe(result.stdout));
     }
   },
 );

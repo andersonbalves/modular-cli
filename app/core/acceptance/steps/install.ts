@@ -29,7 +29,9 @@ Given(
       { timeoutMs: 280_000 },
     ).finished;
     if (installation.code !== 0)
-      throw new Error(`npm install falhou (${installation.code}):\n${installation.stderr}`);
+      throw new Error(
+        `npm install falhou (${installation.code}):\n${this.safe(installation.stderr)}`,
+      );
     this.installedBin = join(prefix, "bin", "modular-cli");
     this.home = await mkdtemp(join(tmpdir(), "modular-cli-home-"));
     this.env["MODULAR_CLI_HOME"] = this.home;

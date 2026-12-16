@@ -132,7 +132,7 @@ Given("um servidor HTTP de terceiros local", async function (this: CliWorld) {
 
 Then("o stderr contém registros de telemetria de um único trace", function (this: CliWorld) {
   const spans = debugRecords(this).filter((record) => record.t === "span");
-  assert.ok(spans.length > 0, `Nenhum registro de span no stderr:\n${this.last.stderr}`);
+  assert.ok(spans.length > 0, `Nenhum registro de span no stderr:\n${this.safe(this.last.stderr)}`);
   const traces = new Set(spans.map((span) => String(span["traceId"])));
   assert.equal(traces.size, 1, `Mais de um trace no stderr: ${[...traces].join(", ")}`);
   this.traceId = [...traces][0];
@@ -143,7 +143,7 @@ Then(
   function (this: CliWorld, type: string) {
     assert.ok(
       debugRecords(this).some((record) => record.t === type),
-      `Nenhum registro "${type}" no stderr:\n${this.last.stderr}`,
+      `Nenhum registro "${type}" no stderr:\n${this.safe(this.last.stderr)}`,
     );
   },
 );
@@ -153,7 +153,7 @@ Then(
   function (this: CliWorld, type: string) {
     assert.ok(
       !debugRecords(this).some((record) => record.t === type),
-      `Há registros "${type}" no stderr:\n${this.last.stderr}`,
+      `Há registros "${type}" no stderr:\n${this.safe(this.last.stderr)}`,
     );
   },
 );
@@ -161,7 +161,7 @@ Then(
 Then("o stderr contém um registro de auditoria {string}", function (this: CliWorld, name: string) {
   assert.ok(
     debugRecords(this).some((record) => record.t === "audit" && record["name"] === name),
-    `Nenhum evento de auditoria "${name}" no stderr:\n${this.last.stderr}`,
+    `Nenhum evento de auditoria "${name}" no stderr:\n${this.safe(this.last.stderr)}`,
   );
   this.traceId ??= String(debugRecords(this).find((record) => record.t === "audit")?.["traceId"]);
 });
