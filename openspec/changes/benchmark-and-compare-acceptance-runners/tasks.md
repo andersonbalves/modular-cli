@@ -8,7 +8,7 @@
 
 ## 2. TypeScript controls
 
-- [ ] 2.1 REQ-PERF-02, REQ-RUN-01 — First add failing phase accounting tests for setup, overlapping workers, cleanup and total wall time. Capture the unchanged Cucumber baseline and verify all scenarios appear.
+- [x] 2.1 REQ-PERF-02, REQ-RUN-01 — First add failing phase accounting tests for setup, overlapping workers, cleanup and total wall time. Capture the unchanged Cucumber baseline and verify all scenarios appear.
 - [ ] 2.2 REQ-PERF-02, REQ-RUN-01 — Group steps by business vocabulary and isolate shared fixtures, homes and service resets. Verify selected IDs and effects against the original run and document serial and parallel commands.
 
 ## 3. Rust and parity
