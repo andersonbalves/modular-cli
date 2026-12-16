@@ -49,7 +49,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 ## 8. Gates
 
-- [ ] 8.1 Run `task check` in `app/core`, the structural runtime tests for all platforms, and the linux acceptance suite with Verdaccio up; record the exact commands and results in this change
+- [x] 8.1 Run `task check` in `app/core`, the structural runtime tests for all platforms, and the linux acceptance suite with Verdaccio up; record the exact commands and results in this change
 
 ## Workflow follow-up
 
