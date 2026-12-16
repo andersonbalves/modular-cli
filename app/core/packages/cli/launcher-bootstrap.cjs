@@ -60,9 +60,9 @@ function start(attempt = 0) {
     process.platform === "win32"
       ? path.join(home, "runtime", metadata.nodeVersion, "node.exe")
       : path.join(home, "runtime", metadata.nodeVersion, "bin", "node");
-  const locks = path.join(home, "locks");
-  fs.mkdirSync(locks, { recursive: true });
-  const markerDir = fs.mkdtempSync(path.join(locks, "launch-"));
+  // The marker lives outside the CLI home: a command such as `self uninstall --purge` may remove
+  // the home while it runs, and a missing marker would make the launcher retry the command.
+  const markerDir = fs.mkdtempSync(path.join(os.tmpdir(), "modular-cli-launch-"));
   const marker = path.join(markerDir, "started");
   try {
     const child = childProcess.spawnSync(
