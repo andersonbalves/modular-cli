@@ -11,13 +11,18 @@ import type { NpmClient } from "../../adapters/outbound/npm-client.js";
 import type { CliHomePort } from "../../ports.js";
 import type { Policy } from "../../domain/policy/policy.js";
 import { listAddons } from "../admin-reads/list-addons.js";
-import type { CleanupFailure } from "./abort-prepared.js";
+import {
+  installAddon,
+  prepareInstallOperation,
+  type InstallFlowDeps,
+} from "./flows/install/flow.js";
 import type { AddonLifecycleDeps } from "./prepare.flow.js";
 import {
   createPreparedHandleRegistry,
   type AbortPrepared,
   type HandleOwnership,
 } from "./prepared-handles.js";
+import { unexpectedFailure as unexpected } from "./unexpected-failure.js";
 
 /** Lazy imports of the registry, replaceable so that loading failures can be exercised. */
 export interface PreparedHandleLoaders {
@@ -29,14 +34,6 @@ const defaultLoaders: PreparedHandleLoaders = {
   loadCommitFlow: () => import("./commit.flow.js"),
   loadAbort: async () => (await import("./abort-prepared.js")).abortPrepared,
 };
-
-const unexpected = (message: string, cause: unknown, failures?: readonly CleanupFailure[]) =>
-  cliError.internal("UNEXPECTED_FAILURE", message, {
-    cause,
-    ...(failures === undefined || failures.length === 0
-      ? {}
-      : { details: { cleanupFailures: failures.join(", ") } }),
-  });
 
 export interface AddonWriteRuntime {
   readonly home: CliHomePort;
@@ -93,26 +90,6 @@ export const createPreparedHandleManager = (
       };
       const register = (ownership: HandleOwnership): PreparedOperation =>
         registry.register(ownerId, ownership);
-
-      const doPrepareInstall: AddonAdminPort["prepareInstall"] = (request) =>
-        new ResultAsync(
-          (async (): Promise<Result<PreparedOperation, CliError>> => {
-            try {
-              const [{ prepareInstall }, deps, abort] = await Promise.all([
-                import("./prepare.flow.js"),
-                buildLifecycleDeps(runtime),
-                loaders.loadAbort(),
-              ]);
-              const prepared = await prepareInstall(deps, {
-                ...request,
-                ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
-              });
-              return prepared.map((transaction) => register({ transaction, deps, abort }));
-            } catch (cause) {
-              return err(unexpected("Falha inesperada ao preparar a instalação.", cause));
-            }
-          })(),
-        );
 
       const doPrepareUpdate: AddonAdminPort["prepareUpdate"] = (packageName, options) =>
         new ResultAsync(
@@ -177,19 +154,21 @@ export const createPreparedHandleManager = (
           })(),
         );
 
+      const installDeps: InstallFlowDeps = {
+        lifecycleDeps: () => buildLifecycleDeps(runtime),
+        loadAbort: loaders.loadAbort,
+        register,
+        commit: doCommit,
+        ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
+      };
+
       return {
         list: () => listAddons(installed),
-        prepareInstall: doPrepareInstall,
+        prepareInstall: (request) => prepareInstallOperation(installDeps, request),
         prepareUpdate: doPrepareUpdate,
         commit: doCommit,
         abort: doAbort,
-        install: (request) =>
-          doPrepareInstall(request).andThen((prepared) =>
-            doCommit(prepared, {
-              ...(request.trust === undefined ? {} : { trust: request.trust }),
-              ...(request.grantEnv === undefined ? {} : { grantEnv: request.grantEnv }),
-            }).map((views) => views[0]!),
-          ),
+        install: (request) => installAddon(installDeps, request),
         update: (packageName, options) =>
           doPrepareUpdate(packageName, options).andThen((prepared) => {
             if (prepared === null) return ResultAsync.fromSafePromise(Promise.resolve([]));
