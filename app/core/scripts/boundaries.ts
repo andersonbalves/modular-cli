@@ -8,12 +8,13 @@
  * every package.json are checked too, which catches a forbidden dependency before any import exists.
  * Tooling script (imperative shell): not product code, excluded from coverage.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, normalize, relative, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, normalize, relative, resolve } from "node:path";
 import { cruise, type IViolation } from "dependency-cruiser";
 import { parseSync } from "oxc-parser";
 import {
   allowedFor,
+  compositionRule,
   describeAllowed,
   layerRules,
   migratedFlows,
@@ -129,8 +130,107 @@ const checkPurity = (root: string): string[] =>
       );
     });
 
-const MARKDOWN_LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 const TEST_FILE = /\.test\.tsx?$/;
+
+type EdgeKind = "static import" | "dynamic import" | "re-export";
+type Edge = { specifier: string; kind: EdgeKind };
+
+/** Value edges of a module; type-only imports and re-exports carry no adapter and are left out. */
+const valueEdges = (file: string, source: string): Edge[] => {
+  const { module } = parseSync(file, source);
+  const imports = module.staticImports
+    .filter((entry) => entry.entries.length === 0 || entry.entries.some((item) => !item.isType))
+    .map((entry): Edge => ({ specifier: entry.moduleRequest.value, kind: "static import" }));
+  // Also covers `import { x } from "m"; export { x }`: the parser links the export to "m".
+  const reexports = module.staticExports
+    .flatMap((entry) => entry.entries)
+    .flatMap((item): Edge[] =>
+      item.moduleRequest !== null && !item.isType
+        ? [{ specifier: item.moduleRequest.value, kind: "re-export" }]
+        : [],
+    );
+  const dynamic = module.dynamicImports.flatMap((entry): Edge[] => {
+    const literal = /^(["'`])([^"'`$]*)\1$/.exec(
+      source.slice(entry.moduleRequest.start, entry.moduleRequest.end),
+    );
+    return literal === null ? [] : [{ specifier: literal[2]!, kind: "dynamic import" }];
+  });
+  return [...imports, ...reexports, ...dynamic];
+};
+
+const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
+
+/** Resolves a relative specifier the way the sources write it (`.js` for a `.ts` file). */
+const resolveLocal = (root: string, from: string, specifier: string): string | undefined => {
+  if (!specifier.startsWith(".")) return undefined;
+  const base = normalize(join(dirname(from), specifier));
+  const candidates = [
+    base,
+    base.replace(/\.(m?)js(x?)$/, ".$1ts$2"),
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}/index.ts`,
+  ];
+  return candidates.find((candidate) => isFile(join(root, candidate)));
+};
+
+/**
+ * Concrete adapter selection outside composition roots (REQ-GATE-11). Every value edge of a file in
+ * scope is followed through re-exports only, with a visited set so cyclic graphs terminate.
+ */
+const checkComposition = (root: string): string[] => {
+  const scope = compositionRule.from.map((pattern) => new RegExp(pattern));
+  const adapter = new RegExp(compositionRule.to);
+  const edgesCache = new Map<string, Edge[]>();
+  const edgesOf = (file: string): Edge[] => {
+    let edges = edgesCache.get(file);
+    if (edges === undefined) {
+      edges = valueEdges(file, readFileSync(join(root, file), "utf8"));
+      edgesCache.set(file, edges);
+    }
+    return edges;
+  };
+
+  /** Paths from the last file of `chain` to an adapter through its re-exports only. */
+  const pathsToAdapter = (chain: readonly string[], visited: Set<string>): string[][] => {
+    const file = chain.at(-1)!;
+    return edgesOf(file)
+      .filter((edge) => edge.kind === "re-export")
+      .flatMap((edge) => {
+        const target = resolveLocal(root, file, edge.specifier);
+        if (target === undefined || visited.has(target)) return [];
+        if (adapter.test(target)) return [[...chain, target]];
+        visited.add(target);
+        return pathsToAdapter([...chain, target], visited);
+      });
+  };
+
+  /** Every chain from a file in scope to an adapter, named by the kind of its first edge. */
+  const violations = (file: string): { path: string[]; kind: EdgeKind }[] =>
+    edgesOf(file).flatMap((edge) => {
+      const target = resolveLocal(root, file, edge.specifier);
+      if (target === undefined) return [];
+      if (adapter.test(target)) return [{ path: [file, target], kind: edge.kind }];
+      return pathsToAdapter([file, target], new Set([file, target])).map((path) => ({
+        path,
+        kind: edge.kind,
+      }));
+    });
+
+  const files = findFiles(root, "packages").filter(
+    (file) =>
+      /\.tsx?$/.test(file) && !TEST_FILE.test(file) && scope.some((pattern) => pattern.test(file)),
+  );
+  const lines = files.flatMap((file) =>
+    violations(file).map(
+      ({ path, kind }) =>
+        `error ${compositionRule.name}: ${path.join(" → ")} (${kind}); ${compositionRule.comment}`,
+    ),
+  );
+  return [...new Set(lines)];
+};
+
+const MARKDOWN_LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 
 /** Relative link targets of a README, without anchors; external links and pure anchors are skipped. */
 const relativeLinks = (markdown: string): string[] =>
@@ -212,6 +312,7 @@ const main = async (): Promise<number> => {
     ...checkManifests(workspace),
     ...checkPurity(root),
     ...checkFlowNavigation(root),
+    ...checkComposition(root),
     ...output.summary.violations
       .filter((violation) => violation.type === "dependency")
       .map((violation) => describeViolation(violation, workspace)),

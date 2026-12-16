@@ -48,6 +48,28 @@ export const layerRules: LayerRule[] = [
   },
 ];
 
+/**
+ * Lazy adapter composition (REQ-GATE-11): files under `from` never select a concrete outbound
+ * adapter, by static import, dynamic import or re-export, directly or through a chain of re-exports.
+ * Type-only references stay valid; the adapter arrives as an injected capability built by a
+ * composition root (`bootstrap/`). Limited to migrated code; tests are exempt.
+ */
+export type CompositionRule = {
+  name: string;
+  comment: string;
+  /** Importing files under the rule, as path regexps relative to the project root. */
+  from: readonly string[];
+  /** Concrete adapters, as a path regexp. */
+  to: string;
+};
+
+export const compositionRule: CompositionRule = {
+  name: "composition-lazy-adapters",
+  comment: "inject the adapter from a composition root (bootstrap/) instead of selecting it",
+  from: [`${SRC}application/addons/flows/`],
+  to: `${SRC}adapters/outbound/`,
+};
+
 /** Packages by name; allowed lists keep the order of the ADRs, which is the order printed in failures. */
 const named: Record<string, readonly string[]> = {
   "@modular-cli/sdk": [],

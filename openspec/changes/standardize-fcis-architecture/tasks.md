@@ -8,7 +8,7 @@
 
 ## 2. Composition
 
-- [ ] 2.1 REQ-GATE-11 — Add failing boundary fixtures for concrete static, dynamic and re-export imports plus passing type-only and cyclic graph fixtures. Assert rule and paths.
+- [x] 2.1 REQ-GATE-11 — Add failing boundary fixtures for concrete static, dynamic and re-export imports plus passing type-only and cyclic graph fixtures. Assert rule and paths.
 - [ ] 2.2 REQ-GATE-11 — Group outbound adapters by capability and repair imports. Run engine tests before changing factory ownership and verify no new package edges.
 - [ ] 2.3 REQ-GATE-11 — Inject deferred npm, inspector, scaffold, session and installation providers from bootstrap. Verify loader spies remain idle for warm help and version and run module-load.gate.test.ts.
 - [ ] 2.4 REQ-GATE-11 — Enable the composition rule for migrated code, document allowed edges in architecture and package guides and run the real boundary fixture suite.
