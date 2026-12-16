@@ -45,6 +45,11 @@ tasks:
     cmds:
       - node bench/suite.ts parity {{.CLI_ARGS}}
 
+  mutation:
+    desc: Run the domain mutation pilot (pass --target and --test after --)
+    cmds:
+      - node scripts/mutation.ts {{.CLI_ARGS}}
+
   bench:startup:
     desc: Measure the startup matrix (options after --)
     cmds:
