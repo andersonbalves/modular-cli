@@ -23,7 +23,7 @@ Runs after changes 1–7 are implemented and archived, so the skill describes wh
 
 ## 4. Roadmap
 
-- [ ] 4.1 Update `ROADMAP.md`: `addon-authoring-skills` status
+- [x] 4.1 Update `ROADMAP.md`: `addon-authoring-skills` status
 
 ## Workflow follow-up
 
