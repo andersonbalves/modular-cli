@@ -1,70 +1,67 @@
 # Build, strictness and layer-boundary gates
 
-## 1. TypeScript compiler (`tsconfig.json`)
+## 1. TypeScript 7 (`tsconfig.json`)
 
-Enable full strictness so union exhaustiveness, indexed lookups and optional shapes are checked statically:
+TypeScript 7 is the native compiler and ships **no compiler JavaScript API**. `tsc` is the type-check gate only; any tool that imports the `typescript` package to parse code (linters with type information, API report generators, boundary checkers with TS pre-compilation) does not work with it. Check a tool against TS 7 before adding it.
 
 ```json
 {
   "compilerOptions": {
-    "target": "ES2023",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "strict": true,
-    "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
+    "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "isolatedModules": true,
-    "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noEmit": true
   },
   "include": ["src"]
 }
 ```
 
-Adjust `module` / `moduleResolution` (`"Bundler"`) only when a bundler (Next.js, Vite) requires it. Never weaken `strict` flags or add `@ts-ignore` / `@ts-expect-error` in production code to silence a broken change.
+`erasableSyntaxOnly` rules out `enum`, parameter properties and namespaces. Use `"Bundler"` resolution only when a bundler requires it. Never weaken `strict` flags or add `@ts-ignore` / `@ts-expect-error` in production code to silence a broken change.
 
-## 2. Linting (ESLint `typescript-eslint` or Biome)
+## 2. Lint and format (oxlint, oxfmt)
 
-Enforce rules that protect FCIS contracts:
+`oxfmt` formats code and config files; Markdown is left to authors. `oxlint` runs the `correctness` category as errors plus purity guards on the core, as an override:
 
-- `@typescript-eslint/no-explicit-any`: `"error"`
-- `@typescript-eslint/no-non-null-assertion`: `"error"` on production files (allowed in `*.test.ts` / `*.spec.ts` fixtures)
-- `@typescript-eslint/no-floating-promises`: `"error"` (catches un-awaited shell effects)
-- `@typescript-eslint/switch-exhaustiveness-check`: `"error"`
-- **Scoped purity rules** on `src/domain/**/*.ts` and `src/tui/**/*.state.ts` (excluding tests):
-  disallow impure ambient APIs that slip past module-import checks because they live on globals:
-
-  ```javascript
-  // eslint.config.mjs excerpt
-  {
-    files: ["src/domain/**/*.ts", "src/tui/**/*.state.ts"],
-    ignores: ["**/*.test.ts", "**/*.spec.ts"],
-    rules: {
-      "no-console": "error",
-      "no-restricted-globals": ["error", "fetch", "process"],
-      "no-restricted-properties": [
-        "error",
-        { object: "Date", property: "now", message: "Pass current time as a parameter." },
-        { object: "Math", property: "random", message: "Generate randomness in the shell and pass it in." },
-        { object: "crypto", property: "randomUUID", message: "Generate IDs in the shell and pass them in." }
-      ],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
-          message: "new Date() reads the system clock; pass `now: Date` from the shell."
-        }
-      ]
+```json
+{
+  "plugins": ["typescript", "oxc"],
+  "categories": { "correctness": "error" },
+  "overrides": [
+    {
+      "files": ["**/src/**/domain/**", "**/*.state.ts", "**/*.state.tsx"],
+      "rules": {
+        "no-restricted-imports": ["error", { "paths": ["node:fs", "node:fs/promises", "node:child_process", "node:net", "node:http", "react", "ink"] }],
+        "no-restricted-globals": ["error", "process", "fetch"],
+        "no-console": "error",
+        "no-restricted-properties": [
+          "error",
+          { "object": "Date", "property": "now", "message": "Pass the current time as a parameter." },
+          { "object": "Math", "property": "random", "message": "Generate randomness in the shell." },
+          { "object": "crypto", "property": "randomUUID", "message": "Generate ids in the shell." }
+        ]
+      }
     }
-  }
-  ```
+  ]
+}
+```
 
-## 3. Layer-boundary check (`dependency-cruiser`)
+oxlint has no `no-restricted-syntax`, so an argument-less `new Date()` passes it. Cover that in the boundary script: parse `domain/` and `*.state.ts` with `oxc-parser` and report the node with file, line and column.
 
-Validate the full `layer > domain` dependency matrix (`domain`, `application`, `adapters/inbound`, `adapters/outbound`, optional root `tui`, `bootstrap`) in CI with `dependency-cruiser` (`.dependency-cruiser.cjs`):
+## 3. Layer boundaries (`dependency-cruiser` with swc)
+
+`dependency-cruiser` checks the `layer > domain` matrix with `parser: "swc"` (needs `@swc/core`) and **without** `tsPreCompilationDeps`, which would require the missing compiler API. Keep a fixture per forbidden direction (import, `import type`, re-export, dynamic `import()`, `.tsx`) so the gate is proven to fail.
 
 ```javascript
 /** @type {import('dependency-cruiser').IConfiguration} */
@@ -132,24 +129,40 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    tsPreCompilationDeps: true,
-    tsConfig: { fileName: "tsconfig.json" }
+    parser: "swc"
   }
 };
 ```
 
-In monorepos, complement or replace the `domain/` rule by placing `domain/` in a dedicated workspace package whose `package.json` lists only `@standard-schema/spec`, `neverthrow` and `ts-pattern`.
+A project may drive the same matrix from a script instead of `.dependency-cruiser.cjs` (`scripts/boundaries.ts`); use what the project has. Multi-package rules: [workspace.md](workspace.md).
 
-## 4. Typical CI commands
+## 4. Coverage thresholds (Vitest, v8)
+
+```typescript
+coverage: {
+  provider: "v8",
+  include: ["src/**/*.{ts,tsx}"], // packages/**/src/** in a workspace
+  exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "**/bootstrap/bin.ts"],
+  thresholds: {
+    lines: 90,
+    "**/src/**/domain/**": { lines: 95 },
+    "**/*.state.{ts,tsx}": { lines: 95 },
+  },
+},
+```
+
+Vitest transpiles without the compiler API, so type checking stays a separate gate. Never lower a threshold to make a change pass.
+
+## 5. Typical CI commands
 
 ```sh
+pnpm oxfmt --check
+pnpm oxlint
 pnpm tsc --noEmit                      # typecheck + exhaustiveness
-pnpm eslint .                          # lint + global purity guards in domain/ and tui/*.state.ts
-pnpm depcruise src                     # full layer-boundary matrix
-pnpm vitest run --project unit         # *.test.ts unit + fast-check properties (sub-second)
-pnpm vitest run --project integration  # *.int.test.ts HTTP edge / Testcontainers / fs suites
+pnpm run boundaries                    # layer matrix + new Date() check
+pnpm vitest run --coverage             # unit, property, integration + thresholds
 # post-deploy or post-build, inside acceptance/ (or tests/e2e/):
 ACCEPTANCE_BASE_URL=https://staging.acme.dev ACCEPTANCE_ENV=staging pnpm --dir acceptance test
 ```
 
-Use the package manager (`pnpm`, `npm`, `bun`, `yarn`) and script names already present in `package.json`, and report actual command outputs.
+Use the package manager and script names already present in `package.json`, and report actual command outputs.

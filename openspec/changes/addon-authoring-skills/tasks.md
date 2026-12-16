@@ -4,10 +4,10 @@ Runs after changes 1–7 are implemented and archived, so the skill describes wh
 
 ## 1. TypeScript skill
 
-- [ ] 1.1 Update `flow-first-fcis-typescript/SKILL.md` and `references/build-and-gates.md`: TS 7 without compiler API, oxfmt/oxlint, boundary checker from root ADR 0007, coverage thresholds; verify no mention of ESLint, Prettier or dependency-cruiser remains (`grep`), except as rejected alternatives
-- [ ] 1.2 Update `references/cli-commander-and-ink.md` for the two-stage lazy loading and the single React/Ink instance as implemented
-- [ ] 1.3 Write `references/workspace.md` (D2) and link it from `SKILL.md`
-- [ ] 1.4 Update references to replaced tools in `flow-first-fcis`, `fcis-review` and `fcis-openspec`
+- [x] 1.1 Update `flow-first-fcis-typescript/SKILL.md` and `references/build-and-gates.md`: TS 7 without compiler API, oxfmt/oxlint, boundary checker from root ADR 0007, coverage thresholds; verify no mention of ESLint or Prettier remains (`grep`), except as rejected alternatives (ADR 0007 keeps dependency-cruiser as the boundary checker)
+- [x] 1.2 Update `references/cli-commander-and-ink.md` for the two-stage lazy loading and the single React/Ink instance as implemented
+- [x] 1.3 Write `references/workspace.md` (D2) and link it from `SKILL.md`
+- [x] 1.4 Update references to replaced tools in `flow-first-fcis`, `fcis-review` and `fcis-openspec`
 
 ## 2. Addon skill
 

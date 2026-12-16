@@ -1,6 +1,6 @@
 ---
 name: flow-first-fcis-typescript
-description: TypeScript implementation of Flow-First FCIS (Functional Core, Imperative Shell) using layer > domain organization (domain/, application/, adapters/{inbound,outbound}/, bootstrap/, plus optional root tui/ layer for Ink) across service and CLI projects — branded domain types, @standard-schema/spec boundary decoding, discriminated unions with ts-pattern .exhaustive(), neverthrow Result/ResultAsync and safeTry pipelines, Hono/Fastify, NestJS, Next.js/tRPC and CLI (Commander.js, Ink) shells, concrete-first outbound adapters, Vitest + fast-check unit/property/integration tests, a standalone @cucumber/cucumber Gherkin project, and tsc/ESLint/dependency-cruiser layer-boundary gates. Use whenever writing, scaffolding, refactoring or reviewing TypeScript/Node/Bun code in an FCIS / flow-first project, or when the user asks for TypeScript with functional core and imperative shell, neverthrow, ts-pattern or Standard Schema, even if they only say "em TypeScript" or "em TS".
+description: TypeScript implementation of Flow-First FCIS (Functional Core, Imperative Shell) using layer > domain organization (domain/, application/, adapters/{inbound,outbound}/, bootstrap/, plus optional root tui/ layer for Ink) across service and CLI projects — branded domain types, @standard-schema/spec boundary decoding, discriminated unions with ts-pattern .exhaustive(), neverthrow Result/ResultAsync and safeTry pipelines, Hono/Fastify, NestJS, Next.js/tRPC and CLI (Commander.js, Ink) shells, concrete-first outbound adapters, Vitest + fast-check unit/property/integration tests, a standalone @cucumber/cucumber Gherkin project, and TypeScript 7 (tsc) / oxlint / oxfmt / dependency-cruiser gates, including multi-package pnpm workspaces. Use whenever writing, scaffolding, refactoring or reviewing TypeScript/Node/Bun code in an FCIS / flow-first project, or when the user asks for TypeScript with functional core and imperative shell, neverthrow, ts-pattern or Standard Schema, even if they only say "em TypeScript" or "em TS".
 ---
 
 # Flow-First FCIS in TypeScript
@@ -255,7 +255,7 @@ repo/
     └── features/releases/promote-release.feature
 ```
 
-Small single-domain CLIs may omit the `<domain>/` segment (`src/domain/models/`, `src/domain/decisions/<flow>/`, `src/application/flows/<flow>/`); the top-level layer boundaries and `dependency-cruiser` rules stay identical. For monorepos wanting a compile-time wall, place `domain/` in a workspace package whose `package.json` depends only on `@standard-schema/spec`, `neverthrow` and `ts-pattern`.
+Small single-domain CLIs may omit the `<domain>/` segment (`src/domain/models/`, `src/domain/decisions/<flow>/`, `src/application/flows/<flow>/`); the top-level layer boundaries and boundary rules stay identical. Projects with several packages (pnpm workspaces, repositories split into independent projects): read [references/workspace.md](references/workspace.md).
 
 ## Tests and gates
 
@@ -266,7 +266,7 @@ Small single-domain CLIs may omit the `<domain>/` segment (`src/domain/models/`,
 | Integration (shell) | `*.int.test.ts` with Testcontainers (DB) or local HTTP edge stub / temp fs | [testing-and-acceptance.md](references/testing-and-acceptance.md) |
 | Adapter / TUI mapping | Hono `app.request` / Fastify `inject` / Nest testing / Commander `CliIo` / Ink `render` | stack reference |
 | E2E Acceptance (Gherkin) | `@cucumber/cucumber` in standalone `acceptance/` (or `tests/e2e/`) against deployed env or built CLI | [testing-and-acceptance.md](references/testing-and-acceptance.md) |
-| Static & layer boundary | `tsc --noEmit` (strict), ESLint / Biome, `dependency-cruiser` full layer matrix | [build-and-gates.md](references/build-and-gates.md) |
+| Static & layer boundary | `tsc --noEmit` (TypeScript 7, strict), oxlint + oxfmt, `dependency-cruiser` (swc parser) layer matrix, coverage 90% lines / 95% `domain/` and `*.state.ts` | [build-and-gates.md](references/build-and-gates.md) |
 
 Start every test name with the requirement ID it evidences (`"REQ-CAN-02 rejects shipped order"`).
 
@@ -281,4 +281,5 @@ Start every test name with the requirement ID it evidences (`"REQ-CAN-02 rejects
 | [references/cli-commander-and-ink.md](references/cli-commander-and-ink.md) | Building a CLI with Commander.js (`adapters/inbound/cli/`) or an interactive TUI with Ink (`src/tui/`) over shared flows |
 | [references/persistence.md](references/persistence.md) | Writing concrete outbound adapters (`adapters/outbound/{http,db,fs,process}/`): `fetch` gateways, filesystem stores, or SQL stores (Drizzle, Kysely, `postgres`, Prisma caveats) |
 | [references/testing-and-acceptance.md](references/testing-and-acceptance.md) | Writing Vitest unit/property/integration/spec tests or setting up the standalone Cucumber Gherkin E2E project |
-| [references/build-and-gates.md](references/build-and-gates.md) | Configuring strict `tsconfig.json`, ESLint purity guards, `dependency-cruiser` layer-boundary matrix, and CI scripts |
+| [references/build-and-gates.md](references/build-and-gates.md) | Configuring strict `tsconfig.json`, oxlint purity guards, oxfmt, `dependency-cruiser` layer matrix, coverage thresholds and CI scripts |
+| [references/workspace.md](references/workspace.md) | The repository has several packages or independent pnpm projects: layout per package, package dependency matrix, per-project gates, Task + prek, consumption through a registry |
