@@ -211,7 +211,10 @@ export const disposeScenario = async (
   await scope.dispose();
   await Promise.all(
     directories.map((directory) =>
-      directory === undefined ? undefined : rm(directory, { recursive: true, force: true }),
+      // The CLI's detached telemetry worker is not in the scope and may still be writing.
+      directory === undefined
+        ? undefined
+        : rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
     ),
   );
 };

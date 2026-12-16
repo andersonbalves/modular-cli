@@ -176,11 +176,55 @@ impl World {
         let errors: Vec<String> = [self.home_dir.take(), self.install_prefix.take()]
             .into_iter()
             .flatten()
-            .filter_map(|directory| directory.close().err())
+            .filter_map(|directory| remove(directory.path()).err())
             // A scenario may uninstall the CLI home itself.
             .filter(|error| error.kind() != std::io::ErrorKind::NotFound)
             .map(|error| error.to_string())
             .collect();
         (exits, errors.into_iter().next())
+    }
+}
+
+/// How long a removal is retried: the CLI's detached telemetry worker is not one of the
+/// scenario's processes and may still be writing into its home.
+const REMOVAL_GRACE: Duration = Duration::from_secs(5);
+
+fn remove(directory: &Path) -> std::io::Result<()> {
+    let deadline = Instant::now() + REMOVAL_GRACE;
+    loop {
+        match std::fs::remove_dir_all(directory) {
+            Err(error)
+                if error.kind() == std::io::ErrorKind::DirectoryNotEmpty
+                    && Instant::now() < deadline =>
+            {
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            result => return result,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn removes_a_directory_that_is_still_being_written_into() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().to_owned();
+        let writer = std::thread::spawn(move || {
+            let end = Instant::now() + Duration::from_millis(600);
+            let mut n = 0;
+            while Instant::now() < end {
+                let _ = std::fs::write(path.join(n.to_string()), "");
+                n += 1;
+            }
+        });
+        std::thread::sleep(Duration::from_millis(50));
+
+        remove(directory.path()).unwrap();
+
+        writer.join().unwrap();
+        assert!(!directory.path().exists());
     }
 }

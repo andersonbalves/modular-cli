@@ -169,6 +169,28 @@ describe("REQ-DEV-10 scenario teardown", () => {
     expect(existsSync(home)).toBe(false);
   });
 
+  test("removes a home that a detached grandchild is still writing into", async () => {
+    const home = await mkdtemp(join(tmpdir(), "modular-cli-processes-"));
+    directories.push(home);
+    const scope = newScope();
+    // Stands for the telemetry worker: detached, unknown to the scope and writing for a while.
+    const writer = `const fs = require("node:fs"); const end = Date.now() + 600; let n = 0;
+      process.stdout.write("pronto");
+      while (Date.now() < end) { try { fs.writeFileSync(process.argv[1] + "/" + n++, ""); } catch {} }`;
+    const child = node(
+      scope,
+      `const worker = require("node:child_process").spawn(process.execPath,
+         ["-e", ${JSON.stringify(writer)}, ${JSON.stringify(home)}],
+         { detached: true, stdio: ["ignore", "pipe", "ignore"] });
+       worker.stdout.once("data", () => { process.stderr.write("pronto"); process.exit(0); });`,
+    );
+    await child.finished;
+
+    await disposeScenario(scope, [home]);
+
+    expect(existsSync(home)).toBe(false);
+  });
+
   test("does not wait forever for a grandchild that holds the pipes", async () => {
     const scope = newScope();
     const child = node(
