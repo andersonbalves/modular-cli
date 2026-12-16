@@ -131,7 +131,12 @@ The launcher is a separate tiny entry; on delegation it loads nothing but `node:
 - **Integration (linux-x64, temp CLI home, Verdaccio):** pack and publish runtime + cli + internal packages to Verdaccio; `npm i -g --prefix <tmp>` and first run (bootstrap, shims, pointer); run the shim with a `PATH` without node; kill during bootstrap and during update; concurrent updates; update 0.1.0 → 0.2.0 (fixture releases), rollback, retention; running command keeps its version across two updates and its version is collected on a later update after exit; addon installed with the bundled npm.
 - **Structural (all platforms):** each runtime tarball has exactly the expected entries and `runtime.json`; `.cmd` shim text checks.
 - **Build:** tampered archive and bad signature fixtures make the build fail.
-- **Acceptance (PT-BR):** `primeira-execucao.feature`, `atualizacao.feature`, `desinstalacao.feature` (linux only, tagged `@REQ-INSTL-NN`, `@REQ-UPD-NN`).
+- **Acceptance (PT-BR):** `primeira-execucao.feature`, `atualizacao.feature`, `desinstalacao.feature` (linux only). Each scenario is tagged with the requirement it proves (`@REQ-INSTL-NN`, `@REQ-UPD-NN`); requirements without an acceptance scenario are proven by the tests below.
+- **Traceability (requirements without an acceptance scenario):**
+  - REQ-INSTL-03 (shims, no system Node): `packages/engine/src/adapters/outbound/shims.test.ts` runs the POSIX shim with a `PATH` that has no `node`.
+  - REQ-UPD-02 (concurrency, interruption): `packages/engine/src/application/self/flows/update/update.flow.test.ts` (concurrent update rejected; staging left by a killed download removed by the next update).
+  - REQ-UPD-04 (retention, leases): `update.flow.test.ts` (a version leased by a running command survives later updates), `packages/engine/src/adapters/outbound/versions-fs.test.ts` and `packages/engine/src/domain/self/update-plan.test.ts`.
+  - REQ-UPD-05 (incompatible addon warning): `packages/engine/test/addon-sdk-compatibility.test.ts`.
 
 ## Risks / Trade-offs
 
