@@ -156,7 +156,8 @@ describe("boot flow warnings (every one reaches the result, none stops the boot)
         },
       },
     });
-    expect((await boot(orphan.deps, input()).then(codes)).sort()).toEqual([
+    // `.then(codes)` on a ResultAsync widens to `unknown`, so await first.
+    expect(codes(await boot(orphan.deps, input())).sort()).toEqual([
       "STATE_INVALID_ENTRY",
       "STATE_ORPHAN",
       "STATE_SELECTOR_MISSING",

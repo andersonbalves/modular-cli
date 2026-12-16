@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { okAsync } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
 import { createEngine, type EngineDeps } from "../src/create-engine.js";
 import { createRecorder } from "../src/adapters/outbound/recorder.js";
@@ -33,6 +34,16 @@ describe("createEngine wires only the ports it is given", () => {
       ids: { randomHex: (b) => "cd".repeat(b) },
     }),
     tui: { run: async () => 0 },
+    clock: { now: () => 1 },
+    outbox: {
+      list: () => okAsync([]),
+      remove: () => okAsync(undefined),
+      write: () => okAsync(undefined),
+    },
+    worker: { ensureRunning: () => okAsync("running") },
+    homeDir: "/home/ana",
+    pid: 1,
+    resource: { os: "linux", arch: "x64" },
     writeStderr: () => undefined,
     hostEnv: {},
     cwd: "/work",
