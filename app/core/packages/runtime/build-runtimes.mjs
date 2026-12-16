@@ -37,34 +37,52 @@ export async function verifyRelease({ checksumsPath, signaturePath, keyringPath,
   }
 }
 
-async function download(url, path) {
-  const response = await fetch(url);
+async function download(url, path, fetcher) {
+  const response = await fetcher(url);
   if (!response.ok) throw new Error(`Download failed: ${url} (${response.status})`);
   await writeFile(path, new Uint8Array(await response.arrayBuffer()));
 }
 
-export async function downloadRelease(version) {
+export async function downloadRelease(version, options = {}) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Invalid pinned Node.js version");
-  const cache = join(here, ".cache");
+  const cache = options.cacheDir ?? join(here, ".cache");
+  const keyringPath = options.keyringPath ?? join(here, "keys", "pubring.kbx");
+  const fetcher = options.fetcher ?? fetch;
+  const names = options.archiveNames ?? archivesFor(version);
   await mkdir(cache, { recursive: true });
   const staging = await mkdtemp(join(cache, "download-"));
   const base = `https://nodejs.org/dist/v${version}`;
   try {
-    const names = ["SHASUMS256.txt", "SHASUMS256.txt.sig", ...archivesFor(version)];
-    for (const name of names) await download(`${base}/${name}`, join(staging, name));
-    const archives = archivesFor(version).map((name) => ({ name, path: join(staging, name) }));
-    await verifyRelease({
-      checksumsPath: join(staging, names[0]),
-      signaturePath: join(staging, names[1]),
-      keyringPath: join(here, "keys", "pubring.kbx"),
-      archives,
-    });
+    const checksumsPath = join(staging, "SHASUMS256.txt");
+    const signaturePath = join(staging, "SHASUMS256.txt.sig");
+    await download(`${base}/SHASUMS256.txt`, checksumsPath, fetcher);
+    await download(`${base}/SHASUMS256.txt.sig`, signaturePath, fetcher);
+    await verifyRelease({ checksumsPath, signaturePath, keyringPath, archives: [] });
+    const lines = (await readFile(checksumsPath, "utf8")).split(/\r?\n/);
     const verified = [];
-    for (const archive of archives) {
-      const checksum = await digest(archive.path);
-      const path = join(cache, `${checksum}-${basename(archive.name)}`);
-      await rename(archive.path, path);
-      verified.push({ ...archive, path, checksum });
+    for (const name of names) {
+      const matches = lines.filter((line) => line.endsWith(`  ${name}`));
+      const match = matches.length === 1 && /^([a-f0-9]{64})  /.exec(matches[0]);
+      if (!match || basename(name) !== name)
+        throw new Error(`Checksum verification failed for ${name}`);
+      const checksum = match[1];
+      const cached = join(cache, `${checksum}-${name}`);
+      let available = true;
+      try {
+        if ((await digest(cached)) !== checksum)
+          throw new Error(`Checksum verification failed for ${name}`);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        available = false;
+      }
+      if (!available) {
+        const downloaded = join(staging, name);
+        await download(`${base}/${name}`, downloaded, fetcher);
+        if ((await digest(downloaded)) !== checksum)
+          throw new Error(`Checksum verification failed for ${name}`);
+        await rename(downloaded, cached);
+      }
+      verified.push({ name, path: cached, checksum });
     }
     return verified;
   } finally {
