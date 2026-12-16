@@ -2,7 +2,7 @@
 
 ## 1. Installation pilot
 
-- [ ] 1.1 REQ-GATE-12 — Write a failing navigation fixture for missing diagrams and stale test links. Characterize list projections, prepare, commit and cleanup in the current module-writes suite.
+- [x] 1.1 REQ-GATE-12 — Write a failing navigation fixture for missing diagrams and stale test links. Characterize list projections, prepare, commit and cleanup in the current module-writes suite.
 - [ ] 1.2 REQ-GATE-12 — Separate pure read projection, handle registry and write orchestration. Verify unchanged public imports, error codes, previews and lock tests before moving files.
 - [ ] 1.3 REQ-GATE-12 — Move the installation entry to the pilot flow directory in a mechanical commit. Add flow.mmd and README evidence and verify the navigation gate ignores legacy slices.
 
