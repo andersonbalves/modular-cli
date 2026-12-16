@@ -22,9 +22,12 @@ const ownPackageJson = (): { version: string; dependencies?: Record<string, stri
     dependencies?: Record<string, string>;
   };
 
-/** Exact `@modular-cli/sdk` version this CLI was built against (addon compatibility, REQ-UPD-05). */
+/**
+ * The `@modular-cli/sdk` line this CLI was built against (addon compatibility, REQ-UPD-05). Dev
+ * builds depend on `x.y.z-dev.<stamp>`; the line is `x.y.z`, which standard semver ranges admit.
+ */
 const sdkVersionOfPackage = (): string =>
-  ownPackageJson().dependencies?.["@modular-cli/sdk"] ?? "0.0.0";
+  (ownPackageJson().dependencies?.["@modular-cli/sdk"] ?? "0.0.0").replace(/-.*/, "");
 
 // Last resort (REQ-EXEC-07): nothing escapes as a stack trace.
 const lastResort = (): void => {
