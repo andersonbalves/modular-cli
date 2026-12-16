@@ -19,7 +19,7 @@ const UPDATE_FLOW_URL = new URL(
   import.meta.url,
 ).href;
 const NPM_CLIENT_URL = new URL(
-  "../../../../../dist/adapters/outbound/npm-client.js",
+  "../../../../../dist/adapters/outbound/registry/npm-client.js",
   import.meta.url,
 ).href;
 
