@@ -19,7 +19,7 @@ Runs after changes 1–7 are implemented and archived, so the skill describes wh
 
 - [x] 3.1 D3: run a fresh agent session with only the repository and the skills to create addon `hello` in `app/addons-examples`; record the prompt, the result, `task check` output and the run through `MODULAR_CLI_DEV_ADDONS`; fix skill gaps and repeat until it passes
 - [x] 3.2 Run `fcis-review` on the generated addon; record findings; no blocking finding remains
-- [ ] 3.3 Remove the verification addon or keep it as an example (decide with the user)
+- [x] 3.3 Remove the verification addon or keep it as an example (decide with the user): kept as the minimal example
 
 ## 4. Roadmap
 

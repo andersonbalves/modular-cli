@@ -24,7 +24,7 @@ None.
 ## Impact
 
 - **Files:** `.claude/skills/modular-cli-addon/` (new), `.claude/skills/flow-first-fcis-typescript/` (SKILL.md, `references/build-and-gates.md`, `references/cli-commander-and-ink.md`, new workspace reference), and any reference in the other FCIS skills to the replaced tools.
-- **Projects:** none changed; `app/addons-examples` is used to verify the skill.
+- **Projects:** `app/addons-examples` is used to verify the skill and keeps the resulting `hello` addon as the minimal example. Fixes found during verification: `ConfigField.secret` declared and preserved by the SDK (`app/api`; a non-boolean value is now rejected), and the `skills` view no longer handles `ctrl+c`.
 - **Risk level:** trivial (documentation for agents).
-- **Non-goals:** distributing the skill to external addon authors (template or SDK package); changing the SDK or `init addon`.
+- **Non-goals:** distributing the skill to external addon authors (template or SDK package); changing the SDK beyond the `ConfigField.secret` fix, or `init addon`.
 - **References:** GLOSSARY.md; root ADRs 0001, 0002, 0007, 0009; core ADR 0002; specs from `sdk-foundation`, `engine-host`, `addon-lifecycle`.
