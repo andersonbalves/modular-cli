@@ -14,6 +14,8 @@ const internal = new Set([
 
 export function rewriteReleaseManifest(manifest, version) {
   const output = { ...manifest, version };
+  if (manifest.name === "@modular-cli/cli" && manifest.modularCli)
+    output.modularCli = { ...manifest.modularCli, channel: "dev" };
   for (const section of ["dependencies", "optionalDependencies"]) {
     if (manifest[section] === undefined) continue;
     output[section] = Object.fromEntries(

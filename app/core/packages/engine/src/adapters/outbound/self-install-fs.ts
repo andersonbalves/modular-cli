@@ -16,6 +16,7 @@ export async function prepareSelfVersion(
   previous: string,
   platform: string,
   arch: string,
+  channel: "latest" | "dev",
 ): Promise<PreparedSelfVersion> {
   const cli = join(stage.tempDir, "node_modules", "@modular-cli", "cli");
   const metadata = JSON.parse(await readFile(join(cli, "package.json"), "utf8")) as {
@@ -51,7 +52,7 @@ export async function prepareSelfVersion(
   const node = platform === "win32" ? join(runtime, "node.exe") : join(runtime, "bin", "node");
   await writeFile(
     join(stage.tempDir, "version.json"),
-    JSON.stringify({ nodeVersion, entry: finalEntry, previous }) + "\n",
+    JSON.stringify({ nodeVersion, entry: finalEntry, previous, channel }) + "\n",
   );
   await writeFile(
     join(stage.tempDir, "version.cmd"),
@@ -83,9 +84,10 @@ export async function recordPreviousVersion(
   stage: { readonly finalDir: string },
   metadata: Record<string, unknown>,
   previous: string,
+  channel: "latest" | "dev",
 ): Promise<void> {
   await writeFileAtomic(
     join(stage.finalDir, "version.json"),
-    JSON.stringify({ ...metadata, previous }) + "\n",
+    JSON.stringify({ ...metadata, previous, channel }) + "\n",
   );
 }

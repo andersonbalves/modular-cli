@@ -94,7 +94,11 @@ async function main() {
       );
       fs.writeFileSync(
         path.join(versionTemp, "version.json"),
-        JSON.stringify({ nodeVersion: runtimeInfo.nodeVersion, entry }) + "\n",
+        JSON.stringify({
+          nodeVersion: runtimeInfo.nodeVersion,
+          entry,
+          channel: packageInfo.modularCli.channel === "dev" ? "dev" : "latest",
+        }) + "\n",
       );
       fs.writeFileSync(
         path.join(versionTemp, "version.cmd"),

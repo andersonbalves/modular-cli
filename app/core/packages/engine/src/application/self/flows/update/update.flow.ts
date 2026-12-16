@@ -11,6 +11,7 @@ import {
   removeStagedPointerDir,
   switchPointer,
 } from "../../../../adapters/outbound/pointer-dir.js";
+import { readSelfVersion } from "../../../../adapters/outbound/self-version-read.js";
 import { collectSelfVersions } from "../../../../adapters/outbound/self-retention.js";
 import {
   existingSelfVersion,
@@ -83,7 +84,10 @@ export async function updateCli(
       return err(
         cliError.notFound("VERSION_NOT_FOUND", `A versão ${selector} não existe no registry.`),
       );
-    const channel = request.channel ?? "latest";
+    const activeInfo = await readSelfVersion(deps.home, active);
+    const channel =
+      request.channel ??
+      (request.version === undefined ? "latest" : (activeInfo?.channel ?? "latest"));
     if (request.version !== undefined && request.channel !== undefined)
       return err(cliError.validation("INVALID_TARGET", "Informe versão ou canal, não ambos."));
     const selection = request.version !== undefined ? { version: request.version } : { channel };
@@ -101,7 +105,14 @@ export async function updateCli(
       npmOptions,
     );
     if (installed.isErr()) return err(installed.error);
-    const prepared = await prepareSelfVersion(deps.home, staged, active, deps.platform, deps.arch);
+    const prepared = await prepareSelfVersion(
+      deps.home,
+      staged,
+      active,
+      deps.platform,
+      deps.arch,
+      channel,
+    );
     if (!(await deps.verify(prepared.node, prepared.temporaryEntry, version)))
       return err(
         cliError.internal(
@@ -118,7 +129,7 @@ export async function updateCli(
             "A versão instalada não pôde ser verificada; a versão atual foi mantida.",
           ),
         );
-      await recordPreviousVersion(staged, existing.metadata, active);
+      await recordPreviousVersion(staged, existing.metadata, active, channel);
       await switchPointer(pointer, version);
       committed = true;
       await removeStagedPointerDir(staged.tempDir);

@@ -31,7 +31,7 @@ export const rollbackHandler: HeadlessModule = {
 export const statusHandler: HeadlessModule = {
   execute: (_input, context) =>
     (context as ModuleContext).installation.status().map((result) => ({
-      message: `CLI ${result.activeVersion}, Node.js ${result.nodeVersion}.`,
+      message: `CLI ${result.activeVersion}, Node.js ${result.nodeVersion}.\nVersões instaladas: ${result.installedVersions.join(", ")}.\nCanal: ${result.channel}. PATH: ${result.binOnPath ? "configurado" : "não configurado"}.`,
       data: { ...result },
     })),
 };

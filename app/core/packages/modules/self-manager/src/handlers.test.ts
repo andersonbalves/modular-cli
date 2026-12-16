@@ -31,9 +31,13 @@ test("self commands forward options and report installation results", async () =
     (await runCommand(command("rollback"), context, { args: {}, options: {} }))._unsafeUnwrap()
       .message,
   ).toContain("0.1.0");
-  expect(
-    (await runCommand(command("status"), context, { args: {}, options: {} }))._unsafeUnwrap().data,
-  ).toMatchObject({ activeVersion: "0.2.0" });
+  const status = (
+    await runCommand(command("status"), context, { args: {}, options: {} })
+  )._unsafeUnwrap();
+  expect(status.data).toMatchObject({ activeVersion: "0.2.0" });
+  expect(status.message).toContain("0.1.0");
+  expect(status.message).toContain("latest");
+  expect(status.message).toContain("PATH");
   (
     await runCommand(command("uninstall"), context, {
       args: {},

@@ -58,7 +58,7 @@ The launcher entry is plain JavaScript with no dependencies beyond Node built-in
 ```
 versions/
   current            "0.2.0"
-  0.1.0/  0.2.0/     each: node_modules/@modular-cli/cli/... + version.json { nodeVersion, entry }
+  0.1.0/  0.2.0/     each: node_modules/@modular-cli/cli/... + version.json { nodeVersion, entry, previous, channel }
 runtime/
   26.15.0/           node, npm, runtime.json
 ```

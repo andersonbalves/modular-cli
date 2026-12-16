@@ -60,6 +60,7 @@ async function run() {
       try {
         if (fs.readFileSync(pointer, "utf8").trim() !== version) continue;
         fs.writeFileSync(marker, "started");
+        process.env.MODULAR_CLI_HOME = home;
         process.argv = [process.execPath, metadata.entry, ...args];
         await import(pathToFileURL(metadata.entry).href);
         return;
