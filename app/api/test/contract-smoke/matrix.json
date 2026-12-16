@@ -1,0 +1,57 @@
+{
+  "artifacts": {
+    "sdk": {
+      "name": "@modular-cli/sdk",
+      "version": "0.1.0-dev.20261216T232424903Z",
+      "integrity": "sha512-DkLC29zp9G4OUO7zcMu9M7oa4Kcs3IwxO4ZNOrFBBabjmW1Whg/GbB00JDfWTP+IMY90jnpzCTrAA7bfc5t+nA=="
+    },
+    "tui-components": {
+      "name": "@modular-cli/tui-components",
+      "version": "0.1.0-dev.20261216T232424903Z",
+      "integrity": "sha512-MFasLXSOKjEOmXVKQS5zRhExtm+DRHf8wZFQkUYga0Muu+6tDDUfiZJGc3OONurA/T7o1FJMCZI2l//wwkpO+A=="
+    },
+    "host-previous": {
+      "name": "@modular-cli/cli",
+      "version": "0.1.0-dev.20261216T003443569Z",
+      "integrity": "sha512-N4UVnBIpA+H9Zs/5uI+NjA5TQN0tw80JyqlSaf85bI1/99M7wuFItRGAuNmQDhoSEeNLrbTTr6Zt4/8n0PdA5A=="
+    },
+    "host-current": {
+      "name": "@modular-cli/cli",
+      "version": "0.1.0-dev.20261216T030238775Z",
+      "integrity": "sha512-1PMntdPbgrDJmsm9ANsaaD/ITVfA/jN0Hbo5VGLi/iZVwb8ZlxIayc198XcwtQ03jQkJoJduLmZ6xaxFF790uQ=="
+    },
+    "addon-previous": {
+      "name": "@modular-cli/addon-skills",
+      "version": "0.1.0-dev.20261216T232911999Z",
+      "integrity": "sha512-gE4+AtgAbTobfiKKSVlmAowRB7w4K3Fv+oe78GjM5JYCd2/fW2OXYWxpioy97dsciDbnT0AWlm58he0bJW/W+g=="
+    },
+    "addon-current": {
+      "name": "@modular-cli/addon-skills",
+      "version": "0.1.0-dev.20261216T232911999Z",
+      "integrity": "sha512-gE4+AtgAbTobfiKKSVlmAowRB7w4K3Fv+oe78GjM5JYCd2/fW2OXYWxpioy97dsciDbnT0AWlm58he0bJW/W+g=="
+    }
+  },
+  "pairs": [
+    {
+      "direction": "current-host/previous-addon",
+      "host": "host-current",
+      "addon": "addon-previous"
+    },
+    {
+      "direction": "previous-host/current-addon",
+      "host": "host-previous",
+      "addon": "addon-current"
+    }
+  ],
+  "probe": ["list", "skill", "--json"],
+  "unsupported": [
+    {
+      "artifact": "@modular-cli/addon-skills@0.1.0-dev.20261212T023655363Z",
+      "reason": "peer ^0.1.0 excludes the prerelease SDK of the published hosts: NO_COMPATIBLE_VERSION"
+    },
+    {
+      "artifact": "@modular-cli/addon-skills@0.1.0-dev.20261212T041310447Z",
+      "reason": "peer ^0.1.0 excludes the prerelease SDK of the published hosts: NO_COMPATIBLE_VERSION"
+    }
+  ]
+}

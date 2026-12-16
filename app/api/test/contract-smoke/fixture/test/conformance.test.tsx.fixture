@@ -1,0 +1,33 @@
+import { renderToString } from "@modular-cli/tui-components";
+import { verifyAddon } from "@modular-cli/sdk/testing";
+import { expect, test } from "vitest";
+import addon from "../src/manifest.js";
+import { View } from "../src/greet.tui.js";
+
+const named = { args: { name: "Ana" }, options: {} };
+
+test("the published testing entry finds the addon conformant", async () => {
+  const report = await verifyAddon({
+    manifest: addon,
+    fixtures: [
+      {
+        command: "hello greet",
+        input: named,
+        context: { http: () => Response.json({ name: "Beto" }) },
+        expect: { ok: true, data: { greeting: "Olá, Ana! Eu sou Beto." } },
+      },
+      {
+        command: "hello greet",
+        input: named,
+        context: { session: null },
+        expect: { ok: false, category: "AUTH", code: "NO_SESSION" },
+      },
+      { command: "hello greet", input: named, cancel: true },
+      {
+        command: "hello greet",
+        renderView: (_declared, props) => renderToString(<View {...props} />),
+      },
+    ],
+  });
+  expect(report.checks.filter((check) => check.status !== "passed")).toEqual([]);
+});

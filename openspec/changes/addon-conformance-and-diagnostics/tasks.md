@@ -7,8 +7,8 @@
 
 ## 2. External matrix
 
-- [ ] 2.1 REQ-TKIT-09 — First make contract-smoke fail on a missing pinned release or removed export. Verify a disposable external consumer uses published artifacts without workspace links.
-- [ ] 2.2 REQ-TKIT-09 — Pin host, SDK and addon versions. Run current host with previous compatible addon and reverse where supported. Document exact artifacts, unsupported combinations and offline failures.
+- [x] 2.1 REQ-TKIT-09 — First make contract-smoke fail on a missing pinned release or removed export. Verify a disposable external consumer uses published artifacts without workspace links.
+- [x] 2.2 REQ-TKIT-09 — Pin host, SDK and addon versions. Run current host with previous compatible addon and reverse where supported. Document exact artifacts, unsupported combinations and offline failures.
 
 ## 3. Read-only host queries
 
