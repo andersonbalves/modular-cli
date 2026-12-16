@@ -2,7 +2,7 @@
 
 ## 1. Inventory
 
-- [ ] 1.1 REQ-GATE-13 — Write failing classification fixtures for a behavior-bearing barrel, pure types, supported grouped tests, orphan exemptions and missing twins. Verify classification and path diagnostics.
+- [x] 1.1 REQ-GATE-13 — Write failing classification fixtures for a behavior-bearing barrel, pure types, supported grouped tests, orphan exemptions and missing twins. Verify classification and path diagnostics.
 - [ ] 1.2 REQ-GATE-13 — Publish inventories for api, core and addons-examples in dependency order. Document exceptions, split ambiguous groups with behavioral tests and verify every exemption resolves.
 
 ## 2. Traceability
