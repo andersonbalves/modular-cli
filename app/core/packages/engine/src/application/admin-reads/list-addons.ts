@@ -6,11 +6,17 @@ import type {
   PreparedOperation,
 } from "@modular-cli/module-api";
 import type { CommandSource } from "../../domain/discovery/source.js";
+import {
+  reserve,
+  type HandleEvent,
+  type HandleState,
+} from "../../domain/install/prepared-handle.js";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
 import type { CliHomePort } from "../../ports.js";
 import type { Policy } from "../../domain/policy/policy.js";
+import type { CleanupFailure } from "../addons/abort-prepared.js";
 import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../addons/prepare.flow.js";
 
 const viewOf = (source: CommandSource): InstalledAddonView => ({
@@ -34,9 +40,41 @@ export const listAddons = (
 
 interface RegistryEntry {
   readonly ownerId: string;
+  state: HandleState;
   readonly transaction: PreparedAddonTransaction;
-  state: "open" | "committed" | "aborted";
+  /** Dependencies prepare already resolved; commit never resolves them again. */
+  readonly deps: AddonLifecycleDeps;
+  /** Resolved before the transaction acquired anything, so it works when the commit flow does not. */
+  readonly abort: AbortPrepared;
+  cleanup?: Promise<readonly CleanupFailure[]>;
 }
+
+type AbortPrepared = typeof import("../addons/abort-prepared.js").abortPrepared;
+
+/** Lazy imports of the registry, replaceable so that loading failures can be exercised. */
+export interface PreparedHandleLoaders {
+  readonly loadCommitFlow: () => Promise<
+    Pick<typeof import("../addons/commit.flow.js"), "commitPrepared">
+  >;
+  readonly loadAbort: () => Promise<AbortPrepared>;
+}
+
+const defaultLoaders: PreparedHandleLoaders = {
+  loadCommitFlow: () => import("../addons/commit.flow.js"),
+  loadAbort: async () => (await import("../addons/abort-prepared.js")).abortPrepared,
+};
+
+const unexpected = (message: string, cause: unknown, failures?: readonly CleanupFailure[]) =>
+  cliError.internal("UNEXPECTED_FAILURE", message, {
+    cause,
+    ...(failures === undefined || failures.length === 0
+      ? {}
+      : { details: { cleanupFailures: failures.join(", ") } }),
+  });
+
+/** Runs the cleanup once; every later caller awaits that same run. */
+const cleanupOnce = (entry: RegistryEntry): Promise<readonly CleanupFailure[]> =>
+  (entry.cleanup ??= entry.abort(entry.transaction));
 
 export interface AddonWriteRuntime {
   readonly home: CliHomePort;
@@ -78,7 +116,9 @@ export interface PreparedHandleManager {
   cleanupOwner(ownerId: string): Promise<void>;
 }
 
-export const createPreparedHandleManager = (): PreparedHandleManager => {
+export const createPreparedHandleManager = (
+  loaders: PreparedHandleLoaders = defaultLoaders,
+): PreparedHandleManager => {
   const handles = new Map<string, RegistryEntry>();
   let sequence = 0;
 
@@ -99,12 +139,19 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
     ...(runtime.filesystemSafe === undefined ? {} : { filesystemSafe: runtime.filesystemSafe }),
   });
 
-  const invalidHandleError = (id: string): CliError =>
-    cliError.conflict(
-      "INVALID_PREPARED_OPERATION",
-      `A operação preparada ${id} não é válida para este comando ou já foi finalizada.`,
-      { details: { id } },
-    );
+  /** Claims the handle synchronously: no `await` may separate the decision from the new state. */
+  const claim = (
+    id: string,
+    ownerId: string,
+    event: HandleEvent,
+  ): Result<RegistryEntry | undefined, CliError> => {
+    const entry = handles.get(id);
+    return reserve(id, entry, ownerId, event).map((transition) => {
+      if (transition.kind === "noop" || entry === undefined) return undefined;
+      entry.state = transition.state;
+      return entry;
+    });
+  };
 
   return {
     createPort(ownerId, installed, runtime) {
@@ -117,83 +164,97 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
         ...(runtime.filesystemSafe === undefined ? {} : { filesystemSafe: runtime.filesystemSafe }),
       };
 
+      const register = (
+        ownership: Pick<RegistryEntry, "transaction" | "deps" | "abort">,
+      ): PreparedOperation => {
+        const id = nextId();
+        handles.set(id, { ownerId, state: "open", ...ownership });
+        return {
+          id,
+          operation: ownership.transaction.operation,
+          previews: previewOf(ownership.transaction),
+        };
+      };
+
       const doPrepareInstall: AddonAdminPort["prepareInstall"] = (request) =>
         new ResultAsync(
           (async (): Promise<Result<PreparedOperation, CliError>> => {
-            const [{ prepareInstall }, deps] = await Promise.all([
-              import("../addons/prepare.flow.js"),
-              buildLifecycleDeps(runtime),
-            ]);
-            const prepared = await prepareInstall(deps, {
-              ...request,
-              ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
-            });
-            if (prepared.isErr()) return err(prepared.error);
-            const id = nextId();
-            handles.set(id, { ownerId, transaction: prepared.value, state: "open" });
-            return ok({
-              id,
-              operation: prepared.value.operation,
-              previews: previewOf(prepared.value),
-            });
+            try {
+              const [{ prepareInstall }, deps, abort] = await Promise.all([
+                import("../addons/prepare.flow.js"),
+                buildLifecycleDeps(runtime),
+                loaders.loadAbort(),
+              ]);
+              const prepared = await prepareInstall(deps, {
+                ...request,
+                ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
+              });
+              return prepared.map((transaction) => register({ transaction, deps, abort }));
+            } catch (cause) {
+              return err(unexpected("Falha inesperada ao preparar a instalação.", cause));
+            }
           })(),
         );
 
       const doPrepareUpdate: AddonAdminPort["prepareUpdate"] = (packageName, options) =>
         new ResultAsync(
           (async (): Promise<Result<PreparedOperation | null, CliError>> => {
-            const [{ prepareUpdate }, deps] = await Promise.all([
-              import("../addons/update.flow.js"),
-              buildLifecycleDeps(runtime),
-            ]);
-            const prepared = await prepareUpdate(deps, {
-              ...(packageName === undefined ? {} : { packageName }),
-              ...(options?.registry === undefined ? {} : { registry: options.registry }),
-              ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
-            });
-            if (prepared.isErr()) return err(prepared.error);
-            if (prepared.value === null) return ok(null);
-            const id = nextId();
-            handles.set(id, { ownerId, transaction: prepared.value, state: "open" });
-            return ok({
-              id,
-              operation: prepared.value.operation,
-              previews: previewOf(prepared.value),
-            });
+            try {
+              const [{ prepareUpdate }, deps, abort] = await Promise.all([
+                import("../addons/update.flow.js"),
+                buildLifecycleDeps(runtime),
+                loaders.loadAbort(),
+              ]);
+              const prepared = await prepareUpdate(deps, {
+                ...(packageName === undefined ? {} : { packageName }),
+                ...(options?.registry === undefined ? {} : { registry: options.registry }),
+                ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
+              });
+              return prepared.map((transaction) =>
+                transaction === null ? null : register({ transaction, deps, abort }),
+              );
+            } catch (cause) {
+              return err(unexpected("Falha inesperada ao preparar a atualização.", cause));
+            }
           })(),
         );
 
       const doCommit: AddonAdminPort["commit"] = (prepared, consent) =>
         new ResultAsync(
           (async (): Promise<Result<readonly InstalledAddonView[], CliError>> => {
-            const entry = handles.get(prepared.id);
-            if (entry === undefined || entry.ownerId !== ownerId || entry.state !== "open") {
-              return err(invalidHandleError(prepared.id));
+            const claimed = claim(prepared.id, ownerId, "commit");
+            if (claimed.isErr()) return err(claimed.error);
+            const entry = claimed.value!;
+            const failure = "Falha inesperada ao confirmar a operação.";
+
+            let commitFlow;
+            try {
+              commitFlow = await loaders.loadCommitFlow();
+            } catch (cause) {
+              // Ownership never reached the commit flow, so the registry still has to clean up.
+              entry.state = "finalized";
+              return err(unexpected(failure, cause, await cleanupOnce(entry)));
             }
-            entry.state = "committed";
-            const [{ commitPrepared }, deps] = await Promise.all([
-              import("../addons/commit.flow.js"),
-              buildLifecycleDeps(runtime),
-            ]);
-            return commitPrepared(deps, entry.transaction, consent);
+            // From here on only `commitPrepared` releases or recovers the transaction.
+            try {
+              return await commitFlow.commitPrepared(entry.deps, entry.transaction, consent);
+            } catch (cause) {
+              return err(unexpected(failure, cause));
+            } finally {
+              entry.state = "finalized";
+            }
           })(),
         );
 
       const doAbort: AddonAdminPort["abort"] = (prepared) =>
         new ResultAsync(
           (async (): Promise<Result<void, CliError>> => {
+            const claimed = claim(prepared.id, ownerId, "abort");
+            if (claimed.isErr()) return err(claimed.error);
             const entry = handles.get(prepared.id);
-            if (entry === undefined) return ok(undefined);
-            if (entry.ownerId !== ownerId) {
-              return err(invalidHandleError(prepared.id));
-            }
-            if (entry.state !== "open") {
-              // Idempotent abort (REQ-MOD-05)
-              return ok(undefined);
-            }
-            entry.state = "aborted";
-            const { abortPrepared } = await import("../addons/commit.flow.js");
-            await abortPrepared(entry.transaction);
+            if (claimed.value !== undefined) await cleanupOnce(claimed.value);
+            // A repeated abort returns only after the first cleanup is done (REQ-MOD-05).
+            else await entry?.cleanup;
             return ok(undefined);
           })(),
         );
@@ -259,16 +320,15 @@ export const createPreparedHandleManager = (): PreparedHandleManager => {
     },
 
     async cleanupOwner(ownerId) {
-      let abortFn: ((tx: PreparedAddonTransaction) => Promise<void>) | undefined;
-      for (const entry of handles.values()) {
-        if (entry.ownerId === ownerId && entry.state === "open") {
-          entry.state = "aborted";
-          if (abortFn === undefined) {
-            abortFn = (await import("../addons/commit.flow.js")).abortPrepared;
-          }
-          await abortFn(entry.transaction).catch(() => undefined);
-        }
+      const cleanups: Promise<unknown>[] = [];
+      for (const [id, entry] of handles) {
+        if (entry.ownerId !== ownerId) continue;
+        const claimed = claim(id, ownerId, "abort");
+        if (claimed.isOk() && claimed.value !== undefined) cleanupOnce(claimed.value);
+        // Never rejects: a cleanup failure must not mask the outcome of the command.
+        if (entry.cleanup !== undefined) cleanups.push(entry.cleanup);
       }
+      await Promise.allSettled(cleanups);
     },
   };
 };

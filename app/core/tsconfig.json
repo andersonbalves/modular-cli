@@ -18,7 +18,14 @@
   "include": [
     "packages/*/src",
     "packages/*/*/src",
+    "packages/*/test/**/*.ts",
+    "packages/*/test/**/*.mts",
+    "packages/*/test/**/*.tsx",
+    "packages/*/*/test/**/*.ts",
+    "packages/*/*/test/**/*.mts",
+    "packages/*/*/test/**/*.tsx",
     "test/**/*.ts",
+    "test/**/*.mts",
     "scripts/**/*.ts",
     "vitest.config.ts"
   ],

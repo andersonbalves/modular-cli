@@ -1,7 +1,8 @@
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ok } from "@modular-cli/sdk";
+import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
+import type { AddonAdminPort, PreparedOperation } from "@modular-cli/module-api";
 import { afterEach, describe, expect, test } from "vitest";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
@@ -9,8 +10,13 @@ import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
 import { readCurrentGeneration } from "../../adapters/outbound/generations-fs.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
+import { takeResourceLocks } from "../../adapters/outbound/lock-file.js";
 import { writeScaffoldProject } from "../../adapters/outbound/scaffold-writer.js";
-import { createPreparedHandleManager, type AddonWriteRuntime } from "./list-addons.js";
+import {
+  createPreparedHandleManager,
+  type AddonWriteRuntime,
+  type PreparedHandleLoaders,
+} from "./list-addons.js";
 
 const directories: string[] = [];
 const makeTempDir = async (prefix: string) => {
@@ -23,7 +29,8 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-const makeRuntime = async (): Promise<AddonWriteRuntime> => {
+const makeRuntime = async (): Promise<AddonWriteRuntime & { publish(version: string): void }> => {
+  const versions = ["1.0.0"];
   const root = await makeTempDir("mod-writes-");
   const paths = homePathsOf(root);
   await mkdir(paths.addonsDir, { recursive: true });
@@ -33,16 +40,22 @@ const makeRuntime = async (): Promise<AddonWriteRuntime> => {
 
   const npm: NpmClient = {
     async view() {
-      return ok([{ version: "1.0.0", peerDependencies: { "@modular-cli/sdk": "^0.1.0" } }]);
+      return ok(
+        versions.map((version) => ({
+          version,
+          peerDependencies: { "@modular-cli/sdk": "^0.1.0" },
+        })),
+      );
     },
     async install(generationDir, specs) {
       const name = specs[0]!.replace(/@[^@]+$/, "");
+      const version = specs[0]!.slice(name.length + 1);
       const pkgDir = join(generationDir, "node_modules", ...name.split("/"));
       await mkdir(pkgDir, { recursive: true });
-      await writeFile(join(pkgDir, "package.json"), JSON.stringify({ name, version: "1.0.0" }));
+      await writeFile(join(pkgDir, "package.json"), JSON.stringify({ name, version }));
       await writeFile(
         join(generationDir, "package.json"),
-        JSON.stringify({ name: "modular-cli-addons", dependencies: { [name]: "1.0.0" } }),
+        JSON.stringify({ name: "modular-cli-addons", dependencies: { [name]: version } }),
       );
       await writeFile(
         join(generationDir, "package-lock.json"),
@@ -50,8 +63,8 @@ const makeRuntime = async (): Promise<AddonWriteRuntime> => {
           lockfileVersion: 3,
           packages: {
             [`node_modules/${name}`]: {
-              version: "1.0.0",
-              resolved: `https://registry.npmjs.org/${name}/-/1.0.0.tgz`,
+              version,
+              resolved: `https://registry.npmjs.org/${name}/-/${version}.tgz`,
             },
           },
         }),
@@ -81,6 +94,7 @@ const makeRuntime = async (): Promise<AddonWriteRuntime> => {
   };
 
   return {
+    publish: (version) => versions.push(version),
     home,
     policy: testPolicy,
     cliVersion: "0.1.0",
@@ -193,4 +207,213 @@ describe("REQ-MOD-05 two-phase prepared handles and scaffold writer", () => {
     const rolled = (await port.rollback())._unsafeUnwrap();
     expect(rolled.generation).toBe(1);
   });
+});
+
+const lockIsFree = async (runtime: AddonWriteRuntime) => {
+  const lock = await takeResourceLocks(
+    runtime.home.paths.locksDir,
+    ["addons"],
+    runtime.lockMetadata("probe"),
+  );
+  if (lock.isErr()) return false;
+  await lock.value.release();
+  return true;
+};
+
+const activeFiles = async (runtime: AddonWriteRuntime) => {
+  const { paths } = runtime.home;
+  const read = (file: string) => readFile(file, "utf8").catch(() => undefined);
+  return Promise.all([paths.currentPointer, paths.addonsStateFile, paths.manifestCache].map(read));
+};
+
+/** Counts how often each prepared operation is really cleaned up. */
+const countingManager = (loadCommitFlow?: PreparedHandleLoaders["loadCommitFlow"]) => {
+  const calls = { commitLoads: 0, cleanups: 0 };
+  const manager = createPreparedHandleManager({
+    loadCommitFlow: async () => {
+      calls.commitLoads += 1;
+      return (loadCommitFlow ?? (() => import("../addons/commit.flow.js")))();
+    },
+    loadAbort: async () => {
+      const { abortPrepared } = await import("../addons/abort-prepared.js");
+      return async (transaction) => {
+        calls.cleanups += 1;
+        return abortPrepared(transaction);
+      };
+    },
+  });
+  return { manager, calls };
+};
+
+const unavailable = () => Promise.reject(new Error("commit.flow indisponível"));
+
+const codeOf = <T>(result: Result<T, CliError>) =>
+  result.isErr() ? `${result.error.category}/${result.error.code}` : "ok";
+
+const INVALID = "CONFLICT/INVALID_PREPARED_OPERATION";
+
+describe.each(["install", "update"] as const)("REQ-MOD-06 ownership of a prepared %s", (kind) => {
+  const prepare = async (port: AddonAdminPort): Promise<PreparedOperation> => {
+    if (kind === "install") {
+      return (await port.prepareInstall({ spec: "@community/next" }))._unsafeUnwrap();
+    }
+    return (await port.prepareUpdate("@community/base"))._unsafeUnwrap()!;
+  };
+
+  /** A home with one committed addon that has a newer version available. */
+  const setup = async () => {
+    const runtime = await makeRuntime();
+    const seed = createPreparedHandleManager().createPort("seed", [], runtime);
+    (await seed.install({ spec: "@community/base", trust: true }))._unsafeUnwrap();
+    runtime.publish("1.1.0");
+    return runtime;
+  };
+
+  test("competing commits: one wins and the contender releases nothing", async () => {
+    const runtime = await setup();
+    const { manager, calls } = countingManager();
+    const port = manager.createPort("cmd", [], runtime);
+    const prepared = await prepare(port);
+
+    const results = await Promise.all([
+      port.commit(prepared, { trust: true }),
+      port.commit(prepared, { trust: true }),
+    ]);
+    expect(results.map(codeOf)).toEqual(["ok", INVALID]);
+    expect(calls).toEqual({ commitLoads: 1, cleanups: 0 });
+    expect(await lockIsFree(runtime)).toBe(true);
+  });
+
+  test("a foreign command cannot finalize the handle, before or during commit", async () => {
+    const runtime = await setup();
+    const { manager, calls } = countingManager();
+    const owner = manager.createPort("cmd", [], runtime);
+    const foreign = manager.createPort("other", [], runtime);
+    const prepared = await prepare(owner);
+
+    expect(codeOf(await foreign.abort(prepared))).toBe(INVALID);
+    expect(codeOf(await foreign.commit(prepared, { trust: true }))).toBe(INVALID);
+    expect(await lockIsFree(runtime)).toBe(false);
+
+    const committing = owner.commit(prepared, { trust: true });
+    expect(codeOf(await foreign.abort(prepared))).toBe(INVALID);
+    await manager.cleanupOwner("other");
+    expect(codeOf(await owner.abort(prepared))).toBe("ok");
+    await manager.cleanupOwner("cmd");
+    expect(codeOf(await committing)).toBe("ok");
+    expect(calls.cleanups).toBe(0);
+  });
+
+  test("repeated abort and cleanup release once without the commit flow", async () => {
+    const runtime = await setup();
+    const before = await activeFiles(runtime);
+    const { manager, calls } = countingManager(unavailable);
+    const port = manager.createPort("cmd", [], runtime);
+    const prepared = await prepare(port);
+
+    const repeated = await Promise.all([
+      port.abort(prepared),
+      manager.cleanupOwner("cmd"),
+      port.abort(prepared),
+    ]);
+    await manager.cleanupOwner("cmd");
+
+    expect(codeOf(repeated[0])).toBe("ok");
+    expect(calls).toEqual({ commitLoads: 0, cleanups: 1 });
+    expect(await lockIsFree(runtime)).toBe(true);
+    expect(await activeFiles(runtime)).toEqual(before);
+    expect(codeOf(await port.commit(prepared, { trust: true }))).toBe(INVALID);
+  });
+
+  test("an unavailable commit loader is a typed failure that cleans up", async () => {
+    const runtime = await setup();
+    const before = await activeFiles(runtime);
+    const { manager, calls } = countingManager(unavailable);
+    const port = manager.createPort("cmd", [], runtime);
+    const prepared = await prepare(port);
+    const staged = await readdir(runtime.home.paths.generationsDir);
+
+    expect(codeOf(await port.commit(prepared, { trust: true }))).toBe(
+      "INTERNAL/UNEXPECTED_FAILURE",
+    );
+    await manager.cleanupOwner("cmd");
+
+    expect(calls.cleanups).toBe(1);
+    expect(await lockIsFree(runtime)).toBe(true);
+    expect(await activeFiles(runtime)).toEqual(before);
+    expect(await readdir(runtime.home.paths.generationsDir)).toHaveLength(staged.length - 1);
+    expect(codeOf(await port.commit(prepared, { trust: true }))).toBe(INVALID);
+  });
+
+  test("commit uses the dependencies retained by prepare", async () => {
+    const runtime = await setup();
+    let available = true;
+    const port = createPreparedHandleManager().createPort("cmd", [], {
+      ...runtime,
+      getNpm: () => (available ? runtime.getNpm() : unavailable()),
+      getInspector: () => (available ? runtime.getInspector() : unavailable()),
+    });
+    const prepared = await prepare(port);
+    available = false;
+
+    expect(codeOf(await port.commit(prepared, { trust: true }))).toBe("ok");
+  });
+
+  test("a dependency that fails to load resolves as a CliError and holds nothing", async () => {
+    const runtime = await setup();
+    const port = createPreparedHandleManager().createPort("cmd", [], {
+      ...runtime,
+      getNpm: unavailable,
+    });
+    const result =
+      kind === "install"
+        ? await port.prepareInstall({ spec: "@community/next" })
+        : await port.prepareUpdate("@community/base");
+
+    expect(codeOf(result)).toBe("INTERNAL/UNEXPECTED_FAILURE");
+    expect(await lockIsFree(runtime)).toBe(true);
+  });
+});
+
+test("REQ-MOD-06 a failed cleanup is reported apart from the loader failure", async () => {
+  const runtime = await makeRuntime();
+  const manager = createPreparedHandleManager({
+    loadCommitFlow: unavailable,
+    loadAbort: async () => {
+      const { abortPrepared } = await import("../addons/abort-prepared.js");
+      return async (transaction) => [...(await abortPrepared(transaction)), "staging" as const];
+    },
+  });
+  const port = manager.createPort("cmd", [], runtime);
+  const prepared = (await port.prepareInstall({ spec: "@community/demo" }))._unsafeUnwrap();
+
+  const error = (await port.commit(prepared, { trust: true }))._unsafeUnwrapErr();
+
+  expect(error.details).toEqual({ cleanupFailures: "staging" });
+  expect(error.cause).toEqual(new Error("commit.flow indisponível"));
+});
+
+test("REQ-MOD-06 a rebuild failure keeps the generation, consumes the handle and allows rollback", async () => {
+  const runtime = await makeRuntime();
+  const npm = await runtime.getNpm();
+  const manager = createPreparedHandleManager();
+  const port = manager.createPort("cmd", [], {
+    ...runtime,
+    // Makes the fake registry trusted, so `@acme/skills` is official and runs its install script.
+    policy: { ...runtime.policy, trustedRegistries: ["registry.npmjs.org"] },
+    getNpm: async () => ({
+      ...npm,
+      rebuild: async () => err(cliError.internal("NPM_FAILED", "rebuild failed")),
+    }),
+  });
+  (await port.install({ spec: "@community/base", trust: true }))._unsafeUnwrap();
+  const prepared = (await port.prepareInstall({ spec: "@acme/skills" }))._unsafeUnwrap();
+
+  expect(codeOf(await port.commit(prepared))).toBe("INTERNAL/INSTALL_SCRIPTS_FAILED");
+  await manager.cleanupOwner("cmd");
+
+  expect(await readCurrentGeneration(runtime.home.paths.currentPointer)).toBe(2);
+  expect(codeOf(await port.commit(prepared))).toBe(INVALID);
+  expect(await lockIsFree(runtime)).toBe(true);
+  expect((await port.rollback())._unsafeUnwrap().generation).toBe(1);
 });

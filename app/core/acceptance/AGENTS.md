@@ -8,6 +8,7 @@ Standalone Cucumber project: features in PT-BR under `features/` (tagged `@REQ-<
 - `support/modular-cli-test.mjs` is the test-only entry: it runs the same CLI (`runProcess`) with a fixture policy (catalog with the fixture packages, `localhost:48873` trusted). The shipped `bin.ts` always uses the embedded policy.
 - `throws` is intentionally outside the catalog (a community addon); `future` has `apiVersion: 2`; `reactown` bundles its own `react`.
 
+- Every process a scenario starts goes through `world.start` / `world.startCli`, never `spawn` or `execFile` directly. `After` calls `dispose`, which kills the live ones (`SIGKILL`), waits for every close and only then removes the CLI home and the install prefix. `stderrContains` fails on early exit, spawn error or deadline, with a bounded and redacted excerpt (no arguments, no environment). The harness is tested by `../test/acceptance-processes.test.ts`, part of `pnpm run check`.
 - The observability features (`telemetria-ponta-a-ponta`, `propagacao`, `opt-out-e-auditoria`, `sanitizacao`) need the collectors (`task otel:up`) and the Devin stub recreated with the current code. They find the execution's trace id in the `--debug-telemetry` output and poll `server/.data/otel/{traces,logs}.json` for it; the stub lists the `traceparent` it received at `GET /_requests` (reset with `DELETE`).
 
 ```sh

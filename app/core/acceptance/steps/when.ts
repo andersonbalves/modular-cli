@@ -1,5 +1,7 @@
 import { When } from "@cucumber/cucumber";
-import { splitArguments, startCli } from "./support/harness.ts";
+import { createServer } from "node:http";
+import { join } from "node:path";
+import { ENTRY, REGISTRY, splitArguments } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
 When("executo {string}", { timeout: 140_000 }, async function (this: CliWorld, line: string) {
@@ -7,23 +9,21 @@ When("executo {string}", { timeout: 140_000 }, async function (this: CliWorld, l
   const expanded = this.thirdPartyUrl
     ? withHome.replaceAll("{terceiros}", this.thirdPartyUrl)
     : withHome;
-  this.running = startCli(splitArguments(expanded), this.env);
-  this.result = await this.running.finished;
+  this.result = await this.startCli(splitArguments(expanded)).finished;
 });
 
 When("executo {string} sem argumentos", async function (this: CliWorld, _ignored: string) {
-  this.running = startCli([], this.env);
-  this.result = await this.running.finished;
+  this.result = await this.startCli([]).finished;
 });
 
 When(
   "executo {string} e envio SIGINT quando o stderr contiver {string}",
   { timeout: 30_000 },
   async function (this: CliWorld, line: string, text: string) {
-    this.running = startCli(splitArguments(line), this.env);
-    await this.running.stderrContains(text);
-    this.running.child.kill("SIGINT");
-    this.result = await this.running.finished;
+    const running = this.startCli(splitArguments(line));
+    await running.stderrContains(text);
+    running.child.kill("SIGINT");
+    this.result = await running.finished;
   },
 );
 
@@ -31,12 +31,12 @@ When(
   "executo {string} e envio SIGINT duas vezes quando o stderr contiver {string}",
   { timeout: 30_000 },
   async function (this: CliWorld, line: string, text: string) {
-    this.running = startCli(splitArguments(line), this.env);
-    await this.running.stderrContains(text);
-    this.running.child.kill("SIGINT");
+    const running = this.startCli(splitArguments(line));
+    await running.stderrContains(text);
+    running.child.kill("SIGINT");
     await new Promise((resolve) => setTimeout(resolve, 300));
-    this.running.child.kill("SIGINT");
-    this.result = await this.running.finished;
+    running.child.kill("SIGINT");
+    this.result = await running.finished;
   },
 );
 
@@ -46,9 +46,53 @@ When(
   async function (this: CliWorld, line: string) {
     const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
     const args = splitArguments(expanded);
-    const first = startCli(args, this.env);
-    const second = startCli(args, this.env);
+    const first = this.startCli(args);
+    const second = this.startCli(args);
     this.concurrentResults = await Promise.all([first.finished, second.finished]);
     this.result = this.concurrentResults[0];
+  },
+);
+
+/**
+ * A registry that answers the metadata from Verdaccio and never delivers the tarball, so the
+ * SIGINT arrives while npm is downloading into the new generation.
+ */
+When(
+  "executo {string} e envio SIGINT durante o download",
+  { timeout: 60_000 },
+  async function (this: CliWorld, line: string) {
+    const download = Promise.withResolvers<void>();
+    const server = createServer((request, response) => {
+      if (request.url?.endsWith(".tgz")) return download.resolve();
+      const local = `http://${request.headers.host}/`;
+      void fetch(new URL(request.url?.slice(1) ?? "", REGISTRY))
+        .then(async (upstream) => {
+          const body = (await upstream.text()).replaceAll(REGISTRY, local);
+          response.writeHead(upstream.status, { "content-type": "application/json" }).end(body);
+        })
+        .catch(() => response.writeHead(502).end());
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    // Closed by the scenario teardown together with its connections.
+    this.thirdParty = server;
+    const registry = `http://127.0.0.1:${(server.address() as { port: number }).port}/`;
+    // An empty cache: otherwise npm serves the tarball from disk and never downloads it.
+    this.env["npm_config_cache"] = join(this.cliHome, ".npm-cache");
+
+    const running = this.start(process.execPath, [
+      ENTRY,
+      ...splitArguments(line),
+      "--registry",
+      registry,
+    ]);
+    const exitedEarly = running.finished.then((result) => {
+      throw new Error(
+        `a CLI encerrou antes do download:\n${this.safe(result.stderr)}\n${this.safe(result.stdout)}`,
+      );
+    });
+    await Promise.race([download.promise, exitedEarly]);
+    exitedEarly.catch(() => undefined);
+    running.child.kill("SIGINT");
+    this.result = await running.finished;
   },
 );

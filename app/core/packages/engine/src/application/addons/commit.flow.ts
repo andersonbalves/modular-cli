@@ -10,14 +10,12 @@ import { decodeState, type AddonStateEntry } from "../../domain/home/decode-stat
 import { decideConsent } from "../../domain/install/decide-consent.js";
 import { findCatalogEntry } from "../../domain/policy/compute-trust.js";
 import { effectivePermissions } from "../../domain/policy/effective-permissions.js";
-import {
-  collectOldGenerations,
-  removeStagedGeneration,
-} from "../../adapters/outbound/generations-fs.js";
+import { collectOldGenerations } from "../../adapters/outbound/generations-fs.js";
 import {
   JOURNAL_SCHEMA_VERSION,
   type CommitJournal,
 } from "../../adapters/outbound/journal-store.js";
+import { abortPrepared } from "./abort-prepared.js";
 import { executeJournaledCommit, type CommitBoundaryOptions } from "./journal-recovery.js";
 import type { AddonLifecycleDeps, PreparedAddonTransaction } from "./prepare.flow.js";
 
@@ -28,12 +26,6 @@ export interface CommitConsentOptions {
   readonly accepted?: boolean;
   readonly boundaryOptions?: CommitBoundaryOptions;
 }
-
-/** Aborts a prepared transaction: deletes uncommitted staging and releases the lock (idempotent). */
-export const abortPrepared = async (prepared: PreparedAddonTransaction): Promise<void> => {
-  await removeStagedGeneration(prepared.staged.tempDir).catch(() => undefined);
-  await prepared.lock.release().catch(() => undefined);
-};
 
 /**
  * Commits a prepared install or update transaction: evaluates consent, writes the commit journal,

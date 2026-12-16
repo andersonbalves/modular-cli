@@ -1,13 +1,20 @@
 import { setWorldConstructor, World } from "@cucumber/cucumber";
-import { rm } from "node:fs/promises";
-import type { CliResult, RunningCli } from "./harness.ts";
+import { ENTRY, launchEnv } from "./harness.ts";
+import {
+  createProcessScope,
+  disposeScenario,
+  type CliResult,
+  type RunningCli,
+  type StartOptions,
+} from "./processes.ts";
+import { excerpt, secretsOf } from "./redact.ts";
 import type { IncomingHttpHeaders, Server } from "node:http";
 
 /** Per-scenario state: the CLI home, the environment and the last result. */
 export class CliWorld extends World {
   home: string | undefined = undefined;
   env: Record<string, string> = {};
-  running: RunningCli | undefined = undefined;
+  private readonly processes = createProcessScope();
   result: CliResult | undefined = undefined;
   concurrentResults: CliResult[] = [];
   identityServer: Server | undefined;
@@ -32,8 +39,24 @@ export class CliWorld extends World {
     return this.result;
   }
 
+  /** Starts an executable owned by this scenario: teardown kills it and waits for it. */
+  start(command: string, args: readonly string[], options?: StartOptions): RunningCli {
+    return this.processes.start(command, args, launchEnv(this.env), options);
+  }
+
+  /** Runs the test entry with the same CLI code as the shipped binary (fixture policy). */
+  startCli(args: readonly string[]): RunningCli {
+    return this.start(process.execPath, [ENTRY, ...args]);
+  }
+
+  /** Output of a launch as it may appear in a failure message: redacted and bounded. */
+  safe(output: string): string {
+    return excerpt(output, secretsOf([], this.env));
+  }
+
   async dispose(): Promise<void> {
-    this.running?.child.kill("SIGKILL");
+    // Processes first: they use the local servers and write to the directories removed below.
+    await this.processes.dispose();
     if (this.identityServer)
       await new Promise<void>((resolve, reject) =>
         this.identityServer!.close((error) => (error ? reject(error) : resolve())),
@@ -43,9 +66,7 @@ export class CliWorld extends World {
         this.thirdParty!.closeAllConnections();
         this.thirdParty!.close(() => resolve());
       });
-    if (this.home !== undefined) await rm(this.home, { recursive: true, force: true });
-    if (this.installPrefix !== undefined)
-      await rm(this.installPrefix, { recursive: true, force: true });
+    await disposeScenario(this.processes, [this.home, this.installPrefix]);
   }
 }
 

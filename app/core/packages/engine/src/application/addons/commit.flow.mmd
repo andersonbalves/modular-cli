@@ -1,4 +1,11 @@
 flowchart TD
+  H[/handle, owner, event/] --> P0{P: reserve once - REQ-MOD-06}
+  P0 -- foreign owner or reuse --> F0[F: CONFLICT/INVALID_PREPARED_OPERATION, nothing released]
+  P0 -- abort --> C
+  P0 -- commit --> L{E: load commit flow}
+  L -- fails --> C
+  C --> A1[/Ok on abort, INTERNAL/UNEXPECTED_FAILURE on setup error/]
+  L -- loaded, ownership transferred --> I
   I[/prepared, consent answer/] --> P1[P: decide consent & effective grant]
   P1 -- refused --> F1[F: AUTH/CONSENT_REQUIRED]
   P1 -- ok --> E1[E: write locks/addons.journal atomically]

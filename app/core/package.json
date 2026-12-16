@@ -7,7 +7,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p acceptance/tsconfig.json",
     "boundaries": "node scripts/boundaries.ts",
     "check-project-refs": "node scripts/check-project-refs.ts",
     "test": "vitest run",

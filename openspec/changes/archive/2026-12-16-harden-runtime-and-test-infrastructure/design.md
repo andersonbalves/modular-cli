@@ -47,7 +47,7 @@ No public SDK changes. Preserve package boundaries and lazy boot. Development to
 
 ## Risks / Trade-offs
 
-Cleanup may mask the first cause → preserve it and report secondary cleanup failures separately.
+Cleanup may mask the first cause → preserve it; when the commit loader fails, list secondary cleanup failures in `details.cleanupFailures`. Cleanup failures during abort or command teardown are not reported (ADR 0003 in app/core/docs/adr); the operating system releases the lock at process exit.
 
 ## Migration Plan
 

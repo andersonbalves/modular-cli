@@ -1,4 +1,4 @@
-import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { execFile } from "node:child_process";
 import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -91,65 +91,13 @@ export const makeHome = async (withFixtures: boolean): Promise<string> => {
   return home;
 };
 
-export interface CliResult {
-  readonly code: number | null;
-  readonly signal: NodeJS.Signals | null;
-  readonly stdout: string;
-  readonly stderr: string;
-}
-
-export interface RunningCli {
-  readonly child: ChildProcess;
-  readonly finished: Promise<CliResult>;
-  stderrContains(text: string): Promise<void>;
-}
-
 /** Splits `a "b c" d` into arguments; enough for the feature files. */
 export const splitArguments = (line: string): string[] =>
   [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2] ?? "");
 
-/** Runs the test entry with the same CLI code as the shipped binary (fixture policy). */
-export const startCli = (
-  args: readonly string[],
-  env: Readonly<Record<string, string>>,
-): RunningCli => startCommand(process.execPath, [ENTRY, ...args], env);
-
-/** Runs any executable, such as a CLI installed from the registry, with the given environment. */
-export const startCommand = (
-  command: string,
-  args: readonly string[],
-  env: Readonly<Record<string, string>>,
-): RunningCli => {
-  const child = spawn(command, [...args], {
-    env: {
-      PATH: process.env["PATH"] ?? "",
-      HOME: process.env["HOME"] ?? "",
-      NPM_CONFIG_USERCONFIG: NPMRC,
-      npm_config_fetch_retries: "0",
-      ...env,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  let stdout = "";
-  let stderr = "";
-  const waiters: { text: string; resolve: () => void }[] = [];
-  child.stdout?.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
-  child.stderr?.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
-    for (const waiter of waiters.filter((candidate) => stderr.includes(candidate.text))) {
-      waiter.resolve();
-    }
-  });
-  const finished = new Promise<CliResult>((resolve) =>
-    child.on("close", (code, signal) => resolve({ code, signal, stdout, stderr })),
-  );
-  return {
-    child,
-    finished,
-    stderrContains: (text) =>
-      new Promise<void>((resolve) => {
-        if (stderr.includes(text)) resolve();
-        else waiters.push({ text, resolve });
-      }),
-  };
-};
+/** The environment of a scenario launch: the local registry, without npm retries. */
+export const launchEnv = (env: Readonly<Record<string, string>>): Record<string, string> => ({
+  NPM_CONFIG_USERCONFIG: NPMRC,
+  npm_config_fetch_retries: "0",
+  ...env,
+});
