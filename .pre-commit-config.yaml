@@ -17,6 +17,13 @@ repos:
 
   - repo: local
     hooks:
+      - id: traceability
+        name: requirement traceability in reviewed scopes
+        language: system
+        entry: node scripts/traceability.ts
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: commitlint
         name: conventional commit message (restricted scopes)
         language: node

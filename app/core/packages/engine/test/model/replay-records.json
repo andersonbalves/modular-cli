@@ -1,0 +1,14 @@
+{
+  "fastCheck": "4.11.0",
+  "consentCeiling": {
+    "seed": 424242,
+    "path": "0:1:0:1:2:2:2",
+    "counterexample": "A,,,A"
+  },
+  "foreignAbort": {
+    "seed": 424242,
+    "path": "0:3",
+    "replayPath": "BMB:F",
+    "counterexample": "prepare(B,none),abort(A,#0) /*replayPath=\"BMB:F\"*/"
+  }
+}

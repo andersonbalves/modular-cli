@@ -42,3 +42,9 @@ repos:
         entry: pnpm run check-project-refs
         pass_filenames: false
         stages: [pre-push]
+      - id: evidence
+        name: test evidence in enforced scopes
+        language: system
+        entry: pnpm run evidence
+        pass_filenames: false
+        stages: [pre-push]

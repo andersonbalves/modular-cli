@@ -41,6 +41,13 @@ tasks:
       - task: api:check
       - task: core:check
       - task: examples:check
+      - task: trace
+
+  trace:
+    desc: Test the traceability tool and check requirement evidence (options after --)
+    cmds:
+      - node --test scripts/traceability.test.ts
+      - node scripts/traceability.ts {{.CLI_ARGS}}
 
   dev:sync-api:
     desc: Publish the api packages as a -dev prerelease and update core and examples to it

@@ -12,6 +12,8 @@ pnpm run build
 pnpm run check          # every gate; the same checks the Git hooks run
 pnpm run test
 pnpm run boundaries     # layer and package boundaries (scripts/boundaries.ts, boundaries.config.ts)
+pnpm run evidence       # test evidence per source file (--list shows all; evidence.config.ts)
+pnpm run mutation --target <file> --test <file>   # domain mutation pilot, on demand (docs/mutation-pilot.md)
 ```
 
 ## Rules
@@ -19,4 +21,5 @@ pnpm run boundaries     # layer and package boundaries (scripts/boundaries.ts, b
 - This directory is an independent project: install, build and check using only files inside it.
 - Layout per package: `src/{domain,application,adapters/{inbound,outbound},bootstrap}` plus optional `src/tui`. `domain/` and `*.state.ts` are pure: no I/O, clock, randomness, `process`, `console`, `react` or `ink` (oxlint guards and `new Date()` check in `scripts/boundaries.ts`).
 - Gate fixtures live in `test/gates/fixtures/*.fixture` and are copied to a git-ignored `.scratch/` by the tests; they are never linted or formatted.
+- New behavioral files need a twin test or a reviewed mapping in `evidence.config.ts`; in `enforced` scopes the check fails without one.
 - Commit messages: `type(scope): subject` with scope in `api, core, examples, server, openspec, docs, skills`.
