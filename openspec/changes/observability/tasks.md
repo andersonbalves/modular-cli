@@ -32,7 +32,7 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 
 ## 6. Acceptance
 
-- [ ] 6.1 Extend the devin stub to record received `traceparent` (D7); write `telemetria-ponta-a-ponta.feature`, `propagacao.feature`, `opt-out-e-auditoria.feature`, `sanitizacao.feature` (PT-BR, tagged `@REQ-TEL-NN`/`@REQ-PROP-NN`) and make them pass with registry, mock IdP, collectors and stub up
+- [x] 6.1 Extend the devin stub to record received `traceparent` (D7); write `telemetria-ponta-a-ponta.feature`, `propagacao.feature`, `opt-out-e-auditoria.feature`, `sanitizacao.feature` (PT-BR, tagged `@REQ-TEL-NN`/`@REQ-PROP-NN`) and make them pass with registry, mock IdP, collectors and stub up
 
 ## 7. Documentation, ADRs and roadmap
 

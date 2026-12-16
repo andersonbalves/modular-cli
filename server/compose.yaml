@@ -22,7 +22,10 @@ services:
       JSON_CONFIG: '{"interactiveLogin":false,"tokenCallbacks":[{"issuerId":"default","tokenExpiry":60,"requestMappings":[{"requestParam":"code","match":"*","claims":{"sub":"test-user","name":"Test User","scope":"openid profile"}},{"requestParam":"refresh_token","match":"*","claims":{"sub":"test-user","name":"Test User","scope":"openid profile"}}]}]}'
 
   # Stands in for the corporate OpenTelemetry Collector (ADR 0005). The CLI worker posts OTLP/HTTP here.
+  # Both collectors are in the `otel` profile (`task otel:up`) because the emulated Datadog writes into
+  # server/.data/otel, which must exist and belong to the user before it starts.
   otel-gateway:
+    profiles: ["otel"]
     image: otel/opentelemetry-collector-contrib:0.152.0
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
@@ -35,6 +38,7 @@ services:
   # Stands in for Datadog: writes what it receives to server/.data/otel/{traces,logs}.json.
   # Runs as the host user so the files are readable and removable from the host.
   datadog-emu:
+    profiles: ["otel"]
     image: otel/opentelemetry-collector-contrib:0.152.0
     command: ["--config=/etc/otelcol/config.yaml"]
     user: "${OTEL_UID:-1000}:${OTEL_GID:-1000}"

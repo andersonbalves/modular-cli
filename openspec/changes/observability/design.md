@@ -66,7 +66,7 @@ Audit events are the events named `security.*`, `addon.throw_violation` and `com
 
 ### D7. Stub service for propagation
 
-The devin stub from `auth-broker` records the received `traceparent` per request in a JSON file the acceptance steps read, and is a propagation target in the development and test policies.
+The devin stub from `auth-broker` records the received `traceparent` per request and is a propagation target in the development and test policies. The acceptance steps read the records over HTTP (`GET /_requests`, reset with `DELETE`) instead of a JSON file: the stub runs in a container as root, so a file on a bind mount would be root-owned on the host.
 
 ## Failure mapping
 

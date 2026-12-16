@@ -23,6 +23,7 @@ const fixturePolicy = {
     fixture("tui", { auth: false, env: [] }),
     fixture("future", { auth: false, env: [] }),
     fixture("envy", { auth: false, env: ["HOME"] }),
+    fixture("telemetria", { auth: false, env: [] }),
     fixture("reactown", { auth: false, env: [] }),
     fixture("native", { auth: false, env: [] }, ["@modular-cli/fixture-native"]),
     {

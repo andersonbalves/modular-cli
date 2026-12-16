@@ -2,9 +2,22 @@ import { createPublicKey, verify } from "node:crypto";
 
 /** Local test API: every request must carry a JWT signed by the mock issuer. */
 export const createDevinHandler =
-  ({ issuer, jwksUrl, fetcher = fetch, now = Date.now }) =>
+  ({ issuer, jwksUrl, fetcher = fetch, now = Date.now, requests = [] }) =>
   async (request) => {
     const url = new URL(request.url);
+    // Observability acceptance reads what the stub received (D7): the `traceparent` of each sessions call.
+    if (url.pathname === "/_requests") {
+      if (request.method === "DELETE") {
+        requests.length = 0;
+        return new Response(null, { status: 204 });
+      }
+      return request.method === "GET"
+        ? Response.json(requests)
+        : new Response(null, { status: 405 });
+    }
+    if (request.method === "GET" && ["/sessions", "/v1/sessions"].includes(url.pathname)) {
+      requests.push({ path: url.pathname, traceparent: request.headers.get("traceparent") });
+    }
     if (request.method !== "GET" || !["/sessions", "/v1/sessions"].includes(url.pathname))
       return new Response(null, { status: 404 });
     try {
