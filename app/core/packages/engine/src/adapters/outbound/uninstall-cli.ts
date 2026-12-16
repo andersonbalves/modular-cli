@@ -4,6 +4,7 @@ import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk"
 import { removeProfileBlock } from "../../domain/self/profile-block.js";
 import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./lock-file.js";
 import { readProfileFile, writeProfileFile } from "./path-integration.js";
+import { removeWindowsUserPath } from "./windows-path.js";
 
 export interface UninstallDeps {
   /** CLI home (`MODULAR_CLI_HOME` or the default). */
@@ -14,6 +15,8 @@ export interface UninstallDeps {
   readonly lockMetadata: LockMetadata;
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly writeProfile?: (path: string, content: string) => Promise<void>;
+  /** Removes the bin directory from the Windows user PATH; defaults to the PowerShell adapter. */
+  readonly removeWindowsPath?: (bin: string) => Promise<void>;
 }
 
 /** Profiles that `configurePath` may have changed (REQ-INSTL-04). */
@@ -25,7 +28,8 @@ const INSTALLATION_DIRECTORIES = ["bin", "runtime", "versions"] as const;
 /**
  * Removes the CLI installation (REQ-INSTL-05). Profiles are checked and rewritten first, so a
  * profile that cannot be changed aborts the uninstall before any file is removed.
- * Windows user `PATH` removal is not performed here yet.
+ * On Windows the user `PATH` entry is removed first, under the same rule: a failure aborts before
+ * any file is removed.
  */
 export async function uninstallCli(
   deps: UninstallDeps,
@@ -47,6 +51,18 @@ export async function uninstallCli(
         const text = await readProfileFile(path);
         const content = removeProfileBlock(text);
         if (content !== text) profileUpdates.push({ path, content });
+      }
+    }
+    if (deps.platform === "win32") {
+      try {
+        await (deps.removeWindowsPath ?? removeWindowsUserPath)(join(deps.home, "bin"));
+      } catch {
+        return err(
+          cliError.internal(
+            "PATH_UPDATE_FAILED",
+            "Não foi possível remover a CLI do PATH do usuário.",
+          ),
+        );
       }
     }
     for (const update of profileUpdates) {

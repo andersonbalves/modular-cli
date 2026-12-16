@@ -105,3 +105,68 @@ test("REQ-INSTL-05 an unwritable profile fails before anything is removed", asyn
     await rm(userHome, { recursive: true, force: true });
   }
 });
+
+test("REQ-INSTL-05 on Windows removes the bin directory from the user PATH before deleting files", async () => {
+  const { home, userHome } = await fixture();
+  const removed: string[] = [];
+  try {
+    const result = await uninstallCli(
+      {
+        ...deps(home, userHome),
+        platform: "win32",
+        removeWindowsPath: async (bin) => {
+          expect(bin).toBe(join(home, "bin"));
+          removed.push(bin);
+        },
+      },
+      { yes: true, purge: false },
+    );
+    expect(result.isOk()).toBe(true);
+    expect(removed).toEqual([join(home, "bin")]);
+    expect(await exists(join(home, "bin", "modular-cli"))).toBe(false);
+    expect(await exists(join(home, "versions", "current"))).toBe(false);
+    expect(await exists(join(home, "config.yaml"))).toBe(true);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+    await rm(userHome, { recursive: true, force: true });
+  }
+});
+
+test("REQ-INSTL-05 on Windows keeps every file when the PATH cannot be updated", async () => {
+  const { home, userHome } = await fixture();
+  try {
+    const result = await uninstallCli(
+      {
+        ...deps(home, userHome),
+        platform: "win32",
+        removeWindowsPath: async () => {
+          throw new Error("powershell unavailable");
+        },
+      },
+      { yes: true, purge: false },
+    );
+    expect(result._unsafeUnwrapErr().code).toBe("PATH_UPDATE_FAILED");
+    expect(await exists(join(home, "bin", "modular-cli"))).toBe(true);
+    expect(await exists(join(home, "versions", "current"))).toBe(true);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+    await rm(userHome, { recursive: true, force: true });
+  }
+});
+
+test("REQ-INSTL-05 on Linux never touches the Windows PATH", async () => {
+  const { home, userHome } = await fixture();
+  const removeWindowsPath = async () => {
+    throw new Error("must not run on linux");
+  };
+  try {
+    const result = await uninstallCli(
+      { ...deps(home, userHome), removeWindowsPath },
+      { yes: true, purge: false },
+    );
+    expect(result.isOk()).toBe(true);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+    await rm(userHome, { recursive: true, force: true });
+  }
+});
