@@ -1,6 +1,7 @@
 import { okAsync } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
-import { expect, test, vi } from "vitest";
+import { describe, expect, it, test, vi } from "vitest";
+import { commandsHandler, describeHandler, doctorHandler } from "./handlers.js";
 import manifest from "./index.js";
 
 test("self commands forward options and report installation results", async () => {
@@ -50,4 +51,16 @@ test("self commands forward options and report installation results", async () =
       await runCommand(command("update"), context, { args: {}, options: { channel: "unknown" } })
     ).isErr(),
   ).toBe(true);
+});
+
+describe("REQ-DIAG-02 self queries", () => {
+  it.each([
+    [doctorHandler, {}, { kind: "doctor" }],
+    [commandsHandler, {}, { kind: "commands" }],
+    [describeHandler, { path: ["self", "update"] }, { kind: "describe", path: ["self", "update"] }],
+  ])("REQ-DIAG-02 hands the query to the host port", async (handler, args, query) => {
+    const run = vi.fn(() => okAsync({ data: null }));
+    await handler.execute({ args, options: {} }, { queries: { run } } as never);
+    expect(run).toHaveBeenCalledWith(query);
+  });
 });

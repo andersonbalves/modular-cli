@@ -41,3 +41,18 @@ export const uninstallHandler: HeadlessModule = {
       .uninstall({ yes: input.options["yes"] === true, purge: input.options["purge"] === true })
       .map(() => ({ message: "CLI desinstalada.", data: {} })),
 };
+export const doctorHandler: HeadlessModule = {
+  execute: (_input, context) => (context as ModuleContext).queries.run({ kind: "doctor" }),
+};
+export const commandsHandler: HeadlessModule = {
+  execute: (_input, context) => (context as ModuleContext).queries.run({ kind: "commands" }),
+};
+export const describeHandler: HeadlessModule = {
+  execute: (input, context) => {
+    const path = input.args["path"];
+    return (context as ModuleContext).queries.run({
+      kind: "describe",
+      path: Array.isArray(path) ? path : [],
+    });
+  },
+};

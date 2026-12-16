@@ -1,5 +1,6 @@
 import { ResultAsync, cliError, err, type AddonContext, type CliError } from "@modular-cli/sdk";
 import type {
+  HostQueryPort,
   InstallationPort,
   ModuleContext,
   ScaffoldPort,
@@ -32,6 +33,7 @@ export interface ModuleContextRuntime {
   readonly signal?: AbortSignal;
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly writeStderr?: (text: string) => void;
+  readonly queries?: HostQueryPort;
 }
 
 const unavailable = (what: string) =>
@@ -49,6 +51,8 @@ const unavailableInstallation: InstallationPort = {
   status: () => unavailable("Instalação"),
   uninstall: () => unavailable("Instalação"),
 };
+
+const unavailableQueries: HostQueryPort = { run: () => unavailable("Diagnóstico") };
 
 /** The module context: the addon context plus the administration and scaffold ports (REQ-MOD-01/05). */
 export const buildModuleContext = (
@@ -130,6 +134,7 @@ export const buildModuleContext = (
   return {
     ...base,
     moduleId,
+    queries: runtime?.queries ?? unavailableQueries,
     installation: {
       update: (request) => new ResultAsync(installation().then((port) => port.update(request))),
       rollback: () => new ResultAsync(installation().then((port) => port.rollback())),

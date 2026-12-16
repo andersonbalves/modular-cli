@@ -1,4 +1,5 @@
-import { cliError, err, ok, type ExecutionEnv } from "@modular-cli/sdk";
+import type { HostQuery } from "@modular-cli/module-api";
+import { cliError, err, errAsync, ok, okAsync, type ExecutionEnv } from "@modular-cli/sdk";
 import type { BootResult, CommandNode, Engine, FlushResult, RunOutcome } from "@modular-cli/engine";
 import { describe, expect, test } from "vitest";
 import { createCli, type CliRuntime, type GroupSelectorRequest } from "./create-cli.js";
@@ -51,6 +52,7 @@ interface Harness {
   readonly errs: string[];
   readonly runs: { env: ExecutionEnv; theme: string; verbose: boolean; path: readonly string[] }[];
   readonly selector: GroupSelectorRequest[];
+  readonly queries: HostQuery[];
   /** Writes and flushes, in the order they happened. */
   readonly timeline: string[];
   readonly cli: ReturnType<typeof createCli>;
@@ -74,7 +76,17 @@ const harness = (
   const runs: Harness["runs"] = [];
   const selector: GroupSelectorRequest[] = [];
   const timeline: string[] = [];
+  const queries: HostQuery[] = [];
   const engine: Engine = {
+    hostQuery: ({ query }) => {
+      queries.push(query);
+      timeline.push("query");
+      return (
+        query.kind === "describe"
+          ? errAsync(cliError.notFound("COMMAND_NOT_FOUND", "Comando não encontrado."))
+          : okAsync({ data: { checks: [] }, message: "Saudável." })
+      ) as never;
+    },
     flushTelemetry: async (_boot, flushOptions) => {
       timeline.push("flush");
       options.onFlush?.(flushOptions ?? { debug: false });
@@ -121,7 +133,7 @@ const harness = (
         }
       : {}),
   };
-  return { out, errs, runs, selector, timeline, cli: createCli(runtime) };
+  return { out, errs, runs, queries, selector, timeline, cli: createCli(runtime) };
 };
 
 const signal = new AbortController().signal;
@@ -384,5 +396,37 @@ describe("REQ-TEL-01 telemetry flush at the end of the execution", () => {
     const h = harness({ onFlush: (flushOptions) => seen.push(flushOptions.debug) });
     await h.cli.run(argv, signal);
     expect(seen).toEqual([debug]);
+  });
+});
+
+describe("REQ-DIAG-01 REQ-DIAG-02 host queries", () => {
+  test("REQ-DIAG-01 a query is answered without booting or flushing telemetry", async () => {
+    const h = harness({
+      engine: {
+        boot: () => {
+          throw new Error("booted");
+        },
+      },
+    });
+    expect(await h.cli.run(["self", "doctor"], signal)).toBe(0);
+    expect(h.out.join("")).toBe("Saudável.\n");
+    expect(h.queries).toEqual([{ kind: "doctor" }]);
+    expect(h.timeline).toEqual(["query", "stdout"]);
+  });
+
+  test("REQ-DIAG-02 --json writes one envelope and an unknown path exits 4", async () => {
+    const h = harness();
+    expect(await h.cli.run(["--json", "self", "describe", "nope"], signal)).toBe(4);
+    expect(JSON.parse(h.out.join(""))).toMatchObject({
+      schemaVersion: 1,
+      ok: false,
+      error: { code: "COMMAND_NOT_FOUND", source: "host" },
+    });
+  });
+
+  test("REQ-DIAG-02 a malformed query is a usage error without booting", async () => {
+    const h = harness();
+    expect(await h.cli.run(["self", "describe"], signal)).toBe(2);
+    expect(h.queries).toEqual([]);
   });
 });

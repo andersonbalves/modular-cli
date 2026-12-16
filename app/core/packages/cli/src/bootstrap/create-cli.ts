@@ -22,6 +22,7 @@ import {
 } from "../adapters/inbound/commander/global-flags.js";
 import { writeOutcome, type Writers } from "../adapters/outbound/write-output.js";
 import type { GroupSelectorRequest } from "../domain/group-selector.js";
+import { hostQueryOf } from "../domain/host-query.js";
 import { computeExecutionEnv } from "../domain/execution-env.js";
 import { renderWarning } from "../domain/render-human.js";
 
@@ -58,6 +59,19 @@ export const createCli = (runtime: CliRuntime) => ({
     try {
       if (extracted.error !== undefined) {
         return hostFailure(runtime.writers, flags.json, engineErrors.invalidUsage(extracted.error));
+      }
+      // Before the boot: a diagnosis must not create, repair or import anything (REQ-DIAG-01).
+      const route = hostQueryOf(extracted.rest);
+      if (route.kind === "usage-error") {
+        return hostFailure(runtime.writers, flags.json, engineErrors.invalidUsage(route.message));
+      }
+      if (route.kind === "query") {
+        const result = await runtime.engine.hostQuery({
+          query: route.query,
+          cliVersion: runtime.version,
+        });
+        writeOutcome(runtime.writers, result, "host", flags.json);
+        return exitCodeOfOutcome(result);
       }
       const env = computeExecutionEnv(
         {

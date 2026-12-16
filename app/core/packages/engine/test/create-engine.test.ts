@@ -25,6 +25,7 @@ const filesUnder = (directory: string): string[] =>
 
 describe("createEngine wires only the ports it is given", () => {
   const deps = (): EngineDeps => ({
+    runtimeFacts: { sdkVersion: "0.1.0", nodeVersion: "26.0.0", platform: "linux" },
     policySource: policySource(testPolicy),
     home: memoryHome(),
     addonHome: memoryAddonHome([pkg("@acme/skills")]),

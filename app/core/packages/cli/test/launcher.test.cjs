@@ -320,3 +320,58 @@ test(
     }
   },
 );
+
+test("REQ-DIAG-01 a read-only query neither bootstraps a home nor leaves a lease", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { spawnSync } = require("node:child_process");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "modular query "));
+  const print = "process.stdout.write(JSON.stringify(process.argv.slice(2)));";
+  try {
+    const cli = path.join(tmp, "cli");
+    fs.mkdirSync(path.join(cli, "dist"), { recursive: true });
+    for (const file of ["launcher.cjs", "launcher-bootstrap.cjs"])
+      fs.copyFileSync(path.join(__dirname, "..", file), path.join(cli, file));
+    fs.writeFileSync(path.join(cli, "dist", "bin.js"), print);
+    const runtime = path.join(cli, "node_modules", "@modular-cli", "runtime-linux-x64");
+    fs.mkdirSync(path.join(runtime, "bin"), { recursive: true });
+    fs.symlinkSync(process.execPath, path.join(runtime, "bin", "node"));
+    fs.writeFileSync(path.join(runtime, "package.json"), "{}");
+    const invoke = (home, args) =>
+      spawnSync(process.execPath, [path.join(cli, "launcher.cjs"), ...args], {
+        encoding: "utf8",
+        env: { ...process.env, MODULAR_CLI_HOME: home },
+      });
+
+    const absent = path.join(tmp, "absent");
+    const args = ["--json", "--theme", "light", "self", "doctor"];
+    const first = invoke(absent, args);
+    assert.equal(first.status, 0, first.stderr);
+    assert.deepEqual(JSON.parse(first.stdout), args);
+    assert.equal(fs.existsSync(absent), false);
+
+    const home = path.join(tmp, "home");
+    fs.mkdirSync(path.join(home, "versions", "0.2.0"), { recursive: true });
+    fs.mkdirSync(path.join(home, "runtime", "26.15.0", "bin"), { recursive: true });
+    fs.symlinkSync(process.execPath, path.join(home, "runtime", "26.15.0", "bin", "node"));
+    fs.mkdirSync(path.join(home, "bin"));
+    fs.copyFileSync(
+      path.join(__dirname, "..", "version-guard.cjs"),
+      path.join(home, "bin", "version-guard.cjs"),
+    );
+    const entry = path.join(home, "versions", "0.2.0", "entry.cjs");
+    fs.writeFileSync(entry, print);
+    fs.writeFileSync(
+      path.join(home, "versions", "0.2.0", "version.json"),
+      JSON.stringify({ nodeVersion: "26.15.0", entry }),
+    );
+    fs.writeFileSync(path.join(home, "versions", "current"), "0.2.0\n");
+    const installed = invoke(home, ["self", "commands"]);
+    assert.equal(installed.status, 0, installed.stderr);
+    assert.deepEqual(JSON.parse(installed.stdout), ["self", "commands"]);
+    assert.equal(fs.existsSync(path.join(home, "locks")), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

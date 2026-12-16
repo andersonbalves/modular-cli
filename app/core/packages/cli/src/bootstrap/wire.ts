@@ -92,6 +92,11 @@ export const wire = async (
     hostEnv: facts.env,
     cwd: facts.cwd,
     hostSdkVersion: facts.sdkVersion,
+    runtimeFacts: {
+      sdkVersion: facts.sdkVersion,
+      nodeVersion: process.versions.node,
+      platform: facts.platform,
+    },
     // Deferred: nothing below loads an adapter until a module command uses it (REQ-GATE-11).
     providers: createDeferredProviders(
       facts.npmCommand === undefined ? {} : { npmCommand: facts.npmCommand },

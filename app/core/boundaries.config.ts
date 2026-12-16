@@ -68,6 +68,7 @@ export const compositionRule: CompositionRule = {
   comment: "inject the adapter from a composition root (bootstrap/) instead of selecting it",
   from: [
     `${SRC}application/addons/flows/`,
+    `${SRC}application/diagnostics/`,
     `${SRC}application/addons/(?:addon-admin|prepared-handles|unexpected-failure)\\.ts$`,
     `${SRC}application/admin-reads/`,
   ],
@@ -121,4 +122,5 @@ export const describeAllowed = (allowed: readonly string[] | "all"): string =>
  */
 export const migratedFlows: readonly string[] = [
   "packages/engine/src/application/addons/flows/install",
+  "packages/engine/src/application/diagnostics/query",
 ];

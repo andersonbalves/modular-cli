@@ -12,8 +12,8 @@
 
 ## 3. Read-only host queries
 
-- [ ] 3.1 REQ-DIAG-01, REQ-DIAG-02 — Write failing health and catalog projection tests for missing, corrupt, stale, disabled and secret-bearing data. Generate permutations and verify stable ordering and unknown effects.
-- [ ] 3.2 REQ-DIAG-01, REQ-DIAG-02 — Add the three self routes and read-only snapshot path. Test byte-identical homes, absent-home preservation, no network, no imports and no writes even with pending recovery.
+- [x] 3.1 REQ-DIAG-01, REQ-DIAG-02 — Write failing health and catalog projection tests for missing, corrupt, stale, disabled and secret-bearing data. Generate permutations and verify stable ordering and unknown effects.
+- [x] 3.2 REQ-DIAG-01, REQ-DIAG-02 — Add the three self routes and read-only snapshot path. Test byte-identical homes, absent-home preservation, no network, no imports and no writes even with pending recovery.
 - [ ] 3.3 REQ-DIAG-01, REQ-DIAG-02 — Add PT-BR @REQ-DIAG-01 and @REQ-DIAG-02 features and steps for both runners. Verify PT-BR and JSON, exit 4 for unknown paths and coexistence with an addon named doctor. Document examples and schema.
 
 ## 4. Example consumers

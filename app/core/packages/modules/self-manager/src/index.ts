@@ -8,6 +8,25 @@ export default defineAddon({
   description: "Atualiza, inspeciona e desinstala a CLI.",
   commands: [
     defineCommand({
+      path: ["self", "doctor"],
+      summary: "Verifica a saúde da CLI sem alterar nada",
+      examples: ["modular-cli self doctor --json"],
+      loadHeadless: async () => (await import("./handlers.js")).doctorHandler,
+    }),
+    defineCommand({
+      path: ["self", "commands"],
+      summary: "Lista os comandos disponíveis",
+      examples: ["modular-cli self commands --json"],
+      loadHeadless: async () => (await import("./handlers.js")).commandsHandler,
+    }),
+    defineCommand({
+      path: ["self", "describe"],
+      summary: "Descreve um comando",
+      args: [{ name: "path", description: "Caminho do comando", required: true, variadic: true }],
+      examples: ["modular-cli self describe self update"],
+      loadHeadless: async () => (await import("./handlers.js")).describeHandler,
+    }),
+    defineCommand({
       path: ["self", "update"],
       summary: "Atualiza a CLI",
       options: [
