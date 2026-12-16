@@ -1,6 +1,6 @@
-import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { execFile, spawn } from "node:child_process";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -14,6 +14,14 @@ import { updateCli, type SelfUpdateDeps } from "./update.flow.js";
 const REGISTRY = "http://localhost:4873/";
 const NODE = "26.15.0";
 const exec = promisify(execFile);
+const UPDATE_FLOW_URL = new URL(
+  "../../../../../dist/application/self/flows/update/update.flow.js",
+  import.meta.url,
+).href;
+const NPM_CLIENT_URL = new URL(
+  "../../../../../dist/adapters/outbound/npm-client.js",
+  import.meta.url,
+).href;
 
 const stamp = Date.now().toString(36);
 const v0 = "0.0.0-selfupdate.0";
@@ -134,6 +142,69 @@ describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
       await rm(fixtures, { recursive: true, force: true });
       await rm(home, { recursive: true, force: true });
     });
+
+    test("REQ-UPD-02 an update killed during its download keeps the active version, blocks until npm finishes, then recovers", async () => {
+      const killedHome = await mkdtemp(join(tmpdir(), "self-update-killed-"));
+      try {
+        await mkdir(join(killedHome, "versions", v0), { recursive: true });
+        await writeFile(
+          join(killedHome, "versions", v0, "version.json"),
+          JSON.stringify({ nodeVersion: NODE, entry: "/old", channel: "latest" }),
+        );
+        await writeFile(join(killedHome, "versions", "current"), `${v0}\n`);
+        const staging = join(killedHome, "versions", `${v1}.tmp`);
+        // The real update flow runs in a child process so it can be killed mid-install.
+        const child = spawn(
+          process.execPath,
+          [
+            "--input-type=module",
+            "-e",
+            `const { updateCli } = await import(${JSON.stringify(UPDATE_FLOW_URL)});
+             const { createNpmClient } = await import(${JSON.stringify(NPM_CLIENT_URL)});
+             await updateCli({ home: ${JSON.stringify(killedHome)}, platform: "linux", arch: "x64",
+               npm: createNpmClient(), lockMetadata: { pid: process.pid, hostname: ${JSON.stringify(hostname())}, startedAt: "2026-01-01", command: "self update" },
+               filesystemSafe: async () => true, verify: async () => true }, { version: ${JSON.stringify(v1)} });`,
+          ],
+          { env, detached: true, stdio: "ignore" },
+        );
+        const exited = new Promise<void>((resolve) => child.on("exit", () => resolve()));
+        const deadline = Date.now() + 120000;
+        while (
+          !(await access(staging).then(
+            () => true,
+            () => false,
+          ))
+        ) {
+          if (Date.now() > deadline || child.exitCode !== null)
+            throw new Error("the update never reached the download stage");
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        process.kill(-child.pid!, "SIGKILL");
+        await exited;
+        expect(await currentOf(killedHome)).toBe(v0);
+        await expect(access(staging)).resolves.toBeUndefined();
+        // The npm subprocess inherited the lock and keeps it while it finishes (design: lockFd).
+        const blocked = await updateCli(depsFor(killedHome), { version: v1 });
+        expect(blocked._unsafeUnwrapErr().code).toBe("OPERATION_IN_PROGRESS");
+        expect(await currentOf(killedHome)).toBe(v0);
+
+        let next = blocked;
+        const retryUntil = Date.now() + 200000;
+        while (
+          next.isErr() &&
+          next.error.code === "OPERATION_IN_PROGRESS" &&
+          Date.now() < retryUntil
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          next = await updateCli(depsFor(killedHome), { version: v1 });
+        }
+        expect(next._unsafeUnwrap()).toEqual({ version: v1, upToDate: false });
+        expect(await currentOf(killedHome)).toBe(v1);
+        await expect(access(staging)).rejects.toThrow();
+      } finally {
+        await rm(killedHome, { recursive: true, force: true });
+      }
+    }, 300000);
 
     test("REQ-UPD-01 updates to a published version and keeps the previous one", async () => {
       const result = await updateCli(depsFor(home), { version: v1 });
