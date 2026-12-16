@@ -1,21 +1,22 @@
-import { ResultAsync, cliError, err, type AddonContext } from "@modular-cli/sdk";
+import { ResultAsync, cliError, err, type AddonContext, type CliError } from "@modular-cli/sdk";
 import type {
   InstallationPort,
   ModuleContext,
   ScaffoldPort,
   SessionPort,
 } from "@modular-cli/module-api";
-import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
-import type { CliHomePort } from "../../ports.js";
+import type {
+  FilesystemSafetyCheck,
+  LockMetadata,
+} from "../../adapters/outbound/filesystem/lock-file.js";
+import type { AdapterProviders, CliHomePort } from "../../ports.js";
 import type { BootResult } from "../boot/boot.flow.js";
 import {
   createAddonAdmin,
   createPreparedHandleManager,
   type AddonWriteRuntime,
   type PreparedHandleManager,
-} from "./list-addons.js";
+} from "../addons/addon-admin.js";
 import { createPolicyView } from "./policy-view.js";
 import { createSettingsAdmin } from "./settings-view.js";
 
@@ -26,37 +27,27 @@ export interface ModuleContextRuntime {
   readonly hostSdkVersion?: string;
   readonly now?: () => string;
   readonly lockMetadata?: (command: string) => LockMetadata;
-  readonly getNpm?: () => Promise<NpmClient>;
-  readonly npmCommand?: { readonly node: string; readonly cli: string };
-  readonly getInspector?: () => Promise<ManifestInspector>;
+  /** Concrete adapters, injected by the composition root and loaded on first use (REQ-GATE-11). */
+  readonly providers: AdapterProviders;
   readonly signal?: AbortSignal;
   readonly filesystemSafe?: FilesystemSafetyCheck;
-  readonly scaffold?: ScaffoldPort;
   readonly writeStderr?: (text: string) => void;
 }
 
-const lazyDefaultNpm = async (command?: {
-  readonly node: string;
-  readonly cli: string;
-}): Promise<NpmClient> => {
-  const mod = await import("../../adapters/outbound/npm-client.js");
-  return command === undefined
-    ? mod.createNpmClient()
-    : mod.createNpmClient({ npmBin: command.node, npmArgs: [command.cli] });
-};
-
-const lazyDefaultInspector = async (): Promise<ManifestInspector> => {
-  const mod = await import("../../adapters/outbound/manifest-inspector.js");
-  return mod.createManifestInspector();
-};
-
-const lazyDefaultScaffold: ScaffoldPort = {
-  writeProject: (dir, files) =>
-    new ResultAsync(
-      import("../../adapters/outbound/scaffold-writer.js").then((mod) =>
-        mod.writeScaffoldProject(dir, files),
-      ),
+const unavailable = (what: string) =>
+  new ResultAsync<never, CliError>(
+    Promise.resolve(
+      err(cliError.internal("WRITE_RUNTIME_UNAVAILABLE", `${what} indisponível sem runtime.`)),
     ),
+  );
+
+/** Ports of a context built without a runtime (read-only callers and unit tests). */
+const unavailableScaffold: ScaffoldPort = { writeProject: () => unavailable("Scaffold") };
+const unavailableInstallation: InstallationPort = {
+  update: () => unavailable("Instalação"),
+  rollback: () => unavailable("Instalação"),
+  status: () => unavailable("Instalação"),
+  uninstall: () => unavailable("Instalação"),
 };
 
 /** The module context: the addon context plus the administration and scaffold ports (REQ-MOD-01/05). */
@@ -96,15 +87,13 @@ export const buildModuleContext = (
                 Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Sessão indisponível."))),
               ),
           })
-        : import("../../adapters/outbound/session-port.js").then(({ createSessionPort }) =>
-            createSessionPort({
-              root: runtime.home.paths.root,
-              identity: boot.policy.identity,
-              signal: runtime.signal ?? new AbortController().signal,
-              writeStderr: runtime.writeStderr ?? (() => {}),
-              ...(runtime.lockMetadata === undefined ? {} : { lockMetadata: runtime.lockMetadata }),
-            }),
-          ));
+        : runtime.providers.session({
+            root: runtime.home.paths.root,
+            identity: boot.policy.identity,
+            signal: runtime.signal ?? new AbortController().signal,
+            writeStderr: runtime.writeStderr ?? (() => {}),
+            ...(runtime.lockMetadata === undefined ? {} : { lockMetadata: runtime.lockMetadata }),
+          }));
   const writeRuntime: AddonWriteRuntime | undefined =
     runtime === undefined
       ? undefined
@@ -115,8 +104,8 @@ export const buildModuleContext = (
           hostSdkVersion: runtime.hostSdkVersion ?? boot.cliVersion,
           now,
           lockMetadata,
-          getNpm: runtime.getNpm ?? (() => lazyDefaultNpm(runtime.npmCommand)),
-          getInspector: runtime.getInspector ?? lazyDefaultInspector,
+          getNpm: runtime.providers.npm,
+          getInspector: runtime.providers.inspector,
           ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
           ...(runtime.filesystemSafe === undefined
             ? {}
@@ -125,18 +114,18 @@ export const buildModuleContext = (
 
   let installationPromise: Promise<InstallationPort> | undefined;
   const installation = (): Promise<InstallationPort> =>
-    (installationPromise ??= import("../../adapters/outbound/installation-port.js").then(
-      ({ createInstallationPort }) =>
-        createInstallationPort({
-          home: runtime?.home.paths.root ?? "",
-          getNpm: runtime?.getNpm ?? (() => lazyDefaultNpm(runtime?.npmCommand)),
-          lockMetadata,
-          ...(runtime?.signal === undefined ? {} : { signal: runtime.signal }),
-          ...(runtime?.filesystemSafe === undefined
-            ? {}
-            : { filesystemSafe: runtime.filesystemSafe }),
-        }),
-    ));
+    (installationPromise ??=
+      runtime === undefined
+        ? Promise.resolve(unavailableInstallation)
+        : runtime.providers.installation({
+            home: runtime.home.paths.root,
+            getNpm: runtime.providers.npm,
+            lockMetadata,
+            ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
+            ...(runtime.filesystemSafe === undefined
+              ? {}
+              : { filesystemSafe: runtime.filesystemSafe }),
+          }));
 
   return {
     ...base,
@@ -172,7 +161,7 @@ export const buildModuleContext = (
           }),
     }),
     policy: createPolicyView(boot.policy),
-    scaffold: runtime?.scaffold ?? lazyDefaultScaffold,
+    scaffold: runtime?.providers.scaffold ?? unavailableScaffold,
     session: {
       login: () => new ResultAsync(session().then((port) => port.login())),
       logout: () => new ResultAsync(session().then((port) => port.logout())),

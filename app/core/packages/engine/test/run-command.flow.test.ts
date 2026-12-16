@@ -18,6 +18,7 @@ import {
   type RunOutcome,
 } from "../src/application/run-command/run-command.flow.js";
 import { createRecorder } from "../src/adapters/outbound/recorder.js";
+import { createDeferredProviders } from "../src/bootstrap/deferred-providers.js";
 import type { ManifestData } from "../src/domain/discovery/cache-entry.js";
 import { testPolicy } from "../src/domain/policy/policy-fixtures.js";
 import type { TuiPort, TuiRunRequest } from "../src/ports.js";
@@ -137,6 +138,7 @@ const run = async (
     writeStderr: (text) => stderr.push(text),
     hostEnv: options.hostEnv ?? {},
     cwd: "/work",
+    providers: createDeferredProviders(),
   };
   const source = booted.sources.find((candidate) => candidate.packageName === packageName)!;
   const outcome = await runCommand(deps, {
@@ -315,6 +317,7 @@ describe("REQ-EXEC-06 safety net", () => {
         writeStderr: () => undefined,
         hostEnv: {},
         cwd: "/",
+        providers: null as never,
       },
       {
         boot: booted,

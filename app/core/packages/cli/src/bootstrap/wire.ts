@@ -4,6 +4,7 @@ import { hostname } from "node:os";
 import { fileURLToPath } from "node:url";
 import {
   createAddonHomeReader,
+  createDeferredProviders,
   createEngine,
   createFsCliHome,
   createFsOutbox,
@@ -91,7 +92,10 @@ export const wire = async (
     hostEnv: facts.env,
     cwd: facts.cwd,
     hostSdkVersion: facts.sdkVersion,
-    ...(facts.npmCommand === undefined ? {} : { npmCommand: facts.npmCommand }),
+    // Deferred: nothing below loads an adapter until a module command uses it (REQ-GATE-11).
+    providers: createDeferredProviders(
+      facts.npmCommand === undefined ? {} : { npmCommand: facts.npmCommand },
+    ),
     now: () => new Date(clock.now()).toISOString(),
     lockMetadata: (command) => ({
       pid: process.pid,

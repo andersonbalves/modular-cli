@@ -1,4 +1,4 @@
-import type { Secrets } from "../../domain/home/decode-secrets.js";
+import type { Secrets } from "../../../domain/home/decode-secrets.js";
 import { writeFileAtomic } from "./atomic-write.js";
 
 export const SECRETS_SCHEMA_VERSION = 1;

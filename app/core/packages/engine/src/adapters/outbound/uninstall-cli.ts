@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import { removeProfileBlock } from "../../domain/self/profile-block.js";
-import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./lock-file.js";
+import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./filesystem/lock-file.js";
 import { readProfileFile, writeProfileFile } from "./path-integration.js";
 import { removeWindowsUserPath } from "./windows-path.js";
 

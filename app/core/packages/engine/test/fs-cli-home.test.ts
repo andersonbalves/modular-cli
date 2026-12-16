@@ -14,12 +14,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { createFsCliHome } from "../src/adapters/outbound/fs-cli-home.js";
+import { createFsCliHome } from "../src/adapters/outbound/filesystem/fs-cli-home.js";
 import {
   removeStaleTemps,
   tempNameFor,
   writeFileAtomic,
-} from "../src/adapters/outbound/atomic-write.js";
+} from "../src/adapters/outbound/filesystem/atomic-write.js";
 import { homePathsOf } from "../src/domain/home/cli-home-layout.js";
 import { checkSecretsMode } from "../src/domain/home/decode-secrets.js";
 

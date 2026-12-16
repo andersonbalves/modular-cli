@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { createNpmClient } from "../../../../adapters/outbound/npm-client.js";
-import { takeLock, type HeldLock } from "../../../../adapters/outbound/lock-file.js";
+import { createNpmClient } from "../../../../adapters/outbound/registry/npm-client.js";
+import { takeLock, type HeldLock } from "../../../../adapters/outbound/filesystem/lock-file.js";
 import { updateCli, type SelfUpdateDeps } from "./update.flow.js";
 
 // Real registry: publishes uniquely named prerelease fixtures of @modular-cli/cli under the
@@ -19,7 +19,7 @@ const UPDATE_FLOW_URL = new URL(
   import.meta.url,
 ).href;
 const NPM_CLIENT_URL = new URL(
-  "../../../../../dist/adapters/outbound/npm-client.js",
+  "../../../../../dist/adapters/outbound/registry/npm-client.js",
   import.meta.url,
 ).href;
 

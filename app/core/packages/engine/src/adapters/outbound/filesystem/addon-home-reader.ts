@@ -1,8 +1,11 @@
 import { join } from "node:path";
 import { okAsync, ResultAsync, type CliError } from "@modular-cli/sdk";
-import { installedPackagesOf, generationOfPointer } from "../../domain/discovery/read-installed.js";
-import { warning } from "../../domain/home/warnings.js";
-import type { AddonHomePort, AddonHomeSnapshot, CliHomePort } from "../../ports.js";
+import {
+  installedPackagesOf,
+  generationOfPointer,
+} from "../../../domain/discovery/read-installed.js";
+import { warning } from "../../../domain/home/warnings.js";
+import type { AddonHomePort, AddonHomeSnapshot, CliHomePort } from "../../../ports.js";
 
 const NONE: AddonHomeSnapshot = { packages: [], warnings: [] };
 

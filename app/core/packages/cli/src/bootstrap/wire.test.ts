@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { createCli } from "./create-cli.js";
 import { wire, type ProcessFacts } from "./wire.js";
 
 // The TUI is loaded lazily and needs a terminal; the wiring only has to hand it the request.
@@ -9,6 +10,31 @@ vi.mock("../tui/launch-tui.js", () => ({
   launchGroupSelector: vi.fn(async (request: unknown) => ({ picked: request })),
   launchAddonView: vi.fn(async () => undefined),
 }));
+
+// Spy loaders behind the real deferred providers: any adapter load is counted. The positive case
+// (a module command loads its adapter) runs against the built binary in module-load.gate.test.ts.
+const providerLoads = vi.hoisted(() => ({ count: 0 }));
+vi.mock("@modular-cli/engine", async (importOriginal) => {
+  const engine = await importOriginal<typeof import("@modular-cli/engine")>();
+  const spy = (what: string) => async () => {
+    providerLoads.count += 1;
+    throw new Error(`adapter ${what} loaded`);
+  };
+  return {
+    ...engine,
+    createDeferredProviders: (options: Parameters<typeof engine.createDeferredProviders>[0]) =>
+      engine.createDeferredProviders({
+        ...options,
+        loaders: {
+          npm: spy("npm"),
+          inspector: spy("inspector"),
+          scaffold: spy("scaffold"),
+          session: spy("session"),
+          installation: spy("installation"),
+        } as never,
+      }),
+  };
+});
 
 let home: string;
 
@@ -68,6 +94,17 @@ describe("wire", () => {
     expect(runtime.openGroupSelector).toBeDefined();
     await expect(runtime.openGroupSelector?.(request)).resolves.toEqual({ picked: request });
     expect(launchGroupSelector).toHaveBeenCalledWith(request);
+  });
+
+  test("REQ-GATE-11 warm --help and --version never load a provided adapter", async () => {
+    const signal = new AbortController().signal;
+    const cli = createCli(await wire(facts()));
+    expect(await cli.run(["--version"], signal)).toBe(0); // warms the manifest cache
+    providerLoads.count = 0;
+
+    expect(await cli.run(["--help"], signal)).toBe(0);
+    expect(await cli.run(["--version"], signal)).toBe(0);
+    expect(providerLoads.count).toBe(0);
   });
 
   test("runs with an explicit npm command when the process provides one", async () => {

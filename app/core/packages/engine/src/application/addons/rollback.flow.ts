@@ -12,12 +12,12 @@ import { decodeState } from "../../domain/home/decode-state.js";
 import {
   findRollbackTarget,
   readCurrentGeneration,
-} from "../../adapters/outbound/generations-fs.js";
+} from "../../adapters/outbound/filesystem/generations-fs.js";
 import {
   JOURNAL_SCHEMA_VERSION,
   type CommitJournal,
-} from "../../adapters/outbound/journal-store.js";
-import { takeResourceLocks } from "../../adapters/outbound/lock-file.js";
+} from "../../adapters/outbound/filesystem/journal-store.js";
+import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
 import { executeJournaledCommit, recoverPendingJournal } from "./journal-recovery.js";
 import type { AddonLifecycleDeps } from "./prepare.flow.js";
 

@@ -1,0 +1,10 @@
+flowchart TD
+  I[/InstallRequest do módulo/] --> E0[E: resolver provedores adiados de npm e inspetor]
+  E0 -- falha --> F0[F: UNEXPECTED_FAILURE]
+  E0 -- resolvidos --> E1[E: prepare.flow existente: lock, staging e inspeção]
+  E1 -- recusado --> F1[F: propaga o erro existente]
+  E1 -- preparado --> P1[P: registrar handle no registro do comando]
+  P1 --> O0[/PreparedOperation com previews/]
+  O0 -- chamada única --> E2[E: commit.flow existente com o consentimento da requisição]
+  E2 -- recusado --> F1
+  E2 -- confirmado --> O1[/InstalledAddonView/]

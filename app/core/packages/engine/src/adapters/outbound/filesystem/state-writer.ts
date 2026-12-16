@@ -1,5 +1,5 @@
-import { encodeCache, type ManifestCache } from "../../domain/discovery/cache-entry.js";
-import { encodeState, type AddonStateEntry } from "../../domain/home/decode-state.js";
+import { encodeCache, type ManifestCache } from "../../../domain/discovery/cache-entry.js";
+import { encodeState, type AddonStateEntry } from "../../../domain/home/decode-state.js";
 import { writeFileAtomic } from "./atomic-write.js";
 
 /** Atomically writes `state/addons.json` (REQ-INST-08). */

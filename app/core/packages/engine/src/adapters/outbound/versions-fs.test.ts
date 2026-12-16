@@ -36,7 +36,7 @@ describe("REQ-UPD-01 version pointer directories", () => {
 });
 
 it("REQ-UPD-04 retains leased versions and their runtimes until later collection", async () => {
-  const { takeLock } = await import("./lock-file.js");
+  const { takeLock } = await import("./filesystem/lock-file.js");
   const { collectSelfVersions } = await import("./self-retention.js");
   const root = await mkdtemp(join(tmpdir(), "version-retention-"));
   try {

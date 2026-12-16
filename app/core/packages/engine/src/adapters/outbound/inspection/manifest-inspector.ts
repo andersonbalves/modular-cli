@@ -9,7 +9,7 @@ import {
   type ErrorCode,
   type Result,
 } from "@modular-cli/sdk";
-import type { ManifestData } from "../../domain/discovery/cache-entry.js";
+import type { ManifestData } from "../../../domain/discovery/cache-entry.js";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const RESULT_PREFIX = "__MODULAR_CLI_INSPECT_RESULT__:";

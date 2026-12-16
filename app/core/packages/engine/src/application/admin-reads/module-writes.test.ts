@@ -4,19 +4,20 @@ import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import type { AddonAdminPort, PreparedOperation } from "@modular-cli/module-api";
 import { afterEach, describe, expect, test } from "vitest";
+import type { CommandSource } from "../../domain/discovery/source.js";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
-import { readCurrentGeneration } from "../../adapters/outbound/generations-fs.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
-import { takeResourceLocks } from "../../adapters/outbound/lock-file.js";
-import { writeScaffoldProject } from "../../adapters/outbound/scaffold-writer.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
+import { readCurrentGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
+import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
+import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
+import { writeScaffoldProject } from "../../adapters/outbound/filesystem/scaffold-writer.js";
 import {
   createPreparedHandleManager,
   type AddonWriteRuntime,
   type PreparedHandleLoaders,
-} from "./list-addons.js";
+} from "../addons/addon-admin.js";
 
 const directories: string[] = [];
 const makeTempDir = async (prefix: string) => {
@@ -416,4 +417,111 @@ test("REQ-MOD-06 a rebuild failure keeps the generation, consumes the handle and
   expect(codeOf(await port.commit(prepared))).toBe(INVALID);
   expect(await lockIsFree(runtime)).toBe(true);
   expect((await port.rollback())._unsafeUnwrap().generation).toBe(1);
+});
+
+// Characterization before the projection, the handle registry and the write orchestration are
+// separated (REQ-GATE-12): these results must stay identical across the refactor.
+describe("characterization of the addon administration port", () => {
+  const source = (overrides: Partial<CommandSource>): CommandSource => ({
+    kind: "installed",
+    packageName: "@community/a",
+    addonId: "a",
+    trustTier: "community",
+    declared: { env: ["TOKEN"] },
+    effective: { auth: false, env: [] },
+    aboveCeiling: [],
+    manifest: {} as CommandSource["manifest"],
+    enabled: true,
+    cache: { status: "valid" },
+    ...overrides,
+  });
+
+  test("REQ-MOD-03 list() projects every installed source in order and omits absent fields", async () => {
+    const runtime = await makeRuntime();
+    const installed = [
+      source({
+        packageName: "@community/z",
+        version: "2.0.0",
+        origin: "registry",
+        installSource: "@community/z@^2",
+        installedAt: "2026-01-01T00:00:00.000Z",
+        grantedEnv: ["TOKEN"],
+        effective: { auth: false, env: ["TOKEN"] },
+      }),
+      source({
+        packageName: "@community/a",
+        enabled: false,
+        cache: { status: "invalid", errorCode: "UNSUPPORTED_API_VERSION" },
+      }),
+    ];
+    const port = createPreparedHandleManager().createPort("cmd", installed, runtime);
+
+    expect(port.list()._unsafeUnwrap()).toEqual([
+      {
+        packageName: "@community/z",
+        version: "2.0.0",
+        origin: "registry",
+        source: "@community/z@^2",
+        trustTier: "community",
+        enabled: true,
+        installedAt: "2026-01-01T00:00:00.000Z",
+        declared: { env: ["TOKEN"] },
+        granted: { env: ["TOKEN"] },
+        effective: { auth: false, env: ["TOKEN"] },
+        cache: { status: "valid" },
+      },
+      {
+        packageName: "@community/a",
+        version: "",
+        origin: "registry",
+        trustTier: "community",
+        enabled: false,
+        declared: { env: ["TOKEN"] },
+        granted: { env: [] },
+        effective: { auth: false, env: [] },
+        cache: { status: "invalid", errorCode: "UNSUPPORTED_API_VERSION" },
+      },
+    ]);
+  });
+
+  test("REQ-MOD-05 handle ids follow one sequence per manager and previews keep their shape", async () => {
+    const runtime = await makeRuntime();
+    const manager = createPreparedHandleManager();
+    const first = manager.createPort("cmd-A", [], runtime);
+    const second = manager.createPort("cmd-B", [], runtime);
+
+    const a = (await first.prepareInstall({ spec: "@community/demo" }))._unsafeUnwrap();
+    await first.abort(a);
+    const b = (await second.prepareInstall({ spec: "@community/demo" }))._unsafeUnwrap();
+    await second.abort(b);
+
+    expect([a.id, b.id]).toEqual(["prep-1", "prep-2"]);
+    expect(b).toEqual({
+      id: "prep-2",
+      operation: a.operation,
+      previews: [
+        {
+          packageName: "@community/demo",
+          version: "1.0.0",
+          trustTier: "community",
+          origin: "registry",
+          resolvedHost: "registry.npmjs.org",
+          declared: { env: ["TOKEN"] },
+          effective: { auth: false, env: [] },
+          ceiling: a.previews[0]!.ceiling,
+          existingGrant: [],
+          requiresConsent: true,
+        },
+      ],
+    });
+  });
+
+  test("REQ-MOD-06 commit rejects an unknown handle and abort treats it as already closed", async () => {
+    const runtime = await makeRuntime();
+    const port = createPreparedHandleManager().createPort("cmd", [], runtime);
+    const unknown: PreparedOperation = { id: "prep-99", operation: "install", previews: [] };
+
+    expect(codeOf(await port.commit(unknown, { trust: true }))).toBe(INVALID);
+    expect(codeOf(await port.abort(unknown))).toBe("ok");
+  });
 });

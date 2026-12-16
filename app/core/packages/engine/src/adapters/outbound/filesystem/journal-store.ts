@@ -1,8 +1,8 @@
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
-import type { ManifestCache } from "../../domain/discovery/cache-entry.js";
-import type { AddonStateEntry } from "../../domain/home/decode-state.js";
+import type { ManifestCache } from "../../../domain/discovery/cache-entry.js";
+import type { AddonStateEntry } from "../../../domain/home/decode-state.js";
 import { writeFileAtomic } from "./atomic-write.js";
 
 export const JOURNAL_SCHEMA_VERSION = 1;

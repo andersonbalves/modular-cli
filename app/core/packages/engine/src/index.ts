@@ -9,7 +9,7 @@ export type {
   RunOutcome,
 } from "./application/run-command/run-command.flow.js";
 
-export { takeLock } from "./adapters/outbound/lock-file.js";
+export { takeLock } from "./adapters/outbound/filesystem/lock-file.js";
 export {
   configurePath,
   readProfileFile,
@@ -40,7 +40,12 @@ export type { CatalogEntry, Policy, PolicyModule } from "./domain/policy/policy.
 export { validatePolicy } from "./domain/policy/validate-policy.js";
 
 // Ports and the adapters the shell wires
+export {
+  createDeferredProviders,
+  type DeferredProviderOptions,
+} from "./bootstrap/deferred-providers.js";
 export type {
+  AdapterProviders,
   AddonHomePort,
   AddonHomeSnapshot,
   CliHomePort,
@@ -53,12 +58,12 @@ export type {
   TuiPort,
   TuiRunRequest,
 } from "./ports.js";
-export { createAddonHomeReader } from "./adapters/outbound/addon-home-reader.js";
-export { createFsCliHome } from "./adapters/outbound/fs-cli-home.js";
+export { createAddonHomeReader } from "./adapters/outbound/filesystem/addon-home-reader.js";
+export { createFsCliHome } from "./adapters/outbound/filesystem/fs-cli-home.js";
 export { createFsOutbox } from "./adapters/outbound/outbox-fs.js";
 export { createWorkerSpawner } from "./adapters/outbound/telemetry-worker-spawn.js";
 export type { FlushResult } from "./application/telemetry/flush-telemetry.flow.js";
-export { createManifestImporter } from "./adapters/outbound/manifest-importer.js";
+export { createManifestImporter } from "./adapters/outbound/inspection/manifest-importer.js";
 export { createRecorder, type Recorder } from "./adapters/outbound/recorder.js";
 export {
   installSharedInstanceHooks,

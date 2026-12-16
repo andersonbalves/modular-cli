@@ -2,13 +2,13 @@
 
 ## Próxima entrega
 
-A **01** e a **02** estão arquivadas; a próxima é a **03**. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
+A **01**, a **02** e a **03** estão arquivadas; a próxima é a **04**. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
 
 | Ordem | Change | Depende de | Estado |
 | --- | --- | --- | --- |
 | 01 | [`harden-runtime-and-test-infrastructure`](../openspec/changes/archive/2026-12-16-harden-runtime-and-test-infrastructure/proposal.md) | — | **Arquivada** |
 | 02 | [`benchmark-and-compare-acceptance-runners`](../openspec/changes/archive/2026-12-16-benchmark-and-compare-acceptance-runners/proposal.md) | 01 | **Arquivada** |
-| 03 | [`standardize-fcis-architecture`](../openspec/changes/standardize-fcis-architecture/proposal.md) | 02 | Escrita |
+| 03 | [`standardize-fcis-architecture`](../openspec/changes/archive/2026-12-16-standardize-fcis-architecture/proposal.md) | 02 | **Arquivada** |
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/strengthen-testing-and-traceability/proposal.md) | 03 | Escrita |
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/addon-conformance-and-diagnostics/proposal.md) | 04 | Escrita |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/flow-replay-and-mcp-exploration/proposal.md) | 05 | Escrita |
@@ -44,6 +44,7 @@ flowchart LR
 
 - Usar a instalação de addons como piloto. Separar leituras e escritas, agrupar adapters e transferir a composição para o bootstrap.
 - **Conclusão** — fluxo, testes e diagrama localizáveis, fronteiras verificadas e carregamento sob demanda preservado na comparação com a 02.
+- **Resultado** — piloto em `engine/src/application/addons/flows/install/`, provedores adiados criados no bootstrap e verificações `flow-navigation` e `composition-lazy-adapters` ([ADR 0011](adr/0011-flow-directories-and-lazy-composition.md)).
 
 ### 04 · Testes e rastreabilidade
 

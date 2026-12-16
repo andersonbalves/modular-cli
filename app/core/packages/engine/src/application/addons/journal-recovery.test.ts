@@ -8,20 +8,20 @@ import { homePathsOf } from "../../domain/home/cli-home-layout.js";
 import { decodeSecrets } from "../../domain/home/decode-secrets.js";
 import { testPolicy } from "../../domain/policy/policy-fixtures.js";
 import { decodeState, type AddonStateEntry } from "../../domain/home/decode-state.js";
-import { createAddonHomeReader } from "../../adapters/outbound/addon-home-reader.js";
-import { createFsCliHome } from "../../adapters/outbound/fs-cli-home.js";
+import { createAddonHomeReader } from "../../adapters/outbound/filesystem/addon-home-reader.js";
+import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
 import {
   commitStagedGeneration,
   readCurrentGeneration,
   stageGeneration,
-} from "../../adapters/outbound/generations-fs.js";
+} from "../../adapters/outbound/filesystem/generations-fs.js";
 import {
   JOURNAL_SCHEMA_VERSION,
   journalPathOf,
   type CommitJournal,
-} from "../../adapters/outbound/journal-store.js";
-import { createManifestImporter } from "../../adapters/outbound/manifest-importer.js";
-import { writeSecrets } from "../../adapters/outbound/secrets-writer.js";
+} from "../../adapters/outbound/filesystem/journal-store.js";
+import { createManifestImporter } from "../../adapters/outbound/inspection/manifest-importer.js";
+import { writeSecrets } from "../../adapters/outbound/filesystem/secrets-writer.js";
 import { boot } from "../boot/boot.flow.js";
 import {
   executeJournaledCommit,
@@ -262,7 +262,7 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
   });
 
   test("journal recovery acquires secrets lock when removeSecrets is non-empty", async () => {
-    const { takeResourceLocks } = await import("../../adapters/outbound/lock-file.js");
+    const { takeResourceLocks } = await import("../../adapters/outbound/filesystem/lock-file.js");
     const paths = await makeTempHome();
     const g1 = await stageGeneration(paths);
     await commitStagedGeneration(paths, g1);

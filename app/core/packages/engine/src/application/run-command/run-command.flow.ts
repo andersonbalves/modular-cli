@@ -30,15 +30,13 @@ import { createConfigPort } from "../../adapters/outbound/config-port.js";
 import { installFetchInstrumentation } from "../../adapters/outbound/fetch-instrumentation.js";
 import type { Recorder } from "../../adapters/outbound/recorder.js";
 import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
-import type { CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
+import type { AdapterProviders, CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
 import { buildModuleContext } from "../admin-reads/build-module-context.js";
-import {
-  createPreparedHandleManager,
-  type PreparedHandleManager,
-} from "../admin-reads/list-addons.js";
-import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/npm-client.js";
-import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
+import { createPreparedHandleManager, type PreparedHandleManager } from "../addons/addon-admin.js";
+import type {
+  FilesystemSafetyCheck,
+  LockMetadata,
+} from "../../adapters/outbound/filesystem/lock-file.js";
 import type { BootResult } from "../boot/boot.flow.js";
 import { invalidateCacheEntry } from "./invalidate-cache.js";
 import { loadAddonSettings } from "./load-settings.js";
@@ -53,13 +51,12 @@ export interface RunCommandDeps {
   /** The process environment, read once by the shell. */
   readonly hostEnv: Readonly<Record<string, string | undefined>>;
   readonly cwd: string;
+  /** Concrete adapters of the module ports, built by the composition root (REQ-GATE-11). */
+  readonly providers: AdapterProviders;
   /** Optional write-runtime overrides (injected in tests; defaults load lazily in production). */
   readonly hostSdkVersion?: string;
   readonly now?: () => string;
   readonly lockMetadata?: (command: string) => LockMetadata;
-  readonly getNpm?: () => Promise<NpmClient>;
-  readonly npmCommand?: { readonly node: string; readonly cli: string };
-  readonly getInspector?: () => Promise<ManifestInspector>;
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly handleManager?: PreparedHandleManager;
 }
@@ -187,9 +184,7 @@ const buildContext = (
         ...(deps.hostSdkVersion === undefined ? {} : { hostSdkVersion: deps.hostSdkVersion }),
         ...(deps.now === undefined ? {} : { now: deps.now }),
         ...(deps.lockMetadata === undefined ? {} : { lockMetadata: deps.lockMetadata }),
-        ...(deps.getNpm === undefined ? {} : { getNpm: deps.getNpm }),
-        ...(deps.npmCommand === undefined ? {} : { npmCommand: deps.npmCommand }),
-        ...(deps.getInspector === undefined ? {} : { getInspector: deps.getInspector }),
+        providers: deps.providers,
         signal: input.signal,
         writeStderr: deps.writeStderr,
         ...(deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe }),
@@ -243,7 +238,7 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
   let releaseLease: (() => Promise<void>) | undefined;
   if (source.kind === "installed") {
     const { acquireGenerationReaderLease } =
-      await import("../../adapters/outbound/generations-fs.js");
+      await import("../../adapters/outbound/filesystem/generations-fs.js");
     const metadata: LockMetadata = deps.lockMetadata?.(input.commandPath.join(" ")) ?? {
       pid: 0,
       hostname: "host",

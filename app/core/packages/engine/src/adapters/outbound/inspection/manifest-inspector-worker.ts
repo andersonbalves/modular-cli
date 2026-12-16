@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { validateManifest } from "@modular-cli/sdk";
-import { toManifestData } from "../../domain/discovery/cache-entry.js";
-import { entryOfPackage } from "../../domain/discovery/read-installed.js";
+import { toManifestData } from "../../../domain/discovery/cache-entry.js";
+import { entryOfPackage } from "../../../domain/discovery/read-installed.js";
 
 export const INSPECT_RESULT_PREFIX = "__MODULAR_CLI_INSPECT_RESULT__:";
 

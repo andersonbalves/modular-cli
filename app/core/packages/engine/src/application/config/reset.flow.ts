@@ -1,6 +1,6 @@
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
-import { takeResourceLocks } from "../../adapters/outbound/lock-file.js";
-import { backupConfigFile } from "../../adapters/outbound/yaml-editor.js";
+import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
+import { backupConfigFile } from "../../adapters/outbound/filesystem/yaml-editor.js";
 import type { ConfigFlowDeps } from "./set-setting.flow.js";
 
 export interface ResetConfigResult {

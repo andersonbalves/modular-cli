@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ResultAsync } from "@modular-cli/sdk";
-import { engineErrors } from "../../domain/errors/engine-errors.js";
-import { entryOfPackage } from "../../domain/discovery/read-installed.js";
-import type { ImportTarget, ManifestImporterPort } from "../../ports.js";
+import { engineErrors } from "../../../domain/errors/engine-errors.js";
+import { entryOfPackage } from "../../../domain/discovery/read-installed.js";
+import type { ImportTarget, ManifestImporterPort } from "../../../ports.js";
 
 const importDefault = async (
   { packageName, directory }: ImportTarget,

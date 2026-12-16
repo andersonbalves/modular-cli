@@ -5,7 +5,7 @@ import type { SessionInfo, SessionPort, SessionStatus } from "@modular-cli/modul
 import type { Policy } from "../../domain/policy/policy.js";
 import { createHeadlessBrowser, createOpenBrowser } from "./auth-browser.js";
 import { withAuthLock } from "./auth-lock.js";
-import type { LockMetadata } from "./lock-file.js";
+import type { LockMetadata } from "./filesystem/lock-file.js";
 import { createTokenStore, type StoredTokens } from "./token-store.js";
 
 export const createSessionPort = (

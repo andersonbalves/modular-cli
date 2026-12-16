@@ -7,7 +7,7 @@ import {
   npmViewSelector,
   pickVersion,
   type NpmViewVersions,
-} from "../../domain/install/pick-version.js";
+} from "../../../domain/install/pick-version.js";
 
 describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
   "npm view contract with Verdaccio",
@@ -16,7 +16,7 @@ describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
       const dir = mkdtempSync(join(tmpdir(), "addon-versions-"));
       const name = `@modular-cli/fixture-versions-${Date.now()}-${process.pid}`;
       const registry = "http://localhost:48873/";
-      const npmrc = new URL("../../../../../.npmrc", import.meta.url).pathname;
+      const npmrc = new URL("../../../../../../.npmrc", import.meta.url).pathname;
       try {
         for (const [version, peer] of [
           ["1.0.0", "^0.1.0"],

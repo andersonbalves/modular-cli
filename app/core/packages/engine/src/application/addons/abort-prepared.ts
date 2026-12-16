@@ -1,4 +1,4 @@
-import { removeStagedGeneration } from "../../adapters/outbound/generations-fs.js";
+import { removeStagedGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
 import type { PreparedAddonTransaction } from "./prepare.flow.js";
 
 /** A cleanup step that failed, reported apart from the error that caused the cleanup. */

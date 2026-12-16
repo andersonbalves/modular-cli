@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ok } from "@modular-cli/sdk";
 import { expect, test } from "vitest";
-import type { NpmClient } from "../../../../adapters/outbound/npm-client.js";
+import type { NpmClient } from "../../../../adapters/outbound/registry/npm-client.js";
 import { updateCli } from "./update.flow.js";
 
 test("REQ-UPD-01 installs and verifies before switching, and cleans up a failed update", async () => {
@@ -68,7 +68,7 @@ test("REQ-UPD-01 installs and verifies before switching, and cleans up a failed 
 });
 
 test("REQ-UPD-02/06 rejects concurrent updates and preserves the pointer on registry failures", async () => {
-  const { takeLock } = await import("../../../../adapters/outbound/lock-file.js");
+  const { takeLock } = await import("../../../../adapters/outbound/filesystem/lock-file.js");
   const { cliError, err } = await import("@modular-cli/sdk");
   const home = await mkdtemp(join(tmpdir(), "self-update-errors-"));
   try {
@@ -248,7 +248,7 @@ test("REQ-UPD-02 a staging directory left by a killed download is removed by the
 });
 
 test("REQ-UPD-04 a version leased by a running command survives later updates until released", async () => {
-  const { takeLock } = await import("../../../../adapters/outbound/lock-file.js");
+  const { takeLock } = await import("../../../../adapters/outbound/filesystem/lock-file.js");
   const home = await fixtureHome("0.1.0");
   try {
     const metadata = {

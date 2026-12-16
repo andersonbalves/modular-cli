@@ -6,7 +6,7 @@ Entry shell (bin `modular-cli`): bootstrap and wiring only; no business rules. B
 
 ## Layout and rules
 
-- `src/bin.ts` only calls `runProcess()`; it must not mention the policy (a test asserts this, ADR 0009). `bootstrap/wire.ts` is the composition root; `options.policySource` exists for the acceptance entry only.
+- `src/bin.ts` only calls `runProcess()`; it must not mention the policy (a test asserts this, ADR 0009). `bootstrap/wire.ts` is the composition root; `options.policySource` exists for the acceptance entry only. It hands the engine `createDeferredProviders(...)` (ADR 0011): building them loads no adapter, and the module-load gate fails if warm `--help` or `--version` load one.
 - `tui/` (react, ink) is reached only through a dynamic `import()` from `bootstrap/wire.ts`; static imports from `bootstrap/` or `adapters/` fail the `layer-tui-lazy` rule. The module-load gate (`test/module-load.gate.test.ts`) fails if `--help`, `--version` or a headless command load react, ink or an unselected addon.
 - `process` is read only in `bin.ts`, `bootstrap/run-process.ts` and `tui/`; everything else receives facts as arguments.
 - Human output is plain text (`domain/render-human.ts`), never Ink, so headless commands stay light.
