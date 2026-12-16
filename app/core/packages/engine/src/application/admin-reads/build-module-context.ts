@@ -1,5 +1,10 @@
 import { ResultAsync, cliError, err, type AddonContext } from "@modular-cli/sdk";
-import type { ModuleContext, ScaffoldPort, SessionPort } from "@modular-cli/module-api";
+import type {
+  InstallationPort,
+  ModuleContext,
+  ScaffoldPort,
+  SessionPort,
+} from "@modular-cli/module-api";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
@@ -118,26 +123,30 @@ export const buildModuleContext = (
             : { filesystemSafe: runtime.filesystemSafe }),
         };
 
+  let installationPromise: Promise<InstallationPort> | undefined;
+  const installation = (): Promise<InstallationPort> =>
+    (installationPromise ??= import("../../adapters/outbound/installation-port.js").then(
+      ({ createInstallationPort }) =>
+        createInstallationPort({
+          home: runtime?.home.paths.root ?? "",
+          getNpm: runtime?.getNpm ?? (() => lazyDefaultNpm(runtime?.npmCommand)),
+          lockMetadata,
+          ...(runtime?.signal === undefined ? {} : { signal: runtime.signal }),
+          ...(runtime?.filesystemSafe === undefined
+            ? {}
+            : { filesystemSafe: runtime.filesystemSafe }),
+        }),
+    ));
+
   return {
     ...base,
     moduleId,
     installation: {
-      update: () =>
-        new ResultAsync(
-          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Atualização indisponível."))),
-        ),
-      rollback: () =>
-        new ResultAsync(
-          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Restauração indisponível."))),
-        ),
-      status: () =>
-        new ResultAsync(
-          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Estado indisponível."))),
-        ),
-      uninstall: () =>
-        new ResultAsync(
-          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Desinstalação indisponível."))),
-        ),
+      update: (request) => new ResultAsync(installation().then((port) => port.update(request))),
+      rollback: () => new ResultAsync(installation().then((port) => port.rollback())),
+      status: () => new ResultAsync(installation().then((port) => port.status())),
+      uninstall: (request) =>
+        new ResultAsync(installation().then((port) => port.uninstall(request))),
     },
     hostSdkVersion: runtime?.hostSdkVersion ?? boot.cliVersion,
     addons: createAddonAdmin(

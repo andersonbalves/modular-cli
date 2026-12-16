@@ -14,12 +14,13 @@ export async function readCurrentVersion(path: string): Promise<string | undefin
 export async function stageVersion(
   directory: string,
   version: string,
+  options: { readonly allowExisting?: boolean } = {},
 ): Promise<{ readonly version: string; readonly tempDir: string; readonly finalDir: string }> {
   if (!validVersion(version)) throw new Error(`Invalid version: ${version}`);
   const finalDir = join(directory, version);
   try {
     await access(finalDir);
-    throw new Error(`Version already exists: ${version}`);
+    if (options.allowExisting !== true) throw new Error(`Version already exists: ${version}`);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }

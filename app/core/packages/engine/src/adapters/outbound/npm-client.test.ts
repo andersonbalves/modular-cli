@@ -173,3 +173,70 @@ describe("REQ-INST-13/14 npm-client", () => {
     expect(alive).toBe(false);
   });
 });
+
+test.skipIf(process.platform !== "linux")(
+  "REQ-UPD-02 npm subprocess retains the update lock if its parent is killed",
+  async () => {
+    const { spawn } = await import("node:child_process");
+    const { pathToFileURL } = await import("node:url");
+    const { takeLock } = await import("./lock-file.js");
+    const dir = await makeTempDir();
+    const lockPath = join(dir, "self-update.lock");
+    const ready = join(dir, "npm.pid");
+    const npmScript = join(dir, "npm.cjs");
+    const worker = join(dir, "worker.mjs");
+    await writeFile(
+      npmScript,
+      `require('node:fs').writeFileSync(${JSON.stringify(ready)}, String(process.pid)); setTimeout(() => process.stdout.write('[]'), 5000);`,
+    );
+    const lockModule = pathToFileURL(
+      join(import.meta.dirname, "../../../dist/adapters/outbound/lock-file.js"),
+    ).href;
+    const npmModule = pathToFileURL(
+      join(import.meta.dirname, "../../../dist/adapters/outbound/npm-client.js"),
+    ).href;
+    await writeFile(
+      worker,
+      `import { takeLock } from ${JSON.stringify(lockModule)}; import { createNpmClient } from ${JSON.stringify(npmModule)}; const lock = (await takeLock(${JSON.stringify(lockPath)}, { pid: process.pid, hostname: 'test', startedAt: '2026-01-01', command: 'test' }))._unsafeUnwrap(); await createNpmClient({ npmBin: process.execPath, npmArgs: [${JSON.stringify(npmScript)}] }).view('@x/y', 'latest', { lockFd: lock.fd }); await lock.release();`,
+    );
+    const child = spawn(process.execPath, [worker], { stdio: "ignore" });
+    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+    let npmPid: number | undefined;
+    try {
+      for (let i = 0; i < 300; i++) {
+        try {
+          npmPid = Number(await readFile(ready, "utf8"));
+          break;
+        } catch {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      }
+      expect(npmPid).toBeDefined();
+      child.kill("SIGKILL");
+      await exited;
+      const metadata = {
+        pid: process.pid,
+        hostname: "test",
+        startedAt: "2026-01-01",
+        command: "test",
+      };
+      expect((await takeLock(lockPath, metadata)).isErr()).toBe(true);
+      process.kill(npmPid!, "SIGKILL");
+      npmPid = undefined;
+      let acquired = await takeLock(lockPath, metadata);
+      for (let i = 0; i < 100 && acquired.isErr(); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        acquired = await takeLock(lockPath, metadata);
+      }
+      expect(acquired.isOk()).toBe(true);
+      if (acquired.isOk()) await acquired.value.release();
+    } finally {
+      if (npmPid !== undefined) {
+        try {
+          process.kill(npmPid, "SIGKILL");
+        } catch {}
+      }
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    }
+  },
+);
