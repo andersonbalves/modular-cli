@@ -1,13 +1,9 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { execFile } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { promisify } from "node:util";
-import { NPMRC, REGISTRY, splitArguments, startCommand } from "./support/harness.ts";
+import { NPMRC, REGISTRY, splitArguments } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
-
-const run = promisify(execFile);
 
 /** Installs `@modular-cli/cli@dev` from the local registry, as a user does with `npm i -g`. */
 Given(
@@ -16,7 +12,7 @@ Given(
   async function (this: CliWorld) {
     const prefix = await mkdtemp(join(tmpdir(), "modular-cli-install-"));
     this.installPrefix = prefix;
-    await run(
+    const installation = await this.start(
       "npm",
       [
         "--userconfig",
@@ -30,8 +26,10 @@ Given(
         REGISTRY,
         "@modular-cli/cli@dev",
       ],
-      { timeout: 280_000 },
-    );
+      { timeoutMs: 280_000 },
+    ).finished;
+    if (installation.code !== 0)
+      throw new Error(`npm install falhou (${installation.code}):\n${installation.stderr}`);
     this.installedBin = join(prefix, "bin", "modular-cli");
     this.home = await mkdtemp(join(tmpdir(), "modular-cli-home-"));
     this.env["MODULAR_CLI_HOME"] = this.home;
@@ -46,8 +44,7 @@ When(
   async function (this: CliWorld, line: string) {
     if (this.installedBin === undefined) throw new Error("Instale a CLI antes de executá-la.");
     const expanded = line.replaceAll("{cliHome}", this.cliHome);
-    this.running = startCommand(this.installedBin, splitArguments(expanded), this.env);
-    this.result = await this.running.finished;
+    this.result = await this.start(this.installedBin, splitArguments(expanded)).finished;
   },
 );
 

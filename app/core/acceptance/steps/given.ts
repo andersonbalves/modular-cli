@@ -100,8 +100,7 @@ const editCache = async (world: CliWorld, edit: (text: string) => string): Promi
 };
 
 Given("o cache de manifestos já foi construído", async function (this: CliWorld) {
-  const { startCli } = await import("./support/harness.ts");
-  const first = await startCli(["--version"], this.env).finished;
+  const first = await this.startCli(["--version"]).finished;
   if (first.code !== 0) throw new Error(`a primeira execução falhou:\n${first.stderr}`);
 });
 

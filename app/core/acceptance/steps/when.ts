@@ -1,5 +1,5 @@
 import { When } from "@cucumber/cucumber";
-import { splitArguments, startCli } from "./support/harness.ts";
+import { splitArguments } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
 When("executo {string}", { timeout: 140_000 }, async function (this: CliWorld, line: string) {
@@ -7,23 +7,21 @@ When("executo {string}", { timeout: 140_000 }, async function (this: CliWorld, l
   const expanded = this.thirdPartyUrl
     ? withHome.replaceAll("{terceiros}", this.thirdPartyUrl)
     : withHome;
-  this.running = startCli(splitArguments(expanded), this.env);
-  this.result = await this.running.finished;
+  this.result = await this.startCli(splitArguments(expanded)).finished;
 });
 
 When("executo {string} sem argumentos", async function (this: CliWorld, _ignored: string) {
-  this.running = startCli([], this.env);
-  this.result = await this.running.finished;
+  this.result = await this.startCli([]).finished;
 });
 
 When(
   "executo {string} e envio SIGINT quando o stderr contiver {string}",
   { timeout: 30_000 },
   async function (this: CliWorld, line: string, text: string) {
-    this.running = startCli(splitArguments(line), this.env);
-    await this.running.stderrContains(text);
-    this.running.child.kill("SIGINT");
-    this.result = await this.running.finished;
+    const running = this.startCli(splitArguments(line));
+    await running.stderrContains(text);
+    running.child.kill("SIGINT");
+    this.result = await running.finished;
   },
 );
 
@@ -31,12 +29,12 @@ When(
   "executo {string} e envio SIGINT duas vezes quando o stderr contiver {string}",
   { timeout: 30_000 },
   async function (this: CliWorld, line: string, text: string) {
-    this.running = startCli(splitArguments(line), this.env);
-    await this.running.stderrContains(text);
-    this.running.child.kill("SIGINT");
+    const running = this.startCli(splitArguments(line));
+    await running.stderrContains(text);
+    running.child.kill("SIGINT");
     await new Promise((resolve) => setTimeout(resolve, 300));
-    this.running.child.kill("SIGINT");
-    this.result = await this.running.finished;
+    running.child.kill("SIGINT");
+    this.result = await running.finished;
   },
 );
 
@@ -46,8 +44,8 @@ When(
   async function (this: CliWorld, line: string) {
     const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
     const args = splitArguments(expanded);
-    const first = startCli(args, this.env);
-    const second = startCli(args, this.env);
+    const first = this.startCli(args);
+    const second = this.startCli(args);
     this.concurrentResults = await Promise.all([first.finished, second.finished]);
     this.result = this.concurrentResults[0];
   },

@@ -9,9 +9,9 @@
 
 ## 2. Scenario processes
 
-- [ ] 2.1 REQ-DEV-10 — Add failing harness cases with real children for split and late markers, exit 2, missing executable, timeout, repeated SIGINT and a failing concurrent sibling. Include a secret canary.
-- [ ] 2.2 REQ-DEV-10 — Implement terminal-state observation and bounded redaction. Verify every waiter settles once, no canary escapes and the original cause survives.
-- [ ] 2.3 REQ-DEV-10 — Register every launch including given.ts and install.ts in CliWorld. Verify disposal awaits every close before deleting directories and document teardown in acceptance/AGENTS.md.
+- [x] 2.1 REQ-DEV-10 — Add failing harness cases with real children for split and late markers, exit 2, missing executable, timeout, repeated SIGINT and a failing concurrent sibling. Include a secret canary.
+- [x] 2.2 REQ-DEV-10 — Implement terminal-state observation and bounded redaction. Verify every waiter settles once, no canary escapes and the original cause survives.
+- [x] 2.3 REQ-DEV-10 — Register every launch including given.ts and install.ts in CliWorld. Verify disposal awaits every close before deleting directories and document teardown in acceptance/AGENTS.md.
 
 ## 3. Compiler coverage
 
