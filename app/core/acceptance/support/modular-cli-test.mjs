@@ -55,4 +55,4 @@ const fixturePolicy = {
   trustedRegistries: ["localhost:4873"],
 };
 
-await runProcess({ policySource: createEmbeddedPolicySource(fixturePolicy) });
+await runProcess({ development: true, policySource: createEmbeddedPolicySource(fixturePolicy) });

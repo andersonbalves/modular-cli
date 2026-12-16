@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import type { PolicySourcePort } from "@modular-cli/engine";
 import { createCli } from "./create-cli.js";
+import { npmCommandFor } from "./npm-command.js";
 import { wire } from "./wire.js";
 
 const EXIT_INTERRUPTED = 130;
@@ -44,6 +45,8 @@ const lastResort = (): void => {
 export interface RunProcessOptions {
   /** Replaces the embedded policy. Only the acceptance entry sets it; `bin.ts` never does (ADR 0009). */
   readonly policySource?: PolicySourcePort;
+  /** Development and acceptance entries use the system npm. */
+  readonly development?: boolean;
 }
 
 /** Runs the CLI as the current process: signal and last-resort handlers, one run, flushed exit. */
@@ -65,6 +68,14 @@ export const runProcess = async (options: RunProcessOptions = {}): Promise<never
       platform: process.platform,
       userHome: homedir(),
       version: versionOfPackage(),
+      ...(() => {
+        const npmCommand = npmCommandFor(
+          process.execPath,
+          process.platform,
+          options.development === true,
+        );
+        return npmCommand === undefined ? {} : { npmCommand };
+      })(),
       stdinIsTty: process.stdin.isTTY === true,
       stdoutIsTty: process.stdout.isTTY === true,
       stdout: writeOut,

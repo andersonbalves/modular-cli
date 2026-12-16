@@ -33,4 +33,7 @@ const developmentPolicy = {
   trustedRegistries: ["localhost:4873"],
 };
 
-await runProcess({ policySource: createEmbeddedPolicySource(developmentPolicy) });
+await runProcess({
+  development: true,
+  policySource: createEmbeddedPolicySource(developmentPolicy),
+});

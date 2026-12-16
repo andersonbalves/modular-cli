@@ -23,6 +23,24 @@ const makeFakeNpm = async (dir: string, scriptBody: string): Promise<string> => 
 };
 
 describe("REQ-INST-13/14 npm-client", () => {
+  test("runs the bundled npm CLI through its injected Node with no system npm on PATH", async () => {
+    const dir = await makeTempDir();
+    const argsFile = join(dir, "args.json");
+    const npmCli = join(dir, "npm-cli.cjs");
+    await writeFile(
+      npmCli,
+      `require("node:fs").writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(process.argv.slice(2)))`,
+    );
+    const client = createNpmClient({
+      npmBin: process.execPath,
+      npmArgs: [npmCli],
+      env: { PATH: "" },
+    });
+    const result = await client.install(dir, ["@example/addon@1.0.0"]);
+    expect(result.isOk()).toBe(true);
+    expect(JSON.parse(await readFile(argsFile, "utf8"))).toContain("@example/addon@1.0.0");
+  });
+
   test("passes required flags, never passes --userconfig, and passes --registry only when given", async () => {
     const dir = await makeTempDir();
     const argsFile = join(dir, "args.json");

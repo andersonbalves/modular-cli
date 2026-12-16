@@ -31,6 +31,7 @@ export interface NpmClient {
 
 export interface NpmClientOptions {
   readonly npmBin?: string;
+  readonly npmArgs?: readonly string[];
   readonly env?: NodeJS.ProcessEnv;
 }
 
@@ -132,7 +133,7 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
     }
 
     return new Promise((resolveRun) => {
-      const child = spawn(npmBin, [...args], {
+      const child = spawn(npmBin, [...(clientOptions.npmArgs ?? []), ...args], {
         env: baseEnv ?? process.env,
         detached: process.platform !== "win32",
         stdio: ["ignore", "pipe", "pipe"],

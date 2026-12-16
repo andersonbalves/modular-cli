@@ -22,6 +22,7 @@ export interface ModuleContextRuntime {
   readonly now?: () => string;
   readonly lockMetadata?: (command: string) => LockMetadata;
   readonly getNpm?: () => Promise<NpmClient>;
+  readonly npmCommand?: { readonly node: string; readonly cli: string };
   readonly getInspector?: () => Promise<ManifestInspector>;
   readonly signal?: AbortSignal;
   readonly filesystemSafe?: FilesystemSafetyCheck;
@@ -29,9 +30,14 @@ export interface ModuleContextRuntime {
   readonly writeStderr?: (text: string) => void;
 }
 
-const lazyDefaultNpm = async (): Promise<NpmClient> => {
+const lazyDefaultNpm = async (command?: {
+  readonly node: string;
+  readonly cli: string;
+}): Promise<NpmClient> => {
   const mod = await import("../../adapters/outbound/npm-client.js");
-  return mod.createNpmClient();
+  return command === undefined
+    ? mod.createNpmClient()
+    : mod.createNpmClient({ npmBin: command.node, npmArgs: [command.cli] });
 };
 
 const lazyDefaultInspector = async (): Promise<ManifestInspector> => {
@@ -104,7 +110,7 @@ export const buildModuleContext = (
           hostSdkVersion: runtime.hostSdkVersion ?? boot.cliVersion,
           now,
           lockMetadata,
-          getNpm: runtime.getNpm ?? lazyDefaultNpm,
+          getNpm: runtime.getNpm ?? (() => lazyDefaultNpm(runtime.npmCommand)),
           getInspector: runtime.getInspector ?? lazyDefaultInspector,
           ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
           ...(runtime.filesystemSafe === undefined

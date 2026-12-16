@@ -25,6 +25,7 @@ export interface ProcessFacts {
   readonly platform: string;
   readonly userHome: string;
   readonly version: string;
+  readonly npmCommand?: { readonly node: string; readonly cli: string };
   readonly stdinIsTty: boolean;
   readonly stdoutIsTty: boolean;
   readonly stdout: (text: string) => void;
@@ -76,6 +77,7 @@ export const wire = async (
     hostEnv: facts.env,
     cwd: facts.cwd,
     hostSdkVersion: facts.version,
+    ...(facts.npmCommand === undefined ? {} : { npmCommand: facts.npmCommand }),
     now: () => new Date(clock.now()).toISOString(),
     lockMetadata: (command) => ({
       pid: process.pid,
