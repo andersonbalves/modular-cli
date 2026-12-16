@@ -13,7 +13,7 @@
 ## 3. Properties and model
 
 - [x] 3.1 REQ-GATE-15 — Create a failing invariant for consent ceilings and an ownership model with an intentionally faulty transition. Verify the generator reaches both failures and save seed, shrink path and version.
-- [ ] 3.2 REQ-GATE-15 — Compare generated prepare, commit, abort, competing owner, cleanup and fault sequences against the real manager in isolated homes. Replay minimized traces and document invariant IDs and commands.
+- [x] 3.2 REQ-GATE-15 — Compare generated prepare, commit, abort, competing owner, cleanup and fault sequences against the real manager in isolated homes. Replay minimized traces and document invariant IDs and commands.
 
 ## 4. Mutation and rollout
 

@@ -159,14 +159,18 @@ const cleanup = (owner: Owner): Command =>
 
 export const preparedCommands = (replayPath?: string) => {
   const owner = fc.constantFrom(...OWNERS);
-  const pick = fc.nat({ max: 7 });
+  const pick = fc.nat({ max: 3 });
   return fc.commands(
     [
       fc
-        .tuple(owner, fc.constantFrom("none" as const, "npm" as const, "setup" as const))
+        .tuple(owner, fc.constantFrom(...(["none", "none", "none", "npm", "setup"] as const)))
         .map(([o, f]) => prepare(o, f)),
       fc
-        .tuple(owner, pick, fc.constantFrom("none" as const, "refused" as const, "loader" as const))
+        .tuple(
+          owner,
+          pick,
+          fc.constantFrom(...(["none", "none", "none", "refused", "loader"] as const)),
+        )
         .map(([o, i, f]) => commit(o, i, f)),
       fc.tuple(owner, pick).map(([o, i]) => abort(o, i)),
       fc
@@ -174,7 +178,8 @@ export const preparedCommands = (replayPath?: string) => {
         .map(([i, r]) => race(i, r)),
       owner.map(cleanup),
     ],
-    { maxCommands: 20, ...(replayPath === undefined ? {} : { replayPath }) },
+    // "max" keeps sequences long enough to reach commits, contention and repeated finalization.
+    { maxCommands: 20, size: "max", ...(replayPath === undefined ? {} : { replayPath }) },
   );
 };
 
