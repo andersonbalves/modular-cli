@@ -1,9 +1,10 @@
 # acceptance (agent guide)
 
-Standalone Cucumber project: features in PT-BR under `features/` (tagged `@REQ-<AREA>-NN`), TypeScript steps under `steps/`, configuration in `cucumber.mjs`. It runs the built `modular-cli` binary as a child process and never imports product code.
+Standalone Cucumber project: features in PT-BR under `features/` (tagged `@REQ-<AREA>-NN`), TypeScript steps under `steps/` grouped by business vocabulary (`command`, `output`, `cli-home`, `cache`, `addons`, `auth`, `install`, `telemetry`), configuration in `cucumber.mjs`. It runs the built `modular-cli` binary as a child process and never imports product code.
 
 ## How it works (design D10)
 
+- One run publishes and installs the fixtures once, whatever its worker count (`steps/support/shared.ts`). Scenarios that reset the Devin stub never overlap (`steps/support/serial.ts`); a new step that mutates shared service state belongs there.
 - `BeforeAll` publishes each `fixtures/addons/*` package to Verdaccio as `@modular-cli/fixture-<name>` and installs them with the system npm into a template CLI home; each scenario that asks for the fixtures gets a copy.
 - `support/modular-cli-test.mjs` is the test-only entry: it runs the same CLI (`runProcess`) with a fixture policy (catalog with the fixture packages, `localhost:48873` trusted). The shipped `bin.ts` always uses the embedded policy.
 - `throws` is intentionally outside the catalog (a community addon); `future` has `apiVersion: 2`; `reactown` bundles its own `react`.
@@ -14,5 +15,6 @@ Standalone Cucumber project: features in PT-BR under `features/` (tagged `@REQ-<
 ```sh
 task registry:up                                                  # Verdaccio, mock IdP and Devin stub must be running
 task otel:up                                                      # gateway and emulated Datadog collectors
-cd app/core && pnpm run build && pnpm --filter modular-cli-acceptance run test
+cd app/core && pnpm run build && pnpm --filter modular-cli-acceptance run test   # serial
+cd app/core && pnpm --filter modular-cli-acceptance run test --parallel 4       # 4 workers
 ```

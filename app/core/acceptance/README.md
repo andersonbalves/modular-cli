@@ -4,7 +4,8 @@ Projeto Cucumber (Gherkin em PT-BR, tags `@REQ-<AREA>-NN`) que executa o binári
 
 ```sh
 task registry:up                                                  # Verdaccio no ar
-cd app/core && pnpm run build && pnpm --filter modular-cli-acceptance run test
+cd app/core && pnpm run build && pnpm --filter modular-cli-acceptance run test                     # serial
+cd app/core && pnpm --filter modular-cli-acceptance run test --parallel 4
 ```
 
 - `features/`: ajuda e versão, saída JSON, códigos de saída, cancelamento, descoberta de addons, cache de manifestos, política e permissões, diretório da CLI, rede de segurança e instância única do `react`.

@@ -4,6 +4,7 @@ import {
   createProcessScope,
   disposeScenario,
   type CliResult,
+  type ProcessScope,
   type RunningCli,
   type StartOptions,
 } from "./processes.ts";
@@ -52,6 +53,11 @@ export class CliWorld extends World {
   /** Output of a launch as it may appear in a failure message: redacted and bounded. */
   safe(output: string): string {
     return excerpt(output, secretsOf([], this.env));
+  }
+
+  /** How the processes of this scenario ended, after `dispose`. */
+  exits(): ReturnType<ProcessScope["exits"]> {
+    return this.processes.exits();
   }
 
   async dispose(): Promise<void> {

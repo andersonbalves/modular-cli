@@ -171,6 +171,8 @@ export interface ProcessScope {
   ): RunningCli;
   /** Kills what is still alive and waits for all of it to close. Safe to repeat. */
   dispose(): Promise<void>;
+  /** How each started process ended; meaningful after `dispose`. */
+  exits(): Promise<readonly Pick<CliResult, "code" | "signal">[]>;
 }
 
 export const createProcessScope = (): ProcessScope => {
@@ -186,6 +188,17 @@ export const createProcessScope = (): ProcessScope => {
     dispose() {
       disposal ??= Promise.all(running.map((entry) => entry.stop())).then(() => undefined);
       return disposal;
+    },
+    async exits() {
+      const ended = await Promise.all(
+        running.map(({ finished }) =>
+          finished.then(
+            ({ code, signal }) => [{ code, signal }],
+            () => [],
+          ),
+        ),
+      );
+      return ended.flat();
     },
   };
 };
