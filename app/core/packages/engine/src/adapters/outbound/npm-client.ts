@@ -4,6 +4,8 @@ import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk"
 export interface NpmCallOptions {
   readonly registry?: string;
   readonly signal?: AbortSignal;
+  /** Keep the caller's OS lock open in this subprocess if the caller is killed. */
+  readonly lockFd?: number;
 }
 
 export interface NpmClient {
@@ -31,6 +33,7 @@ export interface NpmClient {
 
 export interface NpmClientOptions {
   readonly npmBin?: string;
+  readonly npmArgs?: readonly string[];
   readonly env?: NodeJS.ProcessEnv;
 }
 
@@ -132,10 +135,13 @@ export const createNpmClient = (clientOptions: NpmClientOptions = {}): NpmClient
     }
 
     return new Promise((resolveRun) => {
-      const child = spawn(npmBin, [...args], {
+      const child = spawn(npmBin, [...(clientOptions.npmArgs ?? []), ...args], {
         env: baseEnv ?? process.env,
         detached: process.platform !== "win32",
-        stdio: ["ignore", "pipe", "pipe"],
+        stdio:
+          options.lockFd === undefined
+            ? ["ignore", "pipe", "pipe"]
+            : ["ignore", "pipe", "pipe", options.lockFd],
       });
 
       let stdout = "";

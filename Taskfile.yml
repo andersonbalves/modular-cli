@@ -58,6 +58,11 @@ tasks:
           done
         done
 
+  release:dev:
+    desc: Publish the core runtime and CLI packages to the local registry
+    cmds:
+      - task: core:release:dev
+
   examples:publish-dev:
     desc: Publish the example addons as -dev prereleases to the local registry
     cmds:
@@ -76,15 +81,15 @@ tasks:
       - MODULAR_CLI_HOME="{{.CLI_HOME}}" NPM_CONFIG_USERCONFIG="{{.ROOT_DIR}}/.user/.npmrc" node app/core/packages/cli/dev/bin-dev.mjs {{.CLI_ARGS}}
 
   registry:up:
-    desc: Start the local npm registry (Verdaccio) on http://localhost:4873
+    desc: Start the local npm registry (Verdaccio) on http://localhost:58873
     cmds:
       - "{{.COMPOSE}} up -d --wait"
 
   auth:up:
-    desc: Start the local mock identity provider on http://localhost:8085
+    desc: Start the local mock identity provider on http://localhost:58085
     cmds:
       - "{{.COMPOSE}} up -d auth"
-      - curl --fail --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8085/default/.well-known/openid-configuration
+      - curl --fail --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:58085/default/.well-known/openid-configuration
 
   auth:down:
     desc: Stop the local mock identity provider

@@ -30,6 +30,7 @@ export type { GroupSelectorRequest };
 export interface CliRuntime {
   readonly engine: Engine;
   readonly version: string;
+  readonly sdkVersion: string;
   readonly writers: Writers;
   readonly stdinIsTty: boolean;
   readonly stdoutIsTty: boolean;
@@ -68,6 +69,7 @@ export const createCli = (runtime: CliRuntime) => ({
       );
       const booted = await runtime.engine.boot({
         cliVersion: runtime.version,
+        sdkVersion: runtime.sdkVersion,
         platform: runtime.platform,
         devDirectories: parseDevDirectories(runtime.env["MODULAR_CLI_DEV_ADDONS"], runtime.cwd),
         rebuildCache: runtime.env["MODULAR_CLI_REBUILD_CACHE"] === "1",

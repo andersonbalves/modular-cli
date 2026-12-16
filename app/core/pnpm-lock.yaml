@@ -226,6 +226,9 @@ importers:
       '@modular-cli/sdk':
         specifier: 0.1.0-dev.20261212T012007913Z
         version: 0.1.0-dev.20261212T012007913Z
+      '@modular-cli/self-manager':
+        specifier: workspace:*
+        version: link:../modules/self-manager
       '@modular-cli/tui-components':
         specifier: 0.1.0-dev.20261212T012007913Z
         version: 0.1.0-dev.20261212T012007913Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
@@ -248,6 +251,22 @@ importers:
       ink-testing-library:
         specifier: ^4.0.0
         version: 4.0.0(@types/react@19.3.3)
+    optionalDependencies:
+      '@modular-cli/runtime-darwin-arm64':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@modular-cli/runtime-darwin-x64':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@modular-cli/runtime-linux-arm64':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@modular-cli/runtime-linux-x64':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@modular-cli/runtime-win32-x64':
+        specifier: 0.1.0
+        version: 0.1.0
 
   packages/engine:
     dependencies:
@@ -353,6 +372,15 @@ importers:
       ink-testing-library:
         specifier: ^4.0.0
         version: 4.0.0(@types/react@19.3.3)
+
+  packages/modules/self-manager:
+    dependencies:
+      '@modular-cli/module-api':
+        specifier: workspace:*
+        version: link:../../module-api
+      '@modular-cli/sdk':
+        specifier: 0.1.0-dev.20261212T012007913Z
+        version: 0.1.0-dev.20261212T012007913Z
 
 packages:
 
@@ -460,6 +488,33 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@modular-cli/runtime-darwin-arm64@0.1.0':
+    resolution: {integrity: sha512-sApmp34oIDw4R6w5Ou+4Gyu6tieHrfQQdrfwZ5kEkv4oOxlvOyT1Y1Bl6Wfn7JkQfGKekbr+11F4Rmt0B5ylWA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@modular-cli/runtime-darwin-x64@0.1.0':
+    resolution: {integrity: sha512-Huwpc93yU1UTKhzHxXoZLWcr80ruCYEqAfGYxYSZVDUc2uJckJ2WIQ4UJtTDFXyIOSlb0rjLjYaqdBoo+9Ut1w==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@modular-cli/runtime-linux-arm64@0.1.0':
+    resolution: {integrity: sha512-9OVFDnEmJ5sPvKbvbEZxUPj1c1SByoHp7l2REaocS4U7ApHtVWA66r8L28oIFr8dU68HQKZG2qQwnKRirjlItg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@modular-cli/runtime-linux-x64@0.1.0':
+    resolution: {integrity: sha512-JxWYHiMVj/BZalDXR06JNwSwtgiVUXFMqcHBskiR7f2/jI8L6TBvWX6r9W6fh4orc6nLzB71hUKuWbq8qJhFFw==}
+    cpu: [x64]
+    os: [linux]
+
+  '@modular-cli/runtime-win32-x64@0.1.0':
+    resolution: {integrity: sha512-CpVZALL0bBl2+qaC+TZ8cah4NPg/wYYblcRjaVVZ+ZXMWM3SOBmbP9hCdWgfD6NElfvgCoH3hnYwD83Cj6eLUQ==}
+    cpu: [x64]
+    os: [win32]
+    bundledDependencies:
+      - npm
 
   '@modular-cli/sdk@0.1.0-dev.20261212T012007913Z':
     resolution: {integrity: sha512-cN57BvCnmT5YI0WylYYk3lb9c6v0RpcTTw4K5/uJCQSsirAKvWtAxeOJuwz3f04qWbgM/RspsW9iHGjMEvcMIQ==}
@@ -2273,6 +2328,21 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@modular-cli/runtime-darwin-arm64@0.1.0':
+    optional: true
+
+  '@modular-cli/runtime-darwin-x64@0.1.0':
+    optional: true
+
+  '@modular-cli/runtime-linux-arm64@0.1.0':
+    optional: true
+
+  '@modular-cli/runtime-linux-x64@0.1.0':
+    optional: true
+
+  '@modular-cli/runtime-win32-x64@0.1.0':
+    optional: true
 
   '@modular-cli/sdk@0.1.0-dev.20261212T012007913Z':
     dependencies:

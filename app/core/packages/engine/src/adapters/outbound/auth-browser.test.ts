@@ -13,12 +13,12 @@ test("REQ-AUTH-02 headless follows redirects through the loopback callback", asy
     )
     .mockResolvedValueOnce(new Response("ok"));
   await createHeadlessBrowser(fetcher).open(
-    "http://localhost:8085/authorize",
+    "http://localhost:58085/authorize",
     new AbortController().signal,
   );
   expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
-    "http://localhost:8085/authorize",
-    "http://localhost:8085/next",
+    "http://localhost:58085/authorize",
+    "http://localhost:58085/next",
     "http://127.0.0.1:1234/callback?code=ok",
   ]);
 });

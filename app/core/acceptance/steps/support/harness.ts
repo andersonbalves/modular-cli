@@ -10,11 +10,11 @@ const run = promisify(execFile);
 const acceptanceDir = fileURLToPath(new URL("../../", import.meta.url));
 const coreDir = join(acceptanceDir, "..");
 
-export const REGISTRY = "http://localhost:4873/";
+export const REGISTRY = "http://localhost:58873/";
 export const ENTRY = join(acceptanceDir, "support", "modular-cli-test.mjs");
 const FIXTURES = join(acceptanceDir, "fixtures", "addons");
 const LIFECYCLE_FIXTURES = join(acceptanceDir, "fixtures", "lifecycle");
-const NPMRC = join(coreDir, ".npmrc");
+export const NPMRC = join(coreDir, ".npmrc");
 
 const npm = (args: readonly string[], cwd: string) =>
   run("npm", ["--userconfig", NPMRC, "--registry", REGISTRY, ...args], { cwd });
@@ -108,11 +108,19 @@ export interface RunningCli {
 export const splitArguments = (line: string): string[] =>
   [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2] ?? "");
 
+/** Runs the test entry with the same CLI code as the shipped binary (fixture policy). */
 export const startCli = (
   args: readonly string[],
   env: Readonly<Record<string, string>>,
+): RunningCli => startCommand(process.execPath, [ENTRY, ...args], env);
+
+/** Runs any executable, such as a CLI installed from the registry, with the given environment. */
+export const startCommand = (
+  command: string,
+  args: readonly string[],
+  env: Readonly<Record<string, string>>,
 ): RunningCli => {
-  const child = spawn(process.execPath, [ENTRY, ...args], {
+  const child = spawn(command, [...args], {
     env: {
       PATH: process.env["PATH"] ?? "",
       HOME: process.env["HOME"] ?? "",

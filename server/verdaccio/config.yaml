@@ -2,6 +2,7 @@
 # @modular-cli/* lives only in local storage; every other package is proxied to npmjs.
 storage: /verdaccio/storage
 plugins: /verdaccio/plugins
+max_body_size: 512mb
 
 web:
   title: modular-cli local registry

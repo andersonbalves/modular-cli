@@ -14,6 +14,7 @@ describe("REQ-POL-01/02 embedded policy", () => {
       "@modular-cli/auth-manager",
       "@modular-cli/addon-manager",
       "@modular-cli/config-manager",
+      "@modular-cli/self-manager",
     ]);
     expect(policy.catalog).toEqual([]);
     expect(policy.communityCeiling.auth).toBe(false);

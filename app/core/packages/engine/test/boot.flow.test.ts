@@ -26,6 +26,7 @@ const builtin = (id: string): ManifestData => ({
 
 const input = (over: Partial<BootInput> = {}): BootInput => ({
   cliVersion: "0.1.0",
+  sdkVersion: "0.1.0",
   platform: "linux",
   devDirectories: [],
   rebuildCache: false,

@@ -1,5 +1,10 @@
 import { ResultAsync, cliError, err, type AddonContext } from "@modular-cli/sdk";
-import type { ModuleContext, ScaffoldPort, SessionPort } from "@modular-cli/module-api";
+import type {
+  InstallationPort,
+  ModuleContext,
+  ScaffoldPort,
+  SessionPort,
+} from "@modular-cli/module-api";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
@@ -22,6 +27,7 @@ export interface ModuleContextRuntime {
   readonly now?: () => string;
   readonly lockMetadata?: (command: string) => LockMetadata;
   readonly getNpm?: () => Promise<NpmClient>;
+  readonly npmCommand?: { readonly node: string; readonly cli: string };
   readonly getInspector?: () => Promise<ManifestInspector>;
   readonly signal?: AbortSignal;
   readonly filesystemSafe?: FilesystemSafetyCheck;
@@ -29,9 +35,14 @@ export interface ModuleContextRuntime {
   readonly writeStderr?: (text: string) => void;
 }
 
-const lazyDefaultNpm = async (): Promise<NpmClient> => {
+const lazyDefaultNpm = async (command?: {
+  readonly node: string;
+  readonly cli: string;
+}): Promise<NpmClient> => {
   const mod = await import("../../adapters/outbound/npm-client.js");
-  return mod.createNpmClient();
+  return command === undefined
+    ? mod.createNpmClient()
+    : mod.createNpmClient({ npmBin: command.node, npmArgs: [command.cli] });
 };
 
 const lazyDefaultInspector = async (): Promise<ManifestInspector> => {
@@ -104,7 +115,7 @@ export const buildModuleContext = (
           hostSdkVersion: runtime.hostSdkVersion ?? boot.cliVersion,
           now,
           lockMetadata,
-          getNpm: runtime.getNpm ?? lazyDefaultNpm,
+          getNpm: runtime.getNpm ?? (() => lazyDefaultNpm(runtime.npmCommand)),
           getInspector: runtime.getInspector ?? lazyDefaultInspector,
           ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),
           ...(runtime.filesystemSafe === undefined
@@ -112,9 +123,31 @@ export const buildModuleContext = (
             : { filesystemSafe: runtime.filesystemSafe }),
         };
 
+  let installationPromise: Promise<InstallationPort> | undefined;
+  const installation = (): Promise<InstallationPort> =>
+    (installationPromise ??= import("../../adapters/outbound/installation-port.js").then(
+      ({ createInstallationPort }) =>
+        createInstallationPort({
+          home: runtime?.home.paths.root ?? "",
+          getNpm: runtime?.getNpm ?? (() => lazyDefaultNpm(runtime?.npmCommand)),
+          lockMetadata,
+          ...(runtime?.signal === undefined ? {} : { signal: runtime.signal }),
+          ...(runtime?.filesystemSafe === undefined
+            ? {}
+            : { filesystemSafe: runtime.filesystemSafe }),
+        }),
+    ));
+
   return {
     ...base,
     moduleId,
+    installation: {
+      update: (request) => new ResultAsync(installation().then((port) => port.update(request))),
+      rollback: () => new ResultAsync(installation().then((port) => port.rollback())),
+      status: () => new ResultAsync(installation().then((port) => port.status())),
+      uninstall: (request) =>
+        new ResultAsync(installation().then((port) => port.uninstall(request))),
+    },
     hostSdkVersion: runtime?.hostSdkVersion ?? boot.cliVersion,
     addons: createAddonAdmin(
       boot.installedViews,

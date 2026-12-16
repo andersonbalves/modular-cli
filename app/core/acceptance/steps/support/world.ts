@@ -11,6 +11,10 @@ export class CliWorld extends World {
   result: CliResult | undefined = undefined;
   concurrentResults: CliResult[] = [];
   identityServer: Server | undefined;
+  /** Global npm prefix of a CLI installed from the local registry, removed after the scenario. */
+  installPrefix: string | undefined = undefined;
+  installedBin: string | undefined = undefined;
+  installedVersion: string | undefined = undefined;
 
   get cliHome(): string {
     if (this.home === undefined) throw new Error("Defina o diretório da CLI antes de executar.");
@@ -29,6 +33,8 @@ export class CliWorld extends World {
         this.identityServer!.close((error) => (error ? reject(error) : resolve())),
       );
     if (this.home !== undefined) await rm(this.home, { recursive: true, force: true });
+    if (this.installPrefix !== undefined)
+      await rm(this.installPrefix, { recursive: true, force: true });
   }
 }
 

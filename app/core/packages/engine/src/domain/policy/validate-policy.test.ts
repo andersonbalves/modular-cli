@@ -20,10 +20,10 @@ describe("REQ-POL-02 validatePolicy", () => {
     (field) => {
       const raw = clone();
       raw["identity"] = {
-        issuer: "http://localhost:8085/default",
+        issuer: "http://localhost:58085/default",
         clientId: "cli",
         scopes: ["openid"],
-        audiences: ["localhost:8086"],
+        audiences: ["localhost:58086"],
         browser: "headless",
       };
       delete (raw["identity"] as Record<string, unknown>)[field];
@@ -39,7 +39,7 @@ describe("REQ-POL-02 validatePolicy", () => {
         issuer,
         clientId: "cli",
         scopes: ["openid"],
-        audiences: ["localhost:8086"],
+        audiences: ["localhost:58086"],
         browser: "headless",
       };
       expect(issuesOf(raw)).toContain("identity.issuer");
@@ -52,7 +52,7 @@ describe("REQ-POL-02 validatePolicy", () => {
       issuer: "https://example.org",
       clientId: "cli",
       scopes: ["openid"],
-      audiences: ["localhost:8086"],
+      audiences: ["localhost:58086"],
       browser: "unknown",
     };
     expect(issuesOf(raw)).toContain("identity.browser");

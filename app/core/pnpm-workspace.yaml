@@ -10,3 +10,8 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@modular-cli/sdk@0.1.0-dev.20261211T231911802Z || 0.1.0-dev.20261212T012007913Z"
   - "@modular-cli/tui-components@0.1.0-dev.20261211T231911802Z || 0.1.0-dev.20261212T012007913Z"
+  - "@modular-cli/runtime-darwin-arm64@0.1.0"
+  - "@modular-cli/runtime-darwin-x64@0.1.0"
+  - "@modular-cli/runtime-linux-arm64@0.1.0"
+  - "@modular-cli/runtime-linux-x64@0.1.0"
+  - "@modular-cli/runtime-win32-x64@0.1.0"

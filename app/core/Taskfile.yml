@@ -3,6 +3,16 @@ version: "3"
 # Task orchestrates; the package.json scripts define what each check does and
 # the Git hooks (.pre-commit-config.yaml) decide when they run.
 tasks:
+  release:dev:
+    desc: Publish a fixed-version development release to the local registry
+    cmds:
+      - node scripts/release-dev.mjs
+
+  runtime:refresh-keys:
+    desc: Refresh the Node.js release keyring from the official repository
+    cmds:
+      - curl --fail --location --silent --show-error https://raw.githubusercontent.com/nodejs/release-keys/main/gpg/pubring.kbx -o packages/runtime/keys/pubring.kbx
+
   install:
     desc: Install dependencies (from the registry configured in .npmrc)
     cmds:

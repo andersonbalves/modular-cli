@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const acceptanceDir = fileURLToPath(new URL("../", import.meta.url));
 const entry = join(acceptanceDir, "support", "modular-cli-test.mjs");
 const coreNpmrc = join(acceptanceDir, "..", ".npmrc");
-const registry = "http://localhost:4873/";
+const registry = "http://localhost:58873/";
 
 const root = mkdtempSync(join(tmpdir(), "modular-cli-generated-"));
 const home = join(root, "home");

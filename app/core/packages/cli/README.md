@@ -26,3 +26,5 @@ A partir da raiz do repositório:
 task cli -- --help                          # compila e roda com MODULAR_CLI_HOME=.user/.modular-cli
 task cli -- <addon> <comando> --json
 ```
+
+O launcher de instalação requer Node.js 18 ou superior na primeira execução; a CLI usa o runtime incluído após a inicialização.

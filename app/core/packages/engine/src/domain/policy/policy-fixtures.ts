@@ -3,10 +3,10 @@ import type { Policy } from "./policy.js";
 /** Policy used by unit tests: one module, one built-in addon, two official addons. */
 export const testPolicy: Policy = {
   identity: {
-    issuer: "http://localhost:8085/default",
+    issuer: "http://localhost:58085/default",
     clientId: "modular-cli",
     scopes: ["openid", "profile"],
-    audiences: ["localhost:8086"],
+    audiences: ["localhost:58086"],
     browser: "headless",
   },
   modules: [{ packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: ["HOME"] } }],
@@ -30,7 +30,7 @@ export const testPolicy: Policy = {
       installScripts: ["esbuild"],
     },
   ],
-  trustedRegistries: ["registry.acme.test", "localhost:4873"],
+  trustedRegistries: ["registry.acme.test", "localhost:58873"],
   allowAddonInstall: true,
   allowCommunityAddons: true,
   communityCeiling: { auth: false, env: ["*"] },

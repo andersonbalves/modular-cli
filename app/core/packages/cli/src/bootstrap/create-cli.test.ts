@@ -92,6 +92,7 @@ const harness = (
   const runtime: CliRuntime = {
     engine,
     version: "1.2.3",
+    sdkVersion: "0.1.0",
     writers: { stdout: (t) => out.push(t), stderr: (t) => errs.push(t) },
     stdinIsTty: options.tty ?? false,
     stdoutIsTty: options.tty ?? false,

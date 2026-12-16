@@ -57,6 +57,7 @@ export interface RunCommandDeps {
   readonly now?: () => string;
   readonly lockMetadata?: (command: string) => LockMetadata;
   readonly getNpm?: () => Promise<NpmClient>;
+  readonly npmCommand?: { readonly node: string; readonly cli: string };
   readonly getInspector?: () => Promise<ManifestInspector>;
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly handleManager?: PreparedHandleManager;
@@ -186,6 +187,7 @@ const buildContext = (
         ...(deps.now === undefined ? {} : { now: deps.now }),
         ...(deps.lockMetadata === undefined ? {} : { lockMetadata: deps.lockMetadata }),
         ...(deps.getNpm === undefined ? {} : { getNpm: deps.getNpm }),
+        ...(deps.npmCommand === undefined ? {} : { npmCommand: deps.npmCommand }),
         ...(deps.getInspector === undefined ? {} : { getInspector: deps.getInspector }),
         signal: input.signal,
         writeStderr: deps.writeStderr,

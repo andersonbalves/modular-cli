@@ -45,7 +45,13 @@ const bootWith = async () => {
         }),
         builtinManifests: {},
       },
-      { cliVersion: "0.1.0", platform: "linux", devDirectories: [], rebuildCache: false },
+      {
+        cliVersion: "0.1.0",
+        sdkVersion: "0.1.0",
+        platform: "linux",
+        devDirectories: [],
+        rebuildCache: false,
+      },
     )
   )._unsafeUnwrap();
 };
@@ -60,7 +66,7 @@ describe("REQ-MOD-02 policy view", () => {
       "@acme/skills",
     ]);
     expect(view.catalog[0]).not.toHaveProperty("installScripts");
-    expect(view.trustedRegistries).toContain("localhost:4873");
+    expect(view.trustedRegistries).toContain("localhost:58873");
     expect(view.allowAddonInstall).toBe(true);
     expect(view.communityCeiling.auth).toBe(false);
   });

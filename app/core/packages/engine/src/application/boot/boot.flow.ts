@@ -29,6 +29,7 @@ import type {
   ManifestImporterPort,
   PolicySourcePort,
 } from "../../ports.js";
+import { checkAddonSdkCompatibility } from "./check-addon-sdk.js";
 import { refreshManifestCache } from "./refresh-manifest-cache.js";
 
 export interface BootDeps {
@@ -42,6 +43,8 @@ export interface BootDeps {
 
 export interface BootInput {
   readonly cliVersion: string;
+  /** Version of `@modular-cli/sdk` the host was built with (addon compatibility, REQ-UPD-05). */
+  readonly sdkVersion: string;
   readonly platform: string;
   /** Absolute directories from `MODULAR_CLI_DEV_ADDONS`. */
   readonly devDirectories: readonly string[];
@@ -159,6 +162,16 @@ const run = async (deps: BootDeps, input: BootInput): Promise<Result<BootResult,
 
   const reconciled = reconcileInstalled(packages, effectiveStateEntries);
   warnings.push(...reconciled.warnings);
+  if (!journalPending) {
+    warnings.push(
+      ...(await checkAddonSdkCompatibility(home, {
+        installed: packages,
+        cliVersion: input.cliVersion,
+        sdkVersion: input.sdkVersion,
+        markerPath: paths.cliVersionMarker,
+      })),
+    );
+  }
 
   const cache = journalPending
     ? { entries: {}, warnings: [] }

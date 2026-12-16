@@ -8,16 +8,17 @@ import type { PolicySourcePort } from "@modular-cli/engine";
  */
 export const embeddedPolicy = {
   identity: {
-    issuer: "http://localhost:8085/default",
+    issuer: "http://localhost:58085/default",
     clientId: "modular-cli",
     scopes: ["openid", "profile"],
-    audiences: ["localhost:8086"],
+    audiences: ["localhost:58086"],
     browser: "open",
   },
   modules: [
     { packageName: "@modular-cli/auth-manager", ceiling: { auth: false, env: [] } },
     { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } },
     { packageName: "@modular-cli/config-manager", ceiling: { auth: false, env: [] } },
+    { packageName: "@modular-cli/self-manager", ceiling: { auth: false, env: [] } },
   ],
   catalog: [],
   trustedRegistries: [],

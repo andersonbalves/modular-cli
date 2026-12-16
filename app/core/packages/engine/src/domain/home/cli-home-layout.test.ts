@@ -37,6 +37,7 @@ describe("REQ-HOME-02 layout", () => {
       configFile: "/h/config.yaml",
       stateDir: "/h/state",
       addonsStateFile: "/h/state/addons.json",
+      cliVersionMarker: "/h/state/checked-cli-version",
       secretsFile: "/h/state/secrets.json",
       addonsDir: "/h/addons",
       currentPointer: "/h/addons/current",

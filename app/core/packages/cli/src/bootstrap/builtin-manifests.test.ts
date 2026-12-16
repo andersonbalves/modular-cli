@@ -18,6 +18,7 @@ describe("builtin-manifests generation (design D2)", () => {
       "@modular-cli/auth-manager",
       "@modular-cli/addon-manager",
       "@modular-cli/config-manager",
+      "@modular-cli/self-manager",
     ]);
   });
 

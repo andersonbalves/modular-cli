@@ -43,6 +43,7 @@ describe("createEngine wires only the ports it is given", () => {
     const booted = (
       await engine.boot({
         cliVersion: "0.1.0",
+        sdkVersion: "0.1.0",
         platform: "linux",
         devDirectories: [],
         rebuildCache: false,

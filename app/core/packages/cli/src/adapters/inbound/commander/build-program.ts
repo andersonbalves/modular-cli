@@ -131,6 +131,9 @@ export const buildProgram = (
 ): Command => {
   const program = new Command("modular-cli");
   program.description("CLI modular e extensível por addons.");
+  // Root options such as -V/--version apply only before the command path, so a command's own
+  // `--version` option (for example `self update --version`) reaches the command.
+  program.enablePositionalOptions();
   program.version(config.version, "-V, --version", VERSION_OPTION_DESCRIPTION);
   for (const [flags, description] of GLOBAL_OPTIONS)
     program.addOption(new Option(flags, description));

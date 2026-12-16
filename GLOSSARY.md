@@ -48,10 +48,11 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Manifest cache** | `addons/manifest-cache.json`: the data part of each installed addon's manifest, keyed by package version, integrity, resolved URL and CLI version. Lets stage 1 build the command tree without importing addons. Derived and rebuildable. | command cache |
 | **Addon home** | The npm project inside the CLI home (`addons/`) where addons are installed. | plugin home |
 | **Generation** | One immutable directory `addons/generations/<n>/` holding `package.json`, `package-lock.json` and `node_modules/`. `addons/current` points to the active generation while the previous one is kept for rollback. | staging dir |
-| **Runtime** | The bundled Node.js binary and npm pinned by a CLI release (`runtime/<node-ver>/` in the CLI home). | embedded node |
-| **Launcher** | The minimal `@modular-cli/cli` entry installed by the user's npm, which sets up the CLI home on first run and delegates to the runtime. | |
-| **Shim** | Native script in `bin/` of the CLI home that starts the active version with its runtime. | |
-| **Self-update** | Installation of a new CLI version into the CLI home followed by an atomic switch of `versions/current`. | upgrade |
+| **Runtime** | The bundled Node.js binary and npm pinned by a CLI release, distributed as one npm package per platform (`@modular-cli/runtime-<os>-<cpu>`) and installed in the CLI home as `runtime/<node-ver>/`. | embedded node |
+| **Launcher** | The minimal `@modular-cli/cli` entry installed by the user's npm, which sets up the CLI home on first run and delegates to the active version with its runtime. | |
+| **Shim** | Native script in `bin/` of the CLI home (`modular-cli` for POSIX, `modular-cli.cmd` for Windows) that starts the active version with its runtime. | |
+| **Channel** | The npm dist-tag a self update follows: `latest` (default) or `dev`. `--version` pins an exact version instead. | branch, track |
+| **Self-update** | Installation of a new CLI version into the CLI home, verified before the atomic switch of `versions/current`. Run with `self update`; reverted with `self rollback`. | upgrade |
 | **Headless mode** | Non-interactive execution (`--json`, `--no-tui`, no TTY) for scripts and CI. | batch mode |
 | **TUI mode** | Interactive execution rendered with Ink. | interactive UI |
 

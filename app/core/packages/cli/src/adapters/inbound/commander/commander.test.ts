@@ -237,6 +237,27 @@ describe("REQ-CMD-01/03 the Commander program", () => {
     expect(await parseProgram(config(), ["-V"])).toEqual({ kind: "exit", exitCode: 0 });
   });
 
+  test("a --version option of a command is not taken by the program version", async () => {
+    const withUpdate: ProgramConfig = {
+      ...config(),
+      tree: [
+        leaf("self", undefined, [
+          leaf("update", {
+            source: source({ kind: "module", trustTier: "builtin" }),
+            data: data({
+              path: ["self", "update"],
+              summary: "Atualiza a CLI",
+              options: [{ name: "version", type: "string" }],
+            }),
+          }),
+        ]),
+      ],
+    };
+    const parsed = await parseProgram(withUpdate, ["self", "update", "--version", "9.9.9"]);
+    if (parsed.kind !== "command") throw new Error(`not selected: ${parsed.kind}`);
+    expect(parsed.input.options["version"]).toBe("9.9.9");
+  });
+
   test("help is in PT-BR", async () => {
     const out: string[] = [];
     expect(await parseProgram(config(out), ["--help"])).toEqual({ kind: "exit", exitCode: 0 });

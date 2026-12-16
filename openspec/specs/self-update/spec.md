@@ -1,10 +1,10 @@
-# Spec Delta
+# self-update Specification
 
 ## Purpose
 
 Defines how users update, inspect and roll back the CLI installed in the CLI home without breaking a working installation or other running CLI processes.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: REQ-UPD-01 Update to a target version
 `self update` SHALL resolve the target (`--version`, or the latest of `--channel`, default `latest`), install it with the bundled npm into a temporary version directory, install its runtime if the Node version differs, verify it by running its `--version` with its runtime, and only then replace `versions/current` atomically.
@@ -40,11 +40,15 @@ Updates SHALL hold the `self-update` lock; a concurrent update SHALL fail with `
 - **THEN** after `self rollback`, `modular-cli --version` prints 0.1.0
 
 ### Requirement: REQ-UPD-04 Retention
-After a successful update the CLI SHALL keep the active and previous versions and delete older versions and runtimes no longer referenced by a kept version.
+After a successful update the CLI SHALL keep the active and previous versions and delete older versions only when they are not in use by a running CLI process. A runtime SHALL be kept while any retained version references it. Versions still in use SHALL be reconsidered for deletion during a later successful update.
 
 #### Scenario: Old versions removed
 - **WHEN** versions 0.1.0, 0.2.0 exist and 0.3.0 is installed
-- **THEN** 0.1.0 and any runtime only it used are removed
+- **THEN** 0.1.0 and any runtime only it used are removed if no process is using 0.1.0
+
+#### Scenario: Older version still in use
+- **WHEN** a command started on 0.1.0 is still running after updates to 0.2.0 and 0.3.0
+- **THEN** 0.1.0 and its runtime remain available until the command exits, and a later successful update can remove them
 
 ### Requirement: REQ-UPD-05 User data untouched and addon compatibility
 Updates and rollbacks SHALL NOT modify `addons/`, `state/` or `config.yaml`. On the first run of a new version, addons whose manifests are not compatible with its SDK SHALL be reported as warnings naming each addon, without failing the boot.

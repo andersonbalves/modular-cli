@@ -42,7 +42,7 @@ modular-cli init addon ./meu-addon --id meu-addon --package @acme/meu-addon --pr
 modular-cli addon install @modular-cli/addon-skills
 modular-cli addon install @acme/addon-x@^1.0.0
 modular-cli addon install ./dist/acme-addon-x-1.0.0.tgz --trust
-modular-cli addon install @acme/addon-x --registry http://localhost:4873/
+modular-cli addon install @acme/addon-x --registry http://localhost:58873/
 ```
 
 - A CLI executa o `npm` com a **configuração do próprio usuário** (`~/.npmrc` / `NPM_CONFIG_USERCONFIG`), sobrescrevível por operação com `--registry <url>`.

@@ -11,7 +11,8 @@
       "@modular-cli/cli": ["./packages/cli/src/index.ts"],
       "@modular-cli/addon-manager": ["./packages/modules/addon-manager/src/index.ts"],
       "@modular-cli/config-manager": ["./packages/modules/config-manager/src/index.ts"],
-      "@modular-cli/auth-manager": ["./packages/modules/auth-manager/src/index.ts"]
+      "@modular-cli/auth-manager": ["./packages/modules/auth-manager/src/index.ts"],
+      "@modular-cli/self-manager": ["./packages/modules/self-manager/src/index.ts"]
     }
   },
   "include": [

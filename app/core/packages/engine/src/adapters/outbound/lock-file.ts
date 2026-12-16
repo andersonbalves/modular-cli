@@ -19,6 +19,8 @@ export interface LockMetadata {
 }
 
 export interface HeldLock {
+  /** Open descriptor may be inherited by a subprocess that must finish before the lock is released. */
+  readonly fd?: number;
   release(): Promise<void>;
 }
 
@@ -173,6 +175,7 @@ export const takeLock = async (
     const held = file;
     let released = false;
     return ok({
+      fd: held.fd,
       release: async () => {
         if (released) return;
         released = true;

@@ -300,7 +300,7 @@ describe("REQ-INST-07/09 UpdateProgressView", () => {
     const officialApp = render(
       <ThemeProvider theme="dark" colorEnabled={false}>
         <UpdateProgressView
-          input={{ args: {}, options: { registry: "http://localhost:4873" } }}
+          input={{ args: {}, options: { registry: "http://localhost:58873" } }}
           context={
             {
               ...context,
