@@ -54,3 +54,43 @@ test("REQ-UPD-03 reports installation status and rolls back to the previous vers
     await rm(home, { recursive: true, force: true });
   }
 });
+
+test("REQ-INSTL-05 uninstall requires --yes and then removes bin/, runtime/ and versions/", async () => {
+  const home = await mkdtemp(join(tmpdir(), "installation-uninstall-"));
+  try {
+    await mkdir(join(home, "versions", "0.1.0"), { recursive: true });
+    await writeFile(
+      join(home, "versions", "0.1.0", "version.json"),
+      JSON.stringify({ nodeVersion: "26.15.0", entry: "/e" }),
+    );
+    await writeFile(join(home, "versions", "current"), "0.1.0\n");
+    await mkdir(join(home, "bin"), { recursive: true });
+    await writeFile(join(home, "bin", "modular-cli"), "shim");
+    await mkdir(join(home, "runtime", "26.15.0"), { recursive: true });
+    await writeFile(join(home, "config.yaml"), "cli: {}\n");
+    const port = createInstallationPort({
+      home,
+      getNpm: async () => {
+        throw new Error("unused");
+      },
+      lockMetadata: (command) => ({
+        pid: process.pid,
+        hostname: "test",
+        startedAt: "2026-01-01",
+        command,
+      }),
+      filesystemSafe: async () => true,
+      userHome: home,
+    });
+    expect((await port.uninstall({ yes: false, purge: false }))._unsafeUnwrapErr().code).toBe(
+      "CONFIRMATION_REQUIRED",
+    );
+    await expect(readFile(join(home, "bin", "modular-cli"))).resolves.toBeDefined();
+    expect((await port.uninstall({ yes: true, purge: false })).isOk()).toBe(true);
+    await expect(readFile(join(home, "bin", "modular-cli"))).rejects.toThrow();
+    await expect(readFile(join(home, "versions", "current"))).rejects.toThrow();
+    expect(await readFile(join(home, "config.yaml"), "utf8")).toBe("cli: {}\n");
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+});
