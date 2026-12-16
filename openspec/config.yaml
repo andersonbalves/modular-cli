@@ -50,3 +50,4 @@ rules:
     - "Link every task to requirement IDs and name the failing test written first."
     - "Include tasks to update flow.mmd, the flow README traceability table, Gherkin features, GLOSSARY.md/ADRs and ROADMAP.md when affected."
     - "End by running the gates of each affected project and recording the actual commands and results."
+    - "When a change modifies the addon-facing specs (addon-contract, addon-discovery, addon-execution, addon-installation, addon-policy, addon-ports, addon-testing-kit, command-dispatch, error-model, tui-components), include a task to update the modular-cli-addon skill (.claude/skills/modular-cli-addon)."

@@ -102,13 +102,39 @@ import { runCli } from "./cli.js";
 void runCli(process.argv);
 ```
 
+## Lazy loading in two stages
+
+Boot cost must not grow with the number of commands or plugins. Split what a command *declares* from what it *runs*:
+
+1. **Stage 1, data only.** Build the command tree and `--help` from static descriptions (path, summary, args, options). A plugin host reads them from a cache of manifest data, rebuilt per package when its version or integrity changes; it imports no handler, view, `react` or `ink`.
+2. **Stage 2, on selection.** Only the chosen command runs `await import(...)`: first its manifest module, then `resolveMode(input, env)`, then **one** loader: `loadHeadless()` or `loadTui()`.
+
+```typescript
+defineCommand({
+  path: ["list", "skill"],
+  summary: "Lista as skills disponíveis",
+  resolveMode: tuiWhenFlag("interactive"), // pure; never returns "tui" without an interactive TTY
+  loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).listSkillHandler,
+  loadTui: () => import("./tui/SkillsView.js"),
+});
+```
+
+A top-level `import` of a handler, view or `ink` in a manifest or in `bootstrap/cli.ts` defeats stage 2. Test it: importing the manifest calls no loader.
+
+## One React and one Ink per process
+
+Two copies of `react` or `ink` break hooks ("Invalid hook call") and context (theme, keymap).
+
+- Plugin and shared UI packages declare `react` and `ink` in `peerDependencies` (plus `devDependencies` for tests), never in `dependencies`, and never bundle them.
+- A host that loads plugins from their own `node_modules` redirects the shared specifiers (`react`, `ink`, the SDK, the component library, including subpaths) to its own copies with `module.registerHooks` from `node:module`, installed once before the first plugin import.
+
 ## Ink (interactive terminal UIs in `src/tui/`)
 
 In an interactive Ink app, `src/tui/` is a **root presentation layer** with the same dependency access as `src/adapters/inbound/`:
 - `src/tui/` may import `application/`, `domain/`, and sibling modules under `src/tui/`.
 - `src/tui/` never imports `adapters/outbound/`, `adapters/inbound/`, or `bootstrap/`.
 - Give **each screen/component its own subdirectory** under `src/tui/<screen>/` with descriptive filenames (`<screen>.state.ts`, `<screen>.state.test.ts`, `<screen>.view.tsx`, `<screen>.view.test.tsx`).
-- Keep **UI state transitions in a pure reducer (`<screen>.state.ts`)** over discriminated unions — enforced pure by ESLint and `dependency-cruiser` (no `ink`, `react`, or Node I/O imports) — and keep Ink hooks (`useInput`, `useApp`, `useEffect`) in `<screen>.view.tsx`.
+- Keep **UI state transitions in a pure reducer (`<screen>.state.ts`)** over discriminated unions — enforced pure by oxlint and `dependency-cruiser` (no `ink`, `react`, or Node I/O imports) — and keep Ink hooks (`useInput`, `useApp`, `useEffect`) in `<screen>.view.tsx`.
 
 ### Pure TUI state transition (`src/tui/cancel-order/cancel-order.state.ts`)
 

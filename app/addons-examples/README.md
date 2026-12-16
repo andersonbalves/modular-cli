@@ -1,6 +1,6 @@
 # addons-examples
 
-Addons de exemplo (`@modular-cli/addon-skills`, `@modular-cli/addon-devin`) que dependem apenas do SDK público.
+Addons de exemplo (`@modular-cli/addon-skills`, `@modular-cli/addon-devin`, `@modular-cli/addon-hello`) que dependem apenas do SDK público.
 
 Consome o SDK somente pelo registry local (veja `task dev:sync-api`).
 

@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
 const projectRoot = join(import.meta.dirname, "..");
-const expectedNames = ["@modular-cli/addon-devin", "@modular-cli/addon-skills"];
+const expectedNames = [
+  "@modular-cli/addon-devin",
+  "@modular-cli/addon-hello",
+  "@modular-cli/addon-skills",
+];
 
 type Manifest = { name?: string; version?: string };
 

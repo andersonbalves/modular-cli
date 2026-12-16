@@ -5,7 +5,7 @@ import { BUILTIN_SKILLS } from "../domain/skills.js";
 
 export const View = ({ onExit }: TuiViewProps) => {
   useInput((ch, key) => {
-    if (key.escape || ch === "q" || (key.ctrl && ch === "c")) {
+    if (key.escape || ch === "q") {
       onExit(0);
     }
   });

@@ -8,6 +8,8 @@ export interface ConfigField {
   readonly description: string;
   readonly type: "string" | "number" | "boolean";
   readonly required?: boolean;
+  /** The value is kept in the host's secrets file, never in `config.yaml`. */
+  readonly secret?: boolean;
 }
 
 /**

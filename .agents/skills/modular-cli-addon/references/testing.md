@@ -1,0 +1,46 @@
+# Testing an addon
+
+Spec: [addon-testing-kit](../../../../openspec/specs/addon-testing-kit/spec.md). Gates and thresholds: `flow-first-fcis-typescript`.
+
+## Kit (`@modular-cli/sdk/testing`, REQ-TKIT-01 to 07)
+
+```typescript
+import { createTestContext, httpTransportFailure, runCommand } from "@modular-cli/sdk/testing";
+
+const context = createTestContext({
+  addonId: "skills",
+  // trustTier, env, cwd, grantedPermissions, session (null = logged out), scopes,
+  // http, cliSettings, addonSettings, clock
+  http: (request) => Response.json([]),      // or httpTransportFailure()
+});
+const result = await runCommand(command, context, { args: { name: "x" }, options: {} });
+expect(result._unsafeUnwrapErr().code).toBe("SKILL_NOT_FOUND");
+expect(context.captures.requests[0]?.url).toBe("…"); // also logs, events, spans
+```
+
+Defaults: tier `official`, signed in, cwd `/workspace`, no env, and `auth.fetch` without a handler fails with `NETWORK/REQUEST_FAILED`. Nothing touches the real network or environment.
+
+`runCommand` runs only `loadHeadless`. Cover separately:
+
+- the manifest: `validateManifest(manifest).isOk()`, and that `resolveMode` returns the expected mode (type the looked-up command as `CommandDefinition`: the literal union kept by `defineAddon` makes `tsc` reject `.resolveMode` and `.loadTui`, while Vitest still passes) for a given `ExecutionEnv` (`{ isTty, isCi, jsonOutput, forceNoTui, simulateTui }`);
+- `loadTui()`: resolves to a module with `View` (otherwise the manifest line counts as uncovered);
+- the view, below.
+
+## Views (`ink-testing-library`)
+
+```tsx
+const onExit = vi.fn();
+const app = render(
+  <ThemeProvider theme="dark" colorEnabled={false}>
+    <View input={{ args: {}, options: {} }} context={createTestContext()} onExit={onExit} />
+  </ThemeProvider>,
+);
+await new Promise((r) => setTimeout(r, 30)); // Ink renders and reads input asynchronously
+expect(app.lastFrame()).toContain("…");
+app.stdin.write("q");
+await new Promise((r) => setTimeout(r, 30));
+expect(onExit).toHaveBeenCalledWith(0);
+app.unmount();
+```
+
+Add `<KeymapProvider addonId="…">` inside `ThemeProvider` when the view uses `useKeybindings` or `useCancelableAction`; the host provides both.

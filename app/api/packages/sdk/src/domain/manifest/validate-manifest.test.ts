@@ -111,6 +111,22 @@ describe("REQ-ADDON-01 manifest shape", () => {
     }
   });
 
+  test("configFields keep the secret flag", () => {
+    const value = defineAddon({
+      ...manifest(),
+      apiVersion: API_VERSION,
+      configFields: [{ key: "token", description: "Token", type: "string", secret: true }],
+    });
+    expect(validateManifest(value)._unsafeUnwrap().configFields).toEqual(value.configFields);
+  });
+
+  test("a non-boolean secret flag is rejected", () => {
+    const value = manifest({
+      configFields: [{ key: "token", description: "Token", type: "string", secret: "yes" }],
+    });
+    expect(errorOf(value).message).toContain("configFields[0].secret");
+  });
+
   test("a reserved commandPrefix is rejected", () => {
     expect(errorOf(manifest({ commandPrefix: "login" })).message).toContain("commandPrefix");
   });
