@@ -99,8 +99,12 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     fs.symlinkSync(path.resolve(__dirname, "../../engine"), engine, "dir");
     const abandonedVersion = path.join(home, "versions", "0.1.0.tmp");
     const abandonedRuntime = path.join(home, "runtime", "26.15.0.tmp");
+    const olderVersion = path.join(home, "versions", "0.0.9.tmp");
+    const olderRuntime = path.join(home, "runtime", "25.0.0.tmp");
     fs.mkdirSync(abandonedVersion, { recursive: true });
     fs.mkdirSync(abandonedRuntime, { recursive: true });
+    fs.mkdirSync(olderVersion, { recursive: true });
+    fs.mkdirSync(olderRuntime, { recursive: true });
     fs.writeFileSync(path.join(abandonedVersion, "partial"), "partial");
     fs.writeFileSync(path.join(abandonedRuntime, "partial"), "partial");
     const result = spawnSync(process.execPath, [path.join(cli, "launcher.cjs"), "--version"], {
@@ -119,6 +123,8 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     assert.ok(fs.existsSync(path.join(home, "bin", "modular-cli")));
     assert.equal(fs.existsSync(abandonedVersion), false);
     assert.equal(fs.existsSync(abandonedRuntime), false);
+    assert.equal(fs.existsSync(olderVersion), false);
+    assert.equal(fs.existsSync(olderRuntime), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

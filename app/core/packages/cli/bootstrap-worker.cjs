@@ -4,7 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createRequire } = require("node:module");
 const { pathToFileURL } = require("node:url");
-const { hostname } = require("node:os");
+const { hostname, homedir } = require("node:os");
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
 const versionPattern =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -20,8 +22,15 @@ async function main() {
     throw new Error("Runtime Node version does not match CLI");
   const requireFromCli = createRequire(path.join(cliDir, "package.json"));
   const enginePath = requireFromCli.resolve("@modular-cli/engine");
-  const { renderPosixShim, renderWindowsShim, renderProfileBlock, windowsPathCommand, takeLock } =
-    await import(pathToFileURL(enginePath).href);
+  const {
+    renderPosixShim,
+    renderWindowsShim,
+    windowsPathCommand,
+    takeLock,
+    configurePath,
+    readProfileFile,
+    writeProfileFile,
+  } = await import(pathToFileURL(enginePath).href);
   const locks = path.join(home, "locks");
   const versions = path.join(home, "versions");
   const runtimes = path.join(home, "runtime");
@@ -54,6 +63,13 @@ async function main() {
       /* Recover missing or incomplete bootstrap under the lock. */
     }
 
+    for (const directory of [versions, runtimes]) {
+      for (const name of fs.readdirSync(directory)) {
+        if (name.endsWith(".tmp") && versionPattern.test(name.slice(0, -4))) {
+          fs.rmSync(path.join(directory, name), { recursive: true, force: true });
+        }
+      }
+    }
     const runtimeFinal = path.join(runtimes, runtimeInfo.nodeVersion);
     const runtimeTemp = `${runtimeFinal}.tmp`;
     const versionFinal = path.join(versions, packageInfo.version);
@@ -95,22 +111,41 @@ async function main() {
   } finally {
     await lease.value.release();
   }
-  const inPath = (process.env.PATH || "")
-    .split(path.delimiter)
-    .some((part) => path.resolve(part) === bin);
-  if (!inPath && !process.stdin.isTTY) {
-    if (process.platform === "win32") {
-      process.stderr.write(
-        `Adicione a CLI ao PATH do usuário no PowerShell:\n${windowsPathCommand(bin, "add")}\n`,
+  await configurePath({
+    home: homedir(),
+    bin,
+    platform: process.platform,
+    envPath: process.env.PATH || "",
+    shell: process.env.SHELL || "",
+    tty: process.stdin.isTTY === true && process.stderr.isTTY === true,
+    readProfile: readProfileFile,
+    writeProfile: writeProfileFile,
+    readWindowsPath: async () => {
+      const result = await promisify(execFile)("powershell.exe", [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "[Environment]::GetEnvironmentVariable('Path', 'User')",
+      ]);
+      return result.stdout.trim();
+    },
+    addWindowsPath: async (binPath) => {
+      await promisify(execFile)("powershell.exe", [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        windowsPathCommand(binPath, "add"),
+      ]);
+    },
+    ask: async (binPath) => {
+      const { askPathConsent } = await import(
+        pathToFileURL(path.join(cliDir, "dist", "tui", "path-consent", "launch-path-consent.js"))
+          .href
       );
-    } else {
-      const bash = renderProfileBlock("bash", bin).split("\n")[1];
-      const fish = renderProfileBlock("fish", bin).split("\n")[1];
-      process.stderr.write(
-        `Adicione a CLI ao PATH:\nbash (~/.bashrc): ${bash}\nzsh (~/.zshrc): ${bash}\nfish (~/.config/fish/config.fish): ${fish}\n`,
-      );
-    }
-  }
+      return askPathConsent(binPath);
+    },
+    stderr: (text) => process.stderr.write(text),
+  });
 }
 
 main().catch((error) => {

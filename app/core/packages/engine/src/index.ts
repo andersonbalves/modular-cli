@@ -10,6 +10,11 @@ export type {
 } from "./application/run-command/run-command.flow.js";
 
 export { takeLock } from "./adapters/outbound/lock-file.js";
+export {
+  configurePath,
+  readProfileFile,
+  writeProfileFile,
+} from "./adapters/outbound/path-integration.js";
 export { renderProfileBlock, windowsPathCommand } from "./domain/self/profile-block.js";
 export { renderPosixShim, renderWindowsShim } from "./domain/self/shims.js";
 

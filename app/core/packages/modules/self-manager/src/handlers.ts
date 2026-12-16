@@ -13,33 +13,27 @@ export const updateHandler: HeadlessModule = {
       ...(typeof version === "string" ? { version } : {}),
       ...(channel === "latest" || channel === "dev" ? { channel } : {}),
     };
-    return (context as ModuleContext).installation
-      .update(request)
-      .map((result) => ({
-        message: result.upToDate
-          ? "A CLI já está atualizada."
-          : `CLI atualizada para ${result.version}.`,
-        data: { ...result },
-      }));
+    return (context as ModuleContext).installation.update(request).map((result) => ({
+      message: result.upToDate
+        ? "A CLI já está atualizada."
+        : `CLI atualizada para ${result.version}.`,
+      data: { ...result },
+    }));
   },
 };
 export const rollbackHandler: HeadlessModule = {
   execute: (_input, context) =>
-    (context as ModuleContext).installation
-      .rollback()
-      .map((result) => ({
-        message: `CLI restaurada para ${result.version}.`,
-        data: { ...result },
-      })),
+    (context as ModuleContext).installation.rollback().map((result) => ({
+      message: `CLI restaurada para ${result.version}.`,
+      data: { ...result },
+    })),
 };
 export const statusHandler: HeadlessModule = {
   execute: (_input, context) =>
-    (context as ModuleContext).installation
-      .status()
-      .map((result) => ({
-        message: `CLI ${result.activeVersion}, Node.js ${result.nodeVersion}.`,
-        data: { ...result },
-      })),
+    (context as ModuleContext).installation.status().map((result) => ({
+      message: `CLI ${result.activeVersion}, Node.js ${result.nodeVersion}.`,
+      data: { ...result },
+    })),
 };
 export const uninstallHandler: HeadlessModule = {
   execute: (input, context) =>
