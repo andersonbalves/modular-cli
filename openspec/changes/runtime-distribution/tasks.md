@@ -30,8 +30,8 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 - [x] 4.2 REQ-UPD-01/02: write the update `flow.mmd` + README from D6; failing integration tests with fixture releases 0.1.0 and 0.2.0 on Verdaccio (update, up to date, verification failure, killed during download, concurrent update, running command keeps its version across two updates); implement
 - [x] 4.3 REQ-UPD-03/04: failing tests for rollback, status and retention (including deferred collection of versions in use and later cleanup); implement
 - [x] 4.4 REQ-UPD-05: failing test for the first-run incompatible-addon warning after update; implement
-- [ ] 4.5 REQ-INSTL-05: failing tests for uninstall (confirmation, keeps user data, `--purge`, profile block removed); implement
-  - Deferred. Future change: replace PATH editing with a redirector executable in `~/.local/bin` (see ADR 0004, item 7). Uninstall would then remove that file instead of the Windows user `PATH` entry. Verify on Windows and Linux that `~/.local/bin` is on `PATH` before relying on it.
+- [x] 4.5 REQ-INSTL-05: failing tests for uninstall (confirmation, keeps user data, `--purge`, profile block removed); implement
+  - Implemented without a Windows run: `self uninstall` removes the bin directory from the Windows user `PATH` before deleting files, and aborts (`PATH_UPDATE_FAILED`) if that fails. Not yet verified on Windows. Redirector in `~/.local/bin` is a possible future replacement (ADR 0004, item 7).
 
 ## 5. Publication
 

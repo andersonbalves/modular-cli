@@ -32,6 +32,6 @@ Dev publicado com `task release:dev` (`0.1.0-dev.20261216T030238775Z`, tag `dev`
 
 ## Pendências
 
-- Remoção do `PATH` do usuário no Windows (`self uninstall`, tarefa 4.5): não implementada, adiada.
+- Remoção do `PATH` do usuário no Windows (`self uninstall`, tarefa 4.5): implementada e coberta por testes unitários com a remoção injetada; não executada em Windows real.
 - Validação ponta a ponta em `linux-arm64`, `darwin-arm64`, `darwin-x64` e `win32-x64` (ver ROADMAP).
   Esta verificação cobre somente `linux-x64`.
