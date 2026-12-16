@@ -3,7 +3,7 @@
 Retrato gerado por `node scripts/traceability.ts --write docs/RASTREABILIDADE.md` (REQ-GATE-14).
 Os números contam arquivos com evidência; `--list` mostra cada local. A falta de tag Gherkin não é falta de evidência.
 
-167 active, 158 with evidence, 81 without Gherkin tag
+171 active, 162 with evidence, 85 without Gherkin tag
 
 | Requisito | Testes | Gherkin | Tabelas de fluxo |
 | :--- | :---: | :---: | :---: |
@@ -86,6 +86,10 @@ Os números contam arquivos com evidência; `--list` mostra cada local. A falta 
 | `REQ-GATE-10` | 1 | — | — |
 | `REQ-GATE-11` | 4 | — | 1 |
 | `REQ-GATE-12` | 1 | — | 1 |
+| `REQ-GATE-13` | 3 | — | — |
+| `REQ-GATE-14` | 1 | — | — |
+| `REQ-GATE-15` | 2 | — | — |
+| `REQ-GATE-16` | 1 | — | — |
 | `REQ-HOME-01` | 3 | 1 | — |
 | `REQ-HOME-02` | 2 | 1 | — |
 | `REQ-HOME-03` | 1 | 1 | — |
