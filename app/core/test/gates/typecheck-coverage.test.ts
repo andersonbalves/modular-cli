@@ -12,6 +12,7 @@ const OUTSIDE_PRODUCTION = [
   "packages/pkg/test/support/helper.ts",
   "packages/pkg/src/view.test.tsx",
   "packages/modules/mod/test/nested.ts",
+  "packages/pkg/test/fixtures/writer.mts",
   "acceptance/steps/step.ts",
   "acceptance/steps/support/world.ts",
 ];
