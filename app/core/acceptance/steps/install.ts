@@ -40,29 +40,31 @@ Given(
   },
 );
 
-When("executo a CLI instalada com {string}", { timeout: 300_000 }, async function (
-  this: CliWorld,
-  line: string,
-) {
-  if (this.installedBin === undefined) throw new Error("Instale a CLI antes de executá-la.");
-  const expanded = line.replaceAll("{cliHome}", this.cliHome);
-  this.running = startCommand(this.installedBin, splitArguments(expanded), this.env);
-  this.result = await this.running.finished;
-});
+When(
+  "executo a CLI instalada com {string}",
+  { timeout: 300_000 },
+  async function (this: CliWorld, line: string) {
+    if (this.installedBin === undefined) throw new Error("Instale a CLI antes de executá-la.");
+    const expanded = line.replaceAll("{cliHome}", this.cliHome);
+    this.running = startCommand(this.installedBin, splitArguments(expanded), this.env);
+    this.result = await this.running.finished;
+  },
+);
 
-Given("o arquivo {string} da CLI com o conteúdo {string}", async function (
-  this: CliWorld,
-  path: string,
-  content: string,
-) {
-  const target = join(this.cliHome, path);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, content);
-});
+Given(
+  "o arquivo {string} da CLI com o conteúdo {string}",
+  async function (this: CliWorld, path: string, content: string) {
+    const target = join(this.cliHome, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, content);
+  },
+);
 
 /** Records the active version, so later steps can prove it did not change. */
 When("registro a versão ativa da CLI", async function (this: CliWorld) {
-  this.installedVersion = (await readFile(join(this.cliHome, "versions", "current"), "utf8")).trim();
+  this.installedVersion = (
+    await readFile(join(this.cliHome, "versions", "current"), "utf8")
+  ).trim();
 });
 
 Then("o arquivo {string} existe na CLI", async function (this: CliWorld, path: string) {
@@ -77,14 +79,13 @@ Then("o arquivo {string} não existe na CLI", async function (this: CliWorld, pa
   if (exists) throw new Error(`O arquivo ${path} ainda existe na CLI.`);
 });
 
-Then("o arquivo {string} da CLI contém {string}", async function (
-  this: CliWorld,
-  path: string,
-  text: string,
-) {
-  const content = await readFile(join(this.cliHome, path), "utf8");
-  if (!content.includes(text)) throw new Error(`${path} não contém ${text}.`);
-});
+Then(
+  "o arquivo {string} da CLI contém {string}",
+  async function (this: CliWorld, path: string, text: string) {
+    const content = await readFile(join(this.cliHome, path), "utf8");
+    if (!content.includes(text)) throw new Error(`${path} não contém ${text}.`);
+  },
+);
 
 Then("a versão ativa da CLI continua sendo a registrada", async function (this: CliWorld) {
   const current = (await readFile(join(this.cliHome, "versions", "current"), "utf8")).trim();
