@@ -31,7 +31,7 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
     const entry = path.join(root, "versions", "0.2.0", "entry.cjs");
     fs.writeFileSync(
       entry,
-      "process.stdout.write(JSON.stringify({ args: process.argv.slice(2), value: process.env.TEST_VALUE })); process.exitCode = 4;",
+      "process.stderr.write('delegated error'); process.stdout.write(JSON.stringify({ args: process.argv.slice(2), value: process.env.TEST_VALUE, input: require('node:fs').readFileSync(0, 'utf8') })); process.exitCode = 4;",
     );
     fs.writeFileSync(
       path.join(root, "versions", "0.2.0", "version.json"),
@@ -43,6 +43,7 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
       [path.join(__dirname, "..", "launcher.cjs"), "first argument", "second"],
       {
         encoding: "utf8",
+        input: "forwarded input",
         env: { ...process.env, MODULAR_CLI_HOME: root, TEST_VALUE: "forwarded" },
       },
     );
@@ -50,7 +51,9 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
     assert.deepEqual(JSON.parse(result.stdout), {
       args: ["first argument", "second"],
       value: "forwarded",
+      input: "forwarded input",
     });
+    assert.equal(result.stderr, "delegated error");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

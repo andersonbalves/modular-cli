@@ -21,7 +21,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 - [x] 3.1 REQ-RT-01 and launcher Node check: failing tests for unsupported platform and too-old Node messages; implement the dependency-free launcher entry
 - [ ] 3.2 REQ-INSTL-01: write the bootstrap `flow.mmd` + README from D2; failing integration tests (first run creates runtime, version, shims, pointer; killed before pointer restarts cleanly; `--ignore-scripts` install works); implement
-- [ ] 3.3 REQ-INSTL-02/03: failing integration tests (delegation forwards argv, stdio, env and exit code; newer active version wins; shim runs with no `node` on `PATH`); implement
+- [x] 3.3 REQ-INSTL-02/03: failing integration tests (delegation forwards argv, stdio, env and exit code; newer active version wins; shim runs with no `node` on `PATH`); implement
 - [ ] 3.4 REQ-INSTL-04: failing tests for consent flow in TTY (accept, decline, already configured) and instructions without TTY; implement
 
 ## 4. Self-update
