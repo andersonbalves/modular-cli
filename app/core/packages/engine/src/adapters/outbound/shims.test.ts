@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderPosixShim, renderWindowsShim } from "./shims.js";
+import { renderPosixShim, renderWindowsShim } from "../../domain/self/shims.js";
 
 describe("REQ-INSTL-03 shim templates", () => {
   it("quotes Windows paths and forwards arguments and the exit code", () => {
