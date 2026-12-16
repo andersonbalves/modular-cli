@@ -1,0 +1,11 @@
+{
+  "name": "modular-cli-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:acceptance": "cucumber-js --config acceptance/cucumber.mjs"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0"
+  }
+}
