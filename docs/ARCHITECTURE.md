@@ -26,6 +26,21 @@ Visão consolidada do `modular-cli` depois da change `engine-host`: quais pacote
 
 Dentro de `engine` e `cli`, as camadas seguem o padrão `domain/`, `application/` (um diretório por fluxo, com `flow.mmd` e `README.md`), `adapters/{inbound,outbound}/`, `bootstrap/`, e, só no `cli`, `tui/`.
 
+### Arestas permitidas e composição adiada (ADR 0011)
+
+| De | Pode importar | Verificação |
+| :--- | :--- | :--- |
+| `domain/` | só `domain/` e bibliotecas puras | `layer-domain-isolated` |
+| `application/` | `domain/`, outros fluxos, portas (`ports.ts`) e **tipos** de `adapters/outbound/` | `layer-application-no-shell`; no código migrado, `composition-lazy-adapters` |
+| `adapters/inbound/`, `tui/` | `application/`, `domain/` | `layer-ui-no-outbound-or-bootstrap` |
+| `bootstrap/` (engine e cli) | tudo; `tui/` só por `import()` dinâmico | `layer-tui-lazy` |
+
+No código migrado (o piloto `engine/src/application/addons/flows/install/`, a orquestração de escrita em `addons/addon-admin.ts`, `prepared-handles.ts` e `admin-reads/`), a aplicação não escolhe adapter concreto: nem por `import` estático, nem por `import()` dinâmico, nem por re-export, direto ou através de uma cadeia de re-exports. Ela recebe capacidades já construídas. `engine/src/bootstrap/deferred-providers.ts` cria provedores adiados de npm, inspetor de manifestos, scaffold, sessão e instalação; `cli/src/bootstrap/wire.ts` os entrega a `createEngine`. Cada provedor carrega o adapter só no primeiro uso, então `--help` e `--version` com cache aquecido não carregam nenhum (o _module-load gate_ confere). A verificação `composition-lazy-adapters` de `pnpm run boundaries` informa a cadeia completa e a regra.
+
+Os adapters de saída ficam agrupados por capacidade: `adapters/outbound/filesystem/`, `registry/` e `inspection/`; os demais continuam na raiz de `adapters/outbound/`.
+
+Diretórios de fluxo migrados (lista `migratedFlows` em `app/core/boundaries.config.ts`) seguem `application/<domínio>/flows/<fluxo>/` com `flow.ts`, `flow.mmd` e um `README.md` cuja tabela de rastreabilidade liga os testes. A verificação `flow-navigation` aponta diagrama ausente ou link quebrado e não lê os fluxos que não estão na lista.
+
 ## 3. Estágio 1: boot (sem importar addons)
 
 ```mermaid

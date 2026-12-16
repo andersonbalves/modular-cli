@@ -93,6 +93,17 @@ describe("REQ-GATE-11 indirect factory selection", () => {
   });
 });
 
+test("REQ-GATE-11 the migrated module context is under the rule too", () => {
+  const context = `${SRC}/application/admin-reads/build-module-context.ts`;
+  const result = runBoundaries(
+    "module-context",
+    workspace({
+      [context]: `export const npm = () => import("../../adapters/outbound/npm-client.js");\n`,
+    }),
+  );
+  expectViolation(result, [context, OUTBOUND], "dynamic import");
+});
+
 describe("REQ-GATE-11 references that stay valid", () => {
   test("type-only imports and re-exports of an adapter pass", () => {
     const result = runBoundaries(

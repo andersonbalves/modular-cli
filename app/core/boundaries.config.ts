@@ -66,7 +66,11 @@ export type CompositionRule = {
 export const compositionRule: CompositionRule = {
   name: "composition-lazy-adapters",
   comment: "inject the adapter from a composition root (bootstrap/) instead of selecting it",
-  from: [`${SRC}application/addons/flows/`],
+  from: [
+    `${SRC}application/addons/flows/`,
+    `${SRC}application/addons/(?:addon-admin|prepared-handles|unexpected-failure)\\.ts$`,
+    `${SRC}application/admin-reads/`,
+  ],
   to: `${SRC}adapters/outbound/`,
 };
 
