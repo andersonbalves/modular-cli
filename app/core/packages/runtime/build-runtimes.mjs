@@ -105,9 +105,19 @@ export async function generatePackages({ archives, nodeVersion, cliVersion, outp
   } finally { await rm(staging, { recursive: true, force: true }); }
 }
 
+export async function verifyRuntimeVersions(output, expected) {
+  for (const [os, cpu] of targets) {
+    const metadata = JSON.parse(await readFile(join(output, `runtime-${os}-${cpu}`, 'runtime.json'), 'utf8'));
+    if (metadata.nodeVersion !== expected) throw new Error(`CLI requires Node ${expected}; runtime ${os}-${cpu} contains Node ${metadata.nodeVersion}`);
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const cli = JSON.parse(await readFile(join(here, '../cli/package.json'), 'utf8'));
-  const archives = await downloadRelease(cli.modularCli?.nodeVersion);
   const output = join(here, 'dist');
-  await generatePackages({ archives, nodeVersion: cli.modularCli.nodeVersion, cliVersion: cli.version, output });
+  if (process.argv[2] !== '--verify') {
+    const archives = await downloadRelease(cli.modularCli?.nodeVersion);
+    await generatePackages({ archives, nodeVersion: cli.modularCli.nodeVersion, cliVersion: cli.version, output });
+  }
+  await verifyRuntimeVersions(output, cli.modularCli?.nodeVersion);
 }
