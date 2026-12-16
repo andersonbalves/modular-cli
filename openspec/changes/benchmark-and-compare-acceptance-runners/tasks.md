@@ -20,10 +20,10 @@
 
 ## 4. Comparison
 
-- [ ] 4.1 REQ-PERF-02, REQ-RUN-02 — Test mismatched environments first. Alternate matched serial and parallel pairs with fixed services and binary. Publish raw results, setup, CI total, RSS, flakes and timing distributions. Verify invalid pairs are excluded and both commands remain available.
-- [ ] 4.2 REQ-PERF-02, REQ-RUN-02 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on coexistence of acceptance runners and update docs/ROADMAP.md. Verify links and requirement IDs.
+- [x] 4.1 REQ-PERF-02, REQ-RUN-02 — Test mismatched environments first. Alternate matched serial and parallel pairs with fixed services and binary. Publish raw results, setup, CI total, RSS, flakes and timing distributions. Verify invalid pairs are excluded and both commands remain available.
+- [x] 4.2 REQ-PERF-02, REQ-RUN-02 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on coexistence of acceptance runners and update docs/ROADMAP.md. Verify links and requirement IDs.
 
 ## 5. Integration checks
 
 - [x] 5.1 REQ-PERF-01, REQ-PERF-02, REQ-RUN-01, REQ-RUN-02 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate benchmark-and-compare-acceptance-runners --strict.
-- [ ] 5.2 REQ-PERF-01, REQ-PERF-02, REQ-RUN-01, REQ-RUN-02 — Run both complete suites and the paired report. Record the commands and verify the comparison is valid without selecting a winner.
+- [x] 5.2 REQ-PERF-01, REQ-PERF-02, REQ-RUN-01, REQ-RUN-02 — Run both complete suites and the paired report. Record the commands and verify the comparison is valid without selecting a winner.

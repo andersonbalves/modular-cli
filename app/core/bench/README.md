@@ -63,4 +63,19 @@ node bench/suite.ts pairs --pairs 20 --workers 1,4 --clean --out bench/results/s
 - **RSS** — pico da árvore de processos amostrado em `/proc` a cada 100 ms; ausente onde não há `/proc`.
 - O relatório não aponta vencedor.
 
+### Comparação de 2026-12-16
+
+Amostra reduzida (WSL2, 4 vCPUs, outros contêineres ativos), encerrada antes das 20 rodadas: **não há p95**. Dos 10 pares, 7 são válidos. Dados brutos em [`results/suite-2026-12-16.json`](results/suite-2026-12-16.json).
+
+| Executor | Workers | Amostras | Mediana | Preparação (média) | Pico de RSS |
+| --- | --- | --- | --- | --- | --- |
+| Cucumber | 1 | 3 | 252,1 s | 7,0 s | 673 MB |
+| Rust | 1 | 3 | 255,0 s | 6,6 s | 530 MB |
+| Cucumber | 4 | 4 | 161,8 s | 7,2 s | 2156 MB |
+| Rust | 4 | 4 | 156,6 s | 6,4 s | 1832 MB |
+
+- **CI limpo** (um par serial) — build do produto 1,6 s; Cucumber 260 s no total; Rust 325 s, dos quais 62 s são a compilação do executor.
+- **Inválidos e flakes** — 3 pares, por `sessao-em-addons.feature:71` (2 falhas em 10 execuções do Cucumber) e `cache-de-manifestos.feature:21` (1 em 10, no Cucumber).
+- **Depois da medição** — o teardown dos dois executores passou a repetir a remoção do home enquanto o telemetry worker ainda escreve nele (`ENOTEMPTY`). Essa é a causa observada no primeiro cenário e a provável no segundo. A rodada de conferência, já com a correção, está em [`results/suite-check-2026-12-16.json`](results/suite-check-2026-12-16.json).
+
 A baseline do Cucumber antes da reorganização dos steps está em [`results/cucumber-baseline-2026-12-16.json`](results/cucumber-baseline-2026-12-16.json): 106 casos em 303 s, 7,3 s de preparação e 3,6 s de limpeza.
