@@ -5,7 +5,7 @@
 - [x] 1.1 REQ-MOD-06 — Extend module-writes.test.ts first with failing concurrent commits, foreign abort, unavailable loader and repeated owner cleanup for install and update. Assert one release and immutable active files.
 - [x] 1.2 REQ-MOD-06 — Implement and property-test synchronous ownership transitions. Verify only one contender can claim an open handle.
 - [x] 1.3 REQ-MOD-06 — Retain prepared dependencies and independent cleanup in the registry. Inject setup failure, verify typed errors and acquire the same OS lock again in a temporary CLI home.
-- [ ] 1.4 REQ-MOD-06 — Exercise existing journal boundary tests and a failed rebuild after pointer switch. Verify recovery and rollback remain possible. Update commit.flow.mmd and its README mapping.
+- [x] 1.4 REQ-MOD-06 — Exercise existing journal boundary tests and a failed rebuild after pointer switch. Verify recovery and rollback remain possible. Update commit.flow.mmd and its README mapping.
 
 ## 2. Scenario processes
 

@@ -1,7 +1,7 @@
 import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ok, type CliError, type Result } from "@modular-cli/sdk";
+import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import type { AddonAdminPort, PreparedOperation } from "@modular-cli/module-api";
 import { afterEach, describe, expect, test } from "vitest";
 import { homePathsOf } from "../../domain/home/cli-home-layout.js";
@@ -391,4 +391,29 @@ test("REQ-MOD-06 a failed cleanup is reported apart from the loader failure", as
 
   expect(error.details).toEqual({ cleanupFailures: "staging" });
   expect(error.cause).toEqual(new Error("commit.flow indisponível"));
+});
+
+test("REQ-MOD-06 a rebuild failure keeps the generation, consumes the handle and allows rollback", async () => {
+  const runtime = await makeRuntime();
+  const npm = await runtime.getNpm();
+  const manager = createPreparedHandleManager();
+  const port = manager.createPort("cmd", [], {
+    ...runtime,
+    // Makes the fake registry trusted, so `@acme/skills` is official and runs its install script.
+    policy: { ...runtime.policy, trustedRegistries: ["registry.npmjs.org"] },
+    getNpm: async () => ({
+      ...npm,
+      rebuild: async () => err(cliError.internal("NPM_FAILED", "rebuild failed")),
+    }),
+  });
+  (await port.install({ spec: "@community/base", trust: true }))._unsafeUnwrap();
+  const prepared = (await port.prepareInstall({ spec: "@acme/skills" }))._unsafeUnwrap();
+
+  expect(codeOf(await port.commit(prepared))).toBe("INTERNAL/INSTALL_SCRIPTS_FAILED");
+  await manager.cleanupOwner("cmd");
+
+  expect(await readCurrentGeneration(runtime.home.paths.currentPointer)).toBe(2);
+  expect(codeOf(await port.commit(prepared))).toBe(INVALID);
+  expect(await lockIsFree(runtime)).toBe(true);
+  expect((await port.rollback())._unsafeUnwrap().generation).toBe(1);
 });
