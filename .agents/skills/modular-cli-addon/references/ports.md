@@ -9,7 +9,7 @@ There is no port for the file system, subprocesses, the installed-addon list or 
 - `getEnv(key)`: only granted names; anything else is `undefined`. Use it instead of `process.env`.
 - `getCwd()`, `getCliSettings()` (`theme`, `telemetryEnabled`).
 - `getAddonSettings<T>()`: the section of `config.yaml` keyed by the addon id, merged with secrets. The type parameter is a cast: decode the value unless `loadConfigSchema` is declared, in which case the host decodes it and fails with `VALIDATION/INVALID_ADDON_SETTINGS`.
-- A config field with `secret: true` is stored outside `config.yaml`. The host reads the flag, although the SDK `ConfigField` type does not list it.
+- A config field with `secret: true` is stored outside `config.yaml`.
 - Users write settings with `modular-cli config addon <id> set <key> <value>`.
 
 ## logger (REQ-PORT-04, REQ-EXEC-03)

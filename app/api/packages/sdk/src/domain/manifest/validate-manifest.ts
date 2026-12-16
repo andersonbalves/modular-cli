@@ -63,12 +63,16 @@ const checkConfigFields = (value: unknown): { value?: ConfigField[]; issues: Iss
     if (raw["required"] !== undefined && typeof raw["required"] !== "boolean") {
       issues.push(issue(`${at}.required: deve ser booleano`));
     }
+    if (raw["secret"] !== undefined && typeof raw["secret"] !== "boolean") {
+      issues.push(issue(`${at}.secret: deve ser booleano`));
+    }
     if (issues.length === before) {
       fields.push({
         key: raw["key"] as string,
         description: raw["description"] as string,
         type: raw["type"] as ConfigField["type"],
         ...(typeof raw["required"] === "boolean" ? { required: raw["required"] } : {}),
+        ...(typeof raw["secret"] === "boolean" ? { secret: raw["secret"] } : {}),
       });
     }
   });
