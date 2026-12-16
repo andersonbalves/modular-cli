@@ -32,3 +32,7 @@ Survivor decisions: `app/core/docs/mutation-pilot.md`.
 ## Pre-existing failures fixed on the way
 
 Both already failed on `main`: the `app/core` format check (two recorded benchmark JSON files) and `verify:isolation` (a flow README link to a repository-root ADR).
+
+## Follow-up from `/openspec-verify-change`
+
+A broken link in an engine flow table did not block when its target was outside the engine: `stale-link` was scoped by the target. Fixed in `86560be`, with a test that failed before the change. `task check` and `openspec validate --strict` passed again afterwards (`task verify:isolation`, acceptance parity and the mutation pilot were not rerun).
