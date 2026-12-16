@@ -13,9 +13,9 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 
 ## 3. Engine domain
 
-- [ ] 3.1 REQ-TEL-03: failing unit and property tests for the sanitizer (D3); implement `sanitize.ts`
-- [ ] 3.2 REQ-TEL-04/05: failing tests for the opt-out/audit filter and sampling (audit never dropped); implement
-- [ ] 3.3 REQ-TEL-02: failing tests for size-bound file selection; implement
+- [x] 3.1 REQ-TEL-03: failing unit and property tests for the sanitizer (D3); implement `sanitize.ts`
+- [x] 3.2 REQ-TEL-04/05: failing tests for the opt-out/audit filter and sampling (audit never dropped); implement
+- [x] 3.3 REQ-TEL-02: failing tests for size-bound file selection; implement
 - [ ] 3.4 REQ-TEL-07: failing tests for OTLP JSON mapping (resource attributes, ids, parent ids, times, status, events, logs correlated to spans); implement `otlp-mapping.ts`
 - [ ] 3.5 REQ-PROP-02/03: failing property test (no injection outside targets) and unit tests for `traceparent` format and flags; implement
 
