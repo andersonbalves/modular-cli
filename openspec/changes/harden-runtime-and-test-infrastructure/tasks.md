@@ -15,8 +15,8 @@
 
 ## 3. Compiler coverage
 
-- [ ] 3.1 REQ-GATE-10 — Stage failing type fixtures for package tests, nested modules, TSX and steps. Verify exclusion from production build separately.
-- [ ] 3.2 REQ-GATE-10 — Extend noEmit inputs and wire the acceptance project into typecheck. Correct exposed errors without exclusions. Check tsc --listFilesOnly for each project, hook parity and built package contents.
+- [x] 3.1 REQ-GATE-10 — Stage failing type fixtures for package tests, nested modules, TSX and steps. Verify exclusion from production build separately.
+- [x] 3.2 REQ-GATE-10 — Extend noEmit inputs and wire the acceptance project into typecheck. Correct exposed errors without exclusions. Check tsc --listFilesOnly for each project, hook parity and built package contents.
 - [ ] 3.3 REQ-GATE-10 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on resource ownership across prepare and commit and update docs/ROADMAP.md. Verify links and requirement IDs.
 
 ## 4. Integration checks
