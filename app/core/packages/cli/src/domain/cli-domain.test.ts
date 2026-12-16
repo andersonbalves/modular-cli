@@ -4,7 +4,13 @@ import { describe, expect, test } from "vitest";
 import { computeExecutionEnv, isCiValue } from "./execution-env.js";
 import { renderFailure, renderSuccess, renderTable } from "./render-human.js";
 
-const flags = { json: false, noTui: false, simulateTui: false, verbose: false };
+const flags = {
+  json: false,
+  noTui: false,
+  simulateTui: false,
+  verbose: false,
+  debugTelemetry: false,
+};
 
 describe("REQ-CMD-05 execution env", () => {
   test.each([

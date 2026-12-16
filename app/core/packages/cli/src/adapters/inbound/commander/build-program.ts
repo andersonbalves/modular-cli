@@ -39,6 +39,7 @@ const GLOBAL_OPTIONS: readonly [string, string][] = [
   ["--simulate-tui", GLOBAL_OPTION_DESCRIPTIONS.simulateTui],
   ["--theme <nome>", GLOBAL_OPTION_DESCRIPTIONS.theme],
   ["--verbose", GLOBAL_OPTION_DESCRIPTIONS.verbose],
+  ["--debug-telemetry", GLOBAL_OPTION_DESCRIPTIONS.debugTelemetry],
 ];
 
 const argumentSyntax = (arg: NonNullable<CommandData["args"]>[number]): string => {

@@ -66,6 +66,7 @@ const harness = (
     withSelector?: boolean;
     selectorCode?: number;
     flush?: () => Promise<FlushResult>;
+    onFlush?: (options: { readonly debug: boolean }) => void;
   } = {},
 ): Harness => {
   const out: string[] = [];
@@ -74,8 +75,9 @@ const harness = (
   const selector: GroupSelectorRequest[] = [];
   const timeline: string[] = [];
   const engine: Engine = {
-    flushTelemetry: async () => {
+    flushTelemetry: async (_boot, flushOptions) => {
       timeline.push("flush");
+      options.onFlush?.(flushOptions ?? { debug: false });
       return (await options.flush?.()) ?? { kind: "nothing" };
     },
     boot: () => ({ isErr: () => false, value: bootResult(options.warnings) }) as never,
@@ -372,5 +374,15 @@ describe("REQ-TEL-01 telemetry flush at the end of the execution", () => {
     });
     expect(await h.cli.run(["skills", "list"], signal)).toBe(0);
     expect(h.errs).toEqual([]);
+  });
+
+  test.each([
+    [["skills", "list"], false],
+    [["skills", "list", "--debug-telemetry"], true],
+  ])("REQ-TEL-08 %j asks the engine to debug: %s", async (argv, debug) => {
+    const seen: boolean[] = [];
+    const h = harness({ onFlush: (flushOptions) => seen.push(flushOptions.debug) });
+    await h.cli.run(argv, signal);
+    expect(seen).toEqual([debug]);
   });
 });

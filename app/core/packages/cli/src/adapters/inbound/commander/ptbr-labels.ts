@@ -19,6 +19,7 @@ export const GLOBAL_OPTION_DESCRIPTIONS = {
   simulateTui: "Abre a interface interativa mesmo sem terminal (testes)",
   theme: "Tema da interface",
   verbose: "Escreve registros detalhados em stderr",
+  debugTelemetry: "Escreve em stderr os registros de telemetria já sanitizados",
 } as const;
 
 /** `<addon id> [<trust tier> via <origin>]`, omitting the origin for built-in sources. */

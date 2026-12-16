@@ -57,6 +57,7 @@ const setup = (
   options: { readonly unit?: number; readonly worker?: TelemetryWorkerPort } = {},
 ) => {
   let tick = NOW;
+  const stderr: string[] = [];
   const recorder = createRecorder({
     clock: { now: () => (tick += 5) },
     ids: {
@@ -73,15 +74,17 @@ const setup = (
     clock: { now: () => NOW },
     outbox,
     worker: options.worker ?? fakeWorker(),
+    writeStderr: (text: string) => stderr.push(text),
     homeDir: "/home/ana",
     pid: 4242,
     resource: { os: "linux", arch: "x64" },
   };
-  return { recorder, deps };
+  return { recorder, deps, stderr };
 };
 
 const input = (patch: Partial<FlushInput> = {}): FlushInput => ({
   cliVersion: "1.2.3",
+  debug: false,
   usageEnabled: true,
   telemetry: {
     endpoint: "http://localhost:54318",
@@ -282,5 +285,45 @@ describe("REQ-TEL-06 the worker is started after the write", () => {
     const { recorder, deps } = setup(memoryOutbox(), { worker: fakeWorker("running") });
     runCommand(recorder);
     expect((await flushTelemetry(deps, input())).kind).toBe("written");
+  });
+});
+
+describe("REQ-TEL-08 debug output", () => {
+  test("prints exactly the sanitized records that are persisted, to stderr", async () => {
+    const outbox = memoryOutbox();
+    const { recorder, deps, stderr } = setup(outbox);
+    runCommand(recorder);
+    recorder.log({
+      level: "info",
+      message: "token Bearer abc.def e ana@acme.test",
+      metadata: {},
+      scope,
+    });
+    await flushTelemetry(deps, input({ debug: true }));
+    expect(stderr.join("")).toBe([...outbox.files.values()][0]);
+    expect(stderr.join("")).toContain("Bearer [REDACTED]");
+    expect(stderr.join("")).not.toContain("ana@acme.test");
+  });
+
+  test("prints nothing without the flag", async () => {
+    const { recorder, deps, stderr } = setup(memoryOutbox());
+    runCommand(recorder);
+    await flushTelemetry(deps, input());
+    expect(stderr).toEqual([]);
+  });
+
+  test("prints nothing when nothing would be persisted (opt-out)", async () => {
+    const { recorder, deps, stderr } = setup(memoryOutbox());
+    runCommand(recorder);
+    await flushTelemetry(deps, input({ debug: true, usageEnabled: false }));
+    expect(stderr).toEqual([]);
+  });
+
+  test("still prints when the outbox is not writable", async () => {
+    const { recorder, deps, stderr } = setup(memoryOutbox({}, { failWrite: true }));
+    runCommand(recorder);
+    const result = await flushTelemetry(deps, input({ debug: true }));
+    expect(result.kind).toBe("failed");
+    expect(stderr.join("")).toContain('"t":"span"');
   });
 });

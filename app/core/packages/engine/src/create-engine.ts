@@ -28,17 +28,18 @@ export interface Engine {
    * End of the execution, after the output was written: persists what the run recorded to the
    * outbox (REQ-TEL-01). Never rejects and never changes the outcome.
    */
-  flushTelemetry(boot: BootResult): Promise<FlushResult>;
+  flushTelemetry(boot: BootResult, options?: { readonly debug: boolean }): Promise<FlushResult>;
 }
 
 export const createEngine = (deps: EngineDeps): Engine => ({
   boot: (input) => boot(deps, input),
   runCommand: (input) => runCommand(deps, input),
   // Loaded at exit, only when called: the sanitizer and serializer stay off the boot path.
-  flushTelemetry: async (boot) =>
+  flushTelemetry: async (boot, options) =>
     (await import("./application/telemetry/flush-telemetry.flow.js")).flushTelemetry(deps, {
       cliVersion: boot.cliVersion,
       usageEnabled: boot.settings.telemetryEnabled,
       telemetry: boot.policy.telemetry,
+      debug: options?.debug ?? false,
     }),
 });

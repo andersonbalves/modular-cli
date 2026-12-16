@@ -34,7 +34,7 @@ task cli -- --json <addon> <comando>
 | `MODULAR_CLI_REBUILD_CACHE=1` | Reconstrói o cache de manifestos. |
 | `CI` | Qualquer valor diferente de vazio, `false` ou `0` desliga a TUI. |
 
-Flags globais, aceitas antes ou depois do comando: `--json`, `--no-tui`, `--simulate-tui`, `--theme <nome>`, `--verbose`.
+Flags globais, aceitas antes ou depois do comando: `--json`, `--no-tui`, `--simulate-tui`, `--theme <nome>`, `--verbose`, `--debug-telemetry`.
 
 ## Verificações
 

@@ -20,6 +20,8 @@ export interface FlushTelemetryDeps {
   readonly clock: ClockPort;
   readonly outbox: OutboxPort;
   readonly worker: TelemetryWorkerPort;
+  /** Writes text to stderr (`--debug-telemetry`). */
+  readonly writeStderr: (text: string) => void;
   /** The user's home directory, replaced by `~` in persisted text. */
   readonly homeDir: string;
   readonly pid: number;
@@ -28,6 +30,8 @@ export interface FlushTelemetryDeps {
 
 export interface FlushInput {
   readonly cliVersion: string;
+  /** `--debug-telemetry`: print the records as they would be persisted (REQ-TEL-08). */
+  readonly debug: boolean;
   /** `cli.telemetry.enabled` from `config.yaml`. */
   readonly usageEnabled: boolean;
   readonly telemetry: Policy["telemetry"];
@@ -77,6 +81,8 @@ export const flushTelemetry = async (
       Buffer.byteLength(render(0)) + META_SLACK_BYTES,
       input.telemetry.outboxMaxBytes,
     );
+    const content = render(plan.remove.length);
+    if (input.debug) deps.writeStderr(content);
     for (const name of plan.remove) await deps.outbox.remove(name);
     if (!plan.write) {
       return {
@@ -86,7 +92,7 @@ export const flushTelemetry = async (
     }
 
     const file = outboxFileName(now, deps.pid);
-    const written = await deps.outbox.write(file, render(plan.remove.length));
+    const written = await deps.outbox.write(file, content);
     if (written.isErr()) {
       return {
         kind: "failed",

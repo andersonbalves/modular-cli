@@ -96,7 +96,7 @@ export const createCli = (runtime: CliRuntime) => ({
           return execute(nested, flags);
         });
       } else exitCode = await execute(parsed, flags);
-      await flushTelemetry(runtime, boot, flags.verbose);
+      await flushTelemetry(runtime, boot, flags);
       return exitCode;
     } catch (cause) {
       return hostFailure(runtime.writers, flags.json, engineErrors.hostFailure(cause));
@@ -111,11 +111,11 @@ export const createCli = (runtime: CliRuntime) => ({
 const flushTelemetry = async (
   runtime: CliRuntime,
   boot: BootResult,
-  verbose: boolean,
+  flags: GlobalFlags,
 ): Promise<void> => {
   try {
-    const result = await runtime.engine.flushTelemetry(boot);
-    if (result.kind === "failed" && verbose) {
+    const result = await runtime.engine.flushTelemetry(boot, { debug: flags.debugTelemetry });
+    if (result.kind === "failed" && flags.verbose) {
       runtime.writers.stderr(
         renderWarning({ code: "TELEMETRY_UNAVAILABLE", message: result.warning }),
       );
