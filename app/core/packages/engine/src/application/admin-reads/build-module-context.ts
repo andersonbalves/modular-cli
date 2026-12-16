@@ -15,7 +15,7 @@ import {
   createPreparedHandleManager,
   type AddonWriteRuntime,
   type PreparedHandleManager,
-} from "./list-addons.js";
+} from "../addons/addon-admin.js";
 import { createPolicyView } from "./policy-view.js";
 import { createSettingsAdmin } from "./settings-view.js";
 

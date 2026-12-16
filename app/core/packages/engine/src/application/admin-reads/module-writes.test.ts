@@ -17,7 +17,7 @@ import {
   createPreparedHandleManager,
   type AddonWriteRuntime,
   type PreparedHandleLoaders,
-} from "./list-addons.js";
+} from "../addons/addon-admin.js";
 
 const directories: string[] = [];
 const makeTempDir = async (prefix: string) => {

@@ -32,10 +32,7 @@ import type { Recorder } from "../../adapters/outbound/recorder.js";
 import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
 import type { CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
 import { buildModuleContext } from "../admin-reads/build-module-context.js";
-import {
-  createPreparedHandleManager,
-  type PreparedHandleManager,
-} from "../admin-reads/list-addons.js";
+import { createPreparedHandleManager, type PreparedHandleManager } from "../addons/addon-admin.js";
 import type { ManifestInspector } from "../../adapters/outbound/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/npm-client.js";
 import type { FilesystemSafetyCheck, LockMetadata } from "../../adapters/outbound/lock-file.js";
