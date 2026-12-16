@@ -1,0 +1,17 @@
+flowchart TD
+  S[/launcher start: global @modular-cli/cli/] --> E1[E: resolve CLI home, read versions/current]
+  E1 --> D1{active version exists and valid?}
+  D1 -- yes --> E2[E: spawn runtime of active version with its entry, forward argv/stdio/env]
+  E2 --> O[/exit with child code/]
+  D1 -- no --> E3[E: locate own runtime package for process.platform/arch]
+  E3 -- missing --> F1[F: INTERNAL/UNSUPPORTED_PLATFORM]
+  E3 -- found --> E4[E: take self-update lock]
+  E4 --> E5[E: copy runtime to runtime/node-ver.tmp then rename]
+  E5 --> E6[E: copy own package tree to versions/cli-ver.tmp then rename]
+  E6 --> E7[E: write shims]
+  E7 --> E8[E: write versions/current, release lock]
+  E8 --> D2{TTY and bin not on PATH and no marked block?}
+  D2 -- yes --> E9[E: ask consent, edit profile or Windows user PATH]
+  D2 -- no --> E10[E: print instructions to stderr when not on PATH]
+  E9 --> E2
+  E10 --> E2
