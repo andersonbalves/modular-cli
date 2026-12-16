@@ -6,7 +6,7 @@ Começar pela **01**, com os testes de regressão de operações preparadas e pr
 
 | Ordem | Change | Depende de | Estado |
 | --- | --- | --- | --- |
-| 01 | [`harden-runtime-and-test-infrastructure`](../openspec/changes/harden-runtime-and-test-infrastructure/proposal.md) | — | Escrita |
+| 01 | [`harden-runtime-and-test-infrastructure`](../openspec/changes/harden-runtime-and-test-infrastructure/proposal.md) | — | **Em implementação** |
 | 02 | [`benchmark-and-compare-acceptance-runners`](../openspec/changes/benchmark-and-compare-acceptance-runners/proposal.md) | 01 | Escrita |
 | 03 | [`standardize-fcis-architecture`](../openspec/changes/standardize-fcis-architecture/proposal.md) | 02 | Escrita |
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/strengthen-testing-and-traceability/proposal.md) | 03 | Escrita |

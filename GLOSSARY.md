@@ -31,6 +31,7 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`). | scope |
 | **Grant** | The user's decision to allow a permission for an addon, recorded in `state/addons.json` at install. For community addons the effective set is declared ∩ community ceiling ∩ grant. | |
 | **Consent** | Explicit user approval before committing a community addon (interactive TUI confirmation or `--trust` + `--grant-env` in headless mode). | |
+| **Prepared operation** | A staged install or update waiting for consent: a single-use handle, owned by the command that prepared it, that holds the `addons` lock and the staged generation until `commit` or `abort`. | pending install, transaction (in prose) |
 | **Install scripts allowlist** | The `installScripts` list on an `official` catalog entry naming the exact packages allowed to run `npm rebuild` after commit. | |
 | **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
 | **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
