@@ -123,3 +123,76 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test(
+  "REQ-INSTL-01 interrupted bootstrap restarts without a partial pointer",
+  { skip: process.platform !== "linux", timeout: 20000 },
+  async () => {
+    const fs = require("node:fs");
+    const os = require("node:os");
+    const path = require("node:path");
+    const { spawn, spawnSync } = require("node:child_process");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "interrupted modular cli "));
+    try {
+      const cli = path.join(tmp, "installed", "node_modules", "@modular-cli", "cli");
+      const home = path.join(tmp, "home");
+      fs.mkdirSync(path.join(cli, "dist"), { recursive: true });
+      for (const file of ["launcher.cjs", "launcher-bootstrap.cjs", "bootstrap-worker.cjs"])
+        fs.copyFileSync(path.join(__dirname, "..", file), path.join(cli, file));
+      fs.writeFileSync(
+        path.join(cli, "package.json"),
+        JSON.stringify({
+          name: "@modular-cli/cli",
+          version: "0.1.0",
+          modularCli: { nodeVersion: "26.15.0" },
+        }),
+      );
+      fs.writeFileSync(path.join(cli, "dist", "bin.js"), "process.stdout.write('recovered')");
+      fs.writeFileSync(path.join(cli, "dist", "large-fixture"), Buffer.alloc(32 * 1024 * 1024, 7));
+      const runtime = path.join(cli, "node_modules", "@modular-cli", "runtime-linux-x64");
+      fs.mkdirSync(path.join(runtime, "bin"), { recursive: true });
+      fs.symlinkSync(process.execPath, path.join(runtime, "bin", "node"));
+      fs.writeFileSync(
+        path.join(runtime, "package.json"),
+        JSON.stringify({ name: "@modular-cli/runtime-linux-x64", version: "0.1.0" }),
+      );
+      fs.writeFileSync(
+        path.join(runtime, "runtime.json"),
+        JSON.stringify({ nodeVersion: "26.15.0" }),
+      );
+      fs.symlinkSync(
+        path.resolve(__dirname, "../../engine"),
+        path.join(cli, "node_modules", "@modular-cli", "engine"),
+        "dir",
+      );
+      const launcher = path.join(cli, "launcher.cjs");
+      const env = { ...process.env, MODULAR_CLI_HOME: home };
+      const child = spawn(process.execPath, [launcher], { detached: true, stdio: "ignore", env });
+      const exit = new Promise((resolve) =>
+        child.once("exit", (code, signal) => resolve({ code, signal })),
+      );
+      const staged = path.join(home, "versions", "0.1.0.tmp");
+      for (
+        let attempt = 0;
+        attempt < 10000 && !fs.existsSync(staged) && child.exitCode === null;
+        attempt++
+      )
+        await new Promise((resolve) => setTimeout(resolve, 1));
+      assert.ok(fs.existsSync(staged), "bootstrap did not reach the staged version");
+      process.kill(-child.pid, "SIGKILL");
+      await exit;
+      assert.equal(fs.existsSync(path.join(home, "versions", "current")), false);
+      const restarted = spawnSync(process.execPath, [launcher], {
+        encoding: "utf8",
+        env,
+        timeout: 15000,
+      });
+      assert.equal(restarted.status, 0, restarted.stderr);
+      assert.equal(restarted.stdout, "recovered");
+      assert.equal(fs.readFileSync(path.join(home, "versions", "current"), "utf8").trim(), "0.1.0");
+      assert.equal(fs.existsSync(staged), false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  },
+);
