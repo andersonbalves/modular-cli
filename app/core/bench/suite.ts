@@ -37,6 +37,8 @@ const parity = async (): Promise<boolean> => {
   const selection = selectionOf(Number(values.workers));
   const cucumber = await execute("cucumber", selection);
   const rust = await execute("rust", selection);
+  if ([cucumber, rust].some(({ conditions }) => conditions.services !== "up"))
+    process.stdout.write("services unavailable: start them with task registry:up and otel:up\n");
   const differences = pair(cucumber.report, rust.report);
   for (const { id, reason } of differences) process.stdout.write(`${id}: ${reason}\n`);
   for (const { report } of [cucumber, rust]) {
@@ -97,7 +99,7 @@ const measure = async (): Promise<boolean> => {
       out,
       `${JSON.stringify({
         environment,
-        ...(clean === undefined || first === undefined
+        ...(clean === undefined || !first?.cucumber.wallMs || !first.rust.wallMs
           ? {}
           : {
               cleanCi: {

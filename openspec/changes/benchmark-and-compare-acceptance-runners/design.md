@@ -18,11 +18,14 @@ Use a standalone Cargo release binary with PT-BR Gherkin support and native step
 
 ```mermaid
 flowchart TD
-  A["P: Normalize case and sample keys"] --> B{"D: Check matching inputs"}
-  B -->|accepted| C["E: Run both orders in isolation"]
-  C --> D["P: Compare case evidence"]
-  B -->|rejected| F["F: Mark comparison invalid"]
+  A["E: Read conditions of each run"] --> B{"D: Services up?"}
+  B -->|yes| C["E: Run both orders in isolation"]
+  B -->|no| F["F: Mark comparison invalid"]
+  C --> N["P: Normalize case keys"]
   C -->|failure| F
+  N --> M{"D: Matching inputs?"}
+  M -->|yes| D["P: Compare case evidence"]
+  M -->|no| F
 ```
 
 ### Failure mapping

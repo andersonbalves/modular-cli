@@ -116,14 +116,27 @@ const commandOf = (
   ];
 };
 
-/** A runner that dies without a report yields an empty, failed one: an incomplete pair. */
+/**
+ * A runner that dies without a report yields an empty, failed one: an incomplete pair. With a
+ * service down it is not started at all, and the pair is invalid before spending a run on it.
+ */
 export const execute = async (
   runner: SuiteReport["runner"],
   selection: Selection,
+  conditionsOf: () => Promise<Conditions> = readConditions,
 ): Promise<Run> => {
+  const conditions = await conditionsOf();
+  const failed: SuiteReport = {
+    runner,
+    workers: selection.workers,
+    success: false,
+    totalMs: 0,
+    phases: [],
+    cases: [],
+  };
+  if (conditions.services !== "up") return { wallMs: 0, conditions, report: failed };
   const directory = await mkdtemp(join(tmpdir(), "modular-cli-suite-"));
   const output = join(directory, "output");
-  const conditions = await readConditions();
   const [command, args] = commandOf(runner, selection, output);
   try {
     const started = performance.now();
@@ -138,15 +151,7 @@ export const execute = async (
     });
     clearInterval(sampler);
     const wallMs = performance.now() - started;
-    const failed: SuiteReport = {
-      runner,
-      workers: selection.workers,
-      success: false,
-      totalMs: wallMs,
-      phases: [],
-      cases: [],
-    };
-    let report = failed;
+    let report: SuiteReport = { ...failed, totalMs: wallMs };
     if (existsSync(output)) {
       const text = readFileSync(output, "utf8");
       report =

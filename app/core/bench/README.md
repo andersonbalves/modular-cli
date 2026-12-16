@@ -63,6 +63,7 @@ ACCEPTANCE_PARITY=1 pnpm exec vitest run test/acceptance-parity
 ```
 
 - **Paridade** — os mesmos casos, uma vez cada, todos aprovados, com os mesmos passos e as mesmas saídas de processo. Falta, duplicata, passo indefinido ou ambíguo e divergência saem com código diferente de zero, com o caso e o passo.
+- **Serviços** — são conferidos antes de cada execução; com um deles fora do ar, o executor não é iniciado.
 - **Pares** — a cada rodada um executor começa, alternadamente, para cada número de workers. Um par com condições diferentes, serviço fora do ar, execução incompleta ou falha de paridade fica em `invalid`, com a causa, e fora das distribuições.
 - **Tempos** — `wallMs` é o comando inteiro visto de fora. `phases` separa a preparação (publicação e instalação das fixtures) e o encerramento. `--clean` apaga `dist/` e `target/` e registra os dois builds em `cleanCi`.
 - **p95** — só aparece com pelo menos 20 amostras por executor e número de workers.
