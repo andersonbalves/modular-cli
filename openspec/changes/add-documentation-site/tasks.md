@@ -8,7 +8,7 @@
 
 ## 2. Terminal pipeline
 
-- [ ] 2.1 REQ-DEV-11, REQ-DOC-05 — Implement pure plans and validation for scenario decoding, forbidden input, secret rejection and event ordering, with focused unit tests for deterministic behavior.
+- [x] 2.1 REQ-DEV-11, REQ-DOC-05 — Implement pure plans and validation for scenario decoding, forbidden input, secret rejection and event ordering, with focused unit tests for deterministic behavior.
 - [ ] 2.2 REQ-DEV-08/11 — Build isolated revision inputs in api → core → addons-examples order as needed and implement cleanup, bounded diagnostics and deadlines.
 - [ ] 2.3 REQ-DOC-05, REQ-DEV-11 — Add versioned scenarios, stream capture, Ink PTY driver and asciicast serialization. Ignore and reject tracked generated recordings.
 - [ ] 2.4 REQ-DOC-05 — Implement Terminal static and replay modes with local Shiki and asciinema assets.
