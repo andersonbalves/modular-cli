@@ -4,6 +4,7 @@ Orchestrates staged addon installation, update, uninstall, rollback, journal rec
 
 ## Flows
 
+- [flows/install/](./flows/install/README.md) — flow-first pilot: the installation entry of the administration port (prepare, register the handle, single-call commit), with its own diagram and traceability.
 - [prepare.flow.mmd](./prepare.flow.mmd) — validates install specs, checks pre-npm and post-staging policy gates, acquires the `addons` OS lock (replaying any pending journal first), resolves compatible versions, stages a new generation with `--ignore-scripts`, inspects the manifest in a child process, and returns a single-use prepared handle with permission previews.
 - [commit.flow.mmd](./commit.flow.mmd) — starts with the ownership transfer of the prepared handle (`prepared-handles.ts`, driven by `addon-admin.ts`): the registry owns cleanup (`abort-prepared.ts`) until the commit flow is loaded. The flow then evaluates consent, writes the atomic commit journal (`locks/addons.journal`), commits the staged generation and `addons/current` pointer, applies state, manifest cache and secret deletions idempotently, deletes the journal, runs post-commit `npm rebuild` for official allowlisted `installScripts`, and garbage-collects unleased generations older than the rollback target.
 
