@@ -1,4 +1,5 @@
 /** Reduces the NDJSON of `cucumber-js --format message` to a suite report. */
+import { excerpt } from "../../acceptance/steps/support/redact.ts";
 import type { Interval } from "../domain/phases.ts";
 import type { CaseResult, Exit, Status, StepResult, SuiteReport } from "../domain/suite-report.ts";
 
@@ -69,6 +70,8 @@ interface Envelope {
 }
 
 const millis = (time: Time): number => time.seconds * 1000 + time.nanos / 1e6;
+/** The cause without the stack, redacted like every other diagnostic. */
+const diagnosticOf = (message: string): string => excerpt(message.split("\n    at ")[0]!, []);
 const statusOf = (status: string): Status => status.toLowerCase() as Status;
 
 const linesOf = (children: readonly Child[]): [string, number][] =>
@@ -173,7 +176,7 @@ export const reportFromMessages = (ndjson: string, workers: number): SuiteReport
         state.steps.push({
           text,
           status: statusOf(status),
-          ...(message === undefined ? {} : { message }),
+          ...(message === undefined ? {} : { message: diagnosticOf(message) }),
         });
       }
     }

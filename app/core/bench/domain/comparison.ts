@@ -59,16 +59,25 @@ export interface Comparison {
 
 const causesOf = ({ cucumber, rust }: Pair): readonly string[] => {
   const [left, right] = [cucumber.conditions, rust.conditions];
-  const differences = (["revision", "binary", "fixtures"] as const)
+  const changed = (["revision", "binary", "fixtures"] as const)
     .filter((key) => left[key] !== right[key])
     .map((key) => `${key} differs`);
   const environment = [
-    ...differences,
+    ...changed,
     ...(cucumber.report.workers === rust.report.workers ? [] : ["workers differ"]),
     ...(left.services === "up" && right.services === "up" ? [] : ["services unavailable"]),
   ];
   if (environment.length > 0) return environment;
-  return pair(cucumber.report, rust.report).map(({ id, reason }) => `${id}: ${reason}`);
+  const reports = [cucumber.report, rust.report];
+  const incomplete = reports
+    .filter(({ cases }) => cases.length === 0)
+    .map(({ runner }) => `incomplete pair: ${runner} reported no case`);
+  if (incomplete.length > 0) return incomplete;
+  const differences = pair(cucumber.report, rust.report).map(
+    ({ id, reason }) => `${id}: ${reason}`,
+  );
+  if (differences.length > 0) return differences;
+  return reports.filter(({ success }) => !success).map(({ runner }) => `${runner} run failed`);
 };
 
 const setupOf = ({ report }: Run): number =>

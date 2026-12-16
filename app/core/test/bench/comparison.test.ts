@@ -47,9 +47,12 @@ describe("REQ-PERF-02 paired comparison", () => {
   test("a parity failure invalidates the pair and keeps the cause", () => {
     const rust = run("rust");
     const result = compare([
-      pairOf(run("cucumber"), { ...rust, report: { ...rust.report, cases: [] } }),
+      pairOf(run("cucumber"), {
+        ...rust,
+        report: { ...rust.report, cases: [rust.report.cases[0]!] },
+      }),
     ]);
-    expect(result.invalid[0]?.causes).toEqual(["a:1: missing in rust", "a:2: missing in rust"]);
+    expect(result.invalid[0]?.causes).toEqual(["a:2: missing in rust"]);
   });
 
   test("only valid pairs reach the distributions, without naming a winner", () => {
@@ -80,5 +83,24 @@ describe("REQ-PERF-02 paired comparison", () => {
     };
     const result = compare([pairOf(run("cucumber"), failing), pairOf(run("cucumber"), rust)]);
     expect(result.flakes).toEqual([{ runner: "rust", id: "a:1", failures: 1, runs: 2 }]);
+  });
+
+  test("a runner that crashed or reported no case leaves an incomplete pair", () => {
+    const empty = (runner: "cucumber" | "rust") => {
+      const base = run(runner);
+      return { ...base, report: { ...base.report, success: false, cases: [] } };
+    };
+    const [first] = compare([pairOf(empty("cucumber"), empty("rust"))]).invalid;
+    expect(first?.causes).toEqual([
+      "incomplete pair: cucumber reported no case",
+      "incomplete pair: rust reported no case",
+    ]);
+  });
+
+  test("a failed run with every case passed is still invalid", () => {
+    const base = run("rust");
+    const failed = { ...base, report: { ...base.report, success: false } };
+    const [first] = compare([pairOf(run("cucumber"), failed)]).invalid;
+    expect(first?.causes).toEqual(["rust run failed"]);
   });
 });

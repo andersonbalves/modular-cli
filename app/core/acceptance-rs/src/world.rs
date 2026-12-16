@@ -176,7 +176,10 @@ impl World {
         let errors: Vec<String> = [self.home_dir.take(), self.install_prefix.take()]
             .into_iter()
             .flatten()
-            .filter_map(|directory| directory.close().err().map(|e| e.to_string()))
+            .filter_map(|directory| directory.close().err())
+            // A scenario may uninstall the CLI home itself.
+            .filter(|error| error.kind() != std::io::ErrorKind::NotFound)
+            .map(|error| error.to_string())
             .collect();
         (exits, errors.into_iter().next())
     }

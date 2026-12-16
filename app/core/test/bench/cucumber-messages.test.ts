@@ -102,3 +102,23 @@ describe("REQ-RUN-01 Cucumber message report", () => {
     ]);
   });
 });
+
+describe("REQ-RUN-02 safe step diagnostics", () => {
+  test("keeps the cause, drops the stack and redacts secrets", () => {
+    const failing = messages.map((item) =>
+      item.testStepFinished?.testStepId === "t1"
+        ? {
+            testStepFinished: {
+              ...item.testStepFinished,
+              testStepResult: {
+                status: "FAILED",
+                message: "AssertionError: token=s3cr3t-value\n    at Object.<anonymous> (x.ts:1)",
+              },
+            },
+          }
+        : item,
+    );
+    const report = reportFromMessages(failing.map((item) => JSON.stringify(item)).join("\n"), 1);
+    expect(report.cases[0]?.steps[0]?.message).toBe("AssertionError: token=[redigido]");
+  });
+});

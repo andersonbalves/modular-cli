@@ -93,6 +93,9 @@ fn run_case(
     let cleaning = elapsed();
     let (exits, cleanup_error) = world.dispose();
     let ended = elapsed();
+    if let Some(error) = &cleanup_error {
+        println!("{}: cleanup failed: {error}", case.id);
+    }
     let status = steps
         .iter()
         .map(|step| step.status)
