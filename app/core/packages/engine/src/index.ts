@@ -10,6 +10,7 @@ export type {
 } from "./application/run-command/run-command.flow.js";
 
 export { takeLock } from "./adapters/outbound/lock-file.js";
+export { renderProfileBlock, windowsPathCommand } from "./domain/self/profile-block.js";
 export { renderPosixShim, renderWindowsShim } from "./domain/self/shims.js";
 
 // Domain data the shell renders

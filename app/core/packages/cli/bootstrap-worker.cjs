@@ -20,9 +20,8 @@ async function main() {
     throw new Error("Runtime Node version does not match CLI");
   const requireFromCli = createRequire(path.join(cliDir, "package.json"));
   const enginePath = requireFromCli.resolve("@modular-cli/engine");
-  const { renderPosixShim, renderWindowsShim, takeLock } = await import(
-    pathToFileURL(enginePath).href
-  );
+  const { renderPosixShim, renderWindowsShim, renderProfileBlock, windowsPathCommand, takeLock } =
+    await import(pathToFileURL(enginePath).href);
   const locks = path.join(home, "locks");
   const versions = path.join(home, "versions");
   const runtimes = path.join(home, "runtime");
@@ -95,6 +94,22 @@ async function main() {
     fs.renameSync(tempPointer, pointer);
   } finally {
     await lease.value.release();
+  }
+  const inPath = (process.env.PATH || "")
+    .split(path.delimiter)
+    .some((part) => path.resolve(part) === bin);
+  if (!inPath && !process.stdin.isTTY) {
+    if (process.platform === "win32") {
+      process.stderr.write(
+        `Adicione a CLI ao PATH do usuário no PowerShell:\n${windowsPathCommand(bin, "add")}\n`,
+      );
+    } else {
+      const bash = renderProfileBlock("bash", bin).split("\n")[1];
+      const fish = renderProfileBlock("fish", bin).split("\n")[1];
+      process.stderr.write(
+        `Adicione a CLI ao PATH:\nbash (~/.bashrc): ${bash}\nzsh (~/.zshrc): ${bash}\nfish (~/.config/fish/config.fish): ${fish}\n`,
+      );
+    }
   }
 }
 

@@ -106,6 +106,10 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     });
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(JSON.parse(result.stdout), ["--version"]);
+    assert.match(result.stderr, /bash/);
+    assert.match(result.stderr, /zsh/);
+    assert.match(result.stderr, /fish/);
+    assert.match(result.stderr, /fish_add_path/);
     assert.equal(fs.readFileSync(path.join(home, "versions", "current"), "utf8").trim(), "0.1.0");
     assert.ok(fs.existsSync(path.join(home, "runtime", "26.15.0", "bin", "node")));
     assert.ok(fs.existsSync(path.join(home, "versions", "0.1.0", "version.json")));
