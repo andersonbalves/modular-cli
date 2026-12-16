@@ -1,0 +1,6 @@
+@import "tailwindcss";
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; background: light-dark(#eff1f5, #1e1e2e); color: light-dark(#4c4f69, #cdd6f4); }
+body { margin: 0; }
+main { max-width: 70rem; margin: auto; padding: 4rem 1.5rem; }
+nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 3rem; }
+section { border: 1px solid light-dark(#bcc0cc, #585b70); border-radius: 0.75rem; padding: 1.25rem; }
