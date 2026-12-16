@@ -2,13 +2,13 @@
 
 ## Próxima entrega
 
-A **01** e a **02** estão arquivadas; a próxima é a **03**. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
+A **01**, a **02** e a **03** estão arquivadas; a próxima é a **04**. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
 
 | Ordem | Change | Depende de | Estado |
 | --- | --- | --- | --- |
 | 01 | [`harden-runtime-and-test-infrastructure`](../openspec/changes/archive/2026-12-16-harden-runtime-and-test-infrastructure/proposal.md) | — | **Arquivada** |
 | 02 | [`benchmark-and-compare-acceptance-runners`](../openspec/changes/archive/2026-12-16-benchmark-and-compare-acceptance-runners/proposal.md) | 01 | **Arquivada** |
-| 03 | [`standardize-fcis-architecture`](../openspec/changes/standardize-fcis-architecture/proposal.md) | 02 | **Em implementação** |
+| 03 | [`standardize-fcis-architecture`](../openspec/changes/archive/2026-12-16-standardize-fcis-architecture/proposal.md) | 02 | **Arquivada** |
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/strengthen-testing-and-traceability/proposal.md) | 03 | Escrita |
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/addon-conformance-and-diagnostics/proposal.md) | 04 | Escrita |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/flow-replay-and-mcp-exploration/proposal.md) | 05 | Escrita |
