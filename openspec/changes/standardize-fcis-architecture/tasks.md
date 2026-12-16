@@ -16,5 +16,5 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 REQ-GATE-12, REQ-GATE-11 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate standardize-fcis-architecture --strict.
+- [x] 3.1 REQ-GATE-12, REQ-GATE-11 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate standardize-fcis-architecture --strict.
 - [ ] 3.2 REQ-GATE-12, REQ-GATE-11 — Repeat the change 02 benchmark and both full acceptance runs. Record parity and investigate import regressions before sign-off.
