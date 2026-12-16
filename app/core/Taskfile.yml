@@ -29,6 +29,32 @@ tasks:
     cmds:
       - pnpm run test
 
+  # Opt-in: need the built CLI and the local services (registry:up, otel:up).
+  acceptance:
+    desc: Run the acceptance features with Cucumber (pass options after --)
+    cmds:
+      - pnpm --filter modular-cli-acceptance run test {{.CLI_ARGS}}
+
+  acceptance:rust:
+    desc: Run the same features with the Rust executor (needs cargo; options after --)
+    cmds:
+      - cargo run --release --manifest-path acceptance-rs/Cargo.toml -- {{.CLI_ARGS}}
+
+  acceptance:parity:
+    desc: Run both executors and fail on any missing or divergent case (options after --)
+    cmds:
+      - node bench/suite.ts parity {{.CLI_ARGS}}
+
+  bench:startup:
+    desc: Measure the startup matrix (options after --)
+    cmds:
+      - node bench/startup.ts {{.CLI_ARGS}}
+
+  bench:suite:
+    desc: Measure both executors in alternating pairs (for example -- --pairs 20 --workers 1,4)
+    cmds:
+      - node bench/suite.ts pairs {{.CLI_ARGS}}
+
   check:
     desc: Run every gate (format, lint, types, boundaries, project refs, tests with coverage)
     cmds:

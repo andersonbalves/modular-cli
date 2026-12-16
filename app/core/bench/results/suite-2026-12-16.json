@@ -1,0 +1,567 @@
+{
+  "environment": {
+    "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+    "dirty": false,
+    "platform": "linux-x64 6.18.58.1-microsoft-standard-WSL2",
+    "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "cpus": 4,
+    "memoryBytes": 16773591040,
+    "node": "v26.15.0",
+    "pnpm": "12.18.0",
+    "npm": "11.21.3",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "cleanCi": {
+    "productBuildMs": 1643.256258,
+    "runnerBuildMs": 61867.076913,
+    "cucumberTotalMs": 260155.78031800003,
+    "rustTotalMs": 324524.99481599993
+  },
+  "comparison": {
+    "distributions": [
+      {
+        "runner": "cucumber",
+        "workers": 4,
+        "samples": 4,
+        "wallMs": [163399.36777999997, 160143.7185539999, 163611.34092600038, 158098.70648099994],
+        "setupMs": [7504, 7372, 7491, 6607],
+        "medianMs": 161771.54316699994,
+        "peakRssBytes": 2155859968
+      },
+      {
+        "runner": "rust",
+        "workers": 4,
+        "samples": 4,
+        "wallMs": [157415.54430900002, 157730.5072130002, 155347.12732299976, 155816.29508200055],
+        "setupMs": [6456.363037, 6643.066394, 6178.065719, 6266.857923],
+        "medianMs": 156615.91969550028,
+        "peakRssBytes": 1832439808
+      },
+      {
+        "runner": "cucumber",
+        "workers": 1,
+        "samples": 3,
+        "wallMs": [254846.06392899994, 250586.8708949997, 252098.84305300005],
+        "setupMs": [6623, 7326, 6936],
+        "medianMs": 252098.84305300005,
+        "peakRssBytes": 672550912
+      },
+      {
+        "runner": "rust",
+        "workers": 1,
+        "samples": 3,
+        "wallMs": [255036.95516200014, 251132.28523200005, 255931.43300099997],
+        "setupMs": [6999.250796, 6438.973062, 6267.179179000001],
+        "medianMs": 255036.95516200014,
+        "peakRssBytes": 529989632
+      }
+    ],
+    "invalid": [
+      {
+        "pair": 1,
+        "workers": 1,
+        "causes": [
+          "features/sessao-em-addons.feature:71: cucumber: failed",
+          "features/sessao-em-addons.feature:71: process exits differ"
+        ]
+      },
+      {
+        "pair": 2,
+        "workers": 4,
+        "causes": [
+          "features/cache-de-manifestos.feature:21: cucumber: failed",
+          "features/cache-de-manifestos.feature:21: process exits differ"
+        ]
+      },
+      {
+        "pair": 3,
+        "workers": 1,
+        "causes": [
+          "features/sessao-em-addons.feature:71: cucumber: failed",
+          "features/sessao-em-addons.feature:71: process exits differ"
+        ]
+      }
+    ],
+    "flakes": [
+      {
+        "runner": "cucumber",
+        "id": "features/cache-de-manifestos.feature:21",
+        "failures": 1,
+        "runs": 10
+      },
+      {
+        "runner": "cucumber",
+        "id": "features/sessao-em-addons.feature:71",
+        "failures": 2,
+        "runs": 10
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "first": "cucumber",
+      "cucumber": {
+        "wallMs": 258512.52406000003,
+        "peakRssBytes": 663617536,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": false,
+        "workers": 1,
+        "totalMs": 257841,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 0, "endMs": 7107 },
+          { "phase": "teardown", "worker": "0", "startMs": 257839, "endMs": 257841 }
+        ],
+        "cases": 106,
+        "failed": ["features/sessao-em-addons.feature:71"]
+      },
+      "rust": {
+        "wallMs": 261014.66164499993,
+        "peakRssBytes": 508977152,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 261003.34247299997,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 1.899555, "endMs": 7796.24626 },
+          {
+            "phase": "teardown",
+            "worker": "0",
+            "startMs": 261003.031277,
+            "endMs": 261003.29871600002
+          }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "cucumber",
+      "cucumber": {
+        "wallMs": 159706.95871400007,
+        "peakRssBytes": 2076897280,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": false,
+        "workers": 4,
+        "totalMs": 159147,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 383, "endMs": 7104 },
+          { "phase": "setup", "worker": "2", "startMs": 383, "endMs": 7150 },
+          { "phase": "setup", "worker": "3", "startMs": 384, "endMs": 7149 },
+          { "phase": "setup", "worker": "1", "startMs": 383, "endMs": 7150 },
+          { "phase": "teardown", "worker": "1", "startMs": 159121, "endMs": 159122 },
+          { "phase": "teardown", "worker": "3", "startMs": 159122, "endMs": 159124 },
+          { "phase": "teardown", "worker": "0", "startMs": 159122, "endMs": 159124 },
+          { "phase": "teardown", "worker": "2", "startMs": 159127, "endMs": 159130 }
+        ],
+        "cases": 106,
+        "failed": ["features/cache-de-manifestos.feature:21"]
+      },
+      "rust": {
+        "wallMs": 157160.05009399995,
+        "peakRssBytes": 1826623488,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 157148.610909,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 2.144677, "endMs": 6408.433309 },
+          { "phase": "teardown", "worker": "0", "startMs": 157148.33122, "endMs": 157148.551698 }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "rust",
+      "cucumber": {
+        "wallMs": 252880.16120099998,
+        "peakRssBytes": 672899072,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": false,
+        "workers": 1,
+        "totalMs": 252354,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 0, "endMs": 6428 },
+          { "phase": "teardown", "worker": "0", "startMs": 252346, "endMs": 252353 }
+        ],
+        "cases": 106,
+        "failed": ["features/sessao-em-addons.feature:71"]
+      },
+      "rust": {
+        "wallMs": 255972.112355,
+        "peakRssBytes": 512102400,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 255966.29313099998,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 2.049462, "endMs": 6759.2546059999995 },
+          { "phase": "teardown", "worker": "0", "startMs": 255965.989502, "endMs": 255966.250775 }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "rust",
+      "cucumber": {
+        "wallMs": 163399.36777999997,
+        "peakRssBytes": 2155859968,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 162904,
+        "phases": [
+          { "phase": "setup", "worker": "2", "startMs": 363, "endMs": 7822 },
+          { "phase": "setup", "worker": "3", "startMs": 363, "endMs": 7847 },
+          { "phase": "setup", "worker": "0", "startMs": 367, "endMs": 7869 },
+          { "phase": "setup", "worker": "1", "startMs": 366, "endMs": 7870 },
+          { "phase": "teardown", "worker": "0", "startMs": 162881, "endMs": 162883 },
+          { "phase": "teardown", "worker": "3", "startMs": 162882, "endMs": 162882 },
+          { "phase": "teardown", "worker": "2", "startMs": 162883, "endMs": 162884 },
+          { "phase": "teardown", "worker": "1", "startMs": 162885, "endMs": 162889 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 157415.54430900002,
+        "peakRssBytes": 1788878848,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 157407.199542,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 2.604217, "endMs": 6458.967254 },
+          {
+            "phase": "teardown",
+            "worker": "0",
+            "startMs": 157406.90258999998,
+            "endMs": 157407.161784
+          }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "cucumber",
+      "cucumber": {
+        "wallMs": 254846.06392899994,
+        "peakRssBytes": 672550912,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 254351,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 0, "endMs": 6623 },
+          { "phase": "teardown", "worker": "0", "startMs": 254347, "endMs": 254351 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 255036.95516200014,
+        "peakRssBytes": 516669440,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 255032.585123,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 1.8782, "endMs": 7001.128996 },
+          {
+            "phase": "teardown",
+            "worker": "0",
+            "startMs": 255032.32181999998,
+            "endMs": 255032.524843
+          }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "cucumber",
+      "cucumber": {
+        "wallMs": 160143.7185539999,
+        "peakRssBytes": 2010923008,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 159583,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 301, "endMs": 7594 },
+          { "phase": "setup", "worker": "1", "startMs": 301, "endMs": 7673 },
+          { "phase": "setup", "worker": "2", "startMs": 303, "endMs": 7673 },
+          { "phase": "setup", "worker": "3", "startMs": 303, "endMs": 7673 },
+          { "phase": "teardown", "worker": "3", "startMs": 159551, "endMs": 159552 },
+          { "phase": "teardown", "worker": "0", "startMs": 159555, "endMs": 159558 },
+          { "phase": "teardown", "worker": "2", "startMs": 159551, "endMs": 159557 },
+          { "phase": "teardown", "worker": "1", "startMs": 159556, "endMs": 159563 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 157730.5072130002,
+        "peakRssBytes": 1809412096,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 157717.949433,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 2.9345849999999998, "endMs": 6646.000979 },
+          { "phase": "teardown", "worker": "0", "startMs": 157717.654701, "endMs": 157717.913191 }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "rust",
+      "cucumber": {
+        "wallMs": 250586.8708949997,
+        "peakRssBytes": 667107328,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 250119,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 0, "endMs": 7326 },
+          { "phase": "teardown", "worker": "0", "startMs": 250112, "endMs": 250119 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 251132.28523200005,
+        "peakRssBytes": 522776576,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 251127.665896,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 2.3266850000000003, "endMs": 6441.299747 },
+          {
+            "phase": "teardown",
+            "worker": "0",
+            "startMs": 251127.386619,
+            "endMs": 251127.62410299998
+          }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "rust",
+      "cucumber": {
+        "wallMs": 163611.34092600038,
+        "peakRssBytes": 2150457344,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 163039,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 343, "endMs": 7733 },
+          { "phase": "setup", "worker": "3", "startMs": 343, "endMs": 7733 },
+          { "phase": "setup", "worker": "1", "startMs": 343, "endMs": 7808 },
+          { "phase": "setup", "worker": "2", "startMs": 343, "endMs": 7834 },
+          { "phase": "teardown", "worker": "0", "startMs": 163007, "endMs": 163008 },
+          { "phase": "teardown", "worker": "3", "startMs": 163008, "endMs": 163010 },
+          { "phase": "teardown", "worker": "1", "startMs": 163009, "endMs": 163010 },
+          { "phase": "teardown", "worker": "2", "startMs": 163010, "endMs": 163020 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 155347.12732299976,
+        "peakRssBytes": 1688752128,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 155334.501792,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 1.962592, "endMs": 6180.028311 },
+          { "phase": "teardown", "worker": "0", "startMs": 155334.239183, "endMs": 155334.4572 }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "cucumber",
+      "cucumber": {
+        "wallMs": 252098.84305300005,
+        "peakRssBytes": 665706496,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 251604,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 0, "endMs": 6936 },
+          { "phase": "teardown", "worker": "0", "startMs": 251599, "endMs": 251604 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 255931.43300099997,
+        "peakRssBytes": 529989632,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 1,
+        "totalMs": 255926.083556,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 1.8953710000000001, "endMs": 6269.07455 },
+          {
+            "phase": "teardown",
+            "worker": "0",
+            "startMs": 255925.25294500001,
+            "endMs": 255925.837799
+          }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    },
+    {
+      "first": "cucumber",
+      "cucumber": {
+        "wallMs": 158098.70648099994,
+        "peakRssBytes": 2038280192,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 157548,
+        "phases": [
+          { "phase": "setup", "worker": "2", "startMs": 327, "endMs": 6880 },
+          { "phase": "setup", "worker": "3", "startMs": 329, "endMs": 6902 },
+          { "phase": "setup", "worker": "0", "startMs": 330, "endMs": 6933 },
+          { "phase": "setup", "worker": "1", "startMs": 327, "endMs": 6934 },
+          { "phase": "teardown", "worker": "3", "startMs": 157509, "endMs": 157510 },
+          { "phase": "teardown", "worker": "0", "startMs": 157509, "endMs": 157510 },
+          { "phase": "teardown", "worker": "1", "startMs": 157511, "endMs": 157511 },
+          { "phase": "teardown", "worker": "2", "startMs": 157511, "endMs": 157524 }
+        ],
+        "cases": 106,
+        "failed": []
+      },
+      "rust": {
+        "wallMs": 155816.29508200055,
+        "peakRssBytes": 1832439808,
+        "conditions": {
+          "revision": "61830cb728c408dfbcbbe527cd7ab6ab186b541c",
+          "binary": "7c21ec28eba9a81c",
+          "fixtures": "74db5a8f903cfdc7",
+          "services": "up"
+        },
+        "success": true,
+        "workers": 4,
+        "totalMs": 155790.575693,
+        "phases": [
+          { "phase": "setup", "worker": "0", "startMs": 2.080614, "endMs": 6268.938537 },
+          { "phase": "teardown", "worker": "0", "startMs": 155790.324597, "endMs": 155790.535196 }
+        ],
+        "cases": 106,
+        "failed": []
+      }
+    }
+  ]
+}

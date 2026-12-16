@@ -171,6 +171,8 @@ export interface ProcessScope {
   ): RunningCli;
   /** Kills what is still alive and waits for all of it to close. Safe to repeat. */
   dispose(): Promise<void>;
+  /** How each started process ended; meaningful after `dispose`. */
+  exits(): Promise<readonly Pick<CliResult, "code" | "signal">[]>;
 }
 
 export const createProcessScope = (): ProcessScope => {
@@ -187,6 +189,17 @@ export const createProcessScope = (): ProcessScope => {
       disposal ??= Promise.all(running.map((entry) => entry.stop())).then(() => undefined);
       return disposal;
     },
+    async exits() {
+      const ended = await Promise.all(
+        running.map(({ finished }) =>
+          finished.then(
+            ({ code, signal }) => [{ code, signal }],
+            () => [],
+          ),
+        ),
+      );
+      return ended.flat();
+    },
   };
 };
 
@@ -198,7 +211,10 @@ export const disposeScenario = async (
   await scope.dispose();
   await Promise.all(
     directories.map((directory) =>
-      directory === undefined ? undefined : rm(directory, { recursive: true, force: true }),
+      // The CLI's detached telemetry worker is not in the scope and may still be writing.
+      directory === undefined
+        ? undefined
+        : rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
     ),
   );
 };

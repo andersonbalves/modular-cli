@@ -1,0 +1,14 @@
+%% REQ-PERF-02, REQ-RUN-02: one pair of the comparison. P = pure (bench/domain), D = decision,
+%% E = effect (bench/adapters), F = failure.
+flowchart TD
+  C["E: read conditions (revision, binary, fixtures, services)"] --> S0{"D: services up?"}
+  S0 -->|no| F
+  S0 -->|yes| E["E: run both executors, alternating which goes first"]
+  E --> N["P: normalize each report into cases and phases"]
+  N --> B{"D: matching conditions?"}
+  B -->|no| F["F: pair invalid, cause kept"]
+  B -->|yes| P{"D: both complete and at parity?"}
+  P -->|no| F
+  P -->|yes| S["P: distributions, peak RSS, flakes"]
+  F --> W["E: write raw pairs and comparison"]
+  S --> W

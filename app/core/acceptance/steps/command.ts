@@ -1,6 +1,7 @@
-import { When } from "@cucumber/cucumber";
-import { createServer } from "node:http";
+import { When, Then } from "@cucumber/cucumber";
+import assert from "node:assert/strict";
 import { join } from "node:path";
+import { createServer } from "node:http";
 import { ENTRY, REGISTRY, splitArguments } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
@@ -94,5 +95,39 @@ When(
     exitedEarly.catch(() => undefined);
     running.child.kill("SIGINT");
     this.result = await running.finished;
+  },
+);
+
+Then("o código de saída é {int}", function (this: CliWorld, code: number) {
+  assert.equal(
+    this.last.code,
+    code,
+    `stdout:\n${this.safe(this.last.stdout)}\nstderr:\n${this.safe(this.last.stderr)}`,
+  );
+});
+
+Then(
+  "ambas as execuções concorrentes têm código {int} e contêm {string}",
+  function (this: CliWorld, code: number, text: string) {
+    assert.equal(this.concurrentResults.length, 2);
+    for (const result of this.concurrentResults) {
+      assert.equal(result.code, code, this.safe(result.stderr || result.stdout));
+      assert.ok(result.stdout.includes(text), this.safe(result.stdout));
+    }
+  },
+);
+
+Then(
+  "uma execução concorrente termina com código {int} e a outra com código {int} e erro {string}",
+  function (this: CliWorld, okCode: number, errCode: number, errorCode: string) {
+    assert.equal(this.concurrentResults.length, 2, "esperava 2 resultados concorrentes");
+    const winner = this.concurrentResults.find((r) => r.code === okCode);
+    const loser = this.concurrentResults.find((r) => r.code === errCode);
+    assert.ok(
+      winner !== undefined && loser !== undefined,
+      `códigos recebidos: ${this.concurrentResults.map((r) => r.code).join(", ")}`,
+    );
+    const parsed = JSON.parse(loser.stdout) as { error?: { code?: string } };
+    assert.equal(parsed.error?.code, errorCode);
   },
 );

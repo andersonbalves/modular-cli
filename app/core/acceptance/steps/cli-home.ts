@@ -1,0 +1,120 @@
+import { Given, Then } from "@cucumber/cucumber";
+import assert from "node:assert/strict";
+import { access, chmod, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { makeHome } from "./support/harness.ts";
+import type { CliWorld } from "./support/world.ts";
+
+Given("um diretório da CLI com os addons de fixture instalados", async function (this: CliWorld) {
+  this.home = await makeHome(true);
+  this.env["MODULAR_CLI_HOME"] = this.home;
+});
+
+Given("um diretório da CLI vazio", async function (this: CliWorld) {
+  this.home = await makeHome(false);
+  this.env["MODULAR_CLI_HOME"] = this.home;
+});
+
+Given(
+  "a variável de ambiente {string} com o valor {string}",
+  function (this: CliWorld, name: string, value: string) {
+    this.env[name] = value;
+  },
+);
+
+Given(
+  "o arquivo {string} do diretório da CLI com o conteúdo:",
+  async function (this: CliWorld, relative: string, content: string) {
+    const target = join(this.cliHome, relative);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, content);
+  },
+);
+
+Given(
+  "o arquivo {string} do diretório da CLI com permissão {string}",
+  async function (this: CliWorld, relative: string, mode: string) {
+    await chmod(join(this.cliHome, relative), parseInt(mode, 8));
+  },
+);
+
+Given("o diretório da CLI não é gravável", async function (this: CliWorld) {
+  await chmod(this.cliHome, 0o500);
+});
+
+Then(
+  "o arquivo {string} do diretório da CLI existe",
+  async function (this: CliWorld, relative: string) {
+    await stat(join(this.cliHome, relative));
+  },
+);
+
+Then(
+  "o arquivo {string} do diretório da CLI não existe",
+  async function (this: CliWorld, relative: string) {
+    await assert.rejects(stat(join(this.cliHome, relative)));
+  },
+);
+
+Then(
+  "o arquivo {string} do diretório da CLI é um JSON válido",
+  async function (this: CliWorld, relative: string) {
+    JSON.parse(await readFile(join(this.cliHome, relative), "utf8"));
+  },
+);
+
+Then(
+  "o arquivo {string} do diretório da CLI contém {string}",
+  async function (this: CliWorld, relative: string, text: string) {
+    const content = await readFile(join(this.cliHome, relative), "utf8");
+    assert.ok(content.includes(text), `${relative} não contém "${text}"`);
+  },
+);
+
+Then(
+  "o arquivo {string} do diretório da CLI não contém {string}",
+  async function (this: CliWorld, relative: string, text: string) {
+    const content = await readFile(join(this.cliHome, relative), "utf8");
+    assert.ok(!content.includes(text), `${relative} contém "${text}"`);
+  },
+);
+
+Then(
+  "o diretório {string} da CLI não tem arquivos temporários",
+  async function (this: CliWorld, relative: string) {
+    const names = await readdir(join(this.cliHome, relative));
+    assert.deepEqual(
+      names.filter((name) => name.startsWith(".tmp-")),
+      [],
+    );
+  },
+);
+
+Given(
+  "o arquivo {string} da CLI com o conteúdo {string}",
+  async function (this: CliWorld, path: string, content: string) {
+    const target = join(this.cliHome, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, content);
+  },
+);
+
+Then("o arquivo {string} existe na CLI", async function (this: CliWorld, path: string) {
+  await access(join(this.cliHome, path));
+});
+
+Then("o arquivo {string} não existe na CLI", async function (this: CliWorld, path: string) {
+  const exists = await access(join(this.cliHome, path)).then(
+    () => true,
+    () => false,
+  );
+  if (exists) throw new Error(`O arquivo ${path} ainda existe na CLI.`);
+});
+
+Then(
+  "o arquivo {string} da CLI contém {string}",
+  async function (this: CliWorld, path: string, text: string) {
+    const content = await readFile(join(this.cliHome, path), "utf8");
+    if (!content.includes(text)) throw new Error(`${path} não contém ${text}.`);
+  },
+);

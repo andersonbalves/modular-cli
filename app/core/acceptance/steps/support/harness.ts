@@ -1,9 +1,11 @@
 import { execFile } from "node:child_process";
-import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { threadId } from "node:worker_threads";
+import { createSharedResource } from "./shared.ts";
 
 const run = promisify(execFile);
 
@@ -31,14 +33,8 @@ const requireRegistry = async (): Promise<void> => {
   }
 };
 
-let template: string | undefined;
-
-/**
- * Publishes every fixture addon to Verdaccio and installs them with the system npm into an addon
- * home generation, so `resolved` and `integrity` in the lockfile are real (design D10). Runs once.
- */
-export const buildTemplateHome = async (): Promise<string> => {
-  if (template !== undefined) return template;
+/** Publishes every fixture addon to Verdaccio and installs them into `home` (design D10). */
+const buildTemplate = async (home: string): Promise<void> => {
   await requireRegistry();
   const names = (await readdir(FIXTURES, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
@@ -62,7 +58,6 @@ export const buildTemplateHome = async (): Promise<string> => {
     await npm(["publish", "--ignore-scripts"], join(LIFECYCLE_FIXTURES, name));
   }
 
-  const home = await mkdtemp(join(tmpdir(), "modular-cli-acceptance-template-"));
   const generation = join(home, "addons", "generations", "1");
   await mkdir(generation, { recursive: true });
   await writeFile(
@@ -75,19 +70,19 @@ export const buildTemplateHome = async (): Promise<string> => {
   );
   await npm(["install", "--ignore-scripts", "--no-audit", "--no-fund"], generation);
   await writeFile(join(home, "addons", "current"), "1\n");
-  template = home;
-  return home;
 };
 
-export const disposeTemplateHome = async (): Promise<void> => {
-  if (template !== undefined) await rm(template, { recursive: true, force: true });
-  template = undefined;
-};
+// Worker threads share the pid, so one run has one template whatever its worker count.
+const TEMPLATE = join(tmpdir(), `modular-cli-acceptance-template-${process.pid}`);
+const template = createSharedResource(TEMPLATE, String(threadId), buildTemplate);
+
+export const acquireTemplateHome = (): Promise<void> => template.acquire();
+export const releaseTemplateHome = (): Promise<void> => template.release();
 
 /** A fresh CLI home: a copy of the installed fixtures, or empty. */
 export const makeHome = async (withFixtures: boolean): Promise<string> => {
   const home = await mkdtemp(join(tmpdir(), "modular-cli-acceptance-"));
-  if (withFixtures) await cp(await buildTemplateHome(), home, { recursive: true });
+  if (withFixtures) await cp(TEMPLATE, home, { recursive: true });
   return home;
 };
 
