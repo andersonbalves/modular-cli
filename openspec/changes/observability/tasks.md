@@ -36,9 +36,9 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 
 ## 7. Documentation, ADRs and roadmap
 
-- [ ] 7.1 Check root ADRs 0005 and 0006, updated with this change, against the implementation and the spike outcome; add `GLOSSARY.md` terms (*Audit event*, *Sample rate*)
-- [ ] 7.2 Write the PT-BR observability guide in `docs/` (what is collected, sanitization, opt-out and audit, local collectors, how to inspect `traces.json`)
-- [ ] 7.3 Update `ROADMAP.md`: `observability` status
+- [x] 7.1 Check root ADRs 0005 and 0006, updated with this change, against the implementation and the spike outcome; add `GLOSSARY.md` terms (*Audit event*, *Sample rate*)
+- [x] 7.2 Write the PT-BR observability guide in `docs/` (what is collected, sanitization, opt-out and audit, local collectors, how to inspect `traces.json`)
+- [x] 7.3 Update `ROADMAP.md`: `observability` status
 
 ## 8. Gates
 
