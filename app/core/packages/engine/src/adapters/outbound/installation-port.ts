@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { homedir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { ResultAsync, cliError, err, ok } from "@modular-cli/sdk";
 import type { InstallationPort } from "@modular-cli/module-api";
@@ -9,6 +10,7 @@ import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./lock-
 import { readCurrentVersion } from "./versions-fs.js";
 import { readSelfVersion, listSelfVersions } from "./self-version-read.js";
 import { switchPointer } from "./pointer-dir.js";
+import { uninstallCli } from "./uninstall-cli.js";
 
 export interface InstallationRuntime {
   readonly home: string;
@@ -17,13 +19,11 @@ export interface InstallationRuntime {
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly signal?: AbortSignal;
   readonly envPath?: string;
+  /** Home of the user whose shell profiles are cleaned; defaults to the OS home. */
+  readonly userHome?: string;
 }
 
 export function createInstallationPort(runtime: InstallationRuntime): InstallationPort {
-  const unavailable = () =>
-    new ResultAsync(
-      Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Operação indisponível."))),
-    );
   return {
     update: (request) =>
       new ResultAsync(
@@ -113,6 +113,20 @@ export function createInstallationPort(runtime: InstallationRuntime): Installati
           });
         })(),
       ),
-    uninstall: unavailable,
+    uninstall: (request) =>
+      new ResultAsync(
+        uninstallCli(
+          {
+            home: runtime.home,
+            userHome: runtime.userHome ?? homedir(),
+            platform: process.platform,
+            lockMetadata: runtime.lockMetadata("self uninstall"),
+            ...(runtime.filesystemSafe === undefined
+              ? {}
+              : { filesystemSafe: runtime.filesystemSafe }),
+          },
+          request,
+        ),
+      ),
   };
 }
