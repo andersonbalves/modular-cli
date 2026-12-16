@@ -11,7 +11,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 ## 2. Engine domain and adapters
 
-- [ ] 2.1 REQ-UPD-01/04/06: failing unit tests for target resolution (version, channel, unknown, same as active) and retention set; implement in `domain/self/`
+- [ ] 2.1 REQ-UPD-01/04/06: failing unit tests for target resolution (version, channel, unknown, same as active) and retention set including in-use versions; implement in `domain/self/`
 - [x] 2.2 REQ-INSTL-03: failing text tests for POSIX and `.cmd` shim templates (spaces, quoting, `%*`, exit code); implement pure shim rendering
 - [x] 2.3 REQ-INSTL-04/05: failing unit and property tests for profile blocks (bash, zsh, fish; idempotent insert; remove restores original); implement `profile-block.ts`; failing integration test for the Windows user PATH command builder (text only)
 - [ ] 2.4 Generalize the generation/pointer helpers from `addon-lifecycle` into a `pointer-dir` adapter used by both addon generations and versions; failing tests reused from both
@@ -27,8 +27,8 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 ## 4. Self-update
 
 - [ ] 4.1 Create `self-manager` module and module-api `installation` port; add to all policies' module lists and `builtin-manifests.json`
-- [ ] 4.2 REQ-UPD-01/02: write the update `flow.mmd` + README from D6; failing integration tests with fixture releases 0.1.0 and 0.2.0 on Verdaccio (update, up to date, verification failure, killed during download, concurrent update, running command keeps its version); implement
-- [ ] 4.3 REQ-UPD-03/04: failing tests for rollback, status and retention; implement
+- [ ] 4.2 REQ-UPD-01/02: write the update `flow.mmd` + README from D6; failing integration tests with fixture releases 0.1.0 and 0.2.0 on Verdaccio (update, up to date, verification failure, killed during download, concurrent update, running command keeps its version across two updates); implement
+- [ ] 4.3 REQ-UPD-03/04: failing tests for rollback, status and retention (including deferred collection of versions in use and later cleanup); implement
 - [ ] 4.4 REQ-UPD-05: failing test for the first-run incompatible-addon warning after update; implement
 - [ ] 4.5 REQ-INSTL-05: failing tests for uninstall (confirmation, keeps user data, `--purge`, profile block removed); implement
 

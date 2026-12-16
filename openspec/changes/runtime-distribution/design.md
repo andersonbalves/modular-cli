@@ -63,7 +63,7 @@ runtime/
   26.15.0/           node, npm, runtime.json
 ```
 
-`version.json` lets shims find the runtime without parsing `package.json`. Pointer replacement and leftover `.tmp` cleanup reuse the engine's generation helpers from `addon-lifecycle` (generalized into a `pointer-dir` adapter).
+`version.json` lets shims find the runtime without parsing `package.json`. Pointer replacement and leftover `.tmp` cleanup reuse the engine's generation helpers from `addon-lifecycle` (generalized into a `pointer-dir` adapter). Each running CLI process holds a shared lease for its version; retention takes an exclusive lease and rechecks the active pointer before deleting a version. If a lease cannot be acquired, retention leaves that version and its runtime intact and retries on a later successful update. Launcher and shim startup coordinate lease acquisition with pointer changes so an in-use version cannot be deleted during startup.
 
 ### D4. Shims
 
@@ -128,7 +128,7 @@ The launcher is a separate tiny entry; on delegation it loads nothing but `node:
 ## Test strategy
 
 - **Unit / property:** target resolution, retention set, shim templates for both platforms (paths with spaces, quoting), profile block insert/remove idempotence (property: editing then removing restores the original content byte-for-byte), shell detection, runtime `package.json` generation for all five platforms.
-- **Integration (linux-x64, temp CLI home, Verdaccio):** pack and publish runtime + cli + internal packages to Verdaccio; `npm i -g --prefix <tmp>` and first run (bootstrap, shims, pointer); run the shim with a `PATH` without node; kill during bootstrap and during update; concurrent updates; update 0.1.0 → 0.2.0 (fixture releases), rollback, retention; running command keeps its version during update; addon installed with the bundled npm.
+- **Integration (linux-x64, temp CLI home, Verdaccio):** pack and publish runtime + cli + internal packages to Verdaccio; `npm i -g --prefix <tmp>` and first run (bootstrap, shims, pointer); run the shim with a `PATH` without node; kill during bootstrap and during update; concurrent updates; update 0.1.0 → 0.2.0 (fixture releases), rollback, retention; running command keeps its version across two updates and its version is collected on a later update after exit; addon installed with the bundled npm.
 - **Structural (all platforms):** each runtime tarball has exactly the expected entries and `runtime.json`; `.cmd` shim text checks.
 - **Build:** tampered archive and bad signature fixtures make the build fail.
 - **Acceptance (PT-BR):** `primeira-execucao.feature`, `atualizacao.feature`, `desinstalacao.feature` (linux only, tagged `@REQ-INSTL-NN`, `@REQ-UPD-NN`).
