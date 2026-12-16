@@ -71,3 +71,7 @@ Environment: Node 26.15.0, `task registry:up` (Verdaccio, mock IdP, Devin stub r
 ## Port standardization (4xxxx)
 
 All compose host ports moved to the `4xxxx` range to avoid clashes with other local projects: mock IdP `58085`→`48085`, Devin stub `58086`→`48086`, Verdaccio `58873`→`48873`, OTLP gateway `54318`→`44318` (also applied to archived changes and ADRs, including the older bare `localhost:8085/8086/4873` mentions). Re-verified after recreating the compose services: `task check` at the root (exit 0), `task otel:test` and `server/auth-mock.test.mjs` passed, acceptance 105 scenarios / 800 steps passed.
+
+## Verification notes
+
+- `openspec-verify-change`: no critical issues. REQ-TEL-02 (outbox size bound) has no `@REQ-TEL-02` Gherkin scenario by design: it is covered by `domain/telemetry/outbox-bound.test.ts` and `application/telemetry/flush-telemetry.flow.test.ts`, since filling the outbox past its limit is not observable through the built binary in a reasonable acceptance run. Every other `REQ-TEL-*`/`REQ-PROP-*` requirement is tagged in the acceptance features.
