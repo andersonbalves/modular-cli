@@ -2,7 +2,7 @@
 
 ## 1. Baseline
 
-- [ ] 1.1 REQ-PERF-01 — Write failing sample aggregation and cache fixture tests. Verify median, missing metrics, p95 sample guard and failure counts on known inputs.
+- [x] 1.1 REQ-PERF-01 — Write failing sample aggregation and cache fixture tests. Verify median, missing metrics, p95 sample guard and failure counts on known inputs.
 - [ ] 1.2 REQ-PERF-01 — Build isolated matrix fixtures and measure help, version, JSON and first TUI render. Save raw baseline and document reproduction with platform, revision, imports and RSS.
 - [ ] 1.3 REQ-PERF-01 — Run the existing warm module-load gate and single-stale-entry probe. Record cold imports against REQ-CMD-10 and REQ-DISC-03/04 without changing their contracts.
 

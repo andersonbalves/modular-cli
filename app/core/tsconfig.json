@@ -24,6 +24,7 @@
     "packages/*/*/test/**/*.ts",
     "packages/*/*/test/**/*.mts",
     "packages/*/*/test/**/*.tsx",
+    "bench/**/*.ts",
     "test/**/*.ts",
     "test/**/*.mts",
     "scripts/**/*.ts",
