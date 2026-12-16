@@ -1,4 +1,7 @@
-/** Reviewed blocking rules of the traceability report (REQ-GATE-14). Empty `blocking` is report mode. */
+/**
+ * Reviewed blocking rules of the traceability report (REQ-GATE-14). Empty `blocking` is report mode.
+ * `prefix` matches the ID, or for `stale-link` the file that holds the link.
+ */
 import type { TraceabilityConfig } from "./traceability.ts";
 
 export const traceabilityConfig: TraceabilityConfig = {

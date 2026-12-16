@@ -118,4 +118,21 @@ describe("REQ-GATE-14 requirement traceability", () => {
 
     assert.equal(run(files, { baseline }).status, 0);
   });
+
+  test("a stale link is scoped by the table that holds it, not by its missing target", () => {
+    const readme = "app/core/packages/x/src/flows/a/README.md";
+    const target = "app/core/acceptance/features/gone.feature";
+    const files = {
+      [SPEC]: spec("REQ-A-01"),
+      [TEST]: 'test("REQ-A-01", () => {});\n',
+      [readme]: "| `REQ-A-01` | [gone](../../../../../acceptance/features/gone.feature) |\n",
+    };
+    const blocking = [{ rule: "stale-link", prefix: "app/core/packages/x/" }];
+
+    const failing = run(files, { blocking });
+    assert.equal(failing.status, 1, failing.output);
+    assert.ok(failing.output.includes(`error traceability-stale-link: ${target} (${readme}:1)`));
+
+    assert.equal(run(files, { blocking, baseline: [`stale-link ${target}`] }).status, 0);
+  });
 });

@@ -220,10 +220,14 @@ export const trace = (root: string) => {
   return { evidence, findings };
 };
 
+/** A stale link belongs to the table that holds it: its target may live outside the scope. */
+const scopeOf = (finding: Finding): string =>
+  finding.rule === "stale-link" ? (finding.at ?? finding.subject) : finding.subject;
+
 export const isBlocking = (config: TraceabilityConfig, finding: Finding): boolean =>
   !config.baseline.includes(`${finding.rule} ${finding.subject}`) &&
   config.blocking.some(
-    ({ rule, prefix }) => rule === finding.rule && finding.subject.startsWith(prefix),
+    ({ rule, prefix }) => rule === finding.rule && scopeOf(finding).startsWith(prefix),
   );
 
 const option = (name: string): string | undefined => {
