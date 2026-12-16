@@ -2,7 +2,13 @@
 import type { TraceabilityConfig } from "./traceability.ts";
 
 export const traceabilityConfig: TraceabilityConfig = {
-  blocking: [],
+  // Reviewed installation pilot only; `[]` returns the whole report to advisory mode.
+  blocking: [
+    { rule: "missing-evidence", prefix: "REQ-INST-" },
+    { rule: "duplicate-definition", prefix: "REQ-INST-" },
+    { rule: "unknown-reference", prefix: "REQ-INST-" },
+    { rule: "stale-link", prefix: "app/core/packages/engine/" },
+  ],
   // Reviewed legacy findings: the example addon's own IDs have no spec, and some repository
   // tooling requirements are only verified by hand.
   baseline: [

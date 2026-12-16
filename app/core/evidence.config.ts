@@ -3,7 +3,12 @@ import type { EvidenceConfig } from "./scripts/evidence.ts";
 
 // Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
-  enforced: [],
+  // Installation pilot.
+  enforced: [
+    "packages/engine/src/domain/install/",
+    "packages/engine/src/domain/policy/",
+    "packages/engine/src/application/addons/",
+  ],
   groups: [
     {
       test: "packages/cli/src/adapters/inbound/commander/commander.test.ts",
