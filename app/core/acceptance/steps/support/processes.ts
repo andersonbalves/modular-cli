@@ -95,9 +95,10 @@ const startCommand = (
         : "encerrou sem o marcador esperado",
     );
 
-  child.stdout?.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
-  child.stderr?.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
+  // Decodes across chunks, so a multibyte character split between two of them survives.
+  child.stdout?.setEncoding("utf8").on("data", (chunk: string) => (stdout += chunk));
+  child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+    stderr += chunk;
     notify();
   });
 

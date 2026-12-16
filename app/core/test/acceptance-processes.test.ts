@@ -9,6 +9,7 @@ import {
   observe,
   type ProcessScope,
 } from "../acceptance/steps/support/processes.ts";
+import { excerpt } from "../acceptance/steps/support/redact.ts";
 
 const scopes: ProcessScope[] = [];
 const directories: string[] = [];
@@ -59,6 +60,15 @@ describe("REQ-DEV-10 marker waits", () => {
     await child.stderrContains("marker");
   });
 
+  test("matches a marker whose multibyte character is split across chunks", async () => {
+    const child = node(
+      newScope(),
+      `const bytes = Buffer.from("instalação"); process.stderr.write(bytes.subarray(0, 8));
+       setTimeout(() => process.stderr.write(bytes.subarray(8)), 50);`,
+    );
+    await child.stderrContains("instalação");
+  });
+
   test("an early exit fails current and late waiters with status and output", async () => {
     const child = node(newScope(), `process.stderr.write("quebrou"); process.exitCode = 2;`);
     const during = failureOf(child.stderrContains("marker"));
@@ -102,6 +112,23 @@ describe("REQ-DEV-10 marker waits", () => {
     expect(message).not.toContain("canario");
     expect(message).toContain("[redigido]");
     expect(message.length).toBeLessThan(6000);
+  });
+});
+
+describe("REQ-DEV-10 redaction", () => {
+  test.each([
+    "Authorization: Basic canario",
+    '"authorization": "Basic canario"',
+    "Authorization: token canario",
+    "Authorization: Bearer canario",
+    "--_authToken canario",
+    "--api-key canario",
+  ])("hides the credential in %s", (line) => {
+    expect(excerpt(line, [])).not.toContain("canario");
+  });
+
+  test("keeps prose that only mentions a token", () => {
+    expect(excerpt("o token expirou", [])).toBe("o token expirou");
   });
 });
 

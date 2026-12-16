@@ -2,14 +2,21 @@ const HIDDEN = "[redigido]";
 const EXCERPT_LIMIT = 2000;
 const SENSITIVE_NAME = /token|secret|passw|credential|api[-_]?key|authorization|_auth/i;
 
+const SENSITIVE_KEY = "(?:token|secret|password|passwd|credential|api[-_]?key|authorization|_auth)";
+/** An authorization scheme is followed by the credential, so both are hidden together. */
+const SCHEME = "(?:(?:basic|bearer|token|digest)[ \\t]+)?";
+
 const PATTERNS: readonly (readonly [RegExp, string])[] = [
   [/\bBearer\s+[\w.~+/=-]+/gi, `Bearer ${HIDDEN}`],
   [/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, HIDDEN],
   [/(\/\/[^\s/:@]+):[^\s/@]+@/g, `$1:${HIDDEN}@`],
+  // `name=value`, `name: value` and `"name": "value"`.
   [
-    /((?:token|secret|password|passwd|credential|api[-_]?key|authorization|_auth)\w*["']?\s*[:=]\s*["']?)[^\s"',}]+/gi,
+    new RegExp(`(${SENSITIVE_KEY}\\w*["']?\\s*[:=]\\s*["']?)${SCHEME}[^\\s"',}]+`, "gi"),
     `$1${HIDDEN}`,
   ],
+  // `--name value`: only flags, so that prose mentioning a token stays readable.
+  [new RegExp(`(--[\\w-]*${SENSITIVE_KEY}[\\w-]*[ \\t]+["']?)[^\\s"',}]+`, "gi"), `$1${HIDDEN}`],
 ];
 
 /** Values the launch itself marks as sensitive, by environment variable name or argument flag. */
