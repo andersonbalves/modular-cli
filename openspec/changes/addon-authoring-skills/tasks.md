@@ -11,8 +11,8 @@ Runs after changes 1–7 are implemented and archived, so the skill describes wh
 
 ## 2. Addon skill
 
-- [ ] 2.1 Write `modular-cli-addon/SKILL.md` (frontmatter with triggers, workflow, contract map, checklist) following the writing-for-agents guidance
-- [ ] 2.2 Write the references in D1 from `openspec/specs/` and the implemented code, linking each section to its requirement IDs
+- [x] 2.1 Write `modular-cli-addon/SKILL.md` (frontmatter with triggers, workflow, contract map, checklist) following the writing-for-agents guidance
+- [x] 2.2 Write the references in D1 from `openspec/specs/` and the implemented code, linking each section to its requirement IDs
 - [ ] 2.3 Add a rule to `openspec/config.yaml` (tasks) requiring changes that modify `sdk` or `tui-components` specs to update `modular-cli-addon`; the user applies config changes
 
 ## 3. Verification
