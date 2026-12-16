@@ -55,3 +55,64 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("REQ-INSTL-01 first run initializes a home and executes with the bundled runtime", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { spawnSync } = require("node:child_process");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "first modular cli "));
+  try {
+    const cli = path.join(tmp, "installed", "node_modules", "@modular-cli", "cli");
+    const home = path.join(tmp, "home with spaces");
+    fs.mkdirSync(path.join(cli, "dist"), { recursive: true });
+    for (const file of ["launcher.cjs", "launcher-bootstrap.cjs", "bootstrap-worker.cjs"])
+      fs.copyFileSync(path.join(__dirname, "..", file), path.join(cli, file));
+    fs.writeFileSync(
+      path.join(cli, "package.json"),
+      JSON.stringify({
+        name: "@modular-cli/cli",
+        version: "0.1.0",
+        modularCli: { nodeVersion: "26.15.0" },
+      }),
+    );
+    fs.writeFileSync(
+      path.join(cli, "dist", "bin.js"),
+      "process.stdout.write(JSON.stringify(process.argv.slice(2)));",
+    );
+    const runtime = path.join(cli, "node_modules", "@modular-cli", "runtime-linux-x64");
+    fs.mkdirSync(path.join(runtime, "bin"), { recursive: true });
+    fs.symlinkSync(process.execPath, path.join(runtime, "bin", "node"));
+    fs.writeFileSync(
+      path.join(runtime, "package.json"),
+      JSON.stringify({ name: "@modular-cli/runtime-linux-x64", version: "0.1.0" }),
+    );
+    fs.writeFileSync(
+      path.join(runtime, "runtime.json"),
+      JSON.stringify({ nodeVersion: "26.15.0" }),
+    );
+    const engine = path.join(cli, "node_modules", "@modular-cli", "engine");
+    fs.mkdirSync(path.dirname(engine), { recursive: true });
+    fs.symlinkSync(path.resolve(__dirname, "../../engine"), engine, "dir");
+    const abandonedVersion = path.join(home, "versions", "0.1.0.tmp");
+    const abandonedRuntime = path.join(home, "runtime", "26.15.0.tmp");
+    fs.mkdirSync(abandonedVersion, { recursive: true });
+    fs.mkdirSync(abandonedRuntime, { recursive: true });
+    fs.writeFileSync(path.join(abandonedVersion, "partial"), "partial");
+    fs.writeFileSync(path.join(abandonedRuntime, "partial"), "partial");
+    const result = spawnSync(process.execPath, [path.join(cli, "launcher.cjs"), "--version"], {
+      encoding: "utf8",
+      env: { ...process.env, MODULAR_CLI_HOME: home },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), ["--version"]);
+    assert.equal(fs.readFileSync(path.join(home, "versions", "current"), "utf8").trim(), "0.1.0");
+    assert.ok(fs.existsSync(path.join(home, "runtime", "26.15.0", "bin", "node")));
+    assert.ok(fs.existsSync(path.join(home, "versions", "0.1.0", "version.json")));
+    assert.ok(fs.existsSync(path.join(home, "bin", "modular-cli")));
+    assert.equal(fs.existsSync(abandonedVersion), false);
+    assert.equal(fs.existsSync(abandonedRuntime), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

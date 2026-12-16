@@ -9,6 +9,9 @@ export type {
   RunOutcome,
 } from "./application/run-command/run-command.flow.js";
 
+export { takeLock } from "./adapters/outbound/lock-file.js";
+export { renderPosixShim, renderWindowsShim } from "./domain/self/shims.js";
+
 // Domain data the shell renders
 export type {
   CacheEntry,

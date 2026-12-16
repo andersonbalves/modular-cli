@@ -8,8 +8,10 @@ const childProcess = require("node:child_process");
 const versionPattern =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-function start() {
-  const home = process.env.MODULAR_CLI_HOME || path.join(os.homedir(), ".modular-cli");
+function start(attempt = 0) {
+  const home = path.resolve(
+    process.env.MODULAR_CLI_HOME || path.join(os.homedir(), ".modular-cli"),
+  );
   let version;
   let metadata;
   try {
@@ -21,11 +23,38 @@ function start() {
     if (!versionPattern.test(metadata.nodeVersion) || typeof metadata.entry !== "string")
       throw new Error("invalid metadata");
   } catch {
-    process.stderr.write(
-      "[INTERNAL/CLI_HOME_UNAVAILABLE] Nenhuma versão ativa válida foi encontrada.\n",
+    if (attempt > 0) {
+      process.stderr.write(
+        "[INTERNAL/CLI_HOME_UNAVAILABLE] Nenhuma versão ativa válida foi encontrada.\n",
+      );
+      process.exitCode = 1;
+      return;
+    }
+    const packageName = `@modular-cli/runtime-${process.platform}-${process.arch}`;
+    let runtimeDir;
+    try {
+      runtimeDir = path.dirname(require.resolve(`${packageName}/package.json`));
+    } catch {
+      process.stderr.write(
+        `[INTERNAL/UNSUPPORTED_PLATFORM] Runtime ${packageName} indisponível.\n`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    const bundledNode =
+      process.platform === "win32"
+        ? path.join(runtimeDir, "node.exe")
+        : path.join(runtimeDir, "bin", "node");
+    const bootstrap = childProcess.spawnSync(
+      bundledNode,
+      [path.join(__dirname, "bootstrap-worker.cjs"), home, runtimeDir, __dirname],
+      { stdio: "inherit", env: process.env },
     );
-    process.exitCode = 1;
-    return;
+    if (bootstrap.status !== 0) {
+      process.exitCode = bootstrap.status || 1;
+      return;
+    }
+    return start(attempt + 1);
   }
   const node =
     process.platform === "win32"
