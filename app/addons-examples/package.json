@@ -10,9 +10,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "boundaries": "node scripts/boundaries.ts",
     "check-project-refs": "node scripts/check-project-refs.ts",
+    "evidence": "node scripts/evidence.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run boundaries && pnpm run check-project-refs && pnpm run test:coverage",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run boundaries && pnpm run check-project-refs && pnpm run evidence && pnpm run test:coverage",
     "publish:dev": "node scripts/publish-dev.ts"
   },
   "devDependencies": {
