@@ -180,3 +180,117 @@ test("REQ-UPD-01 can target an already installed version without deleting it", a
     await rm(home, { recursive: true, force: true });
   }
 });
+
+async function fixtureInstall(directory: string, version: string): Promise<void> {
+  const cli = join(directory, "node_modules", "@modular-cli", "cli");
+  const runtime = join(directory, "node_modules", "@modular-cli", "runtime-linux-x64");
+  await mkdir(join(cli, "dist"), { recursive: true });
+  await mkdir(join(runtime, "bin"), { recursive: true });
+  await writeFile(
+    join(cli, "package.json"),
+    JSON.stringify({ version, modularCli: { nodeVersion: "26.15.0" } }),
+  );
+  await writeFile(join(cli, "dist", "bin.js"), "fixture");
+  await writeFile(join(runtime, "runtime.json"), JSON.stringify({ nodeVersion: "26.15.0" }));
+  await writeFile(join(runtime, "bin", "node"), "fixture");
+}
+
+async function fixtureHome(active: string): Promise<string> {
+  const home = await mkdtemp(join(tmpdir(), "self-update-fixture-"));
+  const directory = join(home, "versions", active);
+  await mkdir(directory, { recursive: true });
+  await writeFile(
+    join(directory, "version.json"),
+    JSON.stringify({ nodeVersion: "26.15.0", entry: "/old", channel: "latest" }),
+  );
+  await writeFile(join(home, "versions", "current"), `${active}\n`);
+  return home;
+}
+
+test("REQ-UPD-02 a staging directory left by a killed download is removed by the next update", async () => {
+  const home = await fixtureHome("0.1.0");
+  try {
+    const leftover = join(home, "versions", "0.3.0.tmp");
+    await mkdir(join(leftover, "node_modules"), { recursive: true });
+    await writeFile(join(leftover, "node_modules", "partial.js"), "partial");
+    const npm: NpmClient = {
+      view: async () => ok({ version: "0.2.0" }),
+      install: async (directory) => {
+        await fixtureInstall(directory, "0.2.0");
+        return ok(undefined);
+      },
+      uninstall: async () => ok(undefined),
+      rebuild: async () => ok(undefined),
+    };
+    const result = await updateCli(
+      {
+        home,
+        platform: "linux",
+        arch: "x64",
+        npm,
+        lockMetadata: {
+          pid: process.pid,
+          hostname: "test",
+          startedAt: "2026-01-01",
+          command: "self update",
+        },
+        filesystemSafe: async () => true,
+        verify: async () => true,
+      },
+      {},
+    );
+    expect(result._unsafeUnwrap()).toEqual({ version: "0.2.0", upToDate: false });
+    await expect(readFile(join(leftover, "node_modules", "partial.js"))).rejects.toThrow();
+    expect((await readFile(join(home, "versions", "current"), "utf8")).trim()).toBe("0.2.0");
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+});
+
+test("REQ-UPD-04 a version leased by a running command survives later updates until released", async () => {
+  const { takeLock } = await import("../../../../adapters/outbound/lock-file.js");
+  const home = await fixtureHome("0.1.0");
+  try {
+    const metadata = {
+      pid: process.pid,
+      hostname: "test",
+      startedAt: "2026-01-01",
+      command: "modular-cli run",
+    };
+    const lease = (
+      await takeLock(join(home, "locks", "version-0.1.0.lease"), metadata, {
+        filesystemSafe: async () => true,
+      })
+    )._unsafeUnwrap();
+    let next = "0.2.0";
+    const npm: NpmClient = {
+      view: async () => ok({ version: next }),
+      install: async (directory) => {
+        await fixtureInstall(directory, next);
+        return ok(undefined);
+      },
+      uninstall: async () => ok(undefined),
+      rebuild: async () => ok(undefined),
+    };
+    const deps = {
+      home,
+      platform: "linux",
+      arch: "x64",
+      npm,
+      lockMetadata: { ...metadata, command: "self update" },
+      filesystemSafe: async () => true,
+      verify: async () => true,
+    };
+    expect((await updateCli(deps, {})).isOk()).toBe(true);
+    next = "0.3.0";
+    expect((await updateCli(deps, {})).isOk()).toBe(true);
+    expect((await readFile(join(home, "versions", "current"), "utf8")).trim()).toBe("0.3.0");
+    await expect(readFile(join(home, "versions", "0.1.0", "version.json"))).resolves.toBeDefined();
+    await lease.release();
+    next = "0.4.0";
+    expect((await updateCli(deps, {})).isOk()).toBe(true);
+    await expect(readFile(join(home, "versions", "0.1.0", "version.json"))).rejects.toThrow();
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+});
