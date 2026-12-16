@@ -42,9 +42,28 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 
 ## 8. Gates
 
-- [ ] 8.1 Run `task check` in `app/core` and the acceptance suite with the whole compose up; record the exact commands and results in this change
+- [x] 8.1 Run `task check` in `app/core` and the acceptance suite with the whole compose up; record the exact commands and results in this change
 
 ## Workflow follow-up
 
 - Run `openspec validate observability --strict` before applying.
 - Archive after `engine-host` and `auth-broker` are archived (the `addon-policy` MODIFIED delta includes the `identity` section from `auth-broker`).
+
+## Verification record (task 8.1)
+
+Environment: Node 26.15.0, `task registry:up` (Verdaccio, mock IdP, Devin stub recreated with the new code) and `task otel:up` (gateway and emulated Datadog) running.
+
+- `cd app/core && task check` (format, lint, typecheck, boundaries, project refs, tests with coverage): green, 904 tests, lines 91.15% (thresholds 90 overall, 95 for `domain/`). One run failed once in `addon-manager` `InstallProgressView.test.tsx` ("confirms community consent on Enter…", an Ink input timing test this change does not touch); it passed 6 of 6 in isolation and in the next full `task check`.
+- `task check` at the repository root (api, core, addons-examples): green.
+- `task otel:test` (`node --test server/otel/otel-collectors.test.mjs`): 1 passed, a trace posted to the gateway reaches `server/.data/otel/traces.json`.
+- `node --test app/core/acceptance/support/devin-stub.test.mjs`: 2 passed.
+- `cd app/core && pnpm run build && cd acceptance && pnpm exec cucumber-js --format summary`: 105 scenarios, 800 steps, all passed, including the ten observability scenarios (`telemetria-ponta-a-ponta`, `propagacao`, `opt-out-e-auditoria`, `sanitizacao`).
+- Manual check with the real built CLI (`task cli -- config show --json --debug-telemetry`): the trace id printed on stderr was found in `server/.data/otel/traces.json` seconds later, so the worker entry resolves through `@modular-cli/engine/telemetry-worker` in the real wiring.
+
+## Implementation notes
+
+- Gateway host port is `54318` and both collectors are in the compose profile `otel` (`task otel:up`), so `task registry:up` keeps starting only the original services.
+- The worker entry lives in `engine/src/adapters/outbound/telemetry-worker-entry.ts`, exported as `@modular-cli/engine/telemetry-worker`.
+- `PolicyView` (module-api) gained `telemetry.auditAlwaysOn`, read by `config show`.
+- The sampling decision is one random draw per run (`Recorder.sampleUnit()`), shared by the outbox filter and the `traceparent` flags.
+
