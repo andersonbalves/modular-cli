@@ -73,6 +73,19 @@ describe("REQ-GATE-13 test evidence classification", () => {
     expect(result.output).toContain(`grouped ${SRC}/domain/member.ts (integration suite`);
   });
 
+  test("a .js specifier reaches the .tsx source it compiles from", () => {
+    const view = `${SRC}/tui/View.tsx`;
+    const result = run(
+      "tsx",
+      {
+        [view]: "export const View = () => null;\n",
+        [`${SRC}/tui/views.test.tsx`]: 'import { View } from "./View.js";\nView();\n',
+      },
+      { groups: [{ test: `${SRC}/tui/views.test.tsx`, reason: "views", covers: [view] }] },
+    );
+    expect(result.output).toContain(`grouped ${view}`);
+  });
+
   test("a group whose test never imports the file is located and the file stays missing", () => {
     const result = run(
       "unreached",

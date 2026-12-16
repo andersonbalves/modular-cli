@@ -148,13 +148,18 @@ const resolveSpecifier = (
   return [
     base,
     base.replace(/\.(m?)js(x?)$/, ".$1ts$2"),
+    base.replace(/\.jsx?$/, ".tsx"),
     `${base}.ts`,
     `${base}.tsx`,
     `${base}/index.ts`,
   ].find((candidate) => isFile(join(root, candidate)));
 };
 
-const reachableFrom = (root: string, workspace: Map<string, string>, entry: string): Set<string> => {
+const reachableFrom = (
+  root: string,
+  workspace: Map<string, string>,
+  entry: string,
+): Set<string> => {
   const seen = new Set([entry]);
   const queue = [entry];
   while (queue.length > 0) {
@@ -188,9 +193,7 @@ export const inventory = (
 ): { entries: Entry[]; findings: Finding[] } => {
   const workspace = workspaceOf(root);
   const files = findFiles(root, "packages")
-    .filter(
-      (file) => SOURCE_FILE.test(file) && !TEST_FILE.test(file) && !file.endsWith(".d.ts"),
-    )
+    .filter((file) => SOURCE_FILE.test(file) && !TEST_FILE.test(file) && !file.endsWith(".d.ts"))
     .sort();
   const known = new Set(files);
   const findings: Finding[] = [];
