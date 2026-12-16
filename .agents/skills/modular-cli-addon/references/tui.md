@@ -14,14 +14,19 @@ The host mounts the view inside the theme provider, the keymap provider and an e
 | Data | `Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView` |
 | Input | `SelectList`, `MultiSelectList`, `TextInput` |
 
+`TextInput` props: `initialValue`, `placeholder`, `onChange(value)`, `onSubmit(value)` (enter), `isFocused`. It stays mounted and keeps its value until you unmount it. For the other props, read the component source.
+
+A validation failure in a form may stay on screen for a retry; leaving then exits with that error's code.
+
 Color comes from semantic tokens (`<Text tone="status.error">`), never literal colors (REQ-TUI-02, 03); meaning must survive `NO_COLOR`.
 
 ## Keys (REQ-TUI-04)
 
 `ctrl+c`, `esc` and `?` are reserved by the keymap.
 
-- `ctrl+c`: the host aborts and exits 130. Leave it alone; handling it with Ink's `useInput` can override the exit code.
+- `ctrl+c`: the host aborts and exits 130. Leave it alone; handling it with Ink's `useInput` can override the exit code (`packages/skills/src/tui/SkillsView.tsx` still does; do not copy that part).
 - `useKeybindings({ q: () => onExit(0), enter: confirm })` registers shortcuts; reserved keys registered there are ignored.
+- Shortcuts still fire while a text field is focused (only `?` is held back): ignore letter keys while editing.
 - `esc` to leave the screen: the host gives it no default action, so read `key.escape` with Ink's `useInput`.
 - Show the live keys in a `KeyHintBar`.
 

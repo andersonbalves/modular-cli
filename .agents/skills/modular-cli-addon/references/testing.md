@@ -22,7 +22,7 @@ Defaults: tier `official`, signed in, cwd `/workspace`, no env, and `auth.fetch`
 
 `runCommand` runs only `loadHeadless`. Cover separately:
 
-- the manifest: `validateManifest(manifest).isOk()`, and that `resolveMode` returns the expected mode for a given `ExecutionEnv` (`{ isTty, isCi, jsonOutput, forceNoTui, simulateTui }`);
+- the manifest: `validateManifest(manifest).isOk()`, and that `resolveMode` returns the expected mode (type the looked-up command as `CommandDefinition`: the literal union kept by `defineAddon` makes `tsc` reject `.resolveMode` and `.loadTui`, while Vitest still passes) for a given `ExecutionEnv` (`{ isTty, isCi, jsonOutput, forceNoTui, simulateTui }`);
 - `loadTui()`: resolves to a module with `View` (otherwise the manifest line counts as uncovered);
 - the view, below.
 

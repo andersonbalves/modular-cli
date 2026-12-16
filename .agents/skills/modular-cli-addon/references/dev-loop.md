@@ -15,6 +15,14 @@ task -x cli -- <command> --verbose          # addon logs on stderr
 task -x cli -- <command> --simulate-tui     # TUI without the TTY check; needs a terminal to interact
 ```
 
+`--simulate-tui` forces the TUI even when the arguments that would keep the command headless are given. To drive keys automatically, test the view with `ink-testing-library`.
+
+`task` writes the build log to stdout, ahead of the envelope. To check `--json` output exactly, run the built CLI directly (after one `task -x cli -- --help`):
+
+```sh
+MODULAR_CLI_HOME="$PWD/.user/.modular-cli" node app/core/packages/cli/dev/bin-dev.mjs <command> --json
+```
+
 A directory that fails to load is skipped with `ADDON_SKIPPED (<code>)` on stderr.
 
 Dev addons are `community` with no grants: `auth` is always denied and `getEnv` returns `undefined`. Cover those paths with the testing kit, or install the package.

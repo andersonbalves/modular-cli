@@ -15,6 +15,13 @@ The contract is the exports of `@modular-cli/sdk` (`app/api/packages/sdk/src/ind
 
 Copy the shape of `app/addons-examples/packages/skills` (headless + TUI) or `packages/devin` (permissions, `auth.fetch`, config). Inside this repository, start from them rather than from `modular-cli init addon`, which generates a standalone project with its own toolchain.
 
+## Where this differs from the generic layout
+
+- A command that only reads input, decides and returns needs no `application/` folder. Once it orchestrates effects, add `application/<flow>/` with `flow.mmd` and a README.
+- `domain/` may return `Result<T, CliError>` directly (`CliError` is plain data from the SDK), so the handler and the view share one failure mapping.
+- Requirement IDs come from the OpenSpec change; without one, use `REQ-<ADDON>-NN` and list them in the package `README.md`.
+- Keep files flat in `tui/` and `adapters/inbound/` while there is one screen; give each screen its own folder from the second on.
+
 ## Workflow
 
 1. **Contract.** Fix id, `commandPrefix`, command paths, options, failure codes and permissions. Done when every command has its success output and each failure's category and code. Read [contract.md](references/contract.md) and [errors-and-output.md](references/errors-and-output.md).
@@ -41,7 +48,7 @@ packages/<id>/
     └── tui/
 ```
 
-Then add the package name to `expectedNames` in `test/manifests.test.ts`, and run `pnpm install` (needs `task registry:up`; if the SDK version is missing from the registry, `task dev:sync-api`, both from the repository root).
+Then add the package name to `expectedNames` in `test/manifests.test.ts`, list it in `app/addons-examples/AGENTS.md` and `README.md`, and run `pnpm install` (commit the updated lockfile) (needs `task registry:up`; if the SDK version is missing from the registry, `task dev:sync-api`, both from the repository root).
 
 ## Checklist
 
