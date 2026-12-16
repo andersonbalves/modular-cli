@@ -3,11 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddonContext } from "@modular-cli/sdk";
 import { expect, test } from "vitest";
-import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.js";
-import { homePathsOf } from "../../domain/home/cli-home-layout.js";
-import { testPolicy } from "../../domain/policy/policy-fixtures.js";
-import type { BootResult } from "../boot/boot.flow.js";
-import { buildModuleContext } from "./build-module-context.js";
+import { createDeferredProviders } from "../src/bootstrap/deferred-providers.js";
+import { createFsCliHome } from "../src/adapters/outbound/filesystem/fs-cli-home.js";
+import { homePathsOf } from "../src/domain/home/cli-home-layout.js";
+import { testPolicy } from "../src/domain/policy/policy-fixtures.js";
+import type { BootResult } from "../src/application/boot/boot.flow.js";
+import { buildModuleContext } from "../src/application/admin-reads/build-module-context.js";
 
 test("REQ-INST-13 installed module context invokes the injected bundled npm", async () => {
   const root = await mkdtemp(join(tmpdir(), "bundled-npm-"));
@@ -33,7 +34,7 @@ test("REQ-INST-13 installed module context invokes the injected bundled npm", as
     const context = buildModuleContext({} as AddonContext, "addon-manager", boot, {
       ownerId: "test",
       home,
-      npmCommand: { node: process.execPath, cli: npmCli },
+      providers: createDeferredProviders({ npmCommand: { node: process.execPath, cli: npmCli } }),
       filesystemSafe: async () => true,
     });
     const result = await context.addons.prepareInstall({ spec: "@community/example" });

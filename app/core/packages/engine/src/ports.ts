@@ -93,3 +93,31 @@ export interface OutboxPort {
 export interface TelemetryWorkerPort {
   ensureRunning(endpoint: string): ResultAsync<"started" | "running", CliError>;
 }
+
+/** What a session port needs; the adapter is chosen by the composition root. */
+export type SessionPortInput = Parameters<
+  typeof import("./adapters/outbound/session-port.js").createSessionPort
+>[0];
+
+/** What an installation port needs; the adapter is chosen by the composition root. */
+export type InstallationPortInput =
+  import("./adapters/outbound/installation-port.js").InstallationRuntime;
+
+/**
+ * Concrete adapters handed to the application instead of being selected there (REQ-GATE-11, ADR
+ * 0011). A composition root builds them; each one loads its adapter on first use, so warm
+ * `--help` and `--version` never load any of them.
+ */
+export interface AdapterProviders {
+  readonly npm: () => Promise<import("./adapters/outbound/registry/npm-client.js").NpmClient>;
+  readonly inspector: () => Promise<
+    import("./adapters/outbound/inspection/manifest-inspector.js").ManifestInspector
+  >;
+  readonly scaffold: import("@modular-cli/module-api").ScaffoldPort;
+  readonly session: (
+    input: SessionPortInput,
+  ) => Promise<import("@modular-cli/module-api").SessionPort>;
+  readonly installation: (
+    input: InstallationPortInput,
+  ) => Promise<import("@modular-cli/module-api").InstallationPort>;
+}

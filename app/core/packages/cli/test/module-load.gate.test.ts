@@ -103,6 +103,14 @@ const uiUrls = (r: Run): string[] => [
   ...mentions(r, "/dist/tui/"),
 ];
 
+// REQ-GATE-11: concrete adapters behind the deferred providers that bootstrap injects.
+const providedAdapterUrls = (r: Run): string[] =>
+  r.loaded.filter((url) =>
+    /\/dist\/adapters\/outbound\/(?:registry\/|inspection\/manifest-inspector|filesystem\/scaffold-writer|session-port|installation-port)/.test(
+      url,
+    ),
+  );
+
 beforeAll(async () => {
   home = await mkdtemp(join(tmpdir(), "modular-cli-gate-"));
   addonsRoot = join(home, "addons");
@@ -119,12 +127,20 @@ afterAll(async () => {
   await rm(home, { recursive: true, force: true });
 });
 
+describe("REQ-GATE-11 deferred providers", () => {
+  test("a module command that needs an adapter loads it on use", async () => {
+    const result = await run(["self", "status", "--json"]);
+    expect(providedAdapterUrls(result).some((url) => url.includes("installation-port"))).toBe(true);
+  });
+});
+
 describe("REQ-CMD-10 module-load gate (cache warm, 20 installed addons)", () => {
   test("--version loads no addon, no react, no ink, no tui-components, no tui layer", async () => {
     const result = await run(["--version"]);
     expect(result.code).toBe(0);
     expect(addonUrls(result)).toEqual([]);
     expect(uiUrls(result)).toEqual([]);
+    expect(providedAdapterUrls(result)).toEqual([]);
     expect(mentions(result, "/node_modules/commander/")).not.toEqual([]);
   });
 
@@ -135,6 +151,7 @@ describe("REQ-CMD-10 module-load gate (cache warm, 20 installed addons)", () => 
       expect(result.stdout).toContain(addonName(index));
     expect(addonUrls(result)).toEqual([]);
     expect(uiUrls(result)).toEqual([]);
+    expect(providedAdapterUrls(result)).toEqual([]);
   });
 
   test("a headless JSON command loads only the selected addon, and no UI library", async () => {

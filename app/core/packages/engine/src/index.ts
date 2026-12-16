@@ -40,7 +40,12 @@ export type { CatalogEntry, Policy, PolicyModule } from "./domain/policy/policy.
 export { validatePolicy } from "./domain/policy/validate-policy.js";
 
 // Ports and the adapters the shell wires
+export {
+  createDeferredProviders,
+  type DeferredProviderOptions,
+} from "./bootstrap/deferred-providers.js";
 export type {
+  AdapterProviders,
   AddonHomePort,
   AddonHomeSnapshot,
   CliHomePort,

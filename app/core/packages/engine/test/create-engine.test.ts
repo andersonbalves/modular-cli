@@ -4,6 +4,7 @@ import { okAsync } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
 import { createEngine, type EngineDeps } from "../src/create-engine.js";
 import { createRecorder } from "../src/adapters/outbound/recorder.js";
+import { createDeferredProviders } from "../src/bootstrap/deferred-providers.js";
 import { testPolicy } from "../src/domain/policy/policy-fixtures.js";
 import {
   manifestSource,
@@ -47,6 +48,7 @@ describe("createEngine wires only the ports it is given", () => {
     writeStderr: () => undefined,
     hostEnv: {},
     cwd: "/work",
+    providers: createDeferredProviders(),
   });
 
   test("boot and runCommand work end to end with in-memory ports only", async () => {
