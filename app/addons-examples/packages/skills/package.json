@@ -25,8 +25,8 @@
     "react": "^19.3.1"
   },
   "peerDependencies": {
-    "@modular-cli/sdk": "^0.1.0",
-    "@modular-cli/tui-components": "^0.1.0",
+    "@modular-cli/sdk": ">=0.1.0-0 <0.2.0",
+    "@modular-cli/tui-components": ">=0.1.0-0 <0.2.0",
     "ink": "^8.0.0",
     "react": "^19.3.1"
   }
