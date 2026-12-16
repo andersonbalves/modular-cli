@@ -13,12 +13,13 @@ import {
   selectRecords,
 } from "../../domain/telemetry/select-records.js";
 import type { Recorder } from "../../adapters/outbound/recorder.js";
-import type { ClockPort, OutboxPort } from "../../ports.js";
+import type { ClockPort, OutboxPort, TelemetryWorkerPort } from "../../ports.js";
 
 export interface FlushTelemetryDeps {
   readonly recorder: Recorder;
   readonly clock: ClockPort;
   readonly outbox: OutboxPort;
+  readonly worker: TelemetryWorkerPort;
   /** The user's home directory, replaced by `~` in persisted text. */
   readonly homeDir: string;
   readonly pid: number;
@@ -90,6 +91,14 @@ export const flushTelemetry = async (
       return {
         kind: "failed",
         warning: "Telemetria descartada: não foi possível gravar no outbox.",
+      };
+    }
+    // Fire and forget: the command never waits for the export (REQ-TEL-06).
+    const worker = await deps.worker.ensureRunning(input.telemetry.endpoint);
+    if (worker.isErr()) {
+      return {
+        kind: "failed",
+        warning: "Telemetria gravada, mas o worker de exportação não pôde ser iniciado.",
       };
     }
     return { kind: "written", file, droppedFiles: plan.remove.length };

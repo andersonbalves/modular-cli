@@ -23,7 +23,7 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 
 - [x] 4.1 REQ-TEL-01/02: write the end-of-execution `flow.mmd` + README from D1; failing integration tests (one file per execution, atomic, bound enforced, unwritable outbox only warns with `--verbose`); implement the outbox writer and wire it into the `cli` exit path after output
 - [x] 4.2 REQ-PROP-01/02: failing integration tests (client span for addon `fetch` and `auth.fetch`, error status, `traceparent` only for targets, existing header kept); implement the `diagnostics_channel` hooks (or fallback per 1.1)
-- [ ] 4.3 REQ-TEL-06: failing integration tests (command does not wait for a slow collector; single worker; retry 503→200; delete only after 2xx; budget exit leaves files); implement the worker entry and the detached spawn
+- [x] 4.3 REQ-TEL-06: failing integration tests (command does not wait for a slow collector; single worker; retry 503→200; delete only after 2xx; budget exit leaves files); implement the worker entry and the detached spawn
 
 ## 5. CLI and modules
 

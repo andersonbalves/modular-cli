@@ -4,7 +4,7 @@ import { createRecorder } from "../../adapters/outbound/recorder.js";
 import { engineErrors } from "../../domain/errors/engine-errors.js";
 import { parseOutbox } from "../../domain/telemetry/outbox-record.js";
 import type { AddonScope } from "../../domain/telemetry/span-record.js";
-import type { OutboxPort } from "../../ports.js";
+import type { OutboxPort, TelemetryWorkerPort } from "../../ports.js";
 import { flushTelemetry, type FlushInput } from "./flush-telemetry.flow.js";
 
 const scope: AddonScope = { addonId: "skills", trustTier: "official" };
@@ -39,7 +39,23 @@ const memoryOutbox = (
 
 const NOW = 1_700_000_000_000;
 
-const setup = (outbox: OutboxPort, options: { readonly unit?: number } = {}) => {
+const fakeWorker = (
+  outcome: "started" | "running" | "error" = "started",
+): TelemetryWorkerPort & { calls: string[] } => {
+  const calls: string[] = [];
+  return {
+    calls,
+    ensureRunning: (endpoint) => {
+      calls.push(endpoint);
+      return outcome === "error" ? errAsync(engineErrors.hostFailure("spawn")) : okAsync(outcome);
+    },
+  };
+};
+
+const setup = (
+  outbox: OutboxPort,
+  options: { readonly unit?: number; readonly worker?: TelemetryWorkerPort } = {},
+) => {
   let tick = NOW;
   const recorder = createRecorder({
     clock: { now: () => (tick += 5) },
@@ -56,6 +72,7 @@ const setup = (outbox: OutboxPort, options: { readonly unit?: number } = {}) => 
     recorder,
     clock: { now: () => NOW },
     outbox,
+    worker: options.worker ?? fakeWorker(),
     homeDir: "/home/ana",
     pid: 4242,
     resource: { os: "linux", arch: "x64" },
@@ -225,5 +242,45 @@ describe("REQ-TEL-04/05 what is persisted", () => {
     const second = setup(kept, { unit: 0.1 });
     runCommand(second.recorder);
     expect((await flushTelemetry(second.deps, half)).kind).toBe("written");
+  });
+});
+
+describe("REQ-TEL-06 the worker is started after the write", () => {
+  test("starts the worker with the policy endpoint once the file is written", async () => {
+    const worker = fakeWorker();
+    const { recorder, deps } = setup(memoryOutbox(), { worker });
+    runCommand(recorder);
+    await flushTelemetry(deps, input());
+    expect(worker.calls).toEqual(["http://localhost:54318"]);
+  });
+
+  test("does not start the worker when nothing was written", async () => {
+    const worker = fakeWorker();
+    const { deps } = setup(memoryOutbox(), { worker });
+    await flushTelemetry(deps, input());
+    expect(worker.calls).toEqual([]);
+  });
+
+  test("does not start the worker when the write failed", async () => {
+    const worker = fakeWorker();
+    const { recorder, deps } = setup(memoryOutbox({}, { failWrite: true }), { worker });
+    runCommand(recorder);
+    await flushTelemetry(deps, input());
+    expect(worker.calls).toEqual([]);
+  });
+
+  test("a worker that cannot start is only a warning; the data stays in the outbox", async () => {
+    const outbox = memoryOutbox();
+    const { recorder, deps } = setup(outbox, { worker: fakeWorker("error") });
+    runCommand(recorder);
+    const result = await flushTelemetry(deps, input());
+    expect(result.kind).toBe("failed");
+    expect(outbox.files.size).toBe(1);
+  });
+
+  test("an already running worker is fine", async () => {
+    const { recorder, deps } = setup(memoryOutbox(), { worker: fakeWorker("running") });
+    runCommand(recorder);
+    expect((await flushTelemetry(deps, input())).kind).toBe("written");
   });
 });

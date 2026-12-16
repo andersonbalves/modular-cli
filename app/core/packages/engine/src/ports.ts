@@ -88,3 +88,8 @@ export interface OutboxPort {
   remove(name: string): ResultAsync<void, CliError>;
   write(name: string, content: string): ResultAsync<void, CliError>;
 }
+
+/** Starts the detached telemetry worker when none is running (REQ-TEL-06). Never waits for it. */
+export interface TelemetryWorkerPort {
+  ensureRunning(endpoint: string): ResultAsync<"started" | "running", CliError>;
+}

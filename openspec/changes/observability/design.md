@@ -42,7 +42,7 @@ The write runs in the `cli` exit path after the result is written to stdout/stde
 
 ### D2. Worker
 
-`engine/src/worker/telemetry-worker.ts`, started as `node <worker entry> <cli home>` with `detached: true`, `stdio: 'ignore'`, `unref()`. It takes the `telemetry-worker` lock (pid-based staleness as in `addon-lifecycle`), loops: pick oldest file → map to OTLP/HTTP JSON (`/v1/traces`, `/v1/logs`) → POST with timeout 10 s → on 2xx delete; on failure exponential backoff (1 s → 60 s) within a 2-minute budget, then exit leaving files. Malformed lines are dropped with a counter. The mapping is pure (`domain/telemetry/otlp-mapping.ts`).
+`engine/src/adapters/outbound/telemetry-worker-entry.ts` (published as `@modular-cli/engine/telemetry-worker`; it lives under `adapters/` because the engine test forbids `process` elsewhere), started as `node <worker entry> <cli home> <endpoint>` with `detached: true`, `stdio: 'ignore'`, `unref()`. It takes the `telemetry-worker` lock (pid-based staleness as in `addon-lifecycle`), loops: pick oldest file → map to OTLP/HTTP JSON (`/v1/traces`, `/v1/logs`) → POST with timeout 10 s → on 2xx delete; on failure exponential backoff (1 s → 60 s) within a 2-minute budget, then exit leaving files. Malformed lines are dropped with a counter. The mapping is pure (`domain/telemetry/otlp-mapping.ts`).
 
 - *Alternative:* OpenTelemetry SDK exporters inside the worker. Kept as a fallback (ADR 0005); the JSON mapping is small and avoids loading the SDK.
 

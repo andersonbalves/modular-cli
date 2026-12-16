@@ -12,6 +12,7 @@ export const coverage: CoverageOptions = {
     "**/*.d.ts",
     "**/bootstrap/bin.ts",
     "**/manifest-inspector-worker.ts",
+    "**/telemetry-worker-entry.ts",
     "**/manifest-inspector-preload.ts",
     "**/node_modules/**",
     "**/dist/**",
