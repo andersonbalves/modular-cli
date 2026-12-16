@@ -26,6 +26,24 @@ Defaults: tier `official`, signed in, cwd `/workspace`, no env, and `auth.fetch`
 - `loadTui()`: resolves to a module with `View` (otherwise the manifest line counts as uncovered);
 - the view, below.
 
+## Conformance (`verifyAddon`, REQ-TKIT-08)
+
+```typescript
+const report = await verifyAddon({
+  manifest,
+  supportedApiVersions: [1], // versions of the targeted host
+  fixtures: [
+    { command: "skills list", expect: { ok: true } },
+    { command: "skills list", expect: { ok: false, category: "AUTH", code: "NO_SESSION" }, context: { session: null } },
+    { command: "skills list", cancel: true },               // required when permissions.auth
+    { command: "skills add", renderView: (View, props) => {} }, // one per command with loadTui
+  ],
+});
+expect(report.passed).toBe(true);
+```
+
+Checks: `manifest`, `api-version`, `lazy-loading`, `headless`, `serialization`, `errors` (needs one failing `expect`), `cancellation`, `views`. A command without an `expect` fixture is `missing`, which does not pass. Static view imports in the manifest module are not detected.
+
 ## Views (`ink-testing-library`)
 
 ```tsx

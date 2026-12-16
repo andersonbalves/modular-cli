@@ -1,0 +1,13 @@
+flowchart TD
+  A["P: Decode the manifest (validateManifest)"] --> B{"D: Accepted by the SDK?"}
+  B -->|no| F1["F: report manifest or api-version failed, others missing"]
+  B -->|yes| C{"D: apiVersion supported by the targeted host?"}
+  C -->|no| F1
+  C -->|yes| D["P: Note the evidence each command still lacks"]
+  D --> E["E: Instrument the loaders"]
+  E --> G["E: Run each fixture on the fake context: headless, cancelled, view"]
+  G --> H{"D: Outcome, envelope and loader calls as required?"}
+  H -->|no| I["P: Record a finding (code and command path)"]
+  H -->|yes| J["E: Restore the loaders"]
+  I --> J
+  J --> K["P: Build the report; missing evidence never passes"]

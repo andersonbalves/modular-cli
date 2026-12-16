@@ -2,8 +2,8 @@
 
 ## 1. SDK conformance
 
-- [ ] 1.1 REQ-TKIT-08 — Write failing public testing-entry tests for valid manifests, unsupported API, eager loaders, broken serialization, cancellation, no TTY and declared views. Verify invalid manifests invoke no handler.
-- [ ] 1.2 REQ-TKIT-08 — Implement structured check results with deterministic fakes. Verify JSON against logical outcomes and update API snapshots, testing docs and .claude/skills/modular-cli-addon.
+- [x] 1.1 REQ-TKIT-08 — Write failing public testing-entry tests for valid manifests, unsupported API, eager loaders, broken serialization, cancellation, no TTY and declared views. Verify invalid manifests invoke no handler.
+- [x] 1.2 REQ-TKIT-08 — Implement structured check results with deterministic fakes. Verify JSON against logical outcomes and update API snapshots, testing docs and .claude/skills/modular-cli-addon.
 
 ## 2. External matrix
 

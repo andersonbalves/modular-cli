@@ -3,3 +3,4 @@ createCounterClock
 createTestContext
 httpTransportFailure
 runCommand
+verifyAddon
