@@ -13,8 +13,8 @@
 
 ## 3. Rust and parity
 
-- [ ] 3.1 REQ-RUN-01, REQ-RUN-02 — Write failing PT-BR discovery fixtures for tags, outlines, backgrounds, undefined steps and duplicates. Compare expanded IDs with Cucumber.
-- [ ] 3.2 REQ-RUN-01, REQ-RUN-02 — Build the release Cargo runner and lifecycle hooks. Pass a pilot covering JSON, signals, registry failures and concurrent writers with no production imports.
+- [x] 3.1 REQ-RUN-01, REQ-RUN-02 — Write failing PT-BR discovery fixtures for tags, outlines, backgrounds, undefined steps and duplicates. Compare expanded IDs with Cucumber.
+- [x] 3.2 REQ-RUN-01, REQ-RUN-02 — Build the release Cargo runner and lifecycle hooks. Pass a pilot covering JSON, signals, registry failures and concurrent writers with no production imports.
 - [ ] 3.3 REQ-RUN-01, REQ-RUN-02 — Port remaining steps including identity, installation and collector assertions. Verify zero omissions over the full feature tree and the original TS command without Cargo. Document both entry points.
 - [ ] 3.4 REQ-RUN-01, REQ-RUN-02 — Inject assertion and startup failures. Implement a parity diff and verify nonzero status for every missing, skipped or divergent case with safe step diagnostics.
 

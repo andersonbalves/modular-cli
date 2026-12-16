@@ -1,0 +1,19 @@
+# Development-only Rust executor of the PT-BR acceptance features (REQ-RUN-01). Never shipped.
+[package]
+name = "modular-cli-acceptance-runner"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gherkin = "0.16"
+libc = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tiny_http = "0.12"
+ureq = "3"
+
+[profile.release]
+debug = false
