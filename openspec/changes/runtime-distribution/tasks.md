@@ -14,7 +14,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 - [x] 2.1 REQ-UPD-01/04/06: failing unit tests for target resolution (version, channel, unknown, same as active) and retention set including in-use versions; implement in `domain/self/`
 - [x] 2.2 REQ-INSTL-03: failing text tests for POSIX and `.cmd` shim templates (spaces, quoting, `%*`, exit code); implement pure shim rendering
 - [x] 2.3 REQ-INSTL-04/05: failing unit and property tests for profile blocks (bash, zsh, fish; idempotent insert; remove restores original); implement `profile-block.ts`; failing integration test for the Windows user PATH command builder (text only)
-- [ ] 2.4 Generalize the generation/pointer helpers from `addon-lifecycle` into a `pointer-dir` adapter used by both addon generations and versions; failing tests reused from both
+- [x] 2.4 Generalize the generation/pointer helpers from `addon-lifecycle` into a `pointer-dir` adapter used by both addon generations and versions; failing tests reused from both
 - [ ] 2.5 D8 / REQ-INST-13 (modified): failing test that the engine uses the injected bundled npm path in installed mode and the system npm only in development entries; implement wiring
 
 ## 3. Launcher and bootstrap

@@ -9,6 +9,7 @@ import {
   readPointer,
   removeStagedPointerDir,
   switchPointer,
+  stagePointerDir,
 } from "./pointer-dir.js";
 import {
   takeLock,
@@ -123,13 +124,11 @@ export const stageGeneration = async (
   const entries = await listGenerationEntries(paths.generationsDir);
   const plan = planGeneration(active, entries);
 
-  for (const staleTmp of plan.cleanup) {
-    await rm(join(paths.generationsDir, staleTmp), { recursive: true, force: true });
-  }
-
-  const tempDir = join(paths.generationsDir, plan.temporary);
-  const finalDir = join(paths.generationsDir, String(plan.next));
-  await mkdir(tempDir, { recursive: true });
+  const { tempDir, finalDir } = await stagePointerDir(
+    paths.generationsDir,
+    String(plan.next),
+    plan.cleanup,
+  );
 
   let copiedPackageJson = false;
   if (active !== undefined) {
