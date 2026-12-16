@@ -14,7 +14,7 @@ consentimento da requisição. Nenhuma decisão de política, consentimento ou j
 - Provedores concretos: criados por
   [`bootstrap/deferred-providers.ts`](../../../../bootstrap/deferred-providers.ts) e
   injetados pelo `wire.ts` da cli; nunca escolhidos neste diretório (REQ-GATE-11,
-  [ADR 0011](../../../../../../../../../docs/adr/0011-flow-directories-and-lazy-composition.md)).
+  ADR 0011, em `docs/adr/` na raiz do repositório).
 
 Este diretório é o piloto da convenção de diretórios de fluxo; a verificação
 `flow-navigation` de `pnpm run boundaries` exige `flow.ts`, `flow.mmd`, este README
