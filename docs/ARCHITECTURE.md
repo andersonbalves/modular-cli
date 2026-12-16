@@ -98,4 +98,4 @@ cd app/core && pnpm --filter modular-cli-acceptance run test   # aceitação (Ve
 
 ## 9. O que vem depois
 
-`addon-lifecycle` (instalar, atualizar, remover, `config set`), `auth-broker`, `runtime-distribution` (runtime embutido, shims, `self update`), `observability` (outbox e exportação OTLP) e `addon-authoring-skills`. A ordem e o escopo estão em [`ROADMAP.md`](../ROADMAP.md); a distribuição de addons, em [`ADDON_DISTRIBUTION.md`](./ADDON_DISTRIBUTION.md) (ainda com os nomes antigos; será reescrita pela change `addon-lifecycle`).
+O [roadmap](./ROADMAP.md) organiza as próximas entregas e aponta para as changes arquivadas. Consulte também o [guia de distribuição de addons](./ADDON_DISTRIBUTION.md).
