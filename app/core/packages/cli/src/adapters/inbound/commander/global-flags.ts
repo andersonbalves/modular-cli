@@ -19,6 +19,7 @@ export const extractGlobalFlags = (argv: readonly string[]): ExtractedFlags => {
   let noTui = false;
   let simulateTui = false;
   let verbose = false;
+  let debugTelemetry = false;
   let theme: string | undefined;
   let error: string | undefined;
   const rest: string[] = [];
@@ -32,6 +33,7 @@ export const extractGlobalFlags = (argv: readonly string[]): ExtractedFlags => {
     else if (token === "--no-tui") noTui = true;
     else if (token === "--simulate-tui") simulateTui = true;
     else if (token === "--verbose") verbose = true;
+    else if (token === "--debug-telemetry") debugTelemetry = true;
     else if (token === "--theme" || token.startsWith("--theme=")) {
       const inline = token.startsWith("--theme=") ? token.slice("--theme=".length) : undefined;
       const value = inline ?? argv[index + 1];
@@ -44,7 +46,14 @@ export const extractGlobalFlags = (argv: readonly string[]): ExtractedFlags => {
     } else rest.push(token);
   }
   return {
-    flags: { json, noTui, simulateTui, verbose, ...(theme === undefined ? {} : { theme }) },
+    flags: {
+      json,
+      noTui,
+      simulateTui,
+      verbose,
+      debugTelemetry,
+      ...(theme === undefined ? {} : { theme }),
+    },
     rest,
     ...(error === undefined ? {} : { error }),
   };

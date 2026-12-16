@@ -3,7 +3,10 @@ import { splitArguments, startCli } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
 When("executo {string}", { timeout: 140_000 }, async function (this: CliWorld, line: string) {
-  const expanded = this.home ? line.replaceAll("{cliHome}", this.home) : line;
+  const withHome = this.home ? line.replaceAll("{cliHome}", this.home) : line;
+  const expanded = this.thirdPartyUrl
+    ? withHome.replaceAll("{terceiros}", this.thirdPartyUrl)
+    : withHome;
   this.running = startCli(splitArguments(expanded), this.env);
   this.result = await this.running.finished;
 });

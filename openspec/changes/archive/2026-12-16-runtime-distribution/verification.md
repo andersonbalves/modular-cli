@@ -5,9 +5,9 @@ Registro dos comandos executados e dos resultados (tarefa 8.1). Ambiente: Linux 
 Serviços locais via `task registry:up` (`server/compose.yaml`), em portas `58xxx` para não colidir com
 outros projetos que usam `8xxx` no mesmo host:
 
-- Verdaccio: `http://localhost:58873`
-- OAuth mock (`auth`): `http://localhost:58085`
-- `devin`: `http://localhost:58086`
+- Verdaccio: `http://localhost:48873`
+- OAuth mock (`auth`): `http://localhost:48085`
+- `devin`: `http://localhost:48086`
 
 Dev publicado com `task release:dev` (`0.1.0-dev.20261216T030238775Z`, tag `dev`).
 

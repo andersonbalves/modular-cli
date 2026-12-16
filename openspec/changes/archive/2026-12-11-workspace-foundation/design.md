@@ -32,7 +32,7 @@ Package names and the dependency matrix come from `app/api/docs/adr/0001-package
   app/api/
     package.json               private root: scripts, devDependencies, packageManager, engines
     pnpm-workspace.yaml        packages/*
-    .npmrc                     @modular-cli:registry=http://localhost:4873/
+    .npmrc                     @modular-cli:registry=http://localhost:48873/
     Taskfile.yml               install, build, check, test, publish:dev
     .pre-commit-config.yaml    project hooks
     tsconfig.base.json         strict TS 7 options shared by packages
@@ -98,7 +98,7 @@ Verdaccio in `server/compose.yaml` (port 4873, named volume). `server/verdaccio/
 - `@modular-cli/*`: `access: $all`, `publish: $anonymous`, **no `proxy`** (REQ-DEV-04: never fetched from the public registry);
 - `**`: `access: $all`, `proxy: npmjs`.
 
-Projects map only the scope to Verdaccio in `.npmrc`; third-party packages come from the public registry directly. The full proxy is used later by the CLI's addon home. Because npm-compatible clients refuse to publish without credentials, each project's `.npmrc` sets a placeholder token for `//localhost:4873/` (local only, not a secret).
+Projects map only the scope to Verdaccio in `.npmrc`; third-party packages come from the public registry directly. The full proxy is used later by the CLI's addon home. Because npm-compatible clients refuse to publish without credentials, each project's `.npmrc` sets a placeholder token for `//localhost:48873/` (local only, not a secret).
 
 `publish:dev` (api project, `scripts/publish-dev.*`):
 

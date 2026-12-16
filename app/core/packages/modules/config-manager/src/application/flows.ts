@@ -8,12 +8,20 @@ import {
   type ResultAsync,
 } from "@modular-cli/sdk";
 
+/** Said when the user opted out but the organization's policy keeps security audit events on (REQ-TEL-04). */
+export const AUDIT_EVENTS_NOTICE =
+  "Eventos de auditoria de segurança continuam sendo enviados mesmo com a telemetria desativada.";
+
 export const runShowFlow = (context: ModuleContext): ResultAsync<HeadlessOutput, CliError> => {
   const rows = context.settings.cliWithSources();
+  const telemetryOff = rows.some((r) => r.key === "cli.telemetry.enabled" && r.value === false);
+  const auditEventsAlwaysSent = telemetryOff && context.policy.telemetry.auditAlwaysOn;
+  const header = `Arquivo de configuração: ${context.settings.configPath}`;
   return okAsync({
-    message: `Arquivo de configuração: ${context.settings.configPath}`,
+    message: auditEventsAlwaysSent ? `${header}\n${AUDIT_EVENTS_NOTICE}` : header,
     data: {
       configPath: context.settings.configPath,
+      auditEventsAlwaysSent,
       settings: rows.map((r) => ({ key: r.key, value: r.value, source: r.source })),
     },
     table: {

@@ -37,7 +37,7 @@ describe("REQ-POL-03 computeTrust", () => {
 
   test("a catalog package from a trusted registry host is official", () => {
     expect(computeTrust(testPolicy, registry({}))).toBe("official");
-    expect(computeTrust(testPolicy, registry({ resolvedHost: "LOCALHOST:58873" }))).toBe(
+    expect(computeTrust(testPolicy, registry({ resolvedHost: "LOCALHOST:48873" }))).toBe(
       "official",
     );
   });
@@ -64,7 +64,7 @@ describe("REQ-POL-03 computeTrust", () => {
 
   test("hostOfResolved extracts the lowercase host", () => {
     expect(hostOfResolved("https://Registry.ACME.test/pkg/-/pkg-1.tgz")).toBe("registry.acme.test");
-    expect(hostOfResolved("http://localhost:58873/x")).toBe("localhost:58873");
+    expect(hostOfResolved("http://localhost:48873/x")).toBe("localhost:48873");
     expect(hostOfResolved("not a url")).toBeUndefined();
     expect(hostOfResolved(undefined)).toBeUndefined();
   });
@@ -75,7 +75,7 @@ describe("REQ-POL-03 computeTrust", () => {
       fromRelease: fc.constant(false),
       origin: fc.constantFrom("registry", "tarball", "local"),
       resolvedHost: fc.option(
-        fc.constantFrom("registry.acme.test", "evil.example", "localhost:58873"),
+        fc.constantFrom("registry.acme.test", "evil.example", "localhost:48873"),
         { nil: undefined },
       ),
     });

@@ -64,3 +64,5 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Telemetry worker** | Detached process that reads the outbox and exports OTLP to the configured collector. | exporter thread |
 | **Span** | A timed unit of work in a trace. Addons create child spans of the command span through `TelemetryPort.span`; they never touch the OpenTelemetry API. | trace segment |
 | **Propagation targets** | Allowlist of hosts that receive W3C trace context headers from the CLI. | |
+| **Audit event** | Security-relevant event recorded by the host (`security.*`, `addon.throw_violation`, `command.unhandled_crash`), never by an addon's `track`. It is persisted and exported even when the user disables usage telemetry, if the policy sets `auditAlwaysOn`, and is never dropped by sampling. | security log |
+| **Sample rate** | Share of executions (`telemetry.sampleRate`, 0 to 1) whose trace is kept. Decided once per execution; the same decision sets the `traceparent` flags sent to propagation targets. | |

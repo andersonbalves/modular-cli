@@ -19,6 +19,8 @@ export interface SpanRecord {
   readonly spanId: string;
   readonly parentSpanId?: string;
   readonly name: string;
+  /** `client` for outgoing HTTP calls (REQ-PROP-01); everything else is `internal`. */
+  readonly kind?: "internal" | "client";
   readonly startMs: number;
   readonly endMs?: number;
   readonly attributes: Readonly<Record<string, TelemetryValue>>;

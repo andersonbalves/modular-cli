@@ -3,7 +3,7 @@
 ## 1. Project scaffolding and naming
 
 - [x] 1.1 REQ-DEV-03: write a failing test in each project that reads every package manifest and asserts the names and `@modular-cli` scope; then rename the placeholder folders (`api`→`sdk`, `components`→`tui-components`, `core`→`engine`, `platform`→`module-api`) and fill the manifests (version `0.1.0`); verify the test passes
-- [x] 1.2 REQ-DEV-01: create each project root (`package.json` with scripts, `packageManager`, `engines.node >=26`; `pnpm-workspace.yaml`; `.npmrc` mapping `@modular-cli` to `http://localhost:4873/` with the commented placeholder token; `tsconfig.base.json` strict for TS 7) and an empty `src/index.ts` per package; verify `pnpm install` and `pnpm run build` succeed in each project
+- [x] 1.2 REQ-DEV-01: create each project root (`package.json` with scripts, `packageManager`, `engines.node >=26`; `pnpm-workspace.yaml`; `.npmrc` mapping `@modular-cli` to `http://localhost:48873/` with the commented placeholder token; `tsconfig.base.json` strict for TS 7) and an empty `src/index.ts` per package; verify `pnpm install` and `pnpm run build` succeed in each project
 - [x] 1.3 Create the empty, runnable `app/core/acceptance/` project (own `package.json`, cucumber configuration, PT-BR language); verify its run command exits 0 with no features
 - [x] 1.4 Write `README.md` (PT-BR) and `AGENTS.md` (EN) for each project and package, stating role, allowed dependencies (from the package boundary ADRs) and commands; verify every documented command runs as written
 

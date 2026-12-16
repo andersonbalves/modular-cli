@@ -15,7 +15,7 @@ describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
     test("returns versions and SDK peers for a range", () => {
       const dir = mkdtempSync(join(tmpdir(), "addon-versions-"));
       const name = `@modular-cli/fixture-versions-${Date.now()}-${process.pid}`;
-      const registry = "http://localhost:58873/";
+      const registry = "http://localhost:48873/";
       const npmrc = new URL("../../../../../.npmrc", import.meta.url).pathname;
       try {
         for (const [version, peer] of [

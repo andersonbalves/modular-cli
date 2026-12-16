@@ -55,6 +55,9 @@ export type {
 } from "./ports.js";
 export { createAddonHomeReader } from "./adapters/outbound/addon-home-reader.js";
 export { createFsCliHome } from "./adapters/outbound/fs-cli-home.js";
+export { createFsOutbox } from "./adapters/outbound/outbox-fs.js";
+export { createWorkerSpawner } from "./adapters/outbound/telemetry-worker-spawn.js";
+export type { FlushResult } from "./application/telemetry/flush-telemetry.flow.js";
 export { createManifestImporter } from "./adapters/outbound/manifest-importer.js";
 export { createRecorder, type Recorder } from "./adapters/outbound/recorder.js";
 export {

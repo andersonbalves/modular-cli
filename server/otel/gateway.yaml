@@ -1,0 +1,28 @@
+# Stands in for the corporate OpenTelemetry Collector: receives OTLP/HTTP from the CLI worker
+# and forwards it to the emulated Datadog collector (production path: CLI -> collector -> Datadog).
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 200ms
+
+exporters:
+  otlphttp/datadog-emu:
+    endpoint: http://datadog-emu:4318
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/datadog-emu]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/datadog-emu]

@@ -161,11 +161,57 @@ const decodeIdentity = (value: unknown, issues: string[]): Policy["identity"] | 
   };
 };
 
+const decodeTelemetry = (value: unknown, issues: string[]): Policy["telemetry"] | undefined => {
+  if (!isRecord(value)) {
+    issues.push("telemetry: deve ser um objeto");
+    return undefined;
+  }
+  const before = issues.length;
+  const endpoint = value["endpoint"];
+  const parsed =
+    typeof endpoint === "string" && URL.canParse(endpoint) ? new URL(endpoint) : undefined;
+  if (parsed === undefined || (parsed.protocol !== "https:" && parsed.protocol !== "http:")) {
+    issues.push("telemetry.endpoint: deve ser uma URL http ou https");
+  }
+  const targets = value["propagationTargets"];
+  if (!Array.isArray(targets)) {
+    issues.push("telemetry.propagationTargets: deve ser uma lista de hosts");
+  } else {
+    targets.forEach((host: unknown, index) => {
+      if (typeof host !== "string" || !HOST_PATTERN.test(host)) {
+        issues.push(
+          `telemetry.propagationTargets[${index}]: host inválido (use host ou host:porta, em minúsculas)`,
+        );
+      }
+    });
+  }
+  const limit = value["outboxMaxBytes"];
+  if (typeof limit !== "number" || !Number.isSafeInteger(limit) || limit <= 0) {
+    issues.push("telemetry.outboxMaxBytes: deve ser um inteiro positivo");
+  }
+  const rate = value["sampleRate"];
+  if (typeof rate !== "number" || !(rate >= 0 && rate <= 1)) {
+    issues.push("telemetry.sampleRate: deve ser um número entre 0 e 1");
+  }
+  if (typeof value["auditAlwaysOn"] !== "boolean") {
+    issues.push("telemetry.auditAlwaysOn: deve ser booleano");
+  }
+  if (issues.length > before || parsed === undefined) return undefined;
+  return {
+    endpoint: parsed.href.replace(/\/$/, ""),
+    propagationTargets: [...(targets as string[])],
+    outboxMaxBytes: limit as number,
+    sampleRate: rate as number,
+    auditAlwaysOn: value["auditAlwaysOn"] as boolean,
+  };
+};
+
 /** Decodes whatever a policy source returned. Total: never throws (REQ-POL-02). */
 export const validatePolicy = (raw: unknown): Result<Policy, CliError> => {
   if (!isRecord(raw)) return err(engineErrors.invalidPolicy(["a política deve ser um objeto"]));
   const issues: string[] = [];
   const identity = decodeIdentity(raw["identity"], issues);
+  const telemetry = decodeTelemetry(raw["telemetry"], issues);
   const modules = decodeList(raw["modules"], "modules", decodeModule, issues);
   const catalog = decodeList(raw["catalog"], "catalog", decodeEntry, issues);
   const trustedRegistries = decodeList(
@@ -184,10 +230,16 @@ export const validatePolicy = (raw: unknown): Result<Policy, CliError> => {
   for (const name of findDuplicates([...modules, ...catalog].map((item) => item.packageName))) {
     issues.push(`pacote duplicado: ${name}`);
   }
-  if (issues.length > 0 || communityCeiling === undefined || identity === undefined)
+  if (
+    issues.length > 0 ||
+    communityCeiling === undefined ||
+    identity === undefined ||
+    telemetry === undefined
+  )
     return err(engineErrors.invalidPolicy(issues));
   return ok({
     identity,
+    telemetry,
     modules,
     catalog,
     trustedRegistries,

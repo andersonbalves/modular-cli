@@ -1,0 +1,30 @@
+# Stands in for Datadog: receives OTLP/HTTP and keeps what arrived in files that tests can read
+# (server/.data/otel/traces.json and logs.json) and in the container log (`debug` exporter).
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 200ms
+
+exporters:
+  debug:
+    verbosity: basic
+  file/traces:
+    path: /data/traces.json
+  file/logs:
+    path: /data/logs.json
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug, file/traces]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug, file/logs]

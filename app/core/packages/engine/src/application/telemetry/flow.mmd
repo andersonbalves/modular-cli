@@ -1,0 +1,25 @@
+%% Flush telemetry: the end-of-execution pipeline from what the run recorded to one outbox file.
+%% Legend: P = pure transformation, D = decision, E = effect, F = failure.
+%% Requirements: REQ-TEL-01..05 (see README.md)
+flowchart TD
+    R[/"recorder: spans, logs, events, audit"/] --> P1["P: sampling decision (policy sampleRate, the run's own draw)"]
+    P1 --> P2["P: filter: usage dropped if opted out or not sampled; audit kept if enabled or auditAlwaysOn"]
+    P2 --> D1{"anything left?"}
+    D1 -->|No| O0[/"nothing written"/]
+    D1 -->|Yes| P3["P: sanitize records (emails, tokens, JWTs, home path, URL queries, secret values)"]
+    P3 --> P4["P: serialize JSONL lines (meta + records)"]
+    P4 --> E0["E: list outbox files"]
+    E0 --> P5["P: plan size bound: oldest files to delete"]
+    P5 --> D2{"fits the limit alone?"}
+    D2 -->|No| F1["F: telemetry dropped (warning with --verbose)"]
+    D2 -->|Yes| E1["E: delete the planned files"]
+    E1 --> E2["E: write outbox/ts-pid.jsonl via temporary file + rename"]
+    E2 -->|"Fails"| F1
+    E2 --> O1[/"file written"/]
+    F1 --> O2[/"outcome of the command unchanged"/]
+    classDef pure fill:#dff4e7,stroke:#357249,color:#15351f
+    classDef effect fill:#dceafb,stroke:#315d93,color:#19304d
+    classDef fail fill:#fbe5e5,stroke:#a34545,color:#4c1717
+    class P1,P2,P3,P4,P5,D1,D2 pure
+    class E0,E1,E2 effect
+    class F1 fail

@@ -10,6 +10,7 @@ import {
 } from "@modular-cli/sdk";
 import { redactSecrets } from "../../domain/execution/addon-settings.js";
 import { newSpanId, newTraceId } from "../../domain/telemetry/ids.js";
+import { unitFromHex } from "../../domain/telemetry/select-records.js";
 import {
   auditAttributes,
   type AddonScope,
@@ -28,6 +29,13 @@ interface OpenSpan {
   attributes: Record<string, TelemetryValue>;
 }
 
+/** An outgoing HTTP call recorded as a client span (REQ-PROP-01). */
+export interface ClientSpan {
+  readonly traceId: string;
+  readonly spanId: string;
+  end(attributes: TelemetryAttributes, status: "ok" | "error"): void;
+}
+
 export interface CommandSpan {
   /** Runs `fn` with the command span as the active span, so addon spans become its children. */
   run<T>(fn: () => Promise<T>): Promise<T>;
@@ -36,11 +44,21 @@ export interface CommandSpan {
 
 /**
  * In-memory telemetry for the run (REQ-EXEC-04): spans, events, log records and audit events.
- * Nothing is persisted or exported by this change; `observability` adds a sink behind the same port.
+ * The end-of-execution flow (`application/telemetry`) persists a snapshot to the outbox.
  */
 export interface Recorder {
   readonly traceId: string;
+  /**
+   * The execution's one random draw in [0, 1) for sampling (REQ-TEL-05): the decision is
+   * `decideSampling(policy.sampleRate, sampleUnit())`, so every consumer agrees on it.
+   */
+  sampleUnit(): number;
+  /** Secret config values of the addons that ran; the sanitizer replaces them by exact match. */
+  registerSecrets(values: readonly string[]): void;
+  secretValues(): readonly string[];
   openCommandSpan(name: string, scope: AddonScope, attributes: TelemetryAttributes): CommandSpan;
+  /** Opens a client span under the active span; `undefined` outside any span (nothing to attach to). */
+  openClientSpan(name: string, attributes: TelemetryAttributes): ClientSpan | undefined;
   telemetryFor(scope: AddonScope, secretValues?: readonly string[]): TelemetryPort;
   log(record: Omit<LogRecord, "atMs" | "traceId" | "spanId">): void;
   /** Records an audit event once per `dedupeKey` (REQ-POL-05). */
@@ -59,6 +77,8 @@ export const createRecorder = (deps: {
   const audits: RecordedData["audits"][number][] = [];
   const events: RecordedData["events"][number][] = [];
   const seen = new Set<string>();
+  const secrets = new Set<string>();
+  let unit: number | undefined;
 
   const open = (
     name: string,
@@ -102,6 +122,14 @@ export const createRecorder = (deps: {
   return {
     traceId,
 
+    sampleUnit: () => (unit ??= unitFromHex(deps.ids.randomHex(4))),
+
+    registerSecrets: (values) => {
+      for (const value of values) secrets.add(value);
+    },
+
+    secretValues: () => [...secrets],
+
     openCommandSpan: (name, scope, attributes) => {
       const span = open(name, undefined, {
         addon: scope.addonId,
@@ -110,6 +138,21 @@ export const createRecorder = (deps: {
       });
       return {
         run: (fn) => storage.run(span, fn),
+        end: (final, status) => {
+          Object.assign(span.attributes, final);
+          close(span, status);
+        },
+      };
+    },
+
+    openClientSpan: (name, attributes) => {
+      const parent = storage.getStore();
+      if (parent === undefined) return undefined;
+      const span = open(name, parent, attributes);
+      span.record.kind = "client";
+      return {
+        traceId,
+        spanId: span.record.spanId,
         end: (final, status) => {
           Object.assign(span.attributes, final);
           close(span, status);

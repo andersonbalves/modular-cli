@@ -49,6 +49,10 @@ export interface PolicyView {
   readonly allowAddonInstall: boolean;
   readonly allowCommunityAddons: boolean;
   readonly communityCeiling: PermissionCeiling;
+  readonly telemetry: {
+    /** Security audit events are exported even when the user disables usage telemetry. */
+    readonly auditAlwaysOn: boolean;
+  };
   /** Pure query: the trust tier and effective permissions the host would compute for `description`. */
   evaluate(description: PackageDescription): PermissionEvaluation;
 }

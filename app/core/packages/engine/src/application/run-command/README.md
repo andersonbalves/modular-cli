@@ -36,4 +36,5 @@ Runs one selected command: imports only that source's manifest module, builds th
 - `AddonContext` in `sdk` has no abort signal. The host adds `signal: AbortSignal` to the context object at run time (`HostContext`); addons written in JS or with a cast can use it, and the host waits for the command to settle after the first SIGINT. A typed `signal` in the public contract belongs to a later `sdk` change.
 - `ConfigField.secret` is not part of the validated SDK type either; the host reads the flag from the raw imported manifest when it builds the cache entry (`secretFlagsOf`).
 - A `loadHeadless`/`loadTui` failure is a crash of the addon (`UNEXPECTED_FAILURE`), not `ADDON_LOAD_FAILED`, which is reserved for the manifest module.
-- Audit events are recorded in memory by the recorder; `observability` adds the sink.
+- Audit events are recorded in memory by the recorder; the end-of-execution flow (`application/telemetry`) persists them.
+- For the duration of the command, `installFetchInstrumentation` subscribes to the `undici:request:*` channels: every global `fetch` (host, `auth.fetch`, addon) is a client span under the active span, and `traceparent` is added only for the policy's `propagationTargets` (REQ-PROP-01..03; evidence: `fetch-instrumentation.test.ts`, `run-command.flow.test.ts`). Addons using `node:http` directly are not instrumented.

@@ -155,7 +155,7 @@ flowchart TD
 
 ### D10. Acceptance harness
 
-`app/core/acceptance` runs the built CLI as a child process with a temporary CLI home. Fixture addons live in `acceptance/fixtures/addons/*`, are published to Verdaccio under a fixture scope during setup and installed into the temporary addon home with the system npm, so origin, `resolved` and integrity are real. A non-published entry `acceptance/support/modular-cli-test.mjs` calls `createCli` with a fixture policy (the fixture scope in the catalog, `localhost:4873` trusted); the published `cli` package exposes `createCli` but ships only the embedded policy in `bin.ts`, so REQ-POL-01 holds for users.
+`app/core/acceptance` runs the built CLI as a child process with a temporary CLI home. Fixture addons live in `acceptance/fixtures/addons/*`, are published to Verdaccio under a fixture scope during setup and installed into the temporary addon home with the system npm, so origin, `resolved` and integrity are real. A non-published entry `acceptance/support/modular-cli-test.mjs` calls `createCli` with a fixture policy (the fixture scope in the catalog, `localhost:48873` trusted); the published `cli` package exposes `createCli` but ships only the embedded policy in `bin.ts`, so REQ-POL-01 holds for users.
 
 ## Failure mapping
 

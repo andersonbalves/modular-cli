@@ -89,18 +89,41 @@ export const createCli = (runtime: CliRuntime) => ({
         runParsed(runtime, config, boot, parsed, env, flagsOfRun, theme, signal);
 
       const parsed = await parseProgram(config, extracted.rest);
+      let exitCode: number;
       if (parsed.kind === "group") {
-        return await runGroup(runtime, config, boot, parsed.path, env, theme, async (path) => {
+        exitCode = await runGroup(runtime, config, boot, parsed.path, env, theme, async (path) => {
           const nested = await parseProgram(config, path);
           return execute(nested, flags);
         });
-      }
-      return await execute(parsed, flags);
+      } else exitCode = await execute(parsed, flags);
+      await flushTelemetry(runtime, boot, flags);
+      return exitCode;
     } catch (cause) {
       return hostFailure(runtime.writers, flags.json, engineErrors.hostFailure(cause));
     }
   },
 });
+
+/**
+ * Persists the execution's telemetry once the output is out (REQ-TEL-01). It never changes the exit
+ * code or stdout; a failure is a stderr warning only with `--verbose`.
+ */
+const flushTelemetry = async (
+  runtime: CliRuntime,
+  boot: BootResult,
+  flags: GlobalFlags,
+): Promise<void> => {
+  try {
+    const result = await runtime.engine.flushTelemetry(boot, { debug: flags.debugTelemetry });
+    if (result.kind === "failed" && flags.verbose) {
+      runtime.writers.stderr(
+        renderWarning({ code: "TELEMETRY_UNAVAILABLE", message: result.warning }),
+      );
+    }
+  } catch {
+    // Telemetry never changes a command's outcome.
+  }
+};
 
 const runParsed = async (
   runtime: CliRuntime,

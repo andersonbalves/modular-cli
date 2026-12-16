@@ -63,7 +63,7 @@ describe("REQ-DISC-07 reconcileInstalled", () => {
 
   test("originOfResolved", () => {
     expect(originOfResolved("https://r.test/a.tgz")).toBe("registry");
-    expect(originOfResolved("HTTP://localhost:58873/a.tgz")).toBe("registry");
+    expect(originOfResolved("HTTP://localhost:48873/a.tgz")).toBe("registry");
     expect(originOfResolved("file:../a.tgz")).toBe("tarball");
     expect(originOfResolved(undefined)).toBe("tarball");
   });

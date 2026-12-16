@@ -1,0 +1,7 @@
+{
+  "name": "@modular-cli/fixture-telemetria",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (telemetria)",
+  "type": "module",
+  "exports": "./index.js"
+}

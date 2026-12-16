@@ -42,7 +42,7 @@ The write runs in the `cli` exit path after the result is written to stdout/stde
 
 ### D2. Worker
 
-`engine/src/worker/telemetry-worker.ts`, started as `node <worker entry> <cli home>` with `detached: true`, `stdio: 'ignore'`, `unref()`. It takes the `telemetry-worker` lock (pid-based staleness as in `addon-lifecycle`), loops: pick oldest file → map to OTLP/HTTP JSON (`/v1/traces`, `/v1/logs`) → POST with timeout 10 s → on 2xx delete; on failure exponential backoff (1 s → 60 s) within a 2-minute budget, then exit leaving files. Malformed lines are dropped with a counter. The mapping is pure (`domain/telemetry/otlp-mapping.ts`).
+`engine/src/adapters/outbound/telemetry-worker-entry.ts` (published as `@modular-cli/engine/telemetry-worker`; it lives under `adapters/` because the engine test forbids `process` elsewhere), started as `node <worker entry> <cli home> <endpoint>` with `detached: true`, `stdio: 'ignore'`, `unref()`. It takes the `telemetry-worker` lock (pid-based staleness as in `addon-lifecycle`), loops: pick oldest file → map to OTLP/HTTP JSON (`/v1/traces`, `/v1/logs`) → POST with timeout 10 s → on 2xx delete; on failure exponential backoff (1 s → 60 s) within a 2-minute budget, then exit leaving files. Malformed lines are dropped with a counter. The mapping is pure (`domain/telemetry/otlp-mapping.ts`).
 
 - *Alternative:* OpenTelemetry SDK exporters inside the worker. Kept as a fallback (ADR 0005); the JSON mapping is small and avoids loading the SDK.
 
@@ -54,17 +54,19 @@ Pure `domain/telemetry/sanitize.ts`, applied to span names, attribute values (st
 
 Subscribe at boot (cheap, built-in) to `undici:request:create`, `undici:request:headers`, `undici:request:error` (names and payloads confirmed by the spike in task 1.1 against Node 26). On `create`: start a client span under the active `AsyncLocalStorage` span; if the request host matches `propagationTargets` and no `traceparent` header exists, add `traceparent` (`00-<trace>-<client span>-<flags>`) and `tracestate` if the execution has one. On `headers`/`error`: end the span with status. Host matching is exact hostname (with port when not default), pure and property-tested (no injection outside targets). If the spike shows header injection is not possible through `create`, the fallback is wrapping `globalThis.fetch` at boot with the same logic.
 
+**Spike outcome (task 1.1, Node 26.15.0):** the channels work, so no `fetch` wrapper is needed. `undici:request:create` publishes `{ request }` with `origin`, `method`, `path` and `addHeader(name, value)`; a header added there reaches the server. `undici:request:headers` publishes `{ request, response }` with `response.statusCode`; `undici:request:error` publishes `{ request, error }` for connection failures (`error.code`, e.g. `ECONNREFUSED`) and caller aborts. Events of one request share the same `request` object, so a `WeakMap<request, span>` correlates them. `path` includes the query string and must be stripped before recording. Pinned by `engine/src/adapters/outbound/fetch-channels.contract.test.ts`, which runs on every runtime bump.
+
 ### D5. Opt-out and audit
 
 Audit events are the events named `security.*`, `addon.throw_violation` and `command.unhandled_crash`. They are recorded with `trackImmediate` semantics in memory and persisted even when the usage stream is disabled, if `auditAlwaysOn`. `config-manager`'s `config show` reads the policy flag and prints the notice (REQ-TEL-04).
 
 ### D6. Local collectors
 
-`server/otel/gateway.yaml`: OTLP HTTP receiver on `4318`, batch processor, OTLP exporter to `datadog-emu:4318`. `server/otel/datadog-emu.yaml`: OTLP receiver, `debug` exporter and `file` exporter to `/data/traces.json` and `/data/logs.json` on a mounted volume (`server/.data/otel/`, gitignored). Development and test policies point `telemetry.endpoint` to `http://localhost:4318`.
+`server/otel/gateway.yaml`: OTLP HTTP receiver on `4318`, batch processor, OTLP exporter to `datadog-emu:4318`. `server/otel/datadog-emu.yaml`: OTLP receiver, `debug` exporter and `file` exporter to `/data/traces.json` and `/data/logs.json` on a mounted volume (`server/.data/otel/`, gitignored). The gateway is published on host port `44318` (container `4318`), following the `4xxxx` host-port convention of every service in the compose file (mock IdP `48085`, Devin stub `48086`, Verdaccio `48873`, gateway `44318`), chosen to avoid clashes with other local projects; development and test policies point `telemetry.endpoint` to `http://localhost:44318`. The `datadog-emu` service runs as the host user (`OTEL_UID`/`OTEL_GID`, set by `task otel:up`) so the files in `server/.data/otel/` stay removable.
 
 ### D7. Stub service for propagation
 
-The devin stub from `auth-broker` records the received `traceparent` per request in a JSON file the acceptance steps read, and is a propagation target in the development and test policies.
+The devin stub from `auth-broker` records the received `traceparent` per request and is a propagation target in the development and test policies. The acceptance steps read the records over HTTP (`GET /_requests`, reset with `DELETE`) instead of a JSON file: the stub runs in a container as root, so a file on a bind mount would be root-owned on the host.
 
 ## Failure mapping
 

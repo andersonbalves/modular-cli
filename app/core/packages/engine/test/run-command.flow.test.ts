@@ -8,7 +8,9 @@ import {
   type ExecutionEnv,
 } from "@modular-cli/sdk";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-import { describe, expect, test } from "vitest";
+import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterEach, describe, expect, test } from "vitest";
 import { boot } from "../src/application/boot/boot.flow.js";
 import {
   runCommand,
@@ -563,5 +565,53 @@ describe("REQ-CMD-05/09 mode and cancellation", () => {
   test("errAsync handlers that fail normally still report their error", async () => {
     const { outcome } = await run({ handler: () => errAsync(cliError.conflict("DUP", "dup")) });
     expect(outcome.exitCode).toBe(5);
+  });
+});
+
+describe("REQ-PROP-01/02 runCommand instruments outgoing fetch", () => {
+  const servers: Server[] = [];
+  afterEach(() => {
+    for (const server of servers.splice(0)) server.close();
+  });
+
+  const serve = async (): Promise<{ host: string; seen: IncomingHttpHeaders[] }> => {
+    const seen: IncomingHttpHeaders[] = [];
+    const server = createServer((req, res) => (seen.push(req.headers), res.end("ok")));
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    return { host: `127.0.0.1:${(server.address() as AddressInfo).port}`, seen };
+  };
+
+  test("an addon's global fetch becomes a client span under the command span, with the trace sent to a target", async () => {
+    const target = await serve();
+    const other = await serve();
+    const { recorder } = await run({
+      policy: {
+        ...testPolicy,
+        telemetry: { ...testPolicy.telemetry, propagationTargets: [target.host] },
+      },
+      handler: async () => {
+        await fetch(`http://${target.host}/a?secret=1`);
+        await fetch(`http://${other.host}/b`);
+        return ok({ data: null });
+      },
+    });
+    const { spans } = recorder.snapshot();
+    const command = spans.find((span) => span.name === "command skills run")!;
+    const clients = spans.filter((span) => span.kind === "client");
+    expect(clients).toHaveLength(2);
+    expect(clients.every((span) => span.parentSpanId === command.spanId)).toBe(true);
+    expect(target.seen[0]!["traceparent"]).toBe(`00-${command.traceId}-${clients[0]!.spanId}-01`);
+    expect(other.seen[0]!["traceparent"]).toBeUndefined();
+    expect(JSON.stringify(spans)).not.toContain("secret=1");
+  });
+
+  test("the instrumentation is removed when the command ends", async () => {
+    const target = await serve();
+    const { recorder } = await run({
+      handler: () => ok({ data: null }),
+    });
+    await fetch(`http://${target.host}/after`);
+    expect(recorder.snapshot().spans.filter((span) => span.kind === "client")).toEqual([]);
   });
 });

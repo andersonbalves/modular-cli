@@ -58,7 +58,7 @@ The adapter is chosen by `policy.identity.browser` (`headless` in development an
 
 ### D5. Mock identity provider
 
-Spike (task 1.1): run the open-source `mock-oauth2-server` image with interactive login disabled and confirm (a) the token endpoint rejects a wrong `code_verifier`, (b) refresh works, (c) tokens carry configurable `sub`, `name` and `scope` claims, (d) short token lifetimes can be configured for refresh tests. If (a) fails, write `server/auth-mock/` (Node, ~150 lines, authorize auto-approve + token with PKCE check + refresh + JWKS) and use it instead. Either way it runs in `server/compose.yaml` on `localhost:8085`.
+Spike (task 1.1): run the open-source `mock-oauth2-server` image with interactive login disabled and confirm (a) the token endpoint rejects a wrong `code_verifier`, (b) refresh works, (c) tokens carry configurable `sub`, `name` and `scope` claims, (d) short token lifetimes can be configured for refresh tests. If (a) fails, write `server/auth-mock/` (Node, ~150 lines, authorize auto-approve + token with PKCE check + refresh + JWKS) and use it instead. Either way it runs in `server/compose.yaml` on `localhost:48085`.
 
 ### D6. Example and stub API
 

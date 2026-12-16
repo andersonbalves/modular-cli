@@ -168,3 +168,6 @@ vite.config.ts.timestamp-*
 !/.user/.modular-cli/
 /.user/.modular-cli/*
 !/.user/.modular-cli/config.yaml
+
+# Local collector output (emulated Datadog)
+/server/.data/

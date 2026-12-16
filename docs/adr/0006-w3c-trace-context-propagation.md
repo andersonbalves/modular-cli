@@ -10,7 +10,7 @@ Many commands call corporate HTTP services that are instrumented with Datadog AP
 ## Decision
 
 1. **The host injects W3C `traceparent` (and `tracestate` when present)** into outgoing `fetch` requests made during a command, using the same `node:diagnostics_channel` hook as ADR 0005. Addon authors do nothing.
-2. **Propagation uses an allowlist.** Headers are injected only for hosts matching `telemetry.propagationTargets` in the policy (root ADR 0009), shipped with the release; `config.yaml` cannot change them. Requests to other hosts get no trace headers.
+2. **Propagation uses an allowlist.** Headers are injected only for hosts matching `telemetry.propagationTargets` in the policy (root ADR 0009), shipped with the release; `config.yaml` cannot change them. A host matches exactly (lowercase `host`, with the port only when it is not the scheme's default). Requests to other hosts get no trace headers, and a `traceparent` the addon set itself is never overwritten.
 3. **CLI spans use 128-bit trace ids** and are exported through the collector path of ADR 0005, so the CLI spans and the server spans share one trace id in Datadog.
 4. **The sampled flag in `traceparent` reflects the CLI's sampling decision**, so servers do not keep fragments of traces the CLI discarded.
 

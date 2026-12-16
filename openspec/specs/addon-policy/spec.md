@@ -14,7 +14,7 @@ The engine SHALL obtain the policy only from a policy source supplied at wiring 
 - **THEN** the value is ignored, a warning names the unknown key, and trust is computed from the embedded policy
 
 ### Requirement: REQ-POL-02 Policy content
-The policy SHALL contain the module list (package name, permission ceiling), the catalog (package name, label, category, summary, `builtin`, permission ceiling, and `installScripts`: packages whose install scripts may run for that addon), the trusted registry hosts, `allowAddonInstall`, `allowCommunityAddons`, the community permission ceiling, which SHALL have `auth: false`, and an `identity` section (`issuer`, `clientId`, `scopes`, `audiences`, browser adapter).
+The policy SHALL contain the module list (package name, permission ceiling), the catalog (package name, label, category, summary, `builtin`, permission ceiling, and `installScripts`: packages whose install scripts may run for that addon), the trusted registry hosts, `allowAddonInstall`, `allowCommunityAddons`, the community permission ceiling, which SHALL have `auth: false`, an `identity` section (`issuer`, `clientId`, `scopes`, `audiences`, browser adapter), and a `telemetry` section (OTLP `endpoint`, `propagationTargets`, outbox size limit, `sampleRate` between 0 and 1, `auditAlwaysOn`).
 
 #### Scenario: Invalid embedded policy
 - **WHEN** the embedded policy fails validation (e.g. community ceiling with `auth: true`)
@@ -23,6 +23,14 @@ The policy SHALL contain the module list (package name, permission ceiling), the
 #### Scenario: Identity requires https outside loopback
 - **WHEN** the policy's `issuer` uses `http` on a host other than `localhost` or `127.0.0.1`
 - **THEN** policy validation fails with `INTERNAL/INVALID_POLICY` naming `identity.issuer`
+
+#### Scenario: Invalid sample rate
+- **WHEN** the policy sets `telemetry.sampleRate: 1.5`
+- **THEN** policy validation fails with `INTERNAL/INVALID_POLICY` naming `telemetry.sampleRate`
+
+#### Scenario: config.yaml cannot redirect telemetry
+- **WHEN** `config.yaml` contains `cli.telemetry.endpoint`
+- **THEN** the key is ignored with an unknown-key warning and data is exported to the policy endpoint
 
 ### Requirement: REQ-POL-03 Trust tier computation
 The trust tier SHALL be computed on every run and never read from disk: `builtin` for modules and built-in catalog addons; `official` for catalog packages installed from the registry whose resolved host is trusted; `community` for everything else.

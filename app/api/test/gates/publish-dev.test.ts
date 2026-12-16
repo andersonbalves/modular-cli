@@ -7,7 +7,7 @@ import { clearScratch, projectRoot, stageFile } from "./support.ts";
 
 const NS = "publish-dev";
 const run = promisify(execFile);
-const registry = "http://localhost:58873";
+const registry = "http://localhost:48873";
 const unique = `gate${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const names = [`@modular-cli/${unique}-a`, `@modular-cli/${unique}-b`];
 

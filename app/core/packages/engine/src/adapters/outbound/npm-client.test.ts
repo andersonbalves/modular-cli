@@ -68,12 +68,12 @@ describe("REQ-INST-13/14 npm-client", () => {
     expect(args1).not.toContain("--registry");
 
     const r2 = await client.install("/tmp/gen-2", ["@acme/skills@1.0.0"], {
-      registry: "http://localhost:58873/",
+      registry: "http://localhost:48873/",
     });
     expect(r2.isOk()).toBe(true);
     const args2 = JSON.parse(await readFile(argsFile, "utf8")) as string[];
     expect(args2).toContain("--registry");
-    expect(args2[args2.indexOf("--registry") + 1]).toBe("http://localhost:58873/");
+    expect(args2[args2.indexOf("--registry") + 1]).toBe("http://localhost:48873/");
     expect(args2.some((a) => a.startsWith("--userconfig"))).toBe(false);
 
     const r3 = await client.rebuild("/tmp/gen-2", ["better-sqlite3"]);

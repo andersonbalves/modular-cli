@@ -96,7 +96,13 @@ describe("REQ-CMD-02 extractGlobalFlags", () => {
       "--simulate-tui",
       "x",
     ]);
-    expect(flags.flags).toEqual({ json: true, noTui: true, simulateTui: true, verbose: true });
+    expect(flags.flags).toEqual({
+      json: true,
+      noTui: true,
+      simulateTui: true,
+      verbose: true,
+      debugTelemetry: false,
+    });
     expect(flags.rest).toEqual(["skills", "list", "x"]);
     expect(flags.error).toBeUndefined();
   });
@@ -107,6 +113,19 @@ describe("REQ-CMD-02 extractGlobalFlags", () => {
       noTui: false,
       simulateTui: false,
       verbose: false,
+      debugTelemetry: false,
+    });
+  });
+
+  test("REQ-TEL-08 --debug-telemetry is a global flag, before or after the path", () => {
+    expect(extractGlobalFlags(["skills", "list", "--debug-telemetry"])).toMatchObject({
+      flags: { debugTelemetry: true },
+      rest: ["skills", "list"],
+    });
+    expect(extractGlobalFlags(["--debug-telemetry", "skills"]).flags.debugTelemetry).toBe(true);
+    expect(extractGlobalFlags(["run", "--", "--debug-telemetry"])).toMatchObject({
+      flags: { debugTelemetry: false },
+      rest: ["run", "--", "--debug-telemetry"],
     });
   });
 

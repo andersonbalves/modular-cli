@@ -62,3 +62,28 @@ test("D6 validates JWT signatures and expiry against JWKS", async () => {
   );
   assert.equal((await handler(new Request("http://localhost/sessions"))).status, 401);
 });
+
+test("D7 records the traceparent of every sessions request and serves them for the acceptance steps", async () => {
+  const requests = [];
+  const handler = createDevinHandler({
+    issuer: "http://issuer/default",
+    jwksUrl: "http://issuer/jwks",
+    fetcher: async () => Response.json({ keys: [] }),
+    requests,
+  });
+  const traceparent = `00-${"a".repeat(32)}-${"b".repeat(16)}-01`;
+  await handler(new Request("http://localhost/sessions", { headers: { traceparent } }));
+  await handler(new Request("http://localhost/v1/sessions"));
+  await handler(new Request("http://localhost/unknown", { headers: { traceparent } }));
+
+  const listed = await handler(new Request("http://localhost/_requests"));
+  assert.equal(listed.status, 200);
+  assert.deepEqual(await listed.json(), [
+    { path: "/sessions", traceparent },
+    { path: "/v1/sessions", traceparent: null },
+  ]);
+
+  const cleared = await handler(new Request("http://localhost/_requests", { method: "DELETE" }));
+  assert.equal(cleared.status, 204);
+  assert.deepEqual(await (await handler(new Request("http://localhost/_requests"))).json(), []);
+});
