@@ -1,6 +1,6 @@
 # addons-examples (agent guide)
 
-Example addons (`@modular-cli/addon-skills`, `@modular-cli/addon-devin`) that depend only on the public SDK.
+Example addons (`@modular-cli/addon-skills`, `@modular-cli/addon-devin`, `@modular-cli/addon-hello`) that depend only on the public SDK.
 
 Consumes the SDK only through the local registry (see `task dev:sync-api`). Never depend on `@modular-cli/engine` or `@modular-cli/module-api`.
 
