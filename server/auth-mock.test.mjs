@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 
-const issuer = process.env.AUTH_ISSUER ?? 'http://localhost:8085/default';
+const issuer = process.env.AUTH_ISSUER ?? 'http://localhost:58085/default';
 const redirectUri = 'http://127.0.0.1:43210/callback';
 const verifier = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~';
 const challenge = createHash('sha256').update(verifier).digest('base64url');

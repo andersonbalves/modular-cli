@@ -16,7 +16,7 @@ import { join, resolve } from "node:path";
 
 const flag = process.argv.indexOf("--root");
 const root = resolve(flag >= 0 ? (process.argv[flag + 1] ?? ".") : ".");
-const registry = (process.env["MODULAR_CLI_REGISTRY"] ?? "http://localhost:4873").replace(
+const registry = (process.env["MODULAR_CLI_REGISTRY"] ?? "http://localhost:58873").replace(
   /\/$/,
   "",
 );

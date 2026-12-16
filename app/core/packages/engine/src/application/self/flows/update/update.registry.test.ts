@@ -11,7 +11,7 @@ import { updateCli, type SelfUpdateDeps } from "./update.flow.js";
 
 // Real registry: publishes uniquely named prerelease fixtures of @modular-cli/cli under the
 // `fixture` tag (never `latest`) and removes them afterwards. Needs Verdaccio (`task registry:up`).
-const REGISTRY = "http://localhost:4873/";
+const REGISTRY = "http://localhost:58873/";
 const NODE = "26.15.0";
 const exec = promisify(execFile);
 const UPDATE_FLOW_URL = new URL(

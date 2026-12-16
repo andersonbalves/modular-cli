@@ -17,11 +17,11 @@ test("REQ-EXEC-05 matches the normalized host including a non-default port", () 
   expect(authorizationForAudience("https://EXAMPLE.com:443/path", ["example.com"], "secret")).toBe(
     "Bearer secret",
   );
-  expect(authorizationForAudience("http://localhost:8086/path", ["localhost:8086"], "secret")).toBe(
-    "Bearer secret",
-  );
   expect(
-    authorizationForAudience("http://localhost:8087/path", ["localhost:8086"], "secret"),
+    authorizationForAudience("http://localhost:58086/path", ["localhost:58086"], "secret"),
+  ).toBe("Bearer secret");
+  expect(
+    authorizationForAudience("http://localhost:8087/path", ["localhost:58086"], "secret"),
   ).toBeNull();
   expect(authorizationForAudience("not a URL", ["localhost"], "secret")).toBeNull();
 });

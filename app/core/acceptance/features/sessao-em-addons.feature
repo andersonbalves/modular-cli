@@ -6,7 +6,7 @@ Funcionalidade: Sessão em addons
     E o arquivo "config.yaml" do diretório da CLI com o conteúdo:
       """
       devin:
-        baseUrl: http://localhost:8086
+        baseUrl: http://localhost:58086
       """
     Quando executo "addon install @modular-cli/addon-devin@dev --json"
     Então o código de saída é 0

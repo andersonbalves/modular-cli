@@ -49,10 +49,10 @@ describe("@modular-cli/addon-devin", () => {
   test("uses the development stub when baseUrl is configured", async () => {
     const context = createTestContext({
       addonId: "devin",
-      addonSettings: { baseUrl: "http://localhost:8086" },
+      addonSettings: { baseUrl: "http://localhost:58086" },
       http: async () => Response.json([]),
     });
     expect((await runCommand(listCmd, context, { args: {}, options: {} })).isOk()).toBe(true);
-    expect(context.captures.requests[0]?.url).toBe("http://localhost:8086/v1/sessions");
+    expect(context.captures.requests[0]?.url).toBe("http://localhost:58086/v1/sessions");
   });
 });
