@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createNpmClient } from "../../../../adapters/outbound/npm-client.js";
+import { takeLock, type HeldLock } from "../../../../adapters/outbound/lock-file.js";
 import { updateCli, type SelfUpdateDeps } from "./update.flow.js";
 
 // Real registry: publishes uniquely named prerelease fixtures of @modular-cli/cli under the
@@ -92,6 +93,13 @@ describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
   () => {
     let home = "";
     let fixtures = "";
+    let runningLease: HeldLock | undefined;
+    const leaseMetadata = {
+      pid: process.pid,
+      hostname: "test",
+      startedAt: "2026-01-01",
+      command: "modular-cli run",
+    };
 
     beforeAll(async () => {
       fixtures = await mkdtemp(join(tmpdir(), "self-update-fixtures-"));
@@ -135,6 +143,12 @@ describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
         JSON.parse(await readFile(join(home, "versions", v1, "version.json"), "utf8")).previous,
       ).toBe(v0);
       await expect(readFile(join(home, "versions", v0, "version.json"))).resolves.toBeDefined();
+      // A command started on v0 is running while later updates happen.
+      runningLease = (
+        await takeLock(join(home, "locks", `version-${v0}.lease`), leaseMetadata, {
+          filesystemSafe: async () => true,
+        })
+      )._unsafeUnwrap();
     }, 300000);
 
     test("REQ-UPD-01 reports an already active version without changing anything", async () => {
@@ -173,6 +187,16 @@ describe.skipIf(process.env["MODULAR_CLI_REGISTRY_TEST"] !== "1")(
       expect(
         JSON.parse(await readFile(join(home, "versions", v2, "version.json"), "utf8")).previous,
       ).toBe(v1);
+    }, 300000);
+
+    test("REQ-UPD-04 a version leased by a running command survives later updates until it exits", async () => {
+      expect(await currentOf(home)).toBe(v2);
+      await expect(readFile(join(home, "versions", v0, "version.json"))).resolves.toBeDefined();
+      await runningLease?.release();
+      runningLease = undefined;
+      expect((await updateCli(depsFor(home), { version: v1 })).isOk()).toBe(true);
+      expect(await currentOf(home)).toBe(v1);
+      await expect(readFile(join(home, "versions", v0, "version.json"))).rejects.toThrow();
     }, 300000);
   },
 );
