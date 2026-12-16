@@ -26,7 +26,8 @@ mantêm a estrutura atual.
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
 | `REQ-INST-02` | `flow.ts`, `prepare.flow.ts` | [flow.test.ts](./flow.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
-| `REQ-INST-07` | `flow.ts`, `commit.flow.ts` | [flow.test.ts](./flow.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
+| `REQ-INST-07` | `flow.ts`, `commit.flow.ts` | [flow.test.ts](./flow.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts), [consentimento.feature](../../../../../../../acceptance/features/consentimento.feature) |
+| `REQ-INST-12` | `flow.ts`, `prepare.flow.ts` | [operacoes-concorrentes.feature](../../../../../../../acceptance/features/operacoes-concorrentes.feature) |
 | `REQ-MOD-05` | `flow.ts`, `addon-admin.ts`, `prepared-handles.ts` | [module-writes.test.ts](../../../admin-reads/module-writes.test.ts) |
 | `REQ-MOD-06` | `prepared-handles.ts`, `abort-prepared.ts` | [module-writes.test.ts](../../../admin-reads/module-writes.test.ts), [prepared-handle.test.ts](../../../../domain/install/prepared-handle.test.ts) |
 | `REQ-GATE-11` | `bootstrap/deferred-providers.ts`, `scripts/boundaries.ts` | [deferred-providers.test.ts](../../../../bootstrap/deferred-providers.test.ts), [composition.test.ts](../../../../../../../test/gates/composition.test.ts), [module-load.gate.test.ts](../../../../../../cli/test/module-load.gate.test.ts) |
