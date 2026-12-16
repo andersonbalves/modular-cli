@@ -44,3 +44,23 @@ O gate existente (`packages/cli/test/module-load.gate.test.ts`, 20 addons, cache
 | cold ou corrupt | todos os instalados (20, 100 ou 500) |
 
 Os três últimos estados seguem REQ-DISC-03/04, mas REQ-CMD-10 está escrito sem condição ("`--help` SHALL NOT import code from installed addons"). A diferença fica registrada para revisão separada; nenhum contrato nem o boot foram alterados.
+
+## Executores de aceitação (REQ-PERF-02, REQ-RUN-02)
+
+Precisa da CLI construída, de `task registry:up` e de `task otel:up`. O fluxo está em [`flow.mmd`](flow.mmd).
+
+```sh
+cd app/core
+pnpm run build
+node bench/suite.ts parity --workers 4                                   # veredito, sem medir
+node bench/suite.ts pairs --pairs 20 --workers 1,4 --clean --out bench/results/suite-<data>.json
+```
+
+- **Paridade** — os mesmos casos, uma vez cada, todos aprovados, com os mesmos passos e as mesmas saídas de processo. Falta, duplicata, passo indefinido ou ambíguo e divergência saem com código diferente de zero, com o caso e o passo.
+- **Pares** — a cada rodada um executor começa, alternadamente, para cada número de workers. Um par com condições diferentes, serviço fora do ar, execução incompleta ou falha de paridade fica em `invalid`, com a causa, e fora das distribuições.
+- **Tempos** — `wallMs` é o comando inteiro visto de fora. `phases` separa a preparação (publicação e instalação das fixtures) e o encerramento. `--clean` apaga `dist/` e `target/` e registra os dois builds em `cleanCi`.
+- **p95** — só aparece com pelo menos 20 amostras por executor e número de workers.
+- **RSS** — pico da árvore de processos amostrado em `/proc` a cada 100 ms; ausente onde não há `/proc`.
+- O relatório não aponta vencedor.
+
+A baseline do Cucumber antes da reorganização dos steps está em [`results/cucumber-baseline-2026-12-16.json`](results/cucumber-baseline-2026-12-16.json): 106 casos em 303 s, 7,3 s de preparação e 3,6 s de limpeza.

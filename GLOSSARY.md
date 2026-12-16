@@ -67,3 +67,12 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Propagation targets** | Allowlist of hosts that receive W3C trace context headers from the CLI. | |
 | **Audit event** | Security-relevant event recorded by the host (`security.*`, `addon.throw_violation`, `command.unhandled_crash`), never by an addon's `track`. It is persisted and exported even when the user disables usage telemetry, if the policy sets `auditAlwaysOn`, and is never dropped by sampling. | security log |
 | **Sample rate** | Share of executions (`telemetry.sampleRate`, 0 to 1) whose trace is kept. Decided once per execution; the same decision sets the `traceparent` flags sent to propagation targets. | |
+
+## Acceptance and measurement
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Acceptance executor** | A program that runs the PT-BR features against the built CLI: Cucumber (default) or the Rust runner (ADR 0010). | test framework |
+| **Case** | One runnable scenario or outline example, identified by feature path, scenario line and example row line. | test |
+| **Parity** | Both executors ran the same cases, once each, and every case passed with the same steps and process exits. | equivalence |
+| **Pair** | One run of each executor under the same conditions (revision, binary, fixtures, services, worker count). | round |

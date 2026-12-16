@@ -2,6 +2,8 @@
 
 Standalone Cucumber project: features in PT-BR under `features/` (tagged `@REQ-<AREA>-NN`), TypeScript steps under `steps/` grouped by business vocabulary (`command`, `output`, `cli-home`, `cache`, `addons`, `auth`, `install`, `telemetry`), configuration in `cucumber.mjs`. It runs the built `modular-cli` binary as a child process and never imports product code.
 
+A second executor in `../acceptance-rs` (Rust, development only) runs the same features (ADR 0010). Every step you add or change here needs the same expression and assertions in `../acceptance-rs/src/steps/<group>.rs`; `task acceptance:parity` from `app/core` proves it.
+
 ## How it works (design D10)
 
 - One run publishes and installs the fixtures once, whatever its worker count (`steps/support/shared.ts`). Scenarios that reset the Devin stub never overlap (`steps/support/serial.ts`); a new step that mutates shared service state belongs there.
