@@ -1,6 +1,25 @@
 @import "tailwindcss";
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; background: light-dark(#eff1f5, #1e1e2e); color: light-dark(#4c4f69, #cdd6f4); }
-body { margin: 0; }
-main { max-width: 70rem; margin: auto; padding: 4rem 1.5rem; }
-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 3rem; }
-section { border: 1px solid light-dark(#bcc0cc, #585b70); border-radius: 0.75rem; padding: 1.25rem; }
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; --base: #eff1f5; --text: #4c4f69; --surface: #e6e9ef; --accent: #1e66f5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --base: #1e1e2e; --text: #cdd6f4; --surface: #313244; --accent: #89b4fa; } }
+:root[data-theme="dark"] { color-scheme: dark; --base: #1e1e2e; --text: #cdd6f4; --surface: #313244; --accent: #89b4fa; }
+:root[data-theme="light"] { color-scheme: light; }
+body { margin: 0; background: var(--base); color: var(--text); }
+a { color: var(--accent); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding: 1rem 2rem; background: var(--surface); }
+header nav { display: flex; flex-wrap: wrap; gap: 1rem; flex: 1; }
+.brand { font-weight: 700; font-size: 1.2rem; }
+.container { max-width: 72rem; margin: auto; padding: 2rem 1.5rem; }
+.search { margin-bottom: 3rem; max-width: 32rem; }
+.search label { display: block; }
+.search input { width: 100%; border: 1px solid var(--text); border-radius: .4rem; padding: .5rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 3rem; }
+.card { background: var(--surface); border-radius: .75rem; padding: 1.25rem; text-decoration: none; }
+.card p { color: var(--text); }
+article { max-width: 48rem; line-height: 1.7; }
+article h1, main h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+article h2, .card h2 { font-size: 1.25rem; font-weight: 700; }
+.doc-layout { display: grid; grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); gap: 2rem; }
+.doc-layout aside a[aria-current="page"] { font-weight: 700; }
+@media (max-width: 42rem) { .doc-layout { grid-template-columns: 1fr; } }
