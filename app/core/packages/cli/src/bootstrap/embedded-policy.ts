@@ -18,6 +18,7 @@ export const embeddedPolicy = {
     { packageName: "@modular-cli/auth-manager", ceiling: { auth: false, env: [] } },
     { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } },
     { packageName: "@modular-cli/config-manager", ceiling: { auth: false, env: [] } },
+    { packageName: "@modular-cli/self-manager", ceiling: { auth: false, env: [] } },
   ],
   catalog: [],
   trustedRegistries: [],

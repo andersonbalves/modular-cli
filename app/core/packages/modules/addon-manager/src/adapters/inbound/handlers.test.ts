@@ -95,6 +95,7 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
     ...context,
     moduleId: "addon-manager",
     session: {} as ModuleContext["session"],
+    installation: {} as ModuleContext["installation"],
     addons,
     settings: {} as SettingsAdminPort,
     policy,

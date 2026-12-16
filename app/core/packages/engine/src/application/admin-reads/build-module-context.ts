@@ -121,6 +121,24 @@ export const buildModuleContext = (
   return {
     ...base,
     moduleId,
+    installation: {
+      update: () =>
+        new ResultAsync(
+          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Atualização indisponível."))),
+        ),
+      rollback: () =>
+        new ResultAsync(
+          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Restauração indisponível."))),
+        ),
+      status: () =>
+        new ResultAsync(
+          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Estado indisponível."))),
+        ),
+      uninstall: () =>
+        new ResultAsync(
+          Promise.resolve(err(cliError.internal("NOT_IMPLEMENTED", "Desinstalação indisponível."))),
+        ),
+    },
     hostSdkVersion: runtime?.hostSdkVersion ?? boot.cliVersion,
     addons: createAddonAdmin(
       boot.installedViews,

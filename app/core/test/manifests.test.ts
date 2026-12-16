@@ -10,13 +10,14 @@ const expectedNames = [
   "@modular-cli/config-manager",
   "@modular-cli/engine",
   "@modular-cli/module-api",
+  "@modular-cli/self-manager",
 ];
 
 type Manifest = { name?: string; version?: string };
 
 const readManifests = (): Manifest[] =>
-  globSync("packages/**/package.json", { cwd: projectRoot })
-    .filter((path) => !path.includes("node_modules") && !path.includes("/fixtures/"))
+  ["packages/*/package.json", "packages/modules/*/package.json"]
+    .flatMap((pattern) => globSync(pattern, { cwd: projectRoot }))
     .map((path) => JSON.parse(readFileSync(join(projectRoot, path), "utf8")) as Manifest);
 
 describe("package manifests", () => {

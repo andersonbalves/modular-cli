@@ -10,7 +10,14 @@ describe("REQ-MOD-01..05 contracts (type level)", () => {
   test("ModuleContext extends AddonContext with moduleId and the admin ports", () => {
     expectTypeOf<ModuleContext>().toExtend<AddonContext>();
     expectTypeOf<Exclude<keyof ModuleContext, keyof AddonContext>>().toEqualTypeOf<
-      "moduleId" | "hostSdkVersion" | "addons" | "settings" | "policy" | "scaffold" | "session"
+      | "moduleId"
+      | "hostSdkVersion"
+      | "addons"
+      | "settings"
+      | "policy"
+      | "scaffold"
+      | "session"
+      | "installation"
     >();
     expectTypeOf<ModuleContext["addons"]>().toEqualTypeOf<AddonAdminPort>();
     expectTypeOf<ModuleContext["settings"]>().toEqualTypeOf<SettingsAdminPort>();
