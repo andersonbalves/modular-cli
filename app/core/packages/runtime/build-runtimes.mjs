@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile, mkdir, rename } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile, mkdir, rename, cp } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dirname, join, basename } from 'node:path';
@@ -64,7 +64,50 @@ export async function downloadRelease(version) {
   }
 }
 
+const targets = [
+  ['linux', 'x64'], ['linux', 'arm64'], ['darwin', 'arm64'],
+  ['darwin', 'x64'], ['win32', 'x64'],
+];
+
+export async function generatePackages({ archives, nodeVersion, cliVersion, output }) {
+  const staging = await mkdtemp(join(dirname(output), '.runtimes-'));
+  try {
+    for (const [os, cpu] of targets) {
+      const windows = os === 'win32';
+      const prefix = `node-v${nodeVersion}-${windows ? 'win' : os}-${cpu}`;
+      const name = `${prefix}.${windows ? 'zip' : 'tar.xz'}`;
+      const archive = archives.find(item => item.name === name);
+      if (!archive) throw new Error(`Missing verified archive: ${name}`);
+      const unpack = join(staging, `unpack-${os}-${cpu}`);
+      const dir = join(staging, `runtime-${os}-${cpu}`);
+      await mkdir(unpack);
+      await mkdir(dir);
+      const npmDir = windows ? 'node_modules/npm' : 'lib/node_modules/npm';
+      const binary = windows ? 'node.exe' : 'bin/node';
+      if (windows) {
+        await execute('unzip', ['-q', archive.path, `${prefix}/${binary}`, `${prefix}/LICENSE`, `${prefix}/${npmDir}/*`, '-d', unpack]);
+      } else {
+        await execute('tar', ['-xJf', archive.path, '-C', unpack, `${prefix}/${binary}`, `${prefix}/LICENSE`, `${prefix}/${npmDir}`]);
+      }
+      const source = join(unpack, prefix);
+      await mkdir(dirname(join(dir, binary)), { recursive: true });
+      await mkdir(dirname(join(dir, npmDir)), { recursive: true });
+      await cp(join(source, binary), join(dir, binary));
+      await cp(join(source, 'LICENSE'), join(dir, 'LICENSE'));
+      await cp(join(source, npmDir), join(dir, npmDir), { recursive: true });
+      const npm = JSON.parse(await readFile(join(dir, npmDir, 'package.json'), 'utf8'));
+      await writeFile(join(dir, 'runtime.json'), JSON.stringify({ nodeVersion, npmVersion: npm.version, platform: `${os}-${cpu}`, sourceChecksum: archive.checksum }, null, 2) + '\n');
+      await writeFile(join(dir, 'package.json'), JSON.stringify({ name: `@modular-cli/runtime-${os}-${cpu}`, version: cliVersion, os: [os], cpu: [cpu], files: [binary, npmDir, 'LICENSE', 'runtime.json'], ...(windows ? { dependencies: { npm: npm.version }, bundleDependencies: ['npm'] } : {}) }, null, 2) + '\n');
+      await rm(unpack, { recursive: true, force: true });
+    }
+    await rm(output, { recursive: true, force: true });
+    await rename(staging, output);
+  } finally { await rm(staging, { recursive: true, force: true }); }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const cli = JSON.parse(await readFile(join(here, '../cli/package.json'), 'utf8'));
-  await downloadRelease(cli.modularCli?.nodeVersion);
+  const archives = await downloadRelease(cli.modularCli?.nodeVersion);
+  const output = join(here, 'dist');
+  await generatePackages({ archives, nodeVersion: cli.modularCli.nodeVersion, cliVersion: cli.version, output });
 }
