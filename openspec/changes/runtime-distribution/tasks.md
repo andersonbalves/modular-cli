@@ -43,9 +43,9 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 ## 7. Documentation, ADRs and roadmap
 
-- [ ] 7.1 Check root ADRs 0003/0004 and core ADR 0001, updated with this change, against the implementation; update `GLOSSARY.md` (*Channel*; review *Launcher*, *Shim*, *Runtime*, *Self-update*)
-- [ ] 7.2 Write the PT-BR install guide in `docs/` (npm install, first run, PATH, self update, uninstall) and README/AGENTS for `self-manager` and `runtime`
-- [ ] 7.3 Update `ROADMAP.md`: `runtime-distribution` status
+- [x] 7.1 Check root ADRs 0003/0004 and core ADR 0001, updated with this change, against the implementation; update `GLOSSARY.md` (*Channel*; review *Launcher*, *Shim*, *Runtime*, *Self-update*)
+- [x] 7.2 Write the PT-BR install guide in `docs/` (npm install, first run, PATH, self update, uninstall) and README/AGENTS for `self-manager` and `runtime`
+- [x] 7.3 Update `ROADMAP.md`: `runtime-distribution` status
 
 ## 8. Gates
 
