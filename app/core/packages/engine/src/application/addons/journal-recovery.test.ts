@@ -240,7 +240,13 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
         importer: createManifestImporter(),
         builtinManifests: {},
       },
-      { cliVersion: "0.1.0", platform: process.platform, devDirectories: [], rebuildCache: false },
+      {
+        cliVersion: "0.1.0",
+        sdkVersion: "0.1.0",
+        platform: process.platform,
+        devDirectories: [],
+        rebuildCache: false,
+      },
     );
     if (bootResult.isErr()) throw new Error(JSON.stringify(bootResult.error));
     const booted = bootResult.value;

@@ -45,7 +45,13 @@ const bootWith = async () => {
         }),
         builtinManifests: {},
       },
-      { cliVersion: "0.1.0", platform: "linux", devDirectories: [], rebuildCache: false },
+      {
+        cliVersion: "0.1.0",
+        sdkVersion: "0.1.0",
+        platform: "linux",
+        devDirectories: [],
+        rebuildCache: false,
+      },
     )
   )._unsafeUnwrap();
 };

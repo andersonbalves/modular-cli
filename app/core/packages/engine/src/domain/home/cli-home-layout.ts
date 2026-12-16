@@ -7,6 +7,8 @@ export interface HomePaths {
   readonly configFile: string;
   readonly stateDir: string;
   readonly addonsStateFile: string;
+  /** CLI version whose addon SDK compatibility was already checked (REQ-UPD-05). */
+  readonly cliVersionMarker: string;
   readonly secretsFile: string;
   readonly addonsDir: string;
   /** Pointer file naming the active addon home generation. */
@@ -39,6 +41,7 @@ export const homePathsOf = (root: string): HomePaths => ({
   configFile: join(root, "config.yaml"),
   stateDir: join(root, "state"),
   addonsStateFile: join(root, "state", "addons.json"),
+  cliVersionMarker: join(root, "state", "checked-cli-version"),
   secretsFile: join(root, "state", "secrets.json"),
   addonsDir: join(root, "addons"),
   currentPointer: join(root, "addons", "current"),

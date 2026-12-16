@@ -16,10 +16,15 @@ const exitAfterFlush = (code: number): never => {
   return undefined as never;
 };
 
-const versionOfPackage = (): string => {
-  const text = readFileSync(new URL("../../package.json", import.meta.url), "utf8");
-  return (JSON.parse(text) as { version: string }).version;
-};
+const ownPackageJson = (): { version: string; dependencies?: Record<string, string> } =>
+  JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
+    version: string;
+    dependencies?: Record<string, string>;
+  };
+
+/** Exact `@modular-cli/sdk` version this CLI was built against (addon compatibility, REQ-UPD-05). */
+const sdkVersionOfPackage = (): string =>
+  ownPackageJson().dependencies?.["@modular-cli/sdk"] ?? "0.0.0";
 
 // Last resort (REQ-EXEC-07): nothing escapes as a stack trace.
 const lastResort = (): void => {
@@ -67,7 +72,8 @@ export const runProcess = async (options: RunProcessOptions = {}): Promise<never
       cwd: process.cwd(),
       platform: process.platform,
       userHome: homedir(),
-      version: versionOfPackage(),
+      version: ownPackageJson().version,
+      sdkVersion: sdkVersionOfPackage(),
       ...(() => {
         const npmCommand = npmCommandFor(
           process.execPath,
