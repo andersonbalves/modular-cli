@@ -1,9 +1,15 @@
-import { access, copyFile, mkdir, readdir, readFile, rename, rm } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import { generationOfPointer } from "../../domain/discovery/read-installed.js";
 import { planGeneration, planGenerationCollection } from "../../domain/install/plan-generation.js";
 import { writeFileAtomic } from "./atomic-write.js";
+import {
+  listPointerEntries,
+  readPointer,
+  removeStagedPointerDir,
+  switchPointer,
+} from "./pointer-dir.js";
 import {
   takeLock,
   type FilesystemSafetyCheck,
@@ -55,25 +61,13 @@ export const generationLeasePath = (locksDir: string, generation: number): strin
 export const readCurrentGeneration = async (
   currentPointer: string,
 ): Promise<number | undefined> => {
-  let raw: string;
-  try {
-    raw = await readFile(currentPointer, "utf8");
-  } catch {
-    return undefined;
-  }
-  const token = generationOfPointer(raw);
+  const token = generationOfPointer(await readPointer(currentPointer));
   if (token === undefined || !/^(0|[1-9]\d*)$/.test(token)) return undefined;
   const parsed = Number(token);
   return Number.isSafeInteger(parsed) ? parsed : undefined;
 };
 
-export const listGenerationEntries = async (generationsDir: string): Promise<readonly string[]> => {
-  try {
-    return await readdir(generationsDir);
-  } catch {
-    return [];
-  }
-};
+export const listGenerationEntries = listPointerEntries;
 
 /**
  * Acquires a shared OS lease for the currently active generation, re-reading `addons/current`
@@ -164,7 +158,7 @@ export const stageGeneration = async (
 
 /** Removes an uncommitted staging directory without touching any committed generation. */
 export const removeStagedGeneration = async (tempDir: string): Promise<void> => {
-  await rm(tempDir, { recursive: true, force: true });
+  await removeStagedPointerDir(tempDir);
 };
 
 /** Atomically replaces `addons/current` to point to `generation`. */
@@ -172,7 +166,7 @@ export const switchCurrentPointer = async (
   currentPointer: string,
   generation: number,
 ): Promise<void> => {
-  await writeFileAtomic(currentPointer, `${generation}\n`);
+  await switchPointer(currentPointer, String(generation));
 };
 
 /**
