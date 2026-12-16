@@ -38,3 +38,9 @@ On revision `18d71f8`, clean tree:
 | `openspec validate benchmark-and-compare-acceptance-runners --strict` | valid |
 
 Both executors and the paired report remain available. No winner is selected.
+
+## Induced failures (3.4)
+
+| Command | Result |
+| --- | --- |
+| `ACCEPTANCE_PARITY=1 pnpm exec vitest run test/acceptance-parity` (in `app/core`) | passed: `node bench/suite.ts parity parity-fixtures/failures` exits 1 and both executors name the same step at `falhas.feature` lines 8, 13 and 17 |
