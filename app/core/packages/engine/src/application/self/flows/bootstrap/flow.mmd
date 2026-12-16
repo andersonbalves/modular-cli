@@ -1,7 +1,10 @@
 flowchart TD
   S[/início do launcher/] --> E1[E: ler o ponteiro e os metadados da versão]
   E1 --> D1{versão ativa válida?}
-  D1 -- sim --> E2[E: executar com runtime ativo; encaminhar argumentos, ambiente e streams]
+  D1 -- sim --> E10[E: iniciar guard com runtime selecionado]
+  E10 --> E11[E: obter lease compartilhado e conferir ponteiro]
+  E11 -- ponteiro mudou --> E1
+  E11 -- versão estável --> E2[E: carregar CLI; encaminhar argumentos, ambiente e streams]
   E2 -- concluído --> O[/retornar código do processo/]
   E2 -- falha --> F2[F: CLI_HOME_UNAVAILABLE]
   D1 -- não --> E3[E: localizar pacote de runtime da plataforma]
@@ -12,10 +15,10 @@ flowchart TD
   E5 --> E6[E: gerar shims e substituir ponteiro atomicamente]
   E6 --> E7[E: liberar lock e verificar PATH]
   E7 --> D2{PATH precisa de configuração?}
-  D2 -- não --> E2
+  D2 -- não --> E10
   D2 -- sim --> D3{terminal interativo e shell suportado?}
   D3 -- sim --> E8[E: pedir consentimento e atualizar perfil ou PATH do usuário]
   D3 -- não --> E9[E: mostrar instruções para configuração manual]
-  E8 -- aceito --> E2
+  E8 -- aceito --> E10
   E8 -- recusado ou falha --> E9
-  E9 --> E2
+  E9 --> E10

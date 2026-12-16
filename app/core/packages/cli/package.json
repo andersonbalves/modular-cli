@@ -10,7 +10,8 @@
     "dist",
     "launcher.cjs",
     "launcher-bootstrap.cjs",
-    "bootstrap-worker.cjs"
+    "bootstrap-worker.cjs",
+    "version-guard.cjs"
   ],
   "type": "module",
   "exports": {

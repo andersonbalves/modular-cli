@@ -1,7 +1,8 @@
 # Inicialização
 
-O launcher seleciona a versão ativa e a executa com seu runtime. Na primeira
-execução, um processo auxiliar usa o lock do engine para preparar runtime,
+O launcher seleciona a versão ativa e inicia um guard com seu runtime. O guard
+adquire um lease compartilhado e confere o ponteiro antes de carregar a CLI,
+mantendo o lease enquanto o comando executa. Na primeira execução, um processo auxiliar usa o lock do engine para preparar runtime,
 versão e shims antes de gravar o ponteiro. A configuração de PATH ocorre após
 a liberação do lock, com consentimento quando há terminal interativo.
 

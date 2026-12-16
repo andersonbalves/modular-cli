@@ -102,6 +102,7 @@ async function main() {
       );
       fs.renameSync(versionTemp, versionFinal);
     }
+    fs.copyFileSync(path.join(cliDir, "version-guard.cjs"), path.join(bin, "version-guard.cjs"));
     fs.writeFileSync(path.join(bin, "modular-cli"), renderPosixShim(home), { mode: 0o755 });
     fs.chmodSync(path.join(bin, "modular-cli"), 0o755);
     fs.writeFileSync(path.join(bin, "modular-cli.cmd"), renderWindowsShim(home));

@@ -60,19 +60,27 @@ function start(attempt = 0) {
     process.platform === "win32"
       ? path.join(home, "runtime", metadata.nodeVersion, "node.exe")
       : path.join(home, "runtime", metadata.nodeVersion, "bin", "node");
-  const child = childProcess.spawnSync(node, [metadata.entry, ...process.argv.slice(2)], {
-    stdio: "inherit",
-    env: process.env,
-  });
-  if (child.error) {
+  const locks = path.join(home, "locks");
+  fs.mkdirSync(locks, { recursive: true });
+  const markerDir = fs.mkdtempSync(path.join(locks, "launch-"));
+  const marker = path.join(markerDir, "started");
+  try {
+    const child = childProcess.spawnSync(
+      node,
+      [path.join(home, "bin", "version-guard.cjs"), home, marker, ...process.argv.slice(2)],
+      { stdio: "inherit", env: process.env },
+    );
+    if (fs.existsSync(marker)) {
+      process.exitCode = child.status ?? 1;
+      return;
+    }
+    if (attempt < 5) return start(attempt + 1);
     process.stderr.write(
       "[INTERNAL/CLI_HOME_UNAVAILABLE] Não foi possível iniciar a versão ativa.\n",
     );
     process.exitCode = 1;
-  } else if (child.status !== null) {
-    process.exitCode = child.status;
-  } else {
-    process.exitCode = 1;
+  } finally {
+    fs.rmSync(markerDir, { recursive: true, force: true });
   }
 }
 

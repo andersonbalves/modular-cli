@@ -28,6 +28,14 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
     fs.mkdirSync(path.join(root, "versions", "0.2.0"), { recursive: true });
     fs.mkdirSync(path.join(root, "runtime", "26.15.0", "bin"), { recursive: true });
     fs.symlinkSync(process.execPath, path.join(root, "runtime", "26.15.0", "bin", "node"));
+    fs.mkdirSync(path.join(root, "bin"), { recursive: true });
+    fs.copyFileSync(
+      path.join(__dirname, "..", "version-guard.cjs"),
+      path.join(root, "bin", "version-guard.cjs"),
+    );
+    const moduleDir = path.join(root, "versions", "0.2.0", "node_modules", "@modular-cli");
+    fs.mkdirSync(moduleDir, { recursive: true });
+    fs.symlinkSync(path.resolve(__dirname, "../../engine"), path.join(moduleDir, "engine"), "dir");
     const entry = path.join(root, "versions", "0.2.0", "entry.cjs");
     fs.writeFileSync(
       entry,
@@ -69,7 +77,12 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     const cli = path.join(tmp, "installed", "node_modules", "@modular-cli", "cli");
     const home = path.join(tmp, "home with spaces");
     fs.mkdirSync(path.join(cli, "dist"), { recursive: true });
-    for (const file of ["launcher.cjs", "launcher-bootstrap.cjs", "bootstrap-worker.cjs"])
+    for (const file of [
+      "launcher.cjs",
+      "launcher-bootstrap.cjs",
+      "bootstrap-worker.cjs",
+      "version-guard.cjs",
+    ])
       fs.copyFileSync(path.join(__dirname, "..", file), path.join(cli, file));
     fs.writeFileSync(
       path.join(cli, "package.json"),
@@ -95,8 +108,15 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
       JSON.stringify({ nodeVersion: "26.15.0" }),
     );
     const engine = path.join(cli, "node_modules", "@modular-cli", "engine");
-    fs.mkdirSync(path.dirname(engine), { recursive: true });
-    fs.symlinkSync(path.resolve(__dirname, "../../engine"), engine, "dir");
+    fs.mkdirSync(engine, { recursive: true });
+    fs.writeFileSync(
+      path.join(engine, "package.json"),
+      JSON.stringify({ name: "@modular-cli/engine", type: "module", main: "index.mjs" }),
+    );
+    const engineUrl = require("node:url").pathToFileURL(
+      path.resolve(__dirname, "../../engine/dist/index.js"),
+    ).href;
+    fs.writeFileSync(path.join(engine, "index.mjs"), `export * from ${JSON.stringify(engineUrl)};`);
     const abandonedVersion = path.join(home, "versions", "0.1.0.tmp");
     const abandonedRuntime = path.join(home, "runtime", "26.15.0.tmp");
     const olderVersion = path.join(home, "versions", "0.0.9.tmp");
@@ -143,7 +163,12 @@ test(
       const cli = path.join(tmp, "installed", "node_modules", "@modular-cli", "cli");
       const home = path.join(tmp, "home");
       fs.mkdirSync(path.join(cli, "dist"), { recursive: true });
-      for (const file of ["launcher.cjs", "launcher-bootstrap.cjs", "bootstrap-worker.cjs"])
+      for (const file of [
+        "launcher.cjs",
+        "launcher-bootstrap.cjs",
+        "bootstrap-worker.cjs",
+        "version-guard.cjs",
+      ])
         fs.copyFileSync(path.join(__dirname, "..", file), path.join(cli, file));
       fs.writeFileSync(
         path.join(cli, "package.json"),
@@ -166,10 +191,18 @@ test(
         path.join(runtime, "runtime.json"),
         JSON.stringify({ nodeVersion: "26.15.0" }),
       );
-      fs.symlinkSync(
-        path.resolve(__dirname, "../../engine"),
-        path.join(cli, "node_modules", "@modular-cli", "engine"),
-        "dir",
+      const engine = path.join(cli, "node_modules", "@modular-cli", "engine");
+      fs.mkdirSync(engine, { recursive: true });
+      fs.writeFileSync(
+        path.join(engine, "package.json"),
+        JSON.stringify({ name: "@modular-cli/engine", type: "module", main: "index.mjs" }),
+      );
+      const engineUrl = require("node:url").pathToFileURL(
+        path.resolve(__dirname, "../../engine/dist/index.js"),
+      ).href;
+      fs.writeFileSync(
+        path.join(engine, "index.mjs"),
+        `export * from ${JSON.stringify(engineUrl)};`,
       );
       const launcher = path.join(cli, "launcher.cjs");
       const env = { ...process.env, MODULAR_CLI_HOME: home };
@@ -199,6 +232,91 @@ test(
       assert.equal(fs.existsSync(staged), false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "REQ-UPD-02 running version holds a lease even if its launcher exits",
+  { skip: process.platform !== "linux", timeout: 10000 },
+  async () => {
+    const fs = require("node:fs");
+    const os = require("node:os");
+    const path = require("node:path");
+    const { spawn } = require("node:child_process");
+    const { pathToFileURL } = require("node:url");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "modular-version-lease-"));
+    let launcher;
+    let guardPid;
+    try {
+      const versionDir = path.join(root, "versions", "0.2.0");
+      const runtimeDir = path.join(root, "runtime", "26.15.0", "bin");
+      fs.mkdirSync(runtimeDir, { recursive: true });
+      fs.mkdirSync(path.join(root, "bin"), { recursive: true });
+      fs.mkdirSync(path.join(versionDir, "node_modules", "@modular-cli"), { recursive: true });
+      fs.symlinkSync(process.execPath, path.join(runtimeDir, "node"));
+      fs.symlinkSync(
+        path.resolve(__dirname, "../../engine"),
+        path.join(versionDir, "node_modules", "@modular-cli", "engine"),
+        "dir",
+      );
+      fs.copyFileSync(
+        path.join(__dirname, "..", "version-guard.cjs"),
+        path.join(root, "bin", "version-guard.cjs"),
+      );
+      const ready = path.join(root, "running");
+      const entry = path.join(versionDir, "entry.mjs");
+      fs.writeFileSync(
+        entry,
+        `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(ready)}, String(process.pid)); await new Promise(() => setInterval(() => {}, 1000));`,
+      );
+      fs.writeFileSync(
+        path.join(versionDir, "version.json"),
+        JSON.stringify({ nodeVersion: "26.15.0", entry }),
+      );
+      fs.writeFileSync(path.join(root, "versions", "current"), "0.2.0\n");
+      launcher = spawn(process.execPath, [path.join(__dirname, "..", "launcher.cjs")], {
+        stdio: "ignore",
+        env: { ...process.env, MODULAR_CLI_HOME: root },
+      });
+      const launcherExit = new Promise((resolve) => launcher.once("exit", resolve));
+      for (let i = 0; i < 3000 && !fs.existsSync(ready); i++)
+        await new Promise((resolve) => setTimeout(resolve, 2));
+      assert.ok(fs.existsSync(ready), "CLI did not start");
+      guardPid = Number(fs.readFileSync(ready, "utf8"));
+      const { takeLock } = await import(
+        pathToFileURL(path.resolve(__dirname, "../../engine/dist/index.js")).href
+      );
+      const lockPath = path.join(root, "locks", "version-0.2.0.lease");
+      const info = {
+        pid: process.pid,
+        hostname: os.hostname(),
+        startedAt: new Date().toISOString(),
+        command: "collect",
+      };
+      assert.equal((await takeLock(lockPath, info)).isErr(), true);
+      launcher.kill("SIGKILL");
+      await launcherExit;
+      assert.equal((await takeLock(lockPath, info)).isErr(), true);
+      process.kill(guardPid, "SIGKILL");
+      guardPid = undefined;
+      let acquired;
+      for (let i = 0; i < 100; i++) {
+        acquired = await takeLock(lockPath, info);
+        if (acquired.isOk()) break;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      assert.equal(acquired.isOk(), true);
+      await acquired.value.release();
+    } finally {
+      if (guardPid) {
+        try {
+          process.kill(guardPid, "SIGKILL");
+        } catch {}
+      }
+      if (launcher && launcher.exitCode === null && launcher.signalCode === null)
+        launcher.kill("SIGKILL");
+      fs.rmSync(root, { recursive: true, force: true });
     }
   },
 );
