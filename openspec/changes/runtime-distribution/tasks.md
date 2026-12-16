@@ -39,7 +39,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 
 ## 6. Acceptance
 
-- [ ] 6.1 Write `primeira-execucao.feature`, `atualizacao.feature`, `desinstalacao.feature` (PT-BR, linux only) and make them pass against packages published to Verdaccio
+- [x] 6.1 Write `primeira-execucao.feature`, `atualizacao.feature`, `desinstalacao.feature` (PT-BR, linux only) and make them pass against packages published to Verdaccio
 
 ## 7. Documentation, ADRs and roadmap
 
