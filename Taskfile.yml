@@ -58,6 +58,11 @@ tasks:
           done
         done
 
+  release:dev:
+    desc: Publish the core runtime and CLI packages to the local registry
+    cmds:
+      - task: core:release:dev
+
   examples:publish-dev:
     desc: Publish the example addons as -dev prereleases to the local registry
     cmds:
