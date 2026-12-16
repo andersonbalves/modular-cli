@@ -1,8 +1,12 @@
 import "./style.css";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Search } from "../components/search";
+import { Theme } from "../components/theme";
+import { sections } from "../lib/navigation";
 
 export const metadata = { title: "modular-cli", description: "Documentação do modular-cli" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="pt-BR"><body>{children}</body></html>;
+  return <html lang="pt-BR" suppressHydrationWarning><body><header><Link href="/" className="brand">modular-cli</Link><nav aria-label="Seções principais">{sections.map((section) => <Link key={section.href} href={section.href}>{section.title}</Link>)}<Link href="/docs/changelog">Histórico</Link></nav><Theme /></header><div className="container"><Search basePath={process.env.DOCS_BASE_PATH || ""} />{children}</div></body></html>;
 }
