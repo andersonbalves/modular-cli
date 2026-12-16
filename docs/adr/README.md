@@ -17,5 +17,6 @@ Cross-cutting decisions that apply to every project (api, core, addons). Decisio
 | [0008](0008-pkce-loopback-auth-with-pluggable-browser.md) | PKCE loopback authentication with a pluggable browser | accepted |
 | [0009](0009-embedded-addon-policy-behind-policy-source.md) | Embedded addon policy behind a policy source port | accepted |
 | [0010](0010-two-acceptance-executors.md) | Two acceptance executors over one Gherkin corpus | accepted |
+| [0011](0011-flow-directories-and-lazy-composition.md) | Flow directories and lazy adapter composition | accepted |
 
 Format: short MADR (Context, Decision, Consequences, Alternatives considered). New decisions take the next number; superseded ones keep their file and change status to `superseded by NNNN`.

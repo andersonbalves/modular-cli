@@ -14,6 +14,9 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Module API** | `@modular-cli/module-api`: the privileged contract modules depend on. Extends the addon context with administration ports. | platform-api |
 | **Module** | A built-in, privileged addon shipped with the CLI (e.g. `addon-manager`, `config-manager`). Depends on the module API, never on the engine. | platform module, native addon |
 | **Addon** | A package installed from npm that adds commands to the CLI through the SDK. | plugin, extension |
+| **Composition root** | Code that chooses concrete adapters and wires them: `cli/src/bootstrap/wire.ts` and the engine's `src/bootstrap/`. Application code never selects an adapter (ADR 0011). | service locator, container |
+| **Deferred provider** | A capability handed to the engine by a composition root that loads its concrete adapter only on first use (`AdapterProviders`). | lazy service, factory (for the injected value) |
+| **Flow directory** | `application/<domain>/flows/<flow>/` holding a migrated flow's `flow.ts`, `flow.mmd` and `README.md` with linked tests (ADR 0011). | use-case folder, slice (for migrated flows) |
 
 ## Addons
 

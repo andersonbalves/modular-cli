@@ -12,7 +12,7 @@
 - [x] 2.2 REQ-GATE-11 — Group outbound adapters by capability and repair imports. Run engine tests before changing factory ownership and verify no new package edges.
 - [x] 2.3 REQ-GATE-11 — Inject deferred npm, inspector, scaffold, session and installation providers from bootstrap. Verify loader spies remain idle for warm help and version and run module-load.gate.test.ts.
 - [x] 2.4 REQ-GATE-11 — Enable the composition rule for migrated code, document allowed edges in architecture and package guides and run the real boundary fixture suite.
-- [ ] 2.5 REQ-GATE-11 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on flow directories and lazy composition and update docs/ROADMAP.md. Verify links and requirement IDs.
+- [x] 2.5 REQ-GATE-11 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on flow directories and lazy composition and update docs/ROADMAP.md. Verify links and requirement IDs.
 
 ## 3. Integration checks
 
