@@ -95,6 +95,15 @@ describe("REQ-GATE-14 requirement traceability", () => {
     );
   });
 
+  test("an unknown ID in a flow table is reported even without a valid test link", () => {
+    const { output } = run({
+      [SPEC]: spec("REQ-A-01"),
+      "app/core/packages/x/src/flows/a/README.md": "| `REQ-A-09` | [gone](./gone.test.ts) |\n",
+    });
+    assert.match(output, /unknown-reference: REQ-A-09 \(.*README\.md:1\)/);
+    assert.match(output, /missing-evidence: REQ-A-01/);
+  });
+
   test("only reviewed blocking rules fail, and only on new regressions", () => {
     const files = { [SPEC]: spec("REQ-A-01", "REQ-A-02", "REQ-B-01") };
     const blocking = [{ rule: "missing-evidence", prefix: "REQ-A-" }];

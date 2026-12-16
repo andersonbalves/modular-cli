@@ -23,7 +23,8 @@ export interface TraceabilityConfig {
   readonly baseline: readonly string[];
 }
 
-type Kind = "test" | "feature" | "flow";
+/** A `mention` is a table row without a valid test link: its ID is checked but proves nothing. */
+type Kind = "test" | "feature" | "flow" | "mention";
 type Reference = { readonly id: string; readonly kind: Kind; readonly at: string };
 type Finding = { readonly rule: Rule; readonly subject: string; readonly at?: string };
 
@@ -152,7 +153,7 @@ const flowRows = (root: string, file: string): { refs: Reference[]; stale: Findi
       if (!existsSync(join(root, target))) stale.push({ rule: "stale-link", subject: target, at });
     }
     const proven = targets.some((t) => TEST_TARGET.test(t) && existsSync(join(root, t)));
-    if (proven) refs.push(...ids.map((id): Reference => ({ id, kind: "flow", at })));
+    refs.push(...ids.map((id): Reference => ({ id, kind: proven ? "flow" : "mention", at })));
   });
   return { refs, stale };
 };
@@ -192,8 +193,9 @@ export const trace = (root: string) => {
   const unknown = new Map<string, string>();
   for (const reference of references) {
     const known = evidence.get(reference.id);
-    if (known !== undefined) known.push(reference);
-    else if (!planned.has(reference.id))
+    if (known !== undefined) {
+      if (reference.kind !== "mention") known.push(reference);
+    } else if (!planned.has(reference.id))
       unknown.set(`${reference.id} ${reference.at}`, reference.id);
   }
 
