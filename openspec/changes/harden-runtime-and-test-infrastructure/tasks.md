@@ -21,5 +21,5 @@
 
 ## 4. Integration checks
 
-- [ ] 4.1 REQ-MOD-06, REQ-DEV-10, REQ-GATE-10 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate harden-runtime-and-test-infrastructure --strict.
-- [ ] 4.2 REQ-MOD-06, REQ-DEV-10, REQ-GATE-10 — Run built CLI acceptance with pnpm --filter modular-cli-acceptance run test from app/core against disposable services. Record concurrent install and cancellation results.
+- [x] 4.1 REQ-MOD-06, REQ-DEV-10, REQ-GATE-10 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate harden-runtime-and-test-infrastructure --strict.
+- [x] 4.2 REQ-MOD-06, REQ-DEV-10, REQ-GATE-10 — Run built CLI acceptance with pnpm --filter modular-cli-acceptance run test from app/core against disposable services. Record concurrent install and cancellation results.

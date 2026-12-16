@@ -162,3 +162,11 @@ Then(
     assert.equal(parsed.error?.code, errorCode);
   },
 );
+
+Then("não há geração de addons em preparação", async function (this: CliWorld) {
+  const generations = await readdir(join(this.cliHome, "addons", "generations"));
+  assert.deepEqual(
+    generations.filter((name) => name.endsWith(".tmp")),
+    [],
+  );
+});

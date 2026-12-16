@@ -23,3 +23,13 @@ Funcionalidade: Cancelamento
     E o JSON tem "error.category" igual a "\"CANCELLED\""
     E o JSON tem "error.code" igual a "\"OPERATION_CANCELLED\""
     E o stdout não contém "SUCESSO TARDIO"
+
+  @REQ-INST-14
+  Cenário: Ctrl+C durante o download não confirma nada e libera o lock
+    Quando executo "addon install @modular-cli/addon-skills@dev --json" e envio SIGINT durante o download
+    Então o código de saída é 130
+    E o JSON tem "error.code" igual a "\"OPERATION_CANCELLED\""
+    E o arquivo "addons/current" da CLI contém "1"
+    E não há geração de addons em preparação
+    Quando executo "addon install @modular-cli/addon-skills@dev --json"
+    Então o código de saída é 0
