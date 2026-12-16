@@ -23,5 +23,5 @@
 
 ## 5. Integration checks
 
-- [ ] 5.1 REQ-GATE-13, REQ-GATE-14, REQ-GATE-15, REQ-GATE-16 — Run task check and task verify:isolation. Record commands, versions and results including openspec validate strengthen-testing-and-traceability --strict.
-- [ ] 5.2 REQ-GATE-13, REQ-GATE-14, REQ-GATE-15, REQ-GATE-16 — Reproduce a model failure from recorded parameters and rerun both acceptance suites. Record gate and mutation costs separately.
+- [x] 5.1 REQ-GATE-13, REQ-GATE-14, REQ-GATE-15, REQ-GATE-16 — Run task check and task verify:isolation. Record commands, versions and results including openspec validate strengthen-testing-and-traceability --strict.
+- [x] 5.2 REQ-GATE-13, REQ-GATE-14, REQ-GATE-15, REQ-GATE-16 — Reproduce a model failure from recorded parameters and rerun both acceptance suites. Record gate and mutation costs separately.
