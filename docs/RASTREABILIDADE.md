@@ -98,7 +98,7 @@ Os números contam arquivos com evidência; `--list` mostra cada local. A falta 
 | `REQ-INST-04` | 4 | — | — |
 | `REQ-INST-05` | 1 | — | — |
 | `REQ-INST-06` | 1 | 1 | — |
-| `REQ-INST-07` | 4 | 1 | 1 |
+| `REQ-INST-07` | 5 | 1 | 1 |
 | `REQ-INST-08` | 2 | 1 | — |
 | `REQ-INST-09` | 3 | 1 | — |
 | `REQ-INST-10` | 1 | 1 | — |
@@ -116,7 +116,7 @@ Os números contam arquivos com evidência; `--list` mostra cada local. A falta 
 | `REQ-MOD-03` | 3 | — | — |
 | `REQ-MOD-04` | 2 | — | — |
 | `REQ-MOD-05` | 3 | — | 1 |
-| `REQ-MOD-06` | 2 | — | 1 |
+| `REQ-MOD-06` | 4 | — | 1 |
 | `REQ-PERF-01` | 2 | — | — |
 | `REQ-PERF-02` | 3 | — | — |
 | `REQ-POL-01` | 1 | 1 | — |
@@ -191,6 +191,13 @@ Os números contam arquivos com evidência; `--list` mostra cada local. A falta 
 - `unknown-reference` REQ-HELLO-06 (app/addons-examples/packages/hello/src/tui/AskView.test.tsx:52)
 - `unknown-reference` REQ-HELLO-06 (app/addons-examples/packages/hello/src/tui/ask-view.state.test.ts:5)
 - `unknown-reference` REQ-HELLO-07 (app/addons-examples/packages/hello/src/tui/ask-view.state.test.ts:10)
+- `unknown-reference` REQ-HELLO-01 (app/addons-examples/packages/hello/README.md:27)
+- `unknown-reference` REQ-HELLO-02 (app/addons-examples/packages/hello/README.md:28)
+- `unknown-reference` REQ-HELLO-03 (app/addons-examples/packages/hello/README.md:29)
+- `unknown-reference` REQ-HELLO-04 (app/addons-examples/packages/hello/README.md:30)
+- `unknown-reference` REQ-HELLO-05 (app/addons-examples/packages/hello/README.md:31)
+- `unknown-reference` REQ-HELLO-06 (app/addons-examples/packages/hello/README.md:32)
+- `unknown-reference` REQ-HELLO-07 (app/addons-examples/packages/hello/README.md:33)
 - `missing-evidence` REQ-DEV-01
 - `missing-evidence` REQ-DEV-06
 - `missing-evidence` REQ-DEV-07

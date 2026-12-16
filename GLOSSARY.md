@@ -71,6 +71,15 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Audit event** | Security-relevant event recorded by the host (`security.*`, `addon.throw_violation`, `command.unhandled_crash`), never by an addon's `track`. It is persisted and exported even when the user disables usage telemetry, if the policy sets `auditAlwaysOn`, and is never dropped by sampling. | security log |
 | **Sample rate** | Share of executions (`telemetry.sampleRate`, 0 to 1) whose trace is kept. Decided once per execution; the same decision sets the `traceparent` flags sent to propagation targets. | |
 
+## Test evidence
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Evidence** | What shows that a rule or requirement holds: a twin test, a reviewed grouped suite, a test or suite title, a Gherkin tag or a flow table row that links a test (ADR 0012). | coverage (for this meaning) |
+| **Twin test** | `name.test.ts` next to `name.ts`. | unit test (for the naming rule) |
+| **Enforced scope** | Paths or rules, listed in a reviewed config, where a new evidence finding fails the check. Everything else is report mode. | strict mode |
+| **Evidence baseline** | Reviewed legacy findings that stay advisory inside an enforced scope. | ignore list |
+
 ## Acceptance and measurement
 
 | Term | Definition | Avoid |

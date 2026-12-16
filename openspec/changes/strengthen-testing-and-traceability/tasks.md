@@ -19,7 +19,7 @@
 
 - [x] 4.1 REQ-GATE-16, REQ-GATE-13, REQ-GATE-14 — Test a known killed mutant, survivor and crashed run first. Execute a bounded domain pilot and publish classified outcomes, elapsed cost and survivor decisions.
 - [x] 4.2 REQ-GATE-16, REQ-GATE-13, REQ-GATE-14 — Review the installation baseline before enabling incremental checks. Verify new violations block, legacy findings remain advisory, manual and hook results agree and coverage thresholds remain unchanged. Document rollback to report mode.
-- [ ] 4.3 REQ-GATE-16, REQ-GATE-13, REQ-GATE-14 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on evidence policy and incremental adoption and update docs/ROADMAP.md. Verify links and requirement IDs.
+- [x] 4.3 REQ-GATE-16, REQ-GATE-13, REQ-GATE-14 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on evidence policy and incremental adoption and update docs/ROADMAP.md. Verify links and requirement IDs.
 
 ## 5. Integration checks
 
