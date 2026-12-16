@@ -31,6 +31,7 @@ All tasks are in `app/core` unless noted. Each task starts with the failing test
 - [x] 4.3 REQ-UPD-03/04: failing tests for rollback, status and retention (including deferred collection of versions in use and later cleanup); implement
 - [x] 4.4 REQ-UPD-05: failing test for the first-run incompatible-addon warning after update; implement
 - [ ] 4.5 REQ-INSTL-05: failing tests for uninstall (confirmation, keeps user data, `--purge`, profile block removed); implement
+  - Deferred. Future change: replace PATH editing with a redirector executable in `~/.local/bin` (see ADR 0004, item 7). Uninstall would then remove that file instead of the Windows user `PATH` entry. Verify on Windows and Linux that `~/.local/bin` is on `PATH` before relying on it.
 
 ## 5. Publication
 

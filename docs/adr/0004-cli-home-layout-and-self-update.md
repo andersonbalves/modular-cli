@@ -42,7 +42,7 @@ With a bundled runtime (ADR 0003), the CLI owns its installation: runtime, appli
 ## Consequences
 
 - Rollback is a pointer change.
-- On the first run in a TTY, the CLI asks for consent and adds `~/.modular-cli/bin` to the `PATH` (as rustup and deno do): a marked block in the shell profile (bash, zsh, fish) or the Windows user `PATH`. `self uninstall` removes the profile block; removing the Windows user `PATH` entry is still pending. Without a TTY or consent it prints instructions, and the global launcher from npm keeps working at the cost of one extra Node.js process start per execution.
+- On the first run in a TTY, the CLI asks for consent and adds `~/.modular-cli/bin` to the `PATH` (as rustup and deno do): a marked block in the shell profile (bash, zsh, fish) or the Windows user `PATH`. `self uninstall` removes the profile block; removing the Windows user `PATH` entry is still pending. Planned direction (not yet decided in code): stop editing `PATH` and instead install a redirector executable in `~/.local/bin`, assumed to be on `PATH` for Windows and Linux users; uninstall then removes only that file. Assumption to verify first: `~/.local/bin` is not on the default Windows `PATH` nor on every Linux shell profile. Without a TTY or consent it prints instructions, and the global launcher from npm keeps working at the cost of one extra Node.js process start per execution.
 - Disk usage grows by one application version and possibly one runtime per retained version.
 
 ## Alternatives considered
