@@ -5,7 +5,7 @@ CLI modular e extensível por addons, escrita em TypeScript sobre Node.js 26. A 
 - Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) e [`docs/CLI_STRUCTURE.mmd`](docs/CLI_STRUCTURE.mmd)
 - Decisões: [`docs/adr/`](docs/adr/README.md)
 - Vocabulário: [`GLOSSARY.md`](GLOSSARY.md)
-- Ordem das changes: [`ROADMAP.md`](ROADMAP.md)
+- Ordem das changes: [`docs/ROADMAP.md`](docs/ROADMAP.md)
 
 ## Projetos
 

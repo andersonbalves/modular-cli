@@ -1,0 +1,82 @@
+# Roadmap do modular-cli
+
+## Próxima entrega
+
+Começar pela **01**, com os testes de regressão de operações preparadas e processos de aceitação. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
+
+| Ordem | Change | Depende de | Estado |
+| --- | --- | --- | --- |
+| 01 | [`harden-runtime-and-test-infrastructure`](../openspec/changes/harden-runtime-and-test-infrastructure/proposal.md) | — | Escrita |
+| 02 | [`benchmark-and-compare-acceptance-runners`](../openspec/changes/benchmark-and-compare-acceptance-runners/proposal.md) | 01 | Escrita |
+| 03 | [`standardize-fcis-architecture`](../openspec/changes/standardize-fcis-architecture/proposal.md) | 02 | Escrita |
+| 04 | [`strengthen-testing-and-traceability`](../openspec/changes/strengthen-testing-and-traceability/proposal.md) | 03 | Escrita |
+| 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/addon-conformance-and-diagnostics/proposal.md) | 04 | Escrita |
+| 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/flow-replay-and-mcp-exploration/proposal.md) | 05 | Escrita |
+
+Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
+
+```mermaid
+flowchart LR
+  A["01 Confiabilidade"] --> B["02 Desempenho e E2E"]
+  B --> C["03 Arquitetura"]
+  C --> D["04 Testes"]
+  D --> E["05 Conformidade e diagnóstico"]
+  E --> F["06 Replay e MCP"]
+```
+
+## Onda 1 — Confiabilidade e desempenho
+
+### 01 · Operações preparadas e infraestrutura de testes
+
+- Garantir uso único, limpeza do staging e liberação do lock mesmo quando falha o carregamento do commit.
+- Encerrar esperas e recolher todos os processos do cenário antes de remover diretórios.
+- **Conclusão** — testar falhas com locks e processos reais e demonstrar que o typecheck detecta erros em testes e steps sem incluí-los na distribuição.
+
+### 02 · Benchmarks e executores E2E
+
+- Medir boot, preparação, execução e custo total em ambientes equivalentes. Registrar a referência TypeScript antes de otimizar.
+- **Conclusão** — TypeScript e Rust executam a mesma suíte Gherkin completa, com relatório de paridade, tempos, memória, falhas e qualidade dos diagnósticos.
+- **Decisão mantida em aberto** — os dois executores continuam disponíveis. A escolha futura cabe ao mantenedor, independentemente do resultado do benchmark.
+
+## Onda 2 — Arquitetura e qualidade
+
+### 03 · Organização FCIS
+
+- Usar a instalação de addons como piloto. Separar leituras e escritas, agrupar adapters e transferir a composição para o bootstrap.
+- **Conclusão** — fluxo, testes e diagrama localizáveis, fronteiras verificadas e carregamento sob demanda preservado na comparação com a 02.
+
+### 04 · Testes e rastreabilidade
+
+- Classificar testes gêmeos e exceções, mapear requisitos e formalizar propriedades reproduzíveis.
+- **Conclusão** — relatório revisado, regra incremental no piloto, modelo de operações preparadas e experimento de mutação com custo medido. Revisar antes de expandir aos três projetos.
+
+## Onda 3 — Evolução do produto
+
+### 05 · Conformidade e diagnóstico
+
+- Validar addons por uma API pública de testes. Oferecer `self doctor`, `self commands` e `self describe <path...>` em português e JSON sob a raiz já reservada `self`.
+- **Conclusão** — consumidor externo e versão publicada compatível verificados, catálogo versionado e consultas sem exposição de segredos.
+
+### 06 · Replay e MCP experimental
+
+- Reproduzir uma instalação sintética em memória e avaliar consultas MCP selecionadas a partir do catálogo da 05.
+- **Conclusão** — replay identifica divergências sem efeitos reais e o protótipo recusa operações fora do escopo, preservando permissões e consentimento do host.
+
+## Pendências de validação
+
+- Validar `linux-arm64`, `darwin-arm64`, `darwin-x64` e `win32-x64` em CI (hoje só `linux-x64` é testado de ponta a ponta).
+- Confirmar se os serviços com Datadog APM aceitam W3C `tracecontext` (ADR 0006).
+
+## Backlog futuro
+
+- Política de addons servida por um server (adapter remoto do `PolicySourcePort`, ADR 0009).
+- Temas do usuário em `themes/` no CLI home.
+- Armazenamento do token no keychain do SO (adapter de `TokenStorePort`, ADR 0008).
+- Integração real com o IdP corporativo: adapter `open` do `BrowserPort`, validação de ID token/`userinfo`, keychain (ADR 0008).
+- Node.js SEA (single executable application) no lugar do runtime em pacote (ADR 0003).
+- Instaladores nativos por SO como alternativa ao bootstrap via npm (ADR 0003).
+- Separação de `app/api`, `app/core` e `app/addons-examples` em repositórios Git distintos.
+
+## Histórico
+
+As oito changes do ciclo inicial estão no [arquivo do OpenSpec](../openspec/changes/archive/). As decisões arquiteturais continuam nos [ADRs](adr/README.md).
