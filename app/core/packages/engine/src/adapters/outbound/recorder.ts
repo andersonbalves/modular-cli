@@ -29,6 +29,13 @@ interface OpenSpan {
   attributes: Record<string, TelemetryValue>;
 }
 
+/** An outgoing HTTP call recorded as a client span (REQ-PROP-01). */
+export interface ClientSpan {
+  readonly traceId: string;
+  readonly spanId: string;
+  end(attributes: TelemetryAttributes, status: "ok" | "error"): void;
+}
+
 export interface CommandSpan {
   /** Runs `fn` with the command span as the active span, so addon spans become its children. */
   run<T>(fn: () => Promise<T>): Promise<T>;
@@ -50,6 +57,8 @@ export interface Recorder {
   registerSecrets(values: readonly string[]): void;
   secretValues(): readonly string[];
   openCommandSpan(name: string, scope: AddonScope, attributes: TelemetryAttributes): CommandSpan;
+  /** Opens a client span under the active span; `undefined` outside any span (nothing to attach to). */
+  openClientSpan(name: string, attributes: TelemetryAttributes): ClientSpan | undefined;
   telemetryFor(scope: AddonScope, secretValues?: readonly string[]): TelemetryPort;
   log(record: Omit<LogRecord, "atMs" | "traceId" | "spanId">): void;
   /** Records an audit event once per `dedupeKey` (REQ-POL-05). */
@@ -129,6 +138,21 @@ export const createRecorder = (deps: {
       });
       return {
         run: (fn) => storage.run(span, fn),
+        end: (final, status) => {
+          Object.assign(span.attributes, final);
+          close(span, status);
+        },
+      };
+    },
+
+    openClientSpan: (name, attributes) => {
+      const parent = storage.getStore();
+      if (parent === undefined) return undefined;
+      const span = open(name, parent, attributes);
+      span.record.kind = "client";
+      return {
+        traceId,
+        spanId: span.record.spanId,
         end: (final, status) => {
           Object.assign(span.attributes, final);
           close(span, status);

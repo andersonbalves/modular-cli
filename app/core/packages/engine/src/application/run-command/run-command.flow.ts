@@ -27,6 +27,7 @@ import {
 import type { AddonScope } from "../../domain/telemetry/span-record.js";
 import { createLazyAuthBroker } from "../../adapters/outbound/lazy-auth-broker.js";
 import { createConfigPort } from "../../adapters/outbound/config-port.js";
+import { installFetchInstrumentation } from "../../adapters/outbound/fetch-instrumentation.js";
 import type { Recorder } from "../../adapters/outbound/recorder.js";
 import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
 import type { CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
@@ -333,9 +334,16 @@ export const runCommand = async (
   deps: RunCommandDeps,
   input: RunCommandInput,
 ): Promise<RunOutcome> => {
+  // Outgoing fetch calls of the host and of the addon become client spans for as long as the command runs.
+  const stopInstrumentation = installFetchInstrumentation({
+    recorder: deps.recorder,
+    telemetry: input.boot.policy.telemetry,
+  });
   try {
     return await execute(deps, input);
   } catch (cause) {
     return failure("host", engineErrors.hostFailure(cause));
+  } finally {
+    stopInstrumentation();
   }
 };
