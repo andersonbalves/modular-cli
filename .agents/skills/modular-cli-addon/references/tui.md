@@ -24,7 +24,7 @@ Color comes from semantic tokens (`<Text tone="status.error">`), never literal c
 
 `ctrl+c`, `esc` and `?` are reserved by the keymap.
 
-- `ctrl+c`: the host aborts and exits 130. Leave it alone; handling it with Ink's `useInput` can override the exit code (`packages/skills/src/tui/SkillsView.tsx` still does; do not copy that part).
+- `ctrl+c`: the host aborts and exits 130. Leave it alone; handling it with Ink's `useInput` can override the exit code.
 - `useKeybindings({ q: () => onExit(0), enter: confirm })` registers shortcuts; reserved keys registered there are ignored.
 - Shortcuts still fire while a text field is focused (only `?` is held back): ignore letter keys while editing.
 - `esc` to leave the screen: the host gives it no default action, so read `key.escape` with Ink's `useInput`.

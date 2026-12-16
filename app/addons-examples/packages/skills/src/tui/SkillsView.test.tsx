@@ -22,4 +22,22 @@ describe("@modular-cli/addon-skills SkillsView", () => {
     expect(onExit).toHaveBeenCalledWith(0);
     app.unmount();
   });
+
+  test("leaves ctrl+c to the host, which exits with 130", async () => {
+    const onExit = vi.fn();
+    const app = render(
+      <ThemeProvider theme="dark" colorEnabled={false}>
+        <SkillsView
+          input={{ args: {}, options: {} }}
+          context={createTestContext({ addonId: "skills" })}
+          onExit={onExit}
+        />
+      </ThemeProvider>,
+    );
+    await tick();
+    app.stdin.write("\u0003");
+    await tick();
+    expect(onExit).not.toHaveBeenCalled();
+    app.unmount();
+  });
 });
