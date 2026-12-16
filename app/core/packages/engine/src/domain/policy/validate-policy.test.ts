@@ -57,6 +57,78 @@ describe("REQ-POL-02 validatePolicy", () => {
     };
     expect(issuesOf(raw)).toContain("identity.browser");
   });
+  describe("telemetry section", () => {
+    const withTelemetry = (patch: Record<string, unknown>): Record<string, unknown> => {
+      const raw = clone();
+      raw["telemetry"] = { ...(raw["telemetry"] as Record<string, unknown>), ...patch };
+      return raw;
+    };
+
+    test("is required", () => {
+      const raw = clone();
+      delete raw["telemetry"];
+      expect(issuesOf(raw)).toContain("telemetry: deve ser um objeto");
+    });
+
+    test.each(["endpoint", "propagationTargets", "outboxMaxBytes", "sampleRate", "auditAlwaysOn"])(
+      "requires telemetry.%s",
+      (field) => {
+        const raw = clone();
+        delete (raw["telemetry"] as Record<string, unknown>)[field];
+        expect(issuesOf(raw)).toContain(`telemetry.${field}`);
+      },
+    );
+
+    test.each(["not a url", "ftp://collector.acme.test", "collector.acme.test:4318", 7])(
+      "rejects endpoint %s",
+      (endpoint) => {
+        expect(issuesOf(withTelemetry({ endpoint }))).toContain("telemetry.endpoint");
+      },
+    );
+
+    test("keeps the endpoint without a trailing slash", () => {
+      const policy = validatePolicy(withTelemetry({ endpoint: "https://otel.acme.test/" }));
+      expect(policy._unsafeUnwrap().telemetry.endpoint).toBe("https://otel.acme.test");
+    });
+
+    test.each([1.5, -0.1, Number.NaN, "0.5", null])("rejects sampleRate %s", (sampleRate) => {
+      expect(issuesOf(withTelemetry({ sampleRate }))).toContain("telemetry.sampleRate");
+    });
+
+    test.each([0, 0.25, 1])("accepts sampleRate %s", (sampleRate) => {
+      const policy = validatePolicy(withTelemetry({ sampleRate }))._unsafeUnwrap();
+      expect(policy.telemetry.sampleRate).toBe(sampleRate);
+    });
+
+    test.each([0, -1, 1.5, "10", Number.POSITIVE_INFINITY])(
+      "rejects outboxMaxBytes %s",
+      (outboxMaxBytes) => {
+        expect(issuesOf(withTelemetry({ outboxMaxBytes }))).toContain("telemetry.outboxMaxBytes");
+      },
+    );
+
+    test.each([["https://api.acme.test"], ["api acme"], [42]])(
+      "rejects propagation target %s",
+      (target) => {
+        expect(issuesOf(withTelemetry({ propagationTargets: [target] }))).toContain(
+          "telemetry.propagationTargets[0]",
+        );
+      },
+    );
+
+    test("rejects propagationTargets that is not a list", () => {
+      expect(issuesOf(withTelemetry({ propagationTargets: "api.acme.test" }))).toContain(
+        "telemetry.propagationTargets",
+      );
+    });
+
+    test("rejects a non-boolean auditAlwaysOn", () => {
+      expect(issuesOf(withTelemetry({ auditAlwaysOn: "yes" }))).toContain(
+        "telemetry.auditAlwaysOn",
+      );
+    });
+  });
+
   test("accepts a valid policy", () => {
     expect(validatePolicy(clone())._unsafeUnwrap()).toEqual(testPolicy);
   });

@@ -9,7 +9,7 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 
 ## 2. Policy
 
-- [ ] 2.1 REQ-POL-02 (modified): failing decoder tests for `telemetry` (endpoint URL, targets, limit, `sampleRate` range, `auditAlwaysOn`) and the ignored `cli.telemetry.endpoint` key; implement; add the section to embedded, development and test policies
+- [x] 2.1 REQ-POL-02 (modified): failing decoder tests for `telemetry` (endpoint URL, targets, limit, `sampleRate` range, `auditAlwaysOn`) and the ignored `cli.telemetry.endpoint` key; implement; add the section to embedded, development and test policies
 
 ## 3. Engine domain
 

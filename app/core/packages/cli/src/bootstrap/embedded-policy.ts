@@ -14,6 +14,13 @@ export const embeddedPolicy = {
     audiences: ["localhost:58086"],
     browser: "open",
   },
+  telemetry: {
+    endpoint: "http://localhost:54318",
+    propagationTargets: ["localhost:58086"],
+    outboxMaxBytes: 5_242_880,
+    sampleRate: 1,
+    auditAlwaysOn: true,
+  },
   modules: [
     { packageName: "@modular-cli/auth-manager", ceiling: { auth: false, env: [] } },
     { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } },

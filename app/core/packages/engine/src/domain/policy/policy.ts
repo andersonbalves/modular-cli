@@ -30,6 +30,19 @@ export interface Policy {
     readonly audiences: readonly string[];
     readonly browser: "open" | "headless";
   };
+  /** Where and how telemetry leaves the machine (ADR 0005, ADR 0006). Only the policy can set it. */
+  readonly telemetry: {
+    /** OTLP/HTTP base URL of the collector, without a trailing slash. */
+    readonly endpoint: string;
+    /** Hosts (host or host:port, lowercase) that receive W3C trace context on outgoing requests. */
+    readonly propagationTargets: readonly string[];
+    /** Upper bound for the total size of `outbox/`, in bytes. */
+    readonly outboxMaxBytes: number;
+    /** Share of executions whose trace is kept, from 0 to 1. */
+    readonly sampleRate: number;
+    /** Security audit events are exported even when the user disables usage telemetry. */
+    readonly auditAlwaysOn: boolean;
+  };
   readonly modules: readonly PolicyModule[];
   readonly catalog: readonly CatalogEntry[];
   /** Registry hosts (host or host:port, lowercase) that can vouch for official addons. */
