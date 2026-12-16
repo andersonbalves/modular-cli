@@ -80,6 +80,7 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
     allowAddonInstall: true,
     allowCommunityAddons: true,
     communityCeiling: { auth: false, env: ["TOKEN"] },
+    telemetry: { auditAlwaysOn: true },
     evaluate: () => ({
       trustTier: "community",
       effective: { auth: false, env: [] },

@@ -21,6 +21,7 @@ export const createPolicyView = (policy: Policy): PolicyView => ({
   allowAddonInstall: policy.allowAddonInstall,
   allowCommunityAddons: policy.allowCommunityAddons,
   communityCeiling: policy.communityCeiling,
+  telemetry: { auditAlwaysOn: policy.telemetry.auditAlwaysOn },
   evaluate: (description) => {
     const trustTier = computeTrust(policy, {
       packageName: description.packageName,

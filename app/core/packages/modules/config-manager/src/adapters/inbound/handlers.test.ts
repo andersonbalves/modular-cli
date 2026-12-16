@@ -11,14 +11,19 @@ import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
 import manifest from "../../index.js";
 
-const makeFakeModuleContext = () => {
+const AUDIT_NOTICE =
+  "Eventos de auditoria de segurança continuam sendo enviados mesmo com a telemetria desativada.";
+
+const makeFakeModuleContext = (
+  options: { readonly telemetryEnabled?: boolean; readonly auditAlwaysOn?: boolean } = {},
+) => {
   const context = createTestContext({ addonId: "config-manager" });
   const settings: SettingsAdminPort = {
     configPath: "/tmp/home/config.yaml",
     cli: () => ({ theme: "dark", telemetryEnabled: true, showFarewell: true }),
     cliWithSources: () => [
       { key: "cli.theme", value: "dark", source: "default" },
-      { key: "cli.telemetry.enabled", value: true, source: "file" },
+      { key: "cli.telemetry.enabled", value: options.telemetryEnabled ?? true, source: "file" },
       { key: "cli.showFarewell", value: true, source: "default" },
     ],
     addonSections: () => ({}),
@@ -42,7 +47,7 @@ const makeFakeModuleContext = () => {
     installation: {} as ModuleContext["installation"],
     addons: {} as AddonAdminPort,
     settings,
-    policy: {} as PolicyView,
+    policy: { telemetry: { auditAlwaysOn: options.auditAlwaysOn ?? true } } as PolicyView,
     scaffold: {} as ScaffoldPort,
   };
   return { mod, settings };
@@ -101,5 +106,30 @@ describe("REQ-CFG-01..05 config-manager handlers", () => {
     )._unsafeUnwrap();
     expect(reset.message).toContain("config.yaml.bak.1");
     expect(settings.resetCliSettings).toHaveBeenCalledWith({ confirmed: true });
+  });
+});
+
+describe("REQ-TEL-04 config show discloses audit events", () => {
+  const show = async (options: { telemetryEnabled?: boolean; auditAlwaysOn?: boolean }) => {
+    const { mod } = makeFakeModuleContext(options);
+    return (
+      await runCommand(cmd(["config", "show"]), mod, { args: {}, options: {} })
+    )._unsafeUnwrap();
+  };
+
+  test("telemetry disabled and auditAlwaysOn: the output says audit events are still sent", async () => {
+    const shown = await show({ telemetryEnabled: false, auditAlwaysOn: true });
+    expect(shown.message).toContain(AUDIT_NOTICE);
+    expect((shown.data as { auditEventsAlwaysSent: boolean }).auditEventsAlwaysSent).toBe(true);
+  });
+
+  test.each([
+    [true, true],
+    [true, false],
+    [false, false],
+  ])("telemetryEnabled=%s auditAlwaysOn=%s: no notice", async (telemetryEnabled, auditAlwaysOn) => {
+    const shown = await show({ telemetryEnabled, auditAlwaysOn });
+    expect(shown.message).not.toContain("auditoria");
+    expect((shown.data as { auditEventsAlwaysSent: boolean }).auditEventsAlwaysSent).toBe(false);
   });
 });

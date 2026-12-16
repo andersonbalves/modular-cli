@@ -28,7 +28,7 @@ Projects: `app/core`, `server/`. Each task starts with the failing test it names
 ## 5. CLI and modules
 
 - [x] 5.1 REQ-TEL-08: failing tests for `--debug-telemetry` (sanitized records on stderr; `--json` stdout unchanged); implement the global flag
-- [ ] 5.2 REQ-TEL-04: failing test for the `config show` audit notice; implement in `config-manager`
+- [x] 5.2 REQ-TEL-04: failing test for the `config show` audit notice; implement in `config-manager`
 
 ## 6. Acceptance
 
