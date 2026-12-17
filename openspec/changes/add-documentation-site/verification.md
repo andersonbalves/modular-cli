@@ -75,3 +75,12 @@ Headless Chromium against `task docs:preview` with `DOCS_BASE_PATH=/modular-cli`
 The review found two viewer defects, fixed in `92f622c`: node labels were missing because Mermaid 11 ignores `flowchart.htmlLabels` and the sanitizer removed the resulting `foreignObject`, and the PNG export came out 60×150 px. The initial view also cropped tall diagrams; it now fits the whole diagram.
 
 Not covered by the automated review: visual polish across browsers and real touch devices.
+
+## Follow-up: site shell
+
+Reported after the review above: the site looked broken. Two causes, fixed in later commits:
+
+- `app/docs` had no PostCSS config, so the Tailwind and Fumadocs CSS was never compiled (`sr-only` labels showed as text). Fixed in `fb60a2e`.
+- The shell, sidebar and search were hand-built and plain. The site now uses Fumadocs `HomeLayout`, `DocsLayout` with one sidebar tab per section, `DocsPage` with a table of contents, the search dialog over the static index, the theme switch and the Catppuccin preset. Terminal examples got a window frame, prompt and icon copy button; the replay uses a Catppuccin asciinema theme. The font stack drops emoji fonts, which widened word spacing on Linux. The link check now ignores React 19 `<style href>` deduplication keys.
+
+Rerun after the change, with `DOCS_BASE_PATH=/modular-cli` and without: `task docs:build` exit 0, the 22 site checks and the 10 interaction checks above all pass (wheel scrolling is now measured over the diagram, since the sidebar is fixed).
