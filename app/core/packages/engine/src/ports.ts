@@ -10,7 +10,8 @@ type Locks = typeof import("./adapters/outbound/filesystem/lock-file.js");
 /**
  * The effects of an addon home transaction: the `addons` lock, staging, the commit journal and
  * generation cleanup. Bound to one CLI home by the composition root; required, so a memory
- * implementation can never fall back to the real file system (REQ-REPLAY-02).
+ * implementation can never fall back to the real file system (REQ-REPLAY-02). That holds for
+ * install; update still takes the lock, recovers and stages with the adapters directly.
  */
 export interface LifecycleStorePort {
   lock(

@@ -51,7 +51,10 @@ export interface PreparedPackageItem {
 export interface PreparedAddonTransaction {
   readonly operation: "install" | "update";
   readonly staged: StagedGeneration;
-  /** The store that staged it, so any cleanup goes through the same one. */
+  /**
+   * Where commit and cleanup go. Install also stages through it; update still stages with the file
+   * system adapters, so it only works with the file system store.
+   */
   readonly store: LifecycleStorePort;
   readonly lock: HeldLock;
   readonly items: readonly PreparedPackageItem[];

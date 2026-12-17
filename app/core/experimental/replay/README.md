@@ -36,9 +36,16 @@ A detecção de credenciais é por padrão e não garante que um segredo de form
 desconhecido seja reconhecido: escreva fixtures só com dados inventados. Nada é
 gravado a partir de execuções reais.
 
+A recusa de campo extra vale para o formato do fixture. Os documentos que ele
+carrega são livres: o `input` de `journal.commit`, o `json` de `home.readText`, o
+`document` de `npm.view`, `args` e `options` do manifesto e `result.ok`. Neles só
+valem a varredura de credenciais e a comparação.
+
 ## Limitações
 
-- Só a instalação é coberta; atualização, remoção e rollback não.
+- Só a instalação é coberta; atualização, remoção e rollback não. A atualização
+  ainda faz lock, recovery e staging direto nos adapters, então não pode rodar sobre
+  portas em memória sem antes passar pelo `LifecycleStorePort`.
 - A política é a sintética de [`synthetic-policy.ts`](./synthetic-policy.ts).
 
 ## Remoção
