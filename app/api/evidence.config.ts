@@ -3,24 +3,10 @@ import type { EvidenceConfig } from "./scripts/evidence.ts";
 
 // Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
-  enforced: [],
+  enforced: ["packages/sdk/src/"],
   exempt: {},
   // Twins still to be written (ADR 0015).
   baseline: [
-    "packages/sdk/src/domain/errors/categories.ts",
-    "packages/sdk/src/domain/errors/exit-codes.ts",
-    "packages/sdk/src/domain/manifest/api-version.ts",
-    "packages/sdk/src/domain/manifest/command-definition.ts",
-    "packages/sdk/src/domain/manifest/issue.ts",
-    "packages/sdk/src/domain/manifest/manifest.ts",
-    "packages/sdk/src/domain/manifest/permissions.ts",
-    "packages/sdk/src/testing/fakes/auth-fake.ts",
-    "packages/sdk/src/testing/fakes/clock.ts",
-    "packages/sdk/src/testing/fakes/config-fake.ts",
-    "packages/sdk/src/testing/fakes/logger-fake.ts",
-    "packages/sdk/src/testing/fakes/telemetry-fake.ts",
-    "packages/sdk/src/testing/instrument-loaders.ts",
-    "packages/sdk/src/testing/json-equality.ts",
     "packages/tui-components/src/domain/keymap/reserved-keys.ts",
     "packages/tui-components/src/domain/keymap/resolve-bindings.ts",
     "packages/tui-components/src/domain/layout/column-widths.ts",
