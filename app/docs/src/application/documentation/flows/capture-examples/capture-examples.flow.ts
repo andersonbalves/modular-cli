@@ -15,6 +15,7 @@ export type CaptureRequest = Readonly<{
   revision: string | null;
   output: string | null;
   siteOutput?: string | null;
+  developmentOutput?: string | null;
   basePath?: string;
   signal: AbortSignal;
 }>;
@@ -185,11 +186,38 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
         await rm(staging, { recursive: true, force: true });
       }
     }
-    if (request.siteOutput) {
+    if (request.siteOutput || request.developmentOutput) {
       const docs = join(workspace.snapshot, "app/docs");
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
       await generateReference(workspace);
+      if (request.developmentOutput) {
+        const output = request.developmentOutput;
+        const publicParent = join(request.repository, "app/docs/public/generated");
+        const reference = join(publicParent, "reference");
+        await mkdir(publicParent, { recursive: true });
+        const generatedStaging = `${output}.staging-${process.pid}-${crypto.randomUUID()}`;
+        const referenceStaging = `${reference}.staging-${process.pid}-${crypto.randomUUID()}`;
+        try {
+          await cp(join(docs, "generated"), generatedStaging, {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+          });
+          await cp(join(docs, "public/generated/reference"), referenceStaging, {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+          });
+          if (request.signal.aborted) throw new Error("interrupted");
+          await promote(reference, referenceStaging);
+          await promote(output, generatedStaging);
+        } finally {
+          await rm(generatedStaging, { recursive: true, force: true });
+          await rm(referenceStaging, { recursive: true, force: true });
+        }
+      }
+      if (!request.siteOutput) return recordings.map((recording) => recording.scenario.id);
       await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, {
         DOCS_BASE_PATH: request.basePath ?? "",
         NODE_ENV: "production",

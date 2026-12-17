@@ -7,11 +7,11 @@ let revision: string | null = null;
 if (args[0] === "--revision" && args.length === 2) revision = args[1] ?? null;
 else if (args.length > 0)
   throw new Error(
-    "usage: capture.ts verify [--revision REV] | capture.ts capture | capture.ts build",
+    "usage: capture.ts verify [--revision REV] | capture.ts capture | capture.ts build | capture.ts prepare",
   );
-if (mode !== "verify" && mode !== "capture" && mode !== "build")
+if (mode !== "verify" && mode !== "capture" && mode !== "build" && mode !== "prepare")
   throw new Error(
-    "usage: capture.ts verify [--revision REV] | capture.ts capture | capture.ts build",
+    "usage: capture.ts verify [--revision REV] | capture.ts capture | capture.ts build | capture.ts prepare",
   );
 if (mode !== "verify" && revision !== null)
   throw new Error("capture uses working sources; --revision is only supported by verify");
@@ -29,6 +29,7 @@ try {
     revision: mode === "verify" ? (revision ?? "HEAD") : null,
     output: mode === "capture" ? resolve(repository, "app/docs/generated") : null,
     siteOutput: mode === "build" ? resolve(repository, "app/docs/out") : null,
+    developmentOutput: mode === "prepare" ? resolve(repository, "app/docs/generated") : null,
     basePath,
     signal: controller.signal,
   });

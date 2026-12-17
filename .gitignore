@@ -181,3 +181,4 @@ vite.config.ts.timestamp-*
 /app/docs/out.staging-*
 /app/docs/out.lock/
 /app/docs/generated.lock/
+/app/docs/generated.staging-*
