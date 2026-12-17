@@ -11,7 +11,6 @@ afterAll(() => clearScratch(NS));
 type Files = Record<string, string>;
 type Config = {
   enforced?: string[];
-  naming?: "report";
   exempt?: Record<string, string>;
   baseline?: string[];
 };
@@ -160,12 +159,5 @@ describe("REQ-GATE-18 test type in the filename", () => {
     expect(result.status).toBe(1);
     expect(result.output).toContain(`error test-naming: ${twin} (imports fast-check`);
     expect(result.output).toContain("error test-naming: test/gates/tool.gate.test.ts");
-  });
-
-  test("report mode keeps naming findings advisory", () => {
-    const path = `${SRC}/domain/rule.spec.test.ts`;
-    const result = run("naming-report", { ...source, [path]: BODY }, { naming: "report" });
-    expect(result.status).toBe(0);
-    expect(result.output).toContain(`warning test-naming: ${path}`);
   });
 });

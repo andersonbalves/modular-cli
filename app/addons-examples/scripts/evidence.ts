@@ -21,8 +21,6 @@ export interface EvidenceConfig {
   readonly exempt: Readonly<Record<string, string>>;
   /** Reviewed legacy debt: missing evidence that stays advisory even in an enforced scope. */
   readonly baseline: readonly string[];
-  /** Keeps naming findings advisory while suites are being renamed. */
-  readonly naming?: "report";
 }
 
 export interface FileFacts {
@@ -195,11 +193,11 @@ export const inventory = (
 };
 
 /**
- * Naming findings always fail, unless in report mode. Other findings fail inside an enforced scope,
+ * Naming findings always fail. Other findings fail inside an enforced scope,
  * unless they are reviewed legacy debt.
  */
 export const isBlocking = (config: EvidenceConfig, finding: Finding): boolean => {
-  if (finding.code === "test-naming") return config.naming !== "report";
+  if (finding.code === "test-naming") return true;
   return (
     finding.code !== "evidence-stale-baseline" &&
     config.enforced.some((scope) => finding.path.startsWith(scope)) &&
