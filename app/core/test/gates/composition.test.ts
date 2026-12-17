@@ -155,11 +155,16 @@ describe("REQ-GATE-11 references that stay valid", () => {
   });
 
   test("application code outside the migrated scope keeps its current imports", () => {
+    const updateDir = `${SRC}/application/addons/flows/addon-update`;
     const result = runBoundaries(
       "legacy",
       workspace({
         [`${SRC}/application/run-command/run.flow.ts`]: `import { createNpmClient } from "../../adapters/outbound/npm-client.js";\nexport const npm = () => createNpmClient();\n`,
-        [`${SRC}/application/addons/flows/addon-update/addon-update.flow.ts`]: `import { createNpmClient } from "${TO_OUTBOUND}";\nexport const npm = () => createNpmClient();\n`,
+        [`${updateDir}/addon-update.flow.ts`]: `import { createNpmClient } from "${TO_OUTBOUND}";\nexport const npm = () => createNpmClient();\n`,
+        [`${updateDir}/addon-update.flow.mmd`]: "flowchart TD\n  A --> B\n",
+        [`${updateDir}/addon-update.flow.test.ts`]: "export {};\n",
+        [`${updateDir}/README.md`]:
+          "# Update\n\n- [addon-update.flow.mmd](./addon-update.flow.mmd)\n- [test](./addon-update.flow.test.ts)\n",
       }),
     );
     expectClean(result);

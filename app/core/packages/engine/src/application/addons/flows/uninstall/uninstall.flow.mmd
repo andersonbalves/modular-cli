@@ -1,0 +1,13 @@
+flowchart TD
+  I[/packageName, options/] --> E0[E: take addons and secrets locks + recover pending journal]
+  E0 -- contended --> F1[F: CONFLICT/OPERATION_IN_PROGRESS]
+  E0 --> E1[E: read current generation installed packages]
+  E1 --> D1{package installed?}
+  D1 -- no --> F2[F: NOT_FOUND/ADDON_NOT_INSTALLED]
+  D1 -- yes --> E2[E: stage generations/n.tmp + npm uninstall]
+  E2 -- fails --> F3[F: NPM_FAILED / OPERATION_CANCELLED]
+  E2 --> P1[P: compute next state, manifest cache and secret deletions]
+  P1 --> E3[E: execute journaled commit]
+  E3 --> E4[E: collect old unleased generations + release locks]
+  E4 --> O[/Ok void/]
+  F2 & F3 --> C[E: remove generations/n.tmp, release locks]

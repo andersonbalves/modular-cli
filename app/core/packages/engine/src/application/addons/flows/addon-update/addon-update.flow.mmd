@@ -1,0 +1,22 @@
+flowchart TD
+  I[/options, policy, hostSdkVersion/] --> D1{policy allows addon install?}
+  D1 -- no --> F1[F: CONFLICT/ADDON_INSTALL_DISABLED]
+  D1 -- yes --> E0[E: take addons lock + recover pending journal]
+  E0 -- contended --> F2[F: CONFLICT/OPERATION_IN_PROGRESS]
+  E0 --> E1[E: read current generation + addons state]
+  E1 --> P1[P: select target registry candidates]
+  P1 -- requested package missing --> F3[F: NOT_FOUND/ADDON_NOT_INSTALLED]
+  P1 --> D2{pre-npm policy allows each candidate?}
+  D2 -- no --> F4[F: CONFLICT/COMMUNITY_ADDONS_DISABLED]
+  D2 -- yes --> E2[E: npm view + pick highest compatible version per candidate]
+  E2 -- error --> F5[F: REGISTRY_UNAVAILABLE / NO_COMPATIBLE_VERSION]
+  E2 --> D3{any addon has newer version?}
+  D3 -- no --> O0[/Ok null, lock released/]
+  D3 -- yes --> E3[E: stage generations/n.tmp + npm install updated specs]
+  E3 -- fails --> F6[F: NPM_FAILED / OPERATION_CANCELLED]
+  E3 --> E4[E: inspect manifests in child process]
+  E4 -- invalid --> F7[F: SDK validation / INSPECTION_TIMEOUT]
+  E4 --> P2[P: compute trust tier, post-staging policy and effective permissions]
+  P2 -- blocked --> F8[F: CONFLICT/COMMUNITY_ADDONS_DISABLED]
+  P2 -- allowed --> O1[/Ok PreparedAddonTransaction with lock held/]
+  F3 & F4 & F5 & F6 & F7 & F8 --> C[E: remove generations/n.tmp, release lock]

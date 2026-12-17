@@ -1,0 +1,11 @@
+flowchart TD
+  I[/deps/] --> E0[E: take addons lock + recover pending journal]
+  E0 -- contended --> F1[F: CONFLICT/OPERATION_IN_PROGRESS]
+  E0 --> E1[E: read current generation + find rollback target]
+  E1 -- none --> F2[F: NOT_FOUND/NO_ROLLBACK_AVAILABLE]
+  E1 --> P1[P: decode state-before.json + read target generation packages]
+  P1 --> E2[E: inspect target packages to rebuild manifest cache]
+  E2 --> E3[E: execute journaled commit to previous generation]
+  E3 --> E4[E: release addons lock]
+  E4 --> O[/Ok target generation/]
+  F2 --> C[E: release addons lock]

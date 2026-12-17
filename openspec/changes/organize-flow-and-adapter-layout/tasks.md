@@ -20,7 +20,7 @@
 
 - [x] 4.1 Change the composition scope to the listed flows (design decision 3); verify `composition.test.ts` passes
 - [x] 4.2 `git mv` the five addon flows into `flows/<flow>/` and fix imports; verify the addon suites pass unchanged
-- [ ] 4.3 Write `.flow.mmd` and `README.md` (traceability table) for `prepare`, `commit`, `addon-update`, `rollback`, `uninstall`, and add all six to `migratedFlows`; verify `flow-navigation` passes
+- [x] 4.3 Write `.flow.mmd` and `README.md` (traceability table) for `prepare`, `commit`, `addon-update`, `rollback`, `uninstall`, and add all six to `migratedFlows`; verify `flow-navigation` passes
 
 ## 5. Outbound adapters
 
