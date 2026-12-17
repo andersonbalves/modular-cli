@@ -3,9 +3,13 @@ import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
 import type { ManifestCache } from "../../../domain/discovery/cache-entry.js";
 import type { AddonStateEntry } from "../../../domain/home/decode-state.js";
+import {
+  isCommitJournalShape,
+  JOURNAL_SCHEMA_VERSION,
+} from "../../../domain/home/journal-shape.js";
 import { writeFileAtomic } from "./atomic-write.js";
 
-export const JOURNAL_SCHEMA_VERSION = 1;
+export { JOURNAL_SCHEMA_VERSION };
 
 export type JournalOperation = "install" | "update" | "uninstall" | "rollback";
 
@@ -36,9 +40,6 @@ export const writeJournal = async (locksDir: string, journal: CommitJournal): Pr
 export const removeJournal = async (locksDir: string): Promise<void> => {
   await rm(journalPathOf(locksDir), { force: true });
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const readJournal = async (
   locksDir: string,
@@ -71,15 +72,7 @@ export const readJournal = async (
     );
   }
 
-  if (
-    !isRecord(parsed) ||
-    parsed["schemaVersion"] !== JOURNAL_SCHEMA_VERSION ||
-    (parsed["kind"] !== "staged" && parsed["kind"] !== "rollback") ||
-    typeof parsed["targetGeneration"] !== "number" ||
-    !isRecord(parsed["desiredState"]) ||
-    !isRecord(parsed["desiredCache"]) ||
-    !Array.isArray(parsed["removeSecrets"])
-  ) {
+  if (!isCommitJournalShape(parsed)) {
     return err(
       cliError.internal("JOURNAL_CORRUPT", `Journal com formato inválido em ${path}.`, {
         details: { path },

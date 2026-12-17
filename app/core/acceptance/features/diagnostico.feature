@@ -22,7 +22,7 @@ Funcionalidade: Diagnóstico somente leitura
       """
     E o arquivo "locks/addons.journal" do diretório da CLI com o conteúdo:
       """
-      {"kind":"staged"}
+      {"schemaVersion":1,"operation":"install","kind":"staged","targetGeneration":2,"desiredState":{},"desiredCache":{"schemaVersion":1,"cliVersion":"0.1.0","entries":{}},"removeSecrets":[]}
       """
     E um retrato do diretório da CLI
     Quando executo "self doctor --json"

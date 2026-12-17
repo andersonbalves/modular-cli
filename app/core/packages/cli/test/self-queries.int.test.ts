@@ -105,7 +105,10 @@ describe("modular-cli process: read-only queries", () => {
   test("REQ-DIAG-01 REQ-DIAG-02 no write, import or network with a pending journal", async () => {
     const { home, mark } = await homeWithAddon();
     await rm(mark, { force: true });
-    await writeFile(join(home, "locks", "addons.journal"), JSON.stringify({ kind: "staged" }));
+    await writeFile(
+      join(home, "locks", "addons.journal"),
+      '{"schemaVersion":1,"operation":"install","kind":"staged","targetGeneration":2,"desiredState":{},"desiredCache":{"schemaVersion":1,"cliVersion":"0.1.0","entries":{}},"removeSecrets":[]}',
+    );
     const before = await photograph(home);
     for (const query of QUERIES) {
       const result = await run(home, [...query, "--json"]);

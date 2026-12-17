@@ -1,5 +1,6 @@
 import { keyOf, sameKey } from "../discovery/cache-entry.js";
 import { decodeConfig } from "../home/decode-config.js";
+import { isCommitJournalShape } from "../home/journal-shape.js";
 import { registryConfigOf } from "./registry-config.js";
 import { assessHome, type AssessedHome, type DiagnosticSnapshot } from "./snapshot.js";
 
@@ -167,8 +168,7 @@ const registryFinding = ({ npmrc, envRegistry }: DiagnosticSnapshot): Finding =>
 
 const isJournal = (text: string): boolean => {
   try {
-    const kind = (JSON.parse(text) as { kind?: unknown } | null)?.kind;
-    return kind === "staged" || kind === "rollback";
+    return isCommitJournalShape(JSON.parse(text));
   } catch {
     return false;
   }

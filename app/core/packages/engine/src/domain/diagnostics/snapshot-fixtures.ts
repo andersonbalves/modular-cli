@@ -1,5 +1,16 @@
 import type { DiagnosticSnapshot } from "./snapshot.js";
 
+/** A journal that recovery accepts. */
+export const pendingJournal = JSON.stringify({
+  schemaVersion: 1,
+  operation: "install",
+  kind: "staged",
+  targetGeneration: 2,
+  desiredState: {},
+  desiredCache: { schemaVersion: 1, cliVersion: "1.0.0", entries: {} },
+  removeSecrets: [],
+});
+
 /** A healthy home with one installed addon, its cache current. Test data only. */
 export const addonManifest = (id: string, path: readonly string[] = [id, "run"]) => ({
   id,

@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { snapshotOf } from "./snapshot-fixtures.js";
+import { pendingJournal, snapshotOf } from "./snapshot-fixtures.js";
 import { projectHealth, type CheckName } from "./health.js";
 
 const byName = (snapshot: ReturnType<typeof snapshotOf>, name: CheckName) =>
@@ -33,8 +33,13 @@ describe("REQ-DIAG-01 health projection", () => {
   });
 
   test("REQ-DIAG-01 a well formed journal is a pending recovery", () => {
-    const snapshot = snapshotOf([], { journal: JSON.stringify({ kind: "staged" }) });
+    const snapshot = snapshotOf([], { journal: pendingJournal });
     expect(byName(snapshot, "recovery").code).toBe("JOURNAL_PENDING");
+  });
+
+  test("REQ-DIAG-01 a journal that recovery would reject is corrupt, not pending", () => {
+    const snapshot = snapshotOf([], { journal: JSON.stringify({ kind: "staged" }) });
+    expect(byName(snapshot, "recovery").code).toBe("JOURNAL_CORRUPT");
   });
 
   test.each([

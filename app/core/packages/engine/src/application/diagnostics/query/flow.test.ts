@@ -4,7 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { ok } from "@modular-cli/sdk";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createFsCliHome } from "../../../adapters/outbound/filesystem/fs-cli-home.js";
-import { snapshotOf } from "../../../domain/diagnostics/snapshot-fixtures.js";
+import { pendingJournal, snapshotOf } from "../../../domain/diagnostics/snapshot-fixtures.js";
 import { homePathsOf } from "../../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../../domain/policy/policy-fixtures.js";
 import { hostQuery, type HostQueryDeps } from "./flow.js";
@@ -31,7 +31,7 @@ const damagedHome = async (home: string): Promise<void> => {
   await put(join(paths.generationsDir, "1", "package-lock.json"), files.lockfile!);
   await put(paths.addonsStateFile, files.state!);
   await put(paths.manifestCache, "{");
-  await put(join(paths.locksDir, "addons.journal"), JSON.stringify({ kind: "staged" }));
+  await put(join(paths.locksDir, "addons.journal"), pendingJournal);
   await put(paths.secretsFile, '{"token":"secret-canary"}');
 };
 
