@@ -28,8 +28,8 @@
 
 ## 6. Documentation
 
-- [ ] 6.1 Amend ADR 0011 (names, listed composition scope) and update `AGENTS.md` files, READMEs, `docs/ARCHITECTURE.md`, the `openspec/config.yaml` design rule and the `modular-cli-addon` skill; verify the traceability report has no broken link
-- [ ] 6.2 State in the root `AGENTS.md` that the project naming overrides the `flow.mmd` of the generic FCIS skills; verify the text names both forms
+- [x] 6.1 Amend ADR 0011 (names, listed composition scope) and update `AGENTS.md` files, READMEs, `docs/ARCHITECTURE.md`, the `openspec/config.yaml` design rule and the `modular-cli-addon` skill; verify the traceability report has no broken link
+- [x] 6.2 State in the root `AGENTS.md` that the project naming overrides the `flow.mmd` of the generic FCIS skills; verify the text names both forms
 
 ## 7. Gates
 

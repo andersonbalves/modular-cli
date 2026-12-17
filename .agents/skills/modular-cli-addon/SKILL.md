@@ -17,7 +17,8 @@ Copy the shape of `app/addons-examples/packages/skills` (headless + TUI) or `pac
 
 ## Where this differs from the generic layout
 
-- A command that only reads input, decides and returns needs no `application/` folder. Once it orchestrates effects, add `application/<flow>/` with `flow.mmd` and a README.
+- A command that only reads input, decides and returns needs no `application/` folder. Once it orchestrates effects, add `application/<flow>/` with `<name>.flow.ts`, `<name>.flow.mmd` and a `README.md`.
+- Name handler files `<addon>.handlers.ts` (never generic `handlers.ts`, `flow.ts`, `flow.mmd` or `flows.ts`; enforced by `flow-naming` / REQ-GATE-17).
 - `domain/` may return `Result<T, CliError>` directly (`CliError` is plain data from the SDK), so the handler and the view share one failure mapping.
 - Requirement IDs come from the OpenSpec change; without one, use `REQ-<ADDON>-NN` and list them in the package `README.md`.
 - Keep files flat in `tui/` and `adapters/inbound/` while there is one screen; give each screen its own folder from the second on.
@@ -26,7 +27,7 @@ Copy the shape of `app/addons-examples/packages/skills` (headless + TUI) or `pac
 
 1. **Contract.** Fix id, `commandPrefix`, command paths, options, failure codes and permissions. Done when every command has its success output and each failure's category and code. Read [contract.md](references/contract.md) and [errors-and-output.md](references/errors-and-output.md).
 2. **Core.** Test-first, pure decisions and decoders in `src/domain/`.
-3. **Shell.** Handlers in `src/adapters/inbound/`, views in `src/tui/`, test-first with the testing kit. Read [ports.md](references/ports.md), [testing.md](references/testing.md) and, for screens, [tui.md](references/tui.md).
+3. **Shell.** Handlers in `src/adapters/inbound/<addon>.handlers.ts`, views in `src/tui/`, test-first with the testing kit. Read [ports.md](references/ports.md), [testing.md](references/testing.md) and, for screens, [tui.md](references/tui.md).
 4. **Manifest.** `src/index.ts` with `defineAddon`; every loader is a dynamic `import()`.
 5. **Gates.** In `app/addons-examples`, `task check` passes.
 6. **Run it.** Build and execute every command through the CLI: [dev-loop.md](references/dev-loop.md). Done when each command's real output and exit code were observed, one failure path included.

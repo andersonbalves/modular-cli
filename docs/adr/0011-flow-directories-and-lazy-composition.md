@@ -1,6 +1,6 @@
 # ADR 0011 — Flow directories and lazy adapter composition
 
-- **Status** — accepted
+- **Status** — accepted (amended 2026-12-17)
 - **Date** — 2026-12-16
 
 ## Context
@@ -9,11 +9,11 @@
 
 ## Decision
 
-- **Flow directories.** A migrated flow lives in `application/<domain>/flows/<flow>/` with `flow.ts` (entry), `flow.mmd` (pipeline) and a `README.md` whose traceability table links the tests. The addon installation entry (`application/addons/flows/install/`) is the pilot. The `flow-navigation` check of `pnpm run boundaries` reports a missing entry, diagram or README and any stale link, and reads only the flows listed in `migratedFlows` (`app/core/boundaries.config.ts`). Legacy flows keep their layout until they are migrated.
-- **Read, registry and write apart.** `listAddons` stays a pure projection; `addons/prepared-handles.ts` owns handle ids, ownership and single-run cleanup; `addons/addon-admin.ts` orchestrates writes and delegates installation to the pilot flow.
+- **Flow directories and distinct filenames.** A migrated flow lives in `application/<domain>/flows/<flow>/` with a single `<name>.flow.ts` (entry), a matching `<name>.flow.mmd` (pipeline) and a `README.md` whose traceability table links the tests. Flow sources (`<name>.flow.ts`), flow diagrams (`<name>.flow.mmd`), module flow collections (`<module>.flows.ts`) and handler files (`<module>.handlers.ts`) carry distinct descriptive names within a project; the `flow-naming` check (REQ-GATE-17) rejects generic (`flow.ts`, `flow.mmd`, `flows.ts`, `handlers.ts`) and duplicate names. All six addon flows (`install`, `prepare`, `commit`, `addon-update`, `rollback`, `uninstall`) and `diagnostics/query` are listed in `migratedFlows` (`app/core/boundaries.config.ts`). The `flow-navigation` check of `pnpm run boundaries` reports a missing or ambiguous entry, missing diagram or README and any stale link, and reads only the flows listed in `migratedFlows`. Legacy flows keep their layout until they are migrated.
+- **Read, registry and write apart.** `listAddons` stays a pure projection; `addons/prepared-handles.ts` owns handle ids, ownership and single-run cleanup; `addons/addon-admin.ts` orchestrates writes and delegates installation to `flows/install/install.flow.ts`.
 - **Lazy composition.** The application receives concrete adapters as capabilities (`AdapterProviders` in `engine/src/ports.ts`). `engine/src/bootstrap/deferred-providers.ts` builds deferred providers that load their adapter on first use, memoized per invocation when the load succeeds; `cli/src/bootstrap/wire.ts` passes them to `createEngine`. There is no container and no service locator: each capability is a named field.
-- **Enforcement.** `composition-lazy-adapters` fails a static import, dynamic import or re-export of `adapters/outbound/` from migrated application code, following re-export chains with cycle protection, and prints the chain and the rule. Type-only references stay valid; tests are exempt.
-- Outbound adapters are grouped by capability (`filesystem/`, `registry/`, `inspection/`).
+- **Enforcement.** `composition-lazy-adapters` fails a static import, dynamic import or re-export of `adapters/outbound/` from migrated application code, following re-export chains with cycle protection, and prints the chain and the rule. Its scope lists the migrated addon flows explicitly (`flows/(?:install|prepare|commit)/`) rather than inheriting every directory under `application/addons/flows/`, so moving legacy flows (`addon-update`, `rollback`, `uninstall`) into `flows/` stays separate from injecting their adapters. Type-only references stay valid; tests are exempt.
+- Outbound adapters are grouped by capability (`filesystem/`, `registry/`, `inspection/`, `auth/`, `telemetry/`, `self/`); only shared adapters (`config-port.ts`, `shared-instance-hooks.ts`) remain at the root of `adapters/outbound/`.
 
 ## Consequences
 

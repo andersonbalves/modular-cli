@@ -22,6 +22,10 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 Single-context: one root `GLOSSARY.md` and one `docs/adr/`, shared by every workspace. See `docs/agents/domain.md`.
 
+### Flow and handler naming
+
+This project's naming convention overrides the generic `flow.mmd` (and `flow.ts`, `flows.ts`, `handlers.ts`) filenames in the vendored FCIS skills: always use distinct descriptive names (`<name>.flow.ts`, `<name>.flow.mmd`, `<module>.flows.ts`, `<module>.handlers.ts`), unique within each pnpm project (ADR 0011, REQ-GATE-17, enforced by `pnpm run boundaries`).
+
 ## Running the CLI
 
 `task cli -- <args>` builds `app/core` and runs the CLI with `MODULAR_CLI_HOME=.user/.modular-cli` (for example `task cli -- --help`). Package-level guides: `app/core/packages/{cli,engine,module-api}/AGENTS.md` and `app/core/acceptance/AGENTS.md`.
