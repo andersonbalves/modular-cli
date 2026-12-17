@@ -1,6 +1,6 @@
 # 0012. Test evidence and incremental enforcement
 
-- Status: accepted
+- Status: accepted, partially superseded by [0015](0015-unit-twin-and-typed-test-suffixes.md) (evidence classification)
 - Date: 2026-12-16
 
 ## Context
