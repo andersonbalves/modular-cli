@@ -4,7 +4,7 @@ import type { EvidenceConfig } from "./scripts/evidence.ts";
 // Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
   // Installation pilot.
-  enforced: ["packages/engine/src/domain/", "packages/engine/src/application/"],
+  enforced: ["packages/engine/src/"],
   exempt: {
     "packages/engine/src/domain/diagnostics/snapshot-fixtures.ts":
       "test data builder, imported only by test files",
@@ -28,22 +28,6 @@ export const evidenceConfig: EvidenceConfig = {
     "packages/cli/src/tui/path-consent/launch-path-consent.tsx",
     "packages/cli/src/tui/root-shell/launch-root-shell.tsx",
     "packages/cli/src/tui/stdin.ts",
-    "packages/engine/src/adapters/outbound/filesystem/atomic-write.ts",
-    "packages/engine/src/adapters/outbound/filesystem/fs-cli-home.ts",
-    "packages/engine/src/adapters/outbound/filesystem/journal-store.ts",
-    "packages/engine/src/adapters/outbound/filesystem/scaffold-writer.ts",
-    "packages/engine/src/adapters/outbound/filesystem/secrets-writer.ts",
-    "packages/engine/src/adapters/outbound/filesystem/state-writer.ts",
-    "packages/engine/src/adapters/outbound/inspection/manifest-importer.ts",
-    "packages/engine/src/adapters/outbound/self/self-install-fs.ts",
-    "packages/engine/src/adapters/outbound/self/self-retention.ts",
-    "packages/engine/src/adapters/outbound/self/self-version-read.ts",
-    "packages/engine/src/adapters/outbound/self/windows-path.ts",
-    "packages/engine/src/adapters/outbound/shared-instance-hooks.ts",
-    "packages/engine/src/adapters/outbound/telemetry/stderr-logger.ts",
-    "packages/engine/src/adapters/outbound/telemetry/telemetry-worker-main.ts",
-    "packages/engine/src/bootstrap/lifecycle-store.ts",
-    "packages/engine/src/create-engine.ts",
     "packages/modules/addon-manager/src/application/addon-manager.flows.ts",
     "packages/modules/addon-manager/src/domain/list-view.ts",
     "packages/modules/addon-manager/src/index.ts",
