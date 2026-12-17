@@ -4,7 +4,7 @@ import type { EvidenceConfig } from "./scripts/evidence.ts";
 // Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
   // Installation pilot.
-  enforced: ["packages/engine/src/"],
+  enforced: ["packages/engine/src/", "packages/module-api/src/", "packages/modules/"],
   exempt: {
     "packages/engine/src/domain/diagnostics/snapshot-fixtures.ts":
       "test data builder, imported only by test files",
@@ -28,13 +28,5 @@ export const evidenceConfig: EvidenceConfig = {
     "packages/cli/src/tui/path-consent/launch-path-consent.tsx",
     "packages/cli/src/tui/root-shell/launch-root-shell.tsx",
     "packages/cli/src/tui/stdin.ts",
-    "packages/modules/addon-manager/src/application/addon-manager.flows.ts",
-    "packages/modules/addon-manager/src/domain/list-view.ts",
-    "packages/modules/addon-manager/src/index.ts",
-    "packages/modules/addon-manager/src/tui/install-progress/UpdateProgressView.tsx",
-    "packages/modules/auth-manager/src/index.ts",
-    "packages/modules/config-manager/src/application/config-manager.flows.ts",
-    "packages/modules/config-manager/src/index.ts",
-    "packages/modules/config-manager/src/tui/config/ConfigResetView.tsx",
   ],
 };
