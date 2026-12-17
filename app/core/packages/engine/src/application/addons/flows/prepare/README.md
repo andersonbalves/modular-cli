@@ -13,8 +13,8 @@ transação preparada com o preview de permissões em [`prepare.flow.ts`](./prep
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-INST-02` | `prepare.flow.ts` | [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
-| `REQ-INST-03` | `domain/install/pick-version.ts`, `prepare.flow.ts` | [pick-version.test.ts](../../../../domain/install/pick-version.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
+| `REQ-INST-02` | `prepare.flow.ts` | [prepare-commit.flow.int.test.ts](../../prepare-commit.flow.int.test.ts) |
+| `REQ-INST-03` | `domain/install/pick-version.ts`, `prepare.flow.ts` | [pick-version.test.ts](../../../../domain/install/pick-version.test.ts), [prepare-commit.flow.int.test.ts](../../prepare-commit.flow.int.test.ts) |
 | `REQ-INST-04` | `generations-fs.ts`, `journal-recovery.ts`, `prepare.flow.ts` | [generations-fs.test.ts](../../../../adapters/outbound/filesystem/generations-fs.test.ts), [journal-recovery.test.ts](../../journal-recovery.test.ts) |
 | `REQ-INST-12` | `adapters/outbound/filesystem/lock-file.ts`, `journal-recovery.ts`, `prepare.flow.ts` | [lock-file.test.ts](../../../../adapters/outbound/filesystem/lock-file.test.ts), [journal-recovery.test.ts](../../journal-recovery.test.ts) |
 | `REQ-INST-13/14` | `adapters/outbound/registry/npm-client.ts`, `prepare.flow.ts` | [npm-client.test.ts](../../../../adapters/outbound/registry/npm-client.test.ts) |

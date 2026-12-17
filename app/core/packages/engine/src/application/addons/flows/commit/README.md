@@ -15,7 +15,7 @@ lease em [`commit.flow.ts`](./commit.flow.ts).
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
 | `REQ-INST-04` | `generations-fs.ts`, `journal-recovery.ts`, `commit.flow.ts` | [generations-fs.test.ts](../../../../adapters/outbound/filesystem/generations-fs.test.ts), [journal-recovery.test.ts](../../journal-recovery.test.ts) |
-| `REQ-INST-06` | `commit.flow.ts` | [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
-| `REQ-INST-07` | `domain/install/decide-consent.ts`, `commit.flow.ts` | [decide-consent.test.ts](../../../../domain/install/decide-consent.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
+| `REQ-INST-06` | `commit.flow.ts` | [prepare-commit.flow.int.test.ts](../../prepare-commit.flow.int.test.ts) |
+| `REQ-INST-07` | `domain/install/decide-consent.ts`, `commit.flow.ts` | [decide-consent.test.ts](../../../../domain/install/decide-consent.test.ts), [prepare-commit.flow.int.test.ts](../../prepare-commit.flow.int.test.ts) |
 | `REQ-INST-08` | `journal-recovery.ts`, `commit.flow.ts` | [journal-recovery.test.ts](../../journal-recovery.test.ts) |
-| `REQ-MOD-06` | `domain/install/prepared-handle.ts`, `prepared-handles.ts`, `abort-prepared.ts`, `commit.flow.ts` | [prepared-handle.test.ts](../../../../domain/install/prepared-handle.test.ts), [module-writes.test.ts](../../../admin-reads/module-writes.test.ts) |
+| `REQ-MOD-06` | `domain/install/prepared-handle.ts`, `prepared-handles.ts`, `abort-prepared.ts`, `commit.flow.ts` | [prepared-handle.test.ts](../../../../domain/install/prepared-handle.test.ts), [module-writes.int.test.ts](../../../admin-reads/module-writes.int.test.ts) |

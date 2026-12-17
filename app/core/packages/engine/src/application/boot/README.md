@@ -19,17 +19,17 @@ Turns the process context (CLI home, policy, installed addons) into the command 
 
 | Requirement | Flow path | Evidence |
 |---|---|---|
-| REQ-HOME-01 | E1 → F1 | `fs-cli-home.test.ts` (unwritable home), `boot.flow.test.ts` |
-| REQ-HOME-02/03/04/05 | E2 → P1 | `decode-*.test.ts`, `boot.flow.test.ts` (warnings) |
-| REQ-HOME-06 | E4 | `fs-cli-home.test.ts` (concurrent writers, killed writer) |
-| REQ-POL-01/02 | E2 → P2 → F2 | `validate-policy.test.ts`, `boot.flow.test.ts` |
+| REQ-HOME-01 | E1 → F1 | `fs-cli-home.int.test.ts` (unwritable home), `boot.flow.int.test.ts` |
+| REQ-HOME-02/03/04/05 | E2 → P1 | `decode-*.test.ts`, `boot.flow.int.test.ts` (warnings) |
+| REQ-HOME-06 | E4 | `fs-cli-home.int.test.ts` (concurrent writers, killed writer) |
+| REQ-POL-01/02 | E2 → P2 → F2 | `validate-policy.test.ts`, `boot.flow.int.test.ts` |
 | REQ-POL-03/04 | P7 | `compute-trust.test.ts`, `effective-permissions.test.ts`, `source.test.ts` |
 | REQ-DISC-01 | P6 | `source.test.ts` |
-| REQ-DISC-02/03 | P4 → E3 → P5 → E4 | `plan-cache.test.ts`, `refresh-manifest-cache.test.ts` |
-| REQ-DISC-04/05 | P4, P5 | `refresh-manifest-cache.test.ts`, `boot.flow.test.ts` |
+| REQ-DISC-02/03 | P4 → E3 → P5 → E4 | `plan-cache.test.ts`, `refresh-manifest-cache.int.test.ts` |
+| REQ-DISC-04/05 | P4, P5 | `refresh-manifest-cache.int.test.ts`, `boot.flow.int.test.ts` |
 | REQ-DISC-07 | P3 | `reconcile-installed.test.ts`, `addon-home-reader.test.ts` |
-| REQ-DISC-08 | P6 | `source.test.ts`, `dev-directories.test.ts`, `boot.flow.test.ts` |
-| REQ-CMD-01 | P8 | `command-tree.test.ts`, `boot.flow.test.ts` |
+| REQ-DISC-08 | P6 | `source.test.ts`, `dev-directories.test.ts`, `boot.flow.int.test.ts` |
+| REQ-CMD-01 | P8 | `command-tree.test.ts`, `boot.flow.int.test.ts` |
 
 ## Local decisions
 

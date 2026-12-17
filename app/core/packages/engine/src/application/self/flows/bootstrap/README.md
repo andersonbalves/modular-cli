@@ -10,7 +10,7 @@ a liberação do lock, com consentimento quando há terminal interativo.
 |---|---|
 | REQ-INSTL-01 | `packages/cli/test/launcher.test.cjs`, `scripts/test-installed.mjs` |
 | REQ-INSTL-02 | `packages/cli/test/launcher.test.cjs` |
-| REQ-INSTL-03 | `adapters/outbound/self/shims.test.ts` |
+| REQ-INSTL-03 | `adapters/outbound/self/shims.int.test.ts` |
 | REQ-INSTL-04 | `adapters/outbound/self/path-integration.test.ts`, `tui/path-consent/PathConsent.test.tsx` |
 | REQ-RT-01 | `packages/cli/test/launcher.test.cjs` |
 

@@ -12,7 +12,7 @@ export const evidenceConfig: EvidenceConfig = {
   // Temporary while suites are renamed to their typed suffix.
   naming: "report",
   exempt: {
-    "packages/cli/src/bin.ts": "process entry point, exercised by cli/test/bin.integration.test.ts",
+    "packages/cli/src/bin.ts": "process entry point, exercised by cli/test/bin.int.test.ts",
     "packages/engine/src/adapters/outbound/telemetry/telemetry-worker-entry.ts":
       "detached worker entry point",
     "packages/engine/src/adapters/outbound/inspection/manifest-inspector-preload.ts":

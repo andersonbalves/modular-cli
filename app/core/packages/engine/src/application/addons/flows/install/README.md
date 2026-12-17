@@ -25,10 +25,10 @@ mantêm a estrutura atual.
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-INST-02` | `install.flow.ts`, `prepare.flow.ts` | [install.flow.test.ts](./install.flow.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts) |
-| `REQ-INST-07` | `install.flow.ts`, `commit.flow.ts` | [install.flow.test.ts](./install.flow.test.ts), [prepare-commit.flow.test.ts](../../prepare-commit.flow.test.ts), [consentimento.feature](../../../../../../../acceptance/features/consentimento.feature) |
+| `REQ-INST-02` | `install.flow.ts`, `prepare.flow.ts` | [install.flow.test.ts](./install.flow.test.ts), [prepare-commit.flow.int.test.ts](../../prepare-commit.flow.int.test.ts) |
+| `REQ-INST-07` | `install.flow.ts`, `commit.flow.ts` | [install.flow.test.ts](./install.flow.test.ts), [prepare-commit.flow.int.test.ts](../../prepare-commit.flow.int.test.ts), [consentimento.feature](../../../../../../../acceptance/features/consentimento.feature) |
 | `REQ-INST-12` | `install.flow.ts`, `prepare.flow.ts` | [operacoes-concorrentes.feature](../../../../../../../acceptance/features/operacoes-concorrentes.feature) |
-| `REQ-MOD-05` | `install.flow.ts`, `addon-admin.ts`, `prepared-handles.ts` | [module-writes.test.ts](../../../admin-reads/module-writes.test.ts), [conformance.test.ts](../../../../../test/model/conformance.test.ts) |
-| `REQ-MOD-06` | `prepared-handles.ts`, `abort-prepared.ts` | [module-writes.test.ts](../../../admin-reads/module-writes.test.ts), [prepared-handle.test.ts](../../../../domain/install/prepared-handle.test.ts), [conformance.test.ts](../../../../../test/model/conformance.test.ts) |
-| `REQ-GATE-11` | `bootstrap/deferred-providers.ts`, `scripts/boundaries.ts` | [deferred-providers.test.ts](../../../../bootstrap/deferred-providers.test.ts), [composition.test.ts](../../../../../../../test/gates/composition.test.ts), [module-load.gate.test.ts](../../../../../../cli/test/module-load.gate.test.ts) |
-| `REQ-GATE-12` | `scripts/boundaries.ts` | [navigation.test.ts](../../../../../../../test/gates/navigation.test.ts) |
+| `REQ-MOD-05` | `install.flow.ts`, `addon-admin.ts`, `prepared-handles.ts` | [module-writes.int.test.ts](../../../admin-reads/module-writes.int.test.ts), [conformance.pbt.test.ts](../../../../../test/model/conformance.pbt.test.ts) |
+| `REQ-MOD-06` | `prepared-handles.ts`, `abort-prepared.ts` | [module-writes.int.test.ts](../../../admin-reads/module-writes.int.test.ts), [prepared-handle.test.ts](../../../../domain/install/prepared-handle.test.ts), [conformance.pbt.test.ts](../../../../../test/model/conformance.pbt.test.ts) |
+| `REQ-GATE-11` | `bootstrap/deferred-providers.ts`, `scripts/boundaries.ts` | [deferred-providers.test.ts](../../../../bootstrap/deferred-providers.test.ts), [composition.gate.test.ts](../../../../../../../test/gates/composition.gate.test.ts), [module-load.gate.test.ts](../../../../../../cli/test/module-load.gate.test.ts) |
+| `REQ-GATE-12` | `scripts/boundaries.ts` | [navigation.gate.test.ts](../../../../../../../test/gates/navigation.gate.test.ts) |

@@ -76,12 +76,15 @@ describe("REQ-GATE-12 installation flow navigation", () => {
     const result = runBoundaries(
       "stale-test",
       pilot({
-        [`${FLOW}/README.md`]: readme(["./install.flow.test.ts", "../prepare-commit.flow.test.ts"]),
+        [`${FLOW}/README.md`]: readme([
+          "./install.flow.test.ts",
+          "../prepare-commit.flow.int.test.ts",
+        ]),
       }),
     );
     expect(result.status).not.toBe(0);
     expect(result.output).toContain("flow-navigation");
-    expect(result.output).toContain(`${APP}/addons/flows/prepare-commit.flow.test.ts`);
+    expect(result.output).toContain(`${APP}/addons/flows/prepare-commit.flow.int.test.ts`);
     expect(result.output).toContain(FLOW);
   });
 
