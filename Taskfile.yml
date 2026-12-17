@@ -56,7 +56,7 @@ tasks:
   docs:dev:
     desc: Capture examples and start the documentation development server
     cmds:
-      - task: docs:capture
+      - pnpm --dir app/docs run prepare:docs
       - pnpm --dir app/docs run dev
 
   docs:build:

@@ -13,7 +13,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepare:docs": "node src/bootstrap/capture.ts prepare"
   },
   "dependencies": {
     "@standard-schema/spec": "^1.1.0",
