@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "request": {
+    "spec": "@community/demo"
+  },
+  "clock": [],
+  "ids": [1],
+  "effects": [
+    {
+      "effect": "lock.acquire",
+      "input": {
+        "command": "install"
+      },
+      "response": {}
+    },
+    {
+      "effect": "journal.recover",
+      "input": {},
+      "response": {}
+    },
+    {
+      "effect": "npm.view",
+      "input": {
+        "name": "@community/demo",
+        "selector": ">=0.0.0"
+      },
+      "response": {
+        "document": [
+          {
+            "version": "1.0.0",
+            "peerDependencies": {
+              "@modular-cli/sdk": "^0.1.0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "effect": "generation.stage",
+      "input": {},
+      "response": {
+        "previous": null
+      }
+    },
+    {
+      "effect": "npm.install",
+      "input": {
+        "generation": 1,
+        "specs": ["@community/demo@1.0.0"]
+      },
+      "response": {}
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "addons/generations/1.tmp/package.json"
+      },
+      "response": {
+        "json": {
+          "dependencies": {
+            "@community/demo": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "addons/generations/1.tmp/package-lock.json"
+      },
+      "response": {
+        "json": {
+          "packages": {
+            "node_modules/@community/demo": {
+              "version": "1.0.0",
+              "integrity": "sha512-synthetic",
+              "resolved": "https://registry.other.invalid/demo-1.0.0.tgz"
+            }
+          }
+        }
+      }
+    },
+    {
+      "effect": "inspector.inspect",
+      "input": {
+        "packageName": "@community/demo"
+      },
+      "response": {
+        "manifest": {
+          "id": "demo",
+          "apiVersion": 1,
+          "description": "Addon sintético",
+          "commandPrefix": "demo",
+          "commands": [
+            {
+              "path": ["demo", "go"],
+              "summary": "Executa",
+              "args": [],
+              "options": []
+            }
+          ],
+          "permissions": {
+            "env": ["DEMO_VAR"]
+          },
+          "configFields": []
+        }
+      }
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "state/addons.json"
+      },
+      "response": {
+        "json": null
+      }
+    },
+    {
+      "effect": "generation.discard",
+      "input": {
+        "generation": 1
+      },
+      "response": {}
+    },
+    {
+      "effect": "lock.release",
+      "input": {},
+      "response": {}
+    }
+  ],
+  "result": {
+    "error": {
+      "category": "AUTH",
+      "code": "CONSENT_REQUIRED"
+    }
+  }
+}

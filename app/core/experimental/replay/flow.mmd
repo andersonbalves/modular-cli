@@ -1,0 +1,9 @@
+flowchart TD
+  I[/Fixture JSON/] --> P1[P: decodeFixture, allowlist e credenciais]
+  P1 -- inválido --> F1[F: caminho e motivo, nenhum efeito]
+  P1 -- válido --> E1[E: instalação piloto sobre portas em memória]
+  E1 -- pedido sem resposta --> F2[F: interrompe, sem adapter real]
+  E1 --> P2[P: compare efeitos em ordem, resultado, clock e ids]
+  F2 --> P2
+  P2 -- diferença --> F3[F: primeiro índice e caminho]
+  P2 -- igual --> O[/match/]
