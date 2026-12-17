@@ -43,6 +43,8 @@ export class CaptureWorkspace {
       XDG_CACHE_HOME: join(root, "cache"),
       NPM_CONFIG_USERCONFIG: join(root, "npmrc"),
       NPM_CONFIG_GLOBALCONFIG: join(root, "empty-global-npmrc"),
+      // pnpm 12 reads only the pnpm_ prefix; without it the store lands in the temporary HOME.
+      pnpm_config_store_dir: store,
       npm_config_store_dir: store,
       npm_config_devdir: join(homedir(), ".cache/node-gyp"),
       COREPACK_HOME: join(homedir(), ".cache/node/corepack"),
