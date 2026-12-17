@@ -2,6 +2,7 @@ packages:
   - packages/*
   - packages/modules/*
   - acceptance
+  - experimental
 
 # @swc/core ships its native binary as an optional platform package; its postinstall is not needed.
 allowBuilds:

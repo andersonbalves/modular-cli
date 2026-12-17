@@ -206,6 +206,18 @@ importers:
         specifier: 13.3.0
         version: 13.3.0
 
+  experimental:
+    dependencies:
+      '@modular-cli/engine':
+        specifier: workspace:*
+        version: link:../packages/engine
+      '@modular-cli/module-api':
+        specifier: workspace:*
+        version: link:../packages/module-api
+      '@modular-cli/sdk':
+        specifier: 0.1.0-dev.20261216T232424903Z
+        version: 0.1.0-dev.20261216T232424903Z
+
   packages/cli:
     dependencies:
       '@modular-cli/addon-manager':

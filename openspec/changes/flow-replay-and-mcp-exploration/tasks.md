@@ -2,8 +2,8 @@
 
 ## 1. Synthetic replay
 
-- [ ] 1.1 REQ-REPLAY-01, REQ-REPLAY-02 — Write failing fixture decoder and trace comparison tests for unsupported versions, secrets, reordered or unused effects and missing responses. Verify safe first-difference paths.
-- [ ] 1.2 REQ-REPLAY-01, REQ-REPLAY-02 — Implement allowlist validation and pure trace comparison. Generate repeatable clock and ID sequences and verify equal decisions for equal inputs.
+- [x] 1.1 REQ-REPLAY-01, REQ-REPLAY-02 — Write failing fixture decoder and trace comparison tests for unsupported versions, secrets, reordered or unused effects and missing responses. Verify safe first-difference paths.
+- [x] 1.2 REQ-REPLAY-01, REQ-REPLAY-02 — Implement allowlist validation and pure trace comparison. Generate repeatable clock and ID sequences and verify equal decisions for equal inputs.
 - [ ] 1.3 REQ-REPLAY-01, REQ-REPLAY-02 — Inject memory ports into the installation pilot. Exercise success, denial and failure fixtures with real I/O traps. Document the versioned format and verify PT-BR @REQ-REPLAY-01 examples.
 
 ## 2. MCP prototype

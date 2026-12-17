@@ -1,0 +1,11 @@
+{
+  "name": "modular-cli-experimental",
+  "private": true,
+  "description": "Opt-in development tools (synthetic installation replay, MCP prototype). Never published.",
+  "type": "module",
+  "dependencies": {
+    "@modular-cli/engine": "workspace:*",
+    "@modular-cli/module-api": "workspace:*",
+    "@modular-cli/sdk": "0.1.0-dev.20261216T232424903Z"
+  }
+}
