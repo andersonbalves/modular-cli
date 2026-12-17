@@ -22,5 +22,5 @@
 
 - [x] 4.1 REQ-DEV-09/11, REQ-DOC-01 — Wire setup, project hooks, docs:dev, docs:capture, docs:build, docs:preview, docs:check and task check. Publish only complete local exports.
 - [x] 4.2 REQ-GATE-17 — Handle first push, non-HEAD, dirty checkout, multi-ref, deletion, invalid scenario and manual parity. Wire root prek and docs:verify without bypassing existing checks. Measure warm and cold runs.
-- [ ] 4.3 REQ-DOC-01/02/03/04/05, REQ-DEV-08/09/11, REQ-GATE-17 — Reconcile flow.mmd, flow README and applicable unit-test evidence. Update setup README, GLOSSARY.md where needed, docs/ROADMAP.md, ADRs and project inventory.
+- [x] 4.3 REQ-DOC-01/02/03/04/05, REQ-DEV-08/09/11, REQ-GATE-17 — Reconcile flow.mmd, flow README and applicable unit-test evidence. Update setup README, GLOSSARY.md where needed, docs/ROADMAP.md, ADRs and project inventory.
 - [ ] 4.4 REQ-DOC-01/02/03/04/05, REQ-DEV-08/09/11, REQ-GATE-17 — Review the documented failure cases and recovery. Run task check, docs verification and build, applicable unit tests and strict OpenSpec validation; manually review site interactions. Record exact commands and results.
