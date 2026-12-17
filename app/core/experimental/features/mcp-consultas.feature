@@ -21,6 +21,13 @@ Funcionalidade: Consultas do host por MCP (protótipo)
     E o diretório da CLI continua inalterado
 
   @REQ-MCP-02
+  Cenário: A descrição de um comando concorda com a consulta da CLI
+    Dado um arquivo de grants com "self_describe"
+    Quando o cliente MCP chama "self_describe" com o caminho "self doctor"
+    Então o resultado é igual ao de "self describe self doctor --json"
+    E o diretório da CLI continua inalterado
+
+  @REQ-MCP-02
   Cenário: Um grant revogado depois da listagem é negado
     Dado um arquivo de grants com "self_commands"
     E o cliente MCP já listou as tools
