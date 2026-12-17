@@ -1,0 +1,18 @@
+---
+title: Categorias e códigos de saída
+---
+
+Toda falha pública possui categoria e código estável. A mensagem e a dica são apresentadas em português e podem mudar; automações devem usar a categoria, o código e o código de saída.
+
+| Categoria | Saída |
+| --- | --- |
+| Sucesso | 0 |
+| `INTERNAL` | 1 |
+| `VALIDATION` | 2 |
+| `AUTH` | 3 |
+| `NOT_FOUND` | 4 |
+| `CONFLICT` | 5 |
+| `NETWORK` | 6 |
+| `CANCELLED` | 130 |
+
+Em modo `--json`, a CLI escreve um único envelope versionado em stdout. Um erro contém `category`, `code`, `message`, `source` e, quando disponíveis, `hint` e `details`; pilhas e causas internas não são serializadas.

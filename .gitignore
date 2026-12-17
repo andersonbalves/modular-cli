@@ -182,3 +182,8 @@ vite.config.ts.timestamp-*
 /app/docs/out.lock/
 /app/docs/generated.lock/
 /app/docs/generated.staging-*
+
+# Curated repository documents copied into the isolated docs build.
+/app/docs/content/docs/arquitetura/gerado/
+/app/docs/content/docs/arquitetura/gerado.staging-*/
+/app/docs/content/docs/arquitetura/gerado.lock/

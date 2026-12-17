@@ -7,20 +7,24 @@ Este roteiro usa a CLI instalada e um registro npm de teste acessível. Para des
 ## Criar e compilar
 
 ```sh
-modular-cli init addon ./meu-addon --id meu-addon --package @acme/meu-addon --prefix meuaddon
+modular-cli init addon ./meu-addon --id meu-addon --package @modular-cli/addon-meu-addon --prefix meuaddon
 cd meu-addon
-pnpm install
+printf '@modular-cli:registry=http://localhost:48873/\n//localhost:48873/:_authToken=local-dev-placeholder\n' > .npmrc
+sdk_version=$(pnpm view @modular-cli/sdk dist-tags.dev)
+tui_version=$(pnpm view @modular-cli/tui-components dist-tags.dev)
+pnpm add -D "@modular-cli/sdk@$sdk_version" "@modular-cli/tui-components@$tui_version"
 pnpm run build
 pnpm run test
 ```
 
-O projeto gerado usa o SDK público. Declare `@modular-cli/sdk` em `peerDependencies` com uma faixa compatível; se usar componentes Ink, declare também `@modular-cli/tui-components`, React e Ink como peers. Publique os arquivos compilados e não dependa de scripts de instalação.
+O scaffold usa o SDK público. O registro de desenvolvimento deste repositório publica versões com a tag `dev`; os comandos acima ajustam as dependências de desenvolvimento para essas versões. Em outro registro, use as versões publicadas compatíveis com o Host. Declare `@modular-cli/sdk` em `peerDependencies` com uma faixa compatível; se usar componentes Ink, declare também `@modular-cli/tui-components`, React e Ink como peers. Publique os arquivos compilados e não dependa de scripts de instalação.
 
 ## Conheça o Hello
 
-No repositório, `app/addons-examples/packages/hello` contém `hello say` e a tela `hello ask`. O manifesto declara `apiVersion`, caminhos, argumentos e funções de carregamento adiadas. O código do comando só é carregado quando ele é executado.
+Volte à raiz do repositório. O diretório `app/addons-examples/packages/hello` contém `hello say` e a tela `hello ask`. O manifesto declara `apiVersion`, caminhos, argumentos e funções de carregamento adiadas. O código do comando só é carregado quando ele é executado.
 
 ```sh
+cd ..
 task setup
 pnpm --dir app/addons-examples run build
 MODULAR_CLI_DEV_ADDONS="$PWD/app/addons-examples/packages/hello" task cli -- hello say Ana
@@ -34,11 +38,13 @@ Na segunda execução, digite o nome e pressione Enter; após a saudação, pres
 Antes de publicar, confira o nome, a versão e o conteúdo com `npm pack --dry-run`. A publicação abaixo envia o pacote ao registro explicitamente indicado; use somente um registro de teste sob seu controle.
 
 ```sh
+cd meu-addon
 npm pack --dry-run
-npm publish --registry http://localhost:48873/
-modular-cli addon install @acme/meu-addon --registry http://localhost:48873/ --trust
+npm publish --ignore-scripts --userconfig .npmrc --registry http://localhost:48873/
+cd ..
+modular-cli addon install @modular-cli/addon-meu-addon --registry http://localhost:48873/ --trust
 modular-cli addon list
 modular-cli meuaddon --help
 ```
 
-A instalação headless de um Addon comunitário exige `--trust` e, quando necessárias, concessões explícitas de variáveis com `--grant-env`. O repositório também contém exemplos de Skills e Devin em `app/addons-examples/packages/skills` e `app/addons-examples/packages/devin`.
+A instalação headless de um Addon comunitário exige `--trust` e, quando necessárias, concessões explícitas de variáveis com `--grant-env`. Veja também os exemplos [Skills](../skills/) e [Devin](../devin/).
