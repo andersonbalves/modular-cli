@@ -1,13 +1,13 @@
 import { cliError, err, errAsync, ok, okAsync } from "@modular-cli/sdk";
 import type { InstalledAddonView, PreparedOperation } from "@modular-cli/module-api";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../../prepare.flow.js";
+import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../prepare/prepare.flow.js";
 import type { AbortPrepared, HandleOwnership } from "../../prepared-handles.js";
 import { installAddon, prepareInstallOperation, type InstallFlowDeps } from "./install.flow.js";
 
 // The existing prepare step is replaced here; its own behaviour is covered by prepare-commit.flow.test.ts.
 const prepare = vi.hoisted(() => ({ prepareInstall: vi.fn() }));
-vi.mock("../../prepare.flow.js", () => prepare);
+vi.mock("../prepare/prepare.flow.js", () => prepare);
 
 const lifecycle = { cliVersion: "0.1.0" } as unknown as AddonLifecycleDeps;
 const transaction = { operation: "install", items: [] } as unknown as PreparedAddonTransaction;

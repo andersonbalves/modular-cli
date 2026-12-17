@@ -1,4 +1,4 @@
-import type { PreparedAddonTransaction } from "./prepare.flow.js";
+import type { PreparedAddonTransaction } from "./flows/prepare/prepare.flow.js";
 
 /** A cleanup step that failed, reported apart from the error that caused the cleanup. */
 export type CleanupFailure = "staging" | "lock";

@@ -5,16 +5,16 @@ import {
   decodeCache,
   type CacheEntry,
   type ManifestCache,
-} from "../../domain/discovery/cache-entry.js";
-import { decodeState, type AddonStateEntry } from "../../domain/home/decode-state.js";
-import { JOURNAL_SCHEMA_VERSION } from "../../domain/home/journal-shape.js";
-import { decideConsent } from "../../domain/install/decide-consent.js";
-import { findCatalogEntry } from "../../domain/policy/compute-trust.js";
-import { effectivePermissions } from "../../domain/policy/effective-permissions.js";
-import type { CommitJournal } from "../../adapters/outbound/filesystem/journal-store.js";
-import { abortPrepared } from "./abort-prepared.js";
-import type { CommitBoundaryOptions } from "./journal-recovery.js";
-import type { AddonLifecycleDeps, PreparedAddonTransaction } from "./prepare.flow.js";
+} from "../../../../domain/discovery/cache-entry.js";
+import { decodeState, type AddonStateEntry } from "../../../../domain/home/decode-state.js";
+import { JOURNAL_SCHEMA_VERSION } from "../../../../domain/home/journal-shape.js";
+import { decideConsent } from "../../../../domain/install/decide-consent.js";
+import { findCatalogEntry } from "../../../../domain/policy/compute-trust.js";
+import { effectivePermissions } from "../../../../domain/policy/effective-permissions.js";
+import type { CommitJournal } from "../../../../adapters/outbound/filesystem/journal-store.js";
+import { abortPrepared } from "../../abort-prepared.js";
+import type { CommitBoundaryOptions } from "../../journal-recovery.js";
+import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../prepare/prepare.flow.js";
 
 export interface CommitConsentOptions {
   readonly trust?: boolean;

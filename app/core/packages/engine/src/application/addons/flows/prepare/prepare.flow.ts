@@ -11,25 +11,35 @@ import {
 } from "@modular-cli/sdk";
 import type { AddonOrigin, PermissionCeiling } from "@modular-cli/module-api";
 import semver from "semver";
-import { keyOf, type CacheKey, type ManifestData } from "../../domain/discovery/cache-entry.js";
-import { installedPackagesOf } from "../../domain/discovery/read-installed.js";
-import type { HomePaths } from "../../domain/home/cli-home-layout.js";
-import { decodeState } from "../../domain/home/decode-state.js";
-import { parseInstallSpec } from "../../domain/install/install-spec.js";
-import { npmViewSelector, pickVersion } from "../../domain/install/pick-version.js";
-import { checkPostStagingPolicy, checkPreNpmPolicy } from "../../domain/install/policy-gate.js";
-import { computeTrust, hostOfResolved } from "../../domain/policy/compute-trust.js";
-import { ceilingFor, effectivePermissions } from "../../domain/policy/effective-permissions.js";
-import type { Policy } from "../../domain/policy/policy.js";
-import type { StagedGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
+import {
+  keyOf,
+  type CacheKey,
+  type ManifestData,
+} from "../../../../domain/discovery/cache-entry.js";
+import { installedPackagesOf } from "../../../../domain/discovery/read-installed.js";
+import type { HomePaths } from "../../../../domain/home/cli-home-layout.js";
+import { decodeState } from "../../../../domain/home/decode-state.js";
+import { parseInstallSpec } from "../../../../domain/install/install-spec.js";
+import { npmViewSelector, pickVersion } from "../../../../domain/install/pick-version.js";
+import {
+  checkPostStagingPolicy,
+  checkPreNpmPolicy,
+} from "../../../../domain/install/policy-gate.js";
+import { computeTrust, hostOfResolved } from "../../../../domain/policy/compute-trust.js";
+import {
+  ceilingFor,
+  effectivePermissions,
+} from "../../../../domain/policy/effective-permissions.js";
+import type { Policy } from "../../../../domain/policy/policy.js";
+import type { StagedGeneration } from "../../../../adapters/outbound/filesystem/generations-fs.js";
 import type {
   FilesystemSafetyCheck,
   HeldLock,
   LockMetadata,
-} from "../../adapters/outbound/filesystem/lock-file.js";
-import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
-import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
-import type { CliHomePort, LifecycleStorePort } from "../../ports.js";
+} from "../../../../adapters/outbound/filesystem/lock-file.js";
+import type { ManifestInspector } from "../../../../adapters/outbound/inspection/manifest-inspector.js";
+import type { NpmClient } from "../../../../adapters/outbound/registry/npm-client.js";
+import type { CliHomePort, LifecycleStorePort } from "../../../../ports.js";
 
 export interface PreparedPackageItem {
   readonly packageName: string;

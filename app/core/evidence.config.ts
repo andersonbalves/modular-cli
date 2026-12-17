@@ -64,17 +64,17 @@ export const evidenceConfig: EvidenceConfig = {
       test: "packages/engine/src/application/addons/prepare-commit.flow.test.ts",
       reason: "prepare and commit integration",
       covers: [
-        "packages/engine/src/application/addons/prepare.flow.ts",
-        "packages/engine/src/application/addons/commit.flow.ts",
+        "packages/engine/src/application/addons/flows/prepare/prepare.flow.ts",
+        "packages/engine/src/application/addons/flows/commit/commit.flow.ts",
       ],
     },
     {
       test: "packages/engine/src/application/addons/lifecycle-ops.test.ts",
       reason: "addon lifecycle integration",
       covers: [
-        "packages/engine/src/application/addons/rollback.flow.ts",
-        "packages/engine/src/application/addons/uninstall.flow.ts",
-        "packages/engine/src/application/addons/addon-update.flow.ts",
+        "packages/engine/src/application/addons/flows/rollback/rollback.flow.ts",
+        "packages/engine/src/application/addons/flows/uninstall/uninstall.flow.ts",
+        "packages/engine/src/application/addons/flows/addon-update/addon-update.flow.ts",
       ],
     },
     {

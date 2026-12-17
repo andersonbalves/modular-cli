@@ -2,10 +2,10 @@
 
 Entrada de instalação da porta de administração de addons (`context.addons`).
 [`install.flow.ts`](./install.flow.ts) resolve os provedores adiados de npm e inspetor uma única
-vez, chama o passo existente [`prepare.flow.ts`](../../prepare.flow.ts) e entrega a
+vez, chama o passo existente [`prepare.flow.ts`](../prepare/prepare.flow.ts) e entrega a
 transação preparada ao registro de handles do comando
 ([`prepared-handles.ts`](../../prepared-handles.ts)). A instalação em chamada única
-confirma o handle pelo [`commit.flow.ts`](../../commit.flow.ts) existente com o
+confirma o handle pelo [`commit.flow.ts`](../commit/commit.flow.ts) existente com o
 consentimento da requisição. Nenhuma decisão de política, consentimento ou journal
 é duplicada aqui.
 

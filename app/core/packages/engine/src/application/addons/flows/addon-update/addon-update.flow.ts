@@ -1,25 +1,31 @@
 import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
-import { keyOf } from "../../domain/discovery/cache-entry.js";
-import { installedPackagesOf } from "../../domain/discovery/read-installed.js";
-import { decodeState } from "../../domain/home/decode-state.js";
-import { npmViewSelector, pickVersion } from "../../domain/install/pick-version.js";
-import { checkPostStagingPolicy, checkPreNpmPolicy } from "../../domain/install/policy-gate.js";
-import { computeTrust, hostOfResolved } from "../../domain/policy/compute-trust.js";
-import { ceilingFor, effectivePermissions } from "../../domain/policy/effective-permissions.js";
+import { keyOf } from "../../../../domain/discovery/cache-entry.js";
+import { installedPackagesOf } from "../../../../domain/discovery/read-installed.js";
+import { decodeState } from "../../../../domain/home/decode-state.js";
+import { npmViewSelector, pickVersion } from "../../../../domain/install/pick-version.js";
+import {
+  checkPostStagingPolicy,
+  checkPreNpmPolicy,
+} from "../../../../domain/install/policy-gate.js";
+import { computeTrust, hostOfResolved } from "../../../../domain/policy/compute-trust.js";
+import {
+  ceilingFor,
+  effectivePermissions,
+} from "../../../../domain/policy/effective-permissions.js";
 import {
   readCurrentGeneration,
   removeStagedGeneration,
   stageGeneration,
   type StagedGeneration,
-} from "../../adapters/outbound/filesystem/generations-fs.js";
-import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
-import { recoverPendingJournal } from "./journal-recovery.js";
+} from "../../../../adapters/outbound/filesystem/generations-fs.js";
+import { takeResourceLocks } from "../../../../adapters/outbound/filesystem/lock-file.js";
+import { recoverPendingJournal } from "../../journal-recovery.js";
 import type {
   AddonLifecycleDeps,
   PreparedAddonTransaction,
   PreparedPackageItem,
-} from "./prepare.flow.js";
+} from "../prepare/prepare.flow.js";
 
 export interface PrepareUpdateOptions {
   readonly packageName?: string;

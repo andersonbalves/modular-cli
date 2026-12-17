@@ -6,20 +6,20 @@ import {
   keyOf,
   type CacheEntry,
   type ManifestCache,
-} from "../../domain/discovery/cache-entry.js";
-import { installedPackagesOf } from "../../domain/discovery/read-installed.js";
-import { decodeState } from "../../domain/home/decode-state.js";
+} from "../../../../domain/discovery/cache-entry.js";
+import { installedPackagesOf } from "../../../../domain/discovery/read-installed.js";
+import { decodeState } from "../../../../domain/home/decode-state.js";
 import {
   findRollbackTarget,
   readCurrentGeneration,
-} from "../../adapters/outbound/filesystem/generations-fs.js";
+} from "../../../../adapters/outbound/filesystem/generations-fs.js";
 import {
   JOURNAL_SCHEMA_VERSION,
   type CommitJournal,
-} from "../../adapters/outbound/filesystem/journal-store.js";
-import { takeResourceLocks } from "../../adapters/outbound/filesystem/lock-file.js";
-import { executeJournaledCommit, recoverPendingJournal } from "./journal-recovery.js";
-import type { AddonLifecycleDeps } from "./prepare.flow.js";
+} from "../../../../adapters/outbound/filesystem/journal-store.js";
+import { takeResourceLocks } from "../../../../adapters/outbound/filesystem/lock-file.js";
+import { executeJournaledCommit, recoverPendingJournal } from "../../journal-recovery.js";
+import type { AddonLifecycleDeps } from "../prepare/prepare.flow.js";
 
 const parseJsonOrUndefined = (text: string | undefined): unknown => {
   if (text === undefined) return undefined;

@@ -126,7 +126,7 @@ export const createPreparedSystem = async (): Promise<PreparedSystem> => {
   const manager = createPreparedHandleManager({
     loadCommitFlow: async () => {
       if (faults.loadCommit) throw new Error("commit flow indisponível");
-      return import("../../src/application/addons/commit.flow.js");
+      return import("../../src/application/addons/flows/commit/commit.flow.js");
     },
     loadAbort: async () => {
       if (faults.loadAbort) throw new Error("abort indisponível");

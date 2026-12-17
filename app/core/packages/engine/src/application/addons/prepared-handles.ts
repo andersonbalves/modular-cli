@@ -6,7 +6,7 @@ import {
   type HandleState,
 } from "../../domain/install/prepared-handle.js";
 import type { CleanupFailure } from "./abort-prepared.js";
-import type { AddonLifecycleDeps, PreparedAddonTransaction } from "./prepare.flow.js";
+import type { AddonLifecycleDeps, PreparedAddonTransaction } from "./flows/prepare/prepare.flow.js";
 
 export type AbortPrepared = typeof import("./abort-prepared.js").abortPrepared;
 

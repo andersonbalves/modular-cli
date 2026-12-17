@@ -11,8 +11,8 @@ import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.
 import { readCurrentGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
 import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
-import { commitPrepared } from "./commit.flow.js";
-import { prepareInstall, type AddonLifecycleDeps } from "./prepare.flow.js";
+import { commitPrepared } from "./flows/commit/commit.flow.js";
+import { prepareInstall, type AddonLifecycleDeps } from "./flows/prepare/prepare.flow.js";
 
 const directories: string[] = [];
 const makeTempHome = async () => {

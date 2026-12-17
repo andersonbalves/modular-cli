@@ -5,7 +5,7 @@ import type {
   InstalledAddonView,
   PreparedOperation,
 } from "@modular-cli/module-api";
-import type { AddonLifecycleDeps } from "../../prepare.flow.js";
+import type { AddonLifecycleDeps } from "../prepare/prepare.flow.js";
 import type { AbortPrepared, HandleOwnership } from "../../prepared-handles.js";
 import { unexpectedFailure } from "../../unexpected-failure.js";
 
@@ -29,7 +29,7 @@ export const prepareInstallOperation = (
     (async (): Promise<Result<PreparedOperation, CliError>> => {
       try {
         const [{ prepareInstall }, lifecycle, abort] = await Promise.all([
-          import("../../prepare.flow.js"),
+          import("../prepare/prepare.flow.js"),
           deps.lifecycleDeps(),
           deps.loadAbort(),
         ]);
