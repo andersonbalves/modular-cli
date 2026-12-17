@@ -34,7 +34,11 @@ export async function checkLinks(root: string, basePath: string): Promise<void> 
     const html = await readFile(file, "utf8");
     const documentPath = `/${relative(root, file).split(sep).join("/")}`;
     const documentUrl = new URL(`${basePath}${documentPath}`, "http://docs.local");
-    for (const match of html.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
+    // React 19 hoists `<style href="key" precedence>`: the href is a deduplication key, not a link.
+    const references = [...html.matchAll(/<([a-z][\w-]*)\b([^>]*)>/gi)]
+      .filter((tag) => tag[1]?.toLowerCase() !== "style")
+      .flatMap((tag) => [...(tag[2] ?? "").matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)]);
+    for (const match of references) {
       const raw = (match[1] ?? "").replaceAll("&amp;", "&");
       let url: URL;
       try {
