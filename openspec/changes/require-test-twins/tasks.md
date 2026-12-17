@@ -20,7 +20,7 @@ Every twin task follows the same definition of done: the test is beside its sour
 ## 3. api twins (REQ-GATE-13)
 
 - [x] 3.1 `sdk`: write the missing twins, starting with `testing/instrument-loaders` and `testing/json-equality`; enforce `packages/sdk/src/`; verify evidence passes with no sdk baseline
-- [ ] 3.2 `tui-components`: write the twins (domain first, then tui); enforce `packages/tui-components/src/`; verify the same
+- [x] 3.2 `tui-components`: write the twins (domain first, then tui); enforce `packages/tui-components/src/`; verify the same
 
 ## 4. core twins (REQ-GATE-13)
 
