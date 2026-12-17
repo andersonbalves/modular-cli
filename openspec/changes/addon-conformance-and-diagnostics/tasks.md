@@ -23,5 +23,5 @@
 
 ## 5. Integration checks
 
-- [ ] 5.1 REQ-TKIT-08, REQ-TKIT-09, REQ-DIAG-01, REQ-DIAG-02 — Run task check and task verify:isolation. Record commands, versions and results including openspec validate addon-conformance-and-diagnostics --strict.
-- [ ] 5.2 REQ-TKIT-08, REQ-TKIT-09, REQ-DIAG-01, REQ-DIAG-02 — Build the core and run both suites with disposable services. Record paired diagnostics and external consumer matrix results.
+- [x] 5.1 REQ-TKIT-08, REQ-TKIT-09, REQ-DIAG-01, REQ-DIAG-02 — Run task check and task verify:isolation. Record commands, versions and results including openspec validate addon-conformance-and-diagnostics --strict.
+- [x] 5.2 REQ-TKIT-08, REQ-TKIT-09, REQ-DIAG-01, REQ-DIAG-02 — Build the core and run both suites with disposable services. Record paired diagnostics and external consumer matrix results.

@@ -17,8 +17,8 @@
     },
     "host-current": {
       "name": "@modular-cli/cli",
-      "version": "0.1.0-dev.20261216T030238775Z",
-      "integrity": "sha512-1PMntdPbgrDJmsm9ANsaaD/ITVfA/jN0Hbo5VGLi/iZVwb8ZlxIayc198XcwtQ03jQkJoJduLmZ6xaxFF790uQ=="
+      "version": "0.1.0-dev.20261217T004901564Z",
+      "integrity": "sha512-tmTBle24k2wagsi7cMV9QrPlu/bhhLkTI2Y8QMgQ7hzBU3MZoH3j9TSwc4vsgr6ynJIwGnZhgl14tNTAA4ap8Q=="
     },
     "addon-previous": {
       "name": "@modular-cli/addon-skills",
@@ -27,8 +27,8 @@
     },
     "addon-current": {
       "name": "@modular-cli/addon-skills",
-      "version": "0.1.0-dev.20261216T232911999Z",
-      "integrity": "sha512-gE4+AtgAbTobfiKKSVlmAowRB7w4K3Fv+oe78GjM5JYCd2/fW2OXYWxpioy97dsciDbnT0AWlm58he0bJW/W+g=="
+      "version": "0.1.0-dev.20261217T005123064Z",
+      "integrity": "sha512-YlpSp5pyoc0+WdEwTuriDUINrevE9ST6VD/vE2xmnn/1DkooAwJK+b+ftT7CJjbSMWpuJe2Yk5MTfLbPBNPbnQ=="
     }
   },
   "pairs": [
