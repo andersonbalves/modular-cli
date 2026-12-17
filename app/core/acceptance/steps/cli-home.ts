@@ -10,6 +10,41 @@ Given("um diretório da CLI com os addons de fixture instalados", async function
   this.env["MODULAR_CLI_HOME"] = this.home;
 });
 
+/** A path inside an empty home: nothing exists there until something creates it. */
+Given("um diretório da CLI inexistente", async function (this: CliWorld) {
+  this.homeParent = await makeHome(false);
+  this.home = join(this.homeParent, "inexistente");
+  this.env["MODULAR_CLI_HOME"] = this.home;
+});
+
+Then("o diretório da CLI continua inexistente", async function (this: CliWorld) {
+  await assert.rejects(stat(this.cliHome));
+});
+
+/** Every entry with its modification time and content, so any write shows. */
+const photograph = async (home: string): Promise<string> => {
+  const entries = await readdir(home, { recursive: true, withFileTypes: true });
+  const lines = await Promise.all(
+    entries.map(async (entry) => {
+      const path = join(entry.parentPath, entry.name);
+      const content = entry.isFile() ? await readFile(path, "base64") : "";
+      const modified = entry.isSymbolicLink() ? 0 : (await stat(path)).mtimeMs;
+      return `${path}|${modified}|${content}`;
+    }),
+  );
+  return lines.sort().join("\n");
+};
+
+const pictures = new WeakMap<CliWorld, string>();
+
+Given("um retrato do diretório da CLI", async function (this: CliWorld) {
+  pictures.set(this, await photograph(this.cliHome));
+});
+
+Then("o diretório da CLI continua igual ao retrato", async function (this: CliWorld) {
+  assert.ok((await photograph(this.cliHome)) === pictures.get(this), "o diretório da CLI mudou");
+});
+
 Given("um diretório da CLI vazio", async function (this: CliWorld) {
   this.home = await makeHome(false);
   this.env["MODULAR_CLI_HOME"] = this.home;

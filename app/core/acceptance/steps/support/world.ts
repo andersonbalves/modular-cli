@@ -14,6 +14,8 @@ import type { IncomingHttpHeaders, Server } from "node:http";
 /** Per-scenario state: the CLI home, the environment and the last result. */
 export class CliWorld extends World {
   home: string | undefined = undefined;
+  /** The temporary parent of a home that must not exist, removed by the teardown. */
+  homeParent: string | undefined = undefined;
   env: Record<string, string> = {};
   private readonly processes = createProcessScope();
   result: CliResult | undefined = undefined;
@@ -72,7 +74,7 @@ export class CliWorld extends World {
         this.thirdParty!.closeAllConnections();
         this.thirdParty!.close(() => resolve());
       });
-    await disposeScenario(this.processes, [this.home, this.installPrefix]);
+    await disposeScenario(this.processes, [this.home, this.homeParent, this.installPrefix]);
   }
 }
 

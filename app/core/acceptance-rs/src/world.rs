@@ -64,6 +64,7 @@ pub struct World {
     pub install_prefix: Option<tempfile::TempDir>,
     pub installed_bin: Option<String>,
     pub installed_version: Option<String>,
+    pub picture: Option<Vec<String>>,
     home_dir: Option<tempfile::TempDir>,
     deadline: Instant,
 }
@@ -85,6 +86,7 @@ impl World {
             install_prefix: None,
             installed_bin: None,
             installed_version: None,
+            picture: None,
             home_dir: None,
             deadline: Instant::now(),
         }
@@ -119,6 +121,18 @@ impl World {
         );
         self.home = Some(path);
         self.home_dir = Some(directory);
+    }
+
+    /// A path inside an empty home: nothing exists there until something creates it.
+    pub fn use_absent_home(&mut self) -> Result<(), String> {
+        self.make_home(false)?;
+        let path = self.cli_home()?.join("inexistente");
+        self.env.insert(
+            "MODULAR_CLI_HOME".to_owned(),
+            path.to_string_lossy().into_owned(),
+        );
+        self.home = Some(path);
+        Ok(())
     }
 
     pub fn cli_home(&self) -> Result<&Path, String> {

@@ -81,6 +81,9 @@ modular-cli self status     # versão ativa, Node.js, versões instaladas, canal
 
 Se não houver versão anterior, `self rollback` falha com `NOT_FOUND/NO_ROLLBACK_AVAILABLE` (código de saída 4).
 
+Para diagnosticar a instalação sem alterá-la, use `modular-cli self doctor`
+(ver [Diagnóstico](DIAGNOSTICO.md)).
+
 ## Desinstalação
 
 ```sh
