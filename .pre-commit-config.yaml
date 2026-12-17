@@ -24,6 +24,13 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-push]
+      - id: docs-scenarios
+        name: documentation examples at outgoing revisions
+        language: system
+        entry: node scripts/verify-docs-push.mjs
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: commitlint
         name: conventional commit message (restricted scopes)
         language: node

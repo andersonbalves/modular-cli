@@ -28,7 +28,9 @@ tasks:
       - task: api:install
       - task: core:install
       - task: examples:install
-      - prek install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
+      - pnpm --dir app/docs install --frozen-lockfile
+      - prek install --hook-type pre-commit --hook-type commit-msg
+      - prek install --hook-type pre-push --hook-command 'node scripts/prek-wrapper.mjs'
 
   default:
     desc: List the available tasks
@@ -42,6 +44,16 @@ tasks:
       - task: core:check
       - task: examples:check
       - task: trace
+
+  docs:verify:
+    desc: Verify terminal examples against HEAD or an explicit revision
+    cmds:
+      - pnpm --dir app/docs run verify {{.CLI_ARGS}}
+
+  docs:capture:
+    desc: Capture and validate terminal examples from the working tree
+    cmds:
+      - pnpm --dir app/docs run capture
 
   trace:
     desc: Test the traceability tool and check requirement evidence (options after --)

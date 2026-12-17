@@ -15,6 +15,18 @@ async function rejectTrackedRecordings(workspace: CaptureWorkspace, request: Cap
   }
 }
 
+async function verifyRunnerRevision(workspace: CaptureWorkspace, request: CaptureRequest): Promise<void> {
+  if (request.revision === null) return;
+  const paths = ["app/docs/src/adapters/outbound/capture", "app/docs/src/application/documentation/flows/capture-examples", "app/docs/src/domain/documentation/capture", "app/docs/src/bootstrap/capture.ts", "app/docs/package.json", "app/docs/pnpm-lock.yaml", "app/docs/pnpm-workspace.yaml", "scripts/prek-wrapper.mjs", "scripts/verify-docs-push.mjs"];
+  try {
+    await workspace.run("git", ["diff", "--quiet", request.revision, "--", ...paths], request.repository, "compare verifier with revision", 30_000);
+    const untracked = await workspace.run("git", ["ls-files", "--others", "--exclude-standard", "-z", "--", ...paths], request.repository, "inspect verifier files", 30_000, 1024 * 1024);
+    if (untracked.length) throw new Error("untracked verifier files");
+  } catch {
+    throw new Error("documentation verifier differs from the outgoing revision; use a clean checkout of that revision and run task docs:verify -- --revision HEAD");
+  }
+}
+
 async function requireRegistry(signal: AbortSignal): Promise<void> {
   try {
     const response = await fetch("http://localhost:48873/-/ping", { signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]) });
@@ -61,6 +73,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
     await workspace.initialize();
     await workspace.copySource(request.repository, request.revision);
     await rejectTrackedRecordings(workspace, request);
+    await verifyRunnerRevision(workspace, request);
     let raw: unknown;
     try { raw = parse(await readFile(join(workspace.snapshot, "app/docs/scenarios/hello.yaml"), "utf8")); }
     catch { throw new Error("scenario source app/docs/scenarios/hello.yaml is missing or malformed"); }
