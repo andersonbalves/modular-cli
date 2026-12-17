@@ -6,6 +6,6 @@ export const ptBR = {
   "Copied Text(code block)(aria-label)": "Texto copiado",
   "Previous Page": "Página anterior",
   "Next Page": "Próxima página",
-  "Search": "Pesquisar",
+  Search: "Pesquisar",
   "No results found": "Nenhum resultado encontrado",
 } as const;

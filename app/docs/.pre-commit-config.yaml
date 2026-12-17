@@ -1,0 +1,23 @@
+repos:
+  - repo: local
+    hooks:
+      - id: oxfmt
+        name: docs formatting
+        language: system
+        entry: pnpm run format
+        files: \.(?:[cm]?[jt]sx?|jsonc?|ya?ml)$
+        exclude: (?:^|/)pnpm-lock\.yaml$
+        stages: [pre-commit]
+      - id: oxlint
+        name: docs lint
+        language: system
+        entry: pnpm run lint
+        types_or: [ts, tsx, javascript]
+        stages: [pre-commit]
+      - id: typecheck
+        name: docs typecheck
+        language: system
+        entry: pnpm run typecheck
+        types_or: [ts, tsx, json]
+        pass_filenames: false
+        stages: [pre-commit]

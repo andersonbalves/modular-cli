@@ -2,39 +2,104 @@ import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { CaptureWorkspace } from "../../../../adapters/outbound/capture/prepare.ts";
-import { asciicast, captureScenario, type Recording } from "../../../../adapters/outbound/capture/observe.ts";
+import {
+  asciicast,
+  captureScenario,
+  type Recording,
+} from "../../../../adapters/outbound/capture/observe.ts";
 import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
 import { plan } from "../../../../domain/documentation/capture/scenario.ts";
 
-export type CaptureRequest = Readonly<{ repository: string; revision: string | null; output: string | null; siteOutput?: string | null; basePath?: string; signal: AbortSignal }>;
+export type CaptureRequest = Readonly<{
+  repository: string;
+  revision: string | null;
+  output: string | null;
+  siteOutput?: string | null;
+  basePath?: string;
+  signal: AbortSignal;
+}>;
 
-async function rejectTrackedRecordings(workspace: CaptureWorkspace, request: CaptureRequest): Promise<void> {
-  const args = request.revision === null ? ["ls-files", "-z", "--", "app/docs"] : ["ls-tree", "-r", "-z", "--name-only", request.revision, "--", "app/docs"];
-  const files = await workspace.run("git", args, request.repository, "inspect tracked recordings", 30_000, 32 * 1024 * 1024);
-  if (files.split("\0").some((name) => /\.(?:ansi|cast)$/i.test(name) || /^app\/docs\/(?:public\/)?generated\//.test(name))) {
-    throw new Error("tracked generated recording found under app/docs; remove it from Git before verification");
+async function rejectTrackedRecordings(
+  workspace: CaptureWorkspace,
+  request: CaptureRequest,
+): Promise<void> {
+  const args =
+    request.revision === null
+      ? ["ls-files", "-z", "--", "app/docs"]
+      : ["ls-tree", "-r", "-z", "--name-only", request.revision, "--", "app/docs"];
+  const files = await workspace.run(
+    "git",
+    args,
+    request.repository,
+    "inspect tracked recordings",
+    30_000,
+    32 * 1024 * 1024,
+  );
+  if (
+    files
+      .split("\0")
+      .some(
+        (name) =>
+          /\.(?:ansi|cast)$/i.test(name) || /^app\/docs\/(?:public\/)?generated\//.test(name),
+      )
+  ) {
+    throw new Error(
+      "tracked generated recording found under app/docs; remove it from Git before verification",
+    );
   }
 }
 
-async function verifyRunnerRevision(workspace: CaptureWorkspace, request: CaptureRequest): Promise<void> {
+async function verifyRunnerRevision(
+  workspace: CaptureWorkspace,
+  request: CaptureRequest,
+): Promise<void> {
   if (request.revision === null) return;
-  const paths = ["app/docs/src/adapters/outbound/capture", "app/docs/src/application/documentation/flows/capture-examples", "app/docs/src/domain/documentation/capture", "app/docs/src/bootstrap/capture.ts", "app/docs/package.json", "app/docs/pnpm-lock.yaml", "app/docs/pnpm-workspace.yaml", "scripts/prek-wrapper.mjs", "scripts/verify-docs-push.mjs"];
+  const paths = [
+    "app/docs/src/adapters/outbound/capture",
+    "app/docs/src/application/documentation/flows/capture-examples",
+    "app/docs/src/domain/documentation/capture",
+    "app/docs/src/bootstrap/capture.ts",
+    "app/docs/package.json",
+    "app/docs/pnpm-lock.yaml",
+    "app/docs/pnpm-workspace.yaml",
+    "scripts/prek-wrapper.mjs",
+    "scripts/verify-docs-push.mjs",
+  ];
   try {
-    await workspace.run("git", ["diff", "--quiet", request.revision, "--", ...paths], request.repository, "compare verifier with revision", 30_000);
-    const untracked = await workspace.run("git", ["ls-files", "--others", "--exclude-standard", "-z", "--", ...paths], request.repository, "inspect verifier files", 30_000, 1024 * 1024);
+    await workspace.run(
+      "git",
+      ["diff", "--quiet", request.revision, "--", ...paths],
+      request.repository,
+      "compare verifier with revision",
+      30_000,
+    );
+    const untracked = await workspace.run(
+      "git",
+      ["ls-files", "--others", "--exclude-standard", "-z", "--", ...paths],
+      request.repository,
+      "inspect verifier files",
+      30_000,
+      1024 * 1024,
+    );
     if (untracked.length) throw new Error("untracked verifier files");
   } catch {
-    throw new Error("documentation verifier differs from the outgoing revision; use a clean checkout of that revision and run task docs:verify -- --revision HEAD");
+    throw new Error(
+      "documentation verifier differs from the outgoing revision; use a clean checkout of that revision and run task docs:verify -- --revision HEAD",
+    );
   }
 }
 
 async function requireRegistry(signal: AbortSignal): Promise<void> {
   try {
-    const response = await fetch("http://localhost:48873/-/ping", { signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]) });
+    const response = await fetch("http://localhost:48873/-/ping", {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]),
+    });
     if (!response.ok) throw new Error("unavailable");
   } catch {
     if (signal.aborted) throw new Error("interrupted");
-    throw new Error("local registry unavailable at localhost:48873; start it with task registry:up");
+    throw new Error(
+      "local registry unavailable at localhost:48873; start it with task registry:up",
+    );
   }
 }
 
@@ -47,7 +112,10 @@ async function writeCaptures(staging: string, recordings: readonly Recording[]):
       await writeFile(join(staging, `${scenario.id}.stderr.ansi`), recording.stderr);
     } else {
       await writeFile(join(staging, `${scenario.id}.cast`), asciicast(recording));
-      await writeFile(join(staging, `${scenario.id}.transcript.txt`), recording.screens.join("\n\n"));
+      await writeFile(
+        join(staging, `${scenario.id}.transcript.txt`),
+        recording.screens.join("\n\n"),
+      );
     }
   }
 }
@@ -55,16 +123,30 @@ async function writeCaptures(staging: string, recordings: readonly Recording[]):
 /** Replace only after all generation succeeds; retain the previous directory on failure. */
 async function promote(output: string, staging: string): Promise<void> {
   const lock = `${output}.lock`;
-  try { await mkdir(lock); } catch { throw new Error("capture output is busy; retry after the other run finishes"); }
+  try {
+    await mkdir(lock);
+  } catch {
+    throw new Error("capture output is busy; retry after the other run finishes");
+  }
   const previous = `${staging}.previous`;
   let movedPrevious = false;
   try {
-    try { await rename(output, previous); movedPrevious = true; }
-    catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
-    try { await rename(staging, output); }
-    catch (error) { if (movedPrevious) await rename(previous, output); throw error; }
+    try {
+      await rename(output, previous);
+      movedPrevious = true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    try {
+      await rename(staging, output);
+    } catch (error) {
+      if (movedPrevious) await rename(previous, output);
+      throw error;
+    }
     if (movedPrevious) await rm(previous, { recursive: true, force: true });
-  } finally { await rm(lock, { recursive: true, force: true }); }
+  } finally {
+    await rm(lock, { recursive: true, force: true });
+  }
 }
 
 /** Resolve source, validate scenarios, build isolated inputs, capture and optionally publish. */
@@ -79,33 +161,55 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
     await rejectTrackedRecordings(workspace, request);
     await verifyRunnerRevision(workspace, request);
     let raw: unknown;
-    try { raw = parse(await readFile(join(workspace.snapshot, "app/docs/scenarios/hello.yaml"), "utf8")); }
-    catch { throw new Error("scenario source app/docs/scenarios/hello.yaml is missing or malformed"); }
+    try {
+      raw = parse(
+        await readFile(join(workspace.snapshot, "app/docs/scenarios/hello.yaml"), "utf8"),
+      );
+    } catch {
+      throw new Error("scenario source app/docs/scenarios/hello.yaml is missing or malformed");
+    }
     const scenarios = plan(raw);
     if (scenarios.isErr()) throw new Error(`scenario source: ${scenarios.error.reason}`);
     await requireRegistry(request.signal);
     await workspace.buildInputs();
     const recordings: Recording[] = [];
-    for (const scenario of scenarios.value) recordings.push(await captureScenario(workspace, scenario));
+    for (const scenario of scenarios.value)
+      recordings.push(await captureScenario(workspace, scenario));
     if (request.output !== null) {
       const parent = join(request.repository, "app/docs");
       const staging = join(parent, `.capture-${process.pid}-${crypto.randomUUID()}`);
-      try { await writeCaptures(staging, recordings); await promote(request.output, staging); }
-      finally { await rm(staging, { recursive: true, force: true }); }
+      try {
+        await writeCaptures(staging, recordings);
+        await promote(request.output, staging);
+      } finally {
+        await rm(staging, { recursive: true, force: true });
+      }
     }
     if (request.siteOutput) {
       const docs = join(workspace.snapshot, "app/docs");
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
       await generateReference(workspace);
-      await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, { DOCS_BASE_PATH: request.basePath ?? "", NODE_ENV: "production" });
-      await writeFile(join(docs, "out", ".docs-build.json"), JSON.stringify({ basePath: request.basePath ?? "" }) + "\n");
+      await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, {
+        DOCS_BASE_PATH: request.basePath ?? "",
+        NODE_ENV: "production",
+      });
+      await writeFile(
+        join(docs, "out", ".docs-build.json"),
+        JSON.stringify({ basePath: request.basePath ?? "" }) + "\n",
+      );
       const stagedSite = `${request.siteOutput}.staging-${process.pid}-${crypto.randomUUID()}`;
       try {
-        await cp(join(docs, "out"), stagedSite, { recursive: true, errorOnExist: true, force: false });
+        await cp(join(docs, "out"), stagedSite, {
+          recursive: true,
+          errorOnExist: true,
+          force: false,
+        });
         if (request.signal.aborted) throw new Error("interrupted");
         await promote(request.siteOutput, stagedSite);
-      } finally { await rm(stagedSite, { recursive: true, force: true }); }
+      } finally {
+        await rm(stagedSite, { recursive: true, force: true });
+      }
     }
     return recordings.map((recording) => recording.scenario.id);
   } finally {
