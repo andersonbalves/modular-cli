@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "test": "vitest run"
+    "test": "vitest run",
+    "capture": "node src/bootstrap/capture.ts capture",
+    "verify": "node src/bootstrap/capture.ts verify"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

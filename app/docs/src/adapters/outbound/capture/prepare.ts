@@ -9,6 +9,7 @@ export class CaptureWorkspace {
   readonly snapshot: string;
   private readonly children = new Set<ChildProcess>();
   private stopped = false;
+  private disposing: Promise<void> | null = null;
   private readonly controller = new AbortController();
   get signal(): AbortSignal { return this.controller.signal; }
   private constructor(root: string) { this.root = root; this.snapshot = join(root, "source"); }
@@ -58,9 +59,19 @@ export class CaptureWorkspace {
     try { if (process.platform === "win32") child.kill("SIGKILL"); else process.kill(-child.pid, "SIGKILL"); } catch { /* Already exited. */ }
   }
 
-  async dispose(): Promise<void> {
+  interrupt(): void {
     this.stopped = true;
     this.controller.abort();
+    for (const child of this.children) this.kill(child);
+  }
+
+  dispose(): Promise<void> {
+    if (this.disposing === null) this.disposing = this.cleanup();
+    return this.disposing;
+  }
+
+  private async cleanup(): Promise<void> {
+    this.interrupt();
     const children = [...this.children];
     const exits = children.map((child) => new Promise<void>((resolveExit) => {
       if (child.exitCode !== null || child.signalCode !== null) resolveExit();
