@@ -22,7 +22,7 @@ const runBoundaries = (id: string, files: Files) => {
 
 const RULE = "composition-lazy-adapters";
 const SRC = "packages/engine/src";
-const FLOW = `${SRC}/application/addons/flows/probe/flow.ts`;
+const FLOW = `${SRC}/application/addons/flows/probe/probe.flow.ts`;
 const OUTBOUND = `${SRC}/adapters/outbound/npm-client.ts`;
 /** From the flow file to the adapter, written as the sources write it (`.js`). */
 const TO_OUTBOUND = "../../../../adapters/outbound/npm-client.js";

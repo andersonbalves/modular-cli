@@ -9,7 +9,7 @@
  * Tooling script (imperative shell): not product code, excluded from coverage.
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { cruise, type IViolation } from "dependency-cruiser";
 import { parseSync } from "oxc-parser";
 import { allowedFor, describeAllowed, layerRules, type PackageInfo } from "../boundaries.config.ts";
@@ -123,6 +123,52 @@ const checkPurity = (root: string): string[] =>
       );
     });
 
+const GENERIC_NAMES: Readonly<Record<string, string>> = {
+  "flow.ts": "<name>.flow.ts",
+  "flow.tsx": "<name>.flow.tsx",
+  "flow.mmd": "<name>.flow.mmd",
+  "flows.ts": "<module>.flows.ts",
+  "handlers.ts": "<module>.handlers.ts",
+  "handlers.tsx": "<module>.handlers.tsx",
+};
+
+const NAMED_FLOW_OR_HANDLER = /\.flow\.tsx?$|\.flow\.mmd$|\.flows\.ts$|\.handlers\.tsx?$/;
+
+/**
+ * Distinct descriptive names for flow sources, flow diagrams and handler files (REQ-GATE-17).
+ * Pure classification over paths relative to the project root.
+ */
+export const classifyFlowNames = (files: readonly string[]): string[] => {
+  const generic: string[] = [];
+  const byName = new Map<string, string[]>();
+
+  for (const file of files) {
+    const name = basename(file);
+    const expected = GENERIC_NAMES[name];
+    if (expected !== undefined) {
+      generic.push(`error flow-naming: ${file} (use ${expected})`);
+      continue;
+    }
+    if (NAMED_FLOW_OR_HANDLER.test(name)) {
+      const group = byName.get(name) ?? [];
+      group.push(file);
+      byName.set(name, group);
+    }
+  }
+
+  const duplicates = [...byName.entries()]
+    .filter(([, paths]) => paths.length > 1)
+    .map(
+      ([name, paths]) =>
+        `error flow-naming: ${[...paths].sort().join(", ")} (duplicate ${name}; use a distinct name)`,
+    );
+
+  return [...generic, ...duplicates];
+};
+
+export const checkFlowNaming = (root: string): string[] =>
+  classifyFlowNames(findFiles(root, "packages"));
+
 const describeViolation = (violation: IViolation, workspace: Workspace): string => {
   const base = `error ${violation.rule.name}: ${violation.from} → ${violation.to}`;
   if (violation.rule.name !== "package-boundary") return base;
@@ -157,6 +203,7 @@ const main = async (): Promise<number> => {
   const lines = [
     ...checkManifests(workspace),
     ...checkPurity(root),
+    ...checkFlowNaming(root),
     ...output.summary.violations
       .filter((violation) => violation.type === "dependency")
       .map((violation) => describeViolation(violation, workspace)),
@@ -173,4 +220,4 @@ const main = async (): Promise<number> => {
   return 1;
 };
 
-process.exitCode = await main();
+if (import.meta.main) process.exitCode = await main();

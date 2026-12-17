@@ -379,6 +379,7 @@ const main = async (): Promise<number> => {
   const lines = [
     ...checkManifests(workspace),
     ...checkPurity(root),
+    ...checkFlowNaming(root),
     ...checkFlowNavigation(root),
     ...checkComposition(root),
     ...output.summary.violations
