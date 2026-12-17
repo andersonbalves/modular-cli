@@ -14,6 +14,7 @@ CLI modular e extensível por addons, escrita em TypeScript sobre Node.js 26. A 
 | `app/api` | `@modular-cli/sdk` e `@modular-cli/tui-components`: o contrato público dos addons (publicados no registro local). |
 | `app/core` | A CLI: `cli` (binário), `engine` (implementação), `module-api` (contrato dos módulos), `modules/*` e `acceptance/` (Cucumber em PT-BR). |
 | `app/addons-examples` | Addons de exemplo. |
+| `app/docs` | Site de documentação estático em PT-BR (privado): guias, referência gerada, diagramas e exemplos de terminal capturados da CLI real ([ADR 0016](docs/adr/0016-static-documentation-site.md), [ADR 0017](docs/adr/0017-reproducible-terminal-capture.md)). |
 | `server` | Verdaccio (registro npm local) e serviços de apoio. |
 
 ## Primeiros passos
@@ -55,10 +56,21 @@ Com o Verdaccio no ar, `task examples:publish:dev` publica os exemplos e `task c
 
 Flags globais, aceitas antes ou depois do comando: `--json`, `--no-tui`, `--simulate-tui`, `--theme <nome>`, `--verbose`, `--debug-telemetry`.
 
+## Documentação
+
+```sh
+task docs:dev               # captura os exemplos e sobe o servidor de desenvolvimento
+task docs:build             # captura de novo e publica uma exportação completa em app/docs/out
+task docs:preview           # serve a última exportação completa (DOCS_PORT, padrão 3000)
+task docs:verify            # valida os cenários de terminal em HEAD (ou -- --revision <commit>)
+```
+
+`DOCS_BASE_PATH=/prefixo task docs:build` gera o site para um subcaminho. As gravações (`.ansi`, `.cast`) são sempre regeneradas e nunca versionadas; só os cenários em `app/docs/scenarios/` vão para o Git. O hook de pre-push verifica cada commit enviado e exige o Verdaccio no ar.
+
 ## Verificações
 
 ```sh
-task check                                            # formatação, lint, tipos, fronteiras, testes e cobertura
+task check                                            # formatação, lint, tipos, fronteiras, testes e cobertura (api, core, examples e docs)
 cd app/core && pnpm --filter modular-cli-acceptance run test   # aceitação (exige o Verdaccio no ar)
 ```
 

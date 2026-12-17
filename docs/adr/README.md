@@ -24,5 +24,7 @@ Cross-cutting decisions that apply to every project (api, core, addons). Decisio
 | [0015](0015-unit-twin-and-typed-test-suffixes.md) | One unit twin per behavioral file and typed test suffixes | accepted |
 | [0016](0016-host-owned-headless-presentation.md) | Host-owned headless presentation over a shared pure UI core | accepted |
 | [0017](0017-supervised-restart-and-development-links.md) | Supervised restart over in-process reload; development links under a commit guard | accepted |
+| [0016](0016-static-documentation-site.md) | Static documentation site | accepted |
+| [0017](0017-reproducible-terminal-capture.md) | Reproducible terminal capture | accepted |
 
 Format: short MADR (Context, Decision, Consequences, Alternatives considered). New decisions take the next number; superseded ones keep their file and change status to `superseded by NNNN`.

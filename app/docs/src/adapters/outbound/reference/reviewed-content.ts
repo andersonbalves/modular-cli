@@ -15,6 +15,8 @@ const decisions = [
   "0010-two-acceptance-executors.md",
   "0011-flow-directories-and-lazy-composition.md",
   "0012-test-evidence-and-incremental-enforcement.md",
+  "0016-static-documentation-site.md",
+  "0017-reproducible-terminal-capture.md",
 ] as const;
 const diagrams = [
   {
@@ -26,6 +28,11 @@ const diagrams = [
     id: "instalacao-addon",
     title: "Fluxo de instalação de Addon",
     path: "app/core/packages/engine/src/application/addons/flows/install/flow.mmd",
+  },
+  {
+    id: "captura-exemplos",
+    title: "Fluxo de captura dos exemplos de terminal",
+    path: "app/docs/src/application/documentation/flows/capture-examples/flow.mmd",
   },
 ] as const;
 
