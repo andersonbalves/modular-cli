@@ -32,7 +32,7 @@ Every twin task follows the same definition of done: the test is beside its sour
 
 ## 5. addons-examples twins (REQ-GATE-13)
 
-- [ ] 5.1 Write the twins and enforce `packages/`; verify evidence passes
+- [x] 5.1 Write the twins and enforce `packages/`; verify evidence passes
 
 ## 6. Gates
 
