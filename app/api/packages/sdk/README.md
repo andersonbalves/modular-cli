@@ -189,6 +189,9 @@ expect(report.checks.filter((check) => check.status === "failed")).toEqual([]);
 | `cancellation` | com `context.signal` abortado e `auth.fetch` cancelado, o comando termina em `CANCELLED` | um fixture `cancel: true`, se o addon pede `permissions.auth` |
 | `views` | o `loadTui` traz `View` e o `renderView` não lança | um `renderView` por comando com `loadTui` |
 
+Uma tela que usa `useKeybindings` ou o tema precisa ser desenhada pelo `renderView` dentro de
+`KeymapProvider` e `ThemeProvider` (`@modular-cli/tui-components`), como faz o host.
+
 Cada verificação termina em `passed`, `failed`, `missing` (faltou evidência) ou `not-applicable`; `report.passed` só é verdadeiro sem `failed` e sem `missing`. Os achados levam código e caminho do comando, nunca o valor lançado. Limite conhecido: um `import` estático de tela no módulo do manifesto acontece antes da verificação e não é detectado.
 
 ## Erros

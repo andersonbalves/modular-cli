@@ -40,6 +40,7 @@ const report = await verifyAddon({
   ],
 });
 expect(report.passed).toBe(true);
+// Views using useKeybindings or the theme: render them inside KeymapProvider and ThemeProvider.
 ```
 
 Checks: `manifest`, `api-version`, `lazy-loading`, `headless`, `serialization`, `errors` (needs one failing `expect`), `cancellation`, `views`. A command without an `expect` fixture is `missing`, which does not pass. Static view imports in the manifest module are not detected.
