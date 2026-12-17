@@ -9,13 +9,13 @@
 ## 2. Terminal pipeline
 
 - [x] 2.1 REQ-DEV-11, REQ-DOC-05 — Implement pure plans and validation for scenario decoding, forbidden input, secret rejection and event ordering, with focused unit tests for deterministic behavior.
-- [ ] 2.2 REQ-DEV-08/11 — Build isolated revision inputs in api → core → addons-examples order as needed and implement cleanup, bounded diagnostics and deadlines.
-- [ ] 2.3 REQ-DOC-05, REQ-DEV-11 — Add versioned scenarios, stream capture, Ink PTY driver and asciicast serialization. Ignore and reject tracked generated recordings.
+- [x] 2.2 REQ-DEV-08/11 — Build isolated revision inputs in api → core → addons-examples order as needed and implement cleanup, bounded diagnostics and deadlines.
+- [x] 2.3 REQ-DOC-05, REQ-DEV-11 — Add versioned scenarios, stream capture, Ink PTY driver and asciicast serialization. Ignore and reject tracked generated recordings.
 - [ ] 2.4 REQ-DOC-05 — Implement Terminal static and replay modes with local Shiki and asciinema assets.
 
 ## 3. Reference and guides
 
-- [ ] 3.1 REQ-DOC-03 — Implement pure reference mapping and focused unit tests, then public manifest, help and TypeDoc adapters.
+- [x] 3.1 REQ-DOC-03 — Implement pure reference mapping and focused unit tests, then public manifest, help and TypeDoc adapters.
 - [ ] 3.2 REQ-DOC-02/04 — Write PT-BR user, Addon, reference and contributor pages from the design, run Hello through test publication and import reviewed diagrams, glossary and ADRs.
 
 ## 4. Repository workflow and evidence
