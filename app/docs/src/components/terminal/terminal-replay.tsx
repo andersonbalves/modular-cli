@@ -25,6 +25,7 @@ export function Replay({ cast }: { cast: string }) {
       player.current = library.create({ data: cast, parser: "asciicast" }, root.current, {
         controls: true,
         fit: "width",
+        theme: "catppuccin",
         autoPlay: false,
       });
       setMounted(true);
@@ -44,14 +45,22 @@ export function Replay({ cast }: { cast: string }) {
     }
   }
   return (
-    <div>
+    <div className="terminal-replay">
       <div ref={root} aria-label="Reprodução da sessão de terminal" />
       {!mounted ? (
-        <button type="button" disabled={loading} onClick={() => void start()}>
+        <button
+          type="button"
+          className="terminal-play"
+          disabled={loading}
+          onClick={() => void start()}
+        >
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 4v16l14-8z" />
+          </svg>
           {loading ? "Carregando…" : "Reproduzir sessão"}
         </button>
       ) : (
-        <button type="button" onClick={() => void restart()}>
+        <button type="button" className="terminal-play" onClick={() => void restart()}>
           Reiniciar sessão
         </button>
       )}

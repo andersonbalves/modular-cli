@@ -1,5 +1,5 @@
-import Link from "next/link";
 import defaultMdxComponents from "fumadocs-ui/mdx";
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { notFound } from "next/navigation";
 import { CommandIndex } from "../../../components/reference/command-index";
 import { Terminal } from "../../../components/terminal/terminal";
@@ -10,31 +10,24 @@ export function generateStaticParams() {
   return source.generateParams();
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }) {
+  const page = source.getPage((await params).slug);
+  if (!page) notFound();
+  return { title: `${page.data.title} · modular-cli`, description: page.data.description };
+}
+
 export default async function DocPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   const page = source.getPage(slug);
   if (!page) notFound();
-  const { body: Body } = await page.data.load();
-  const related = source.getPages().filter((item) => item.slugs[0] === slug[0]);
+  const { body: Body, toc } = await page.data.load();
   return (
-    <div className="doc-layout">
-      <aside>
-        <nav aria-label={`Navegação de ${slug[0]}`}>
-          <ul>
-            {related.map((item) => (
-              <li key={item.url}>
-                <Link href={item.url} aria-current={item.url === page.url ? "page" : undefined}>
-                  {item.data.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
-      <article>
-        <h1>{page.data.title}</h1>
+    <DocsPage toc={toc}>
+      <DocsTitle>{page.data.title}</DocsTitle>
+      {page.data.description && <DocsDescription>{page.data.description}</DocsDescription>}
+      <DocsBody>
         <Body components={{ ...defaultMdxComponents, Mermaid, Terminal, CommandIndex }} />
-      </article>
-    </div>
+      </DocsBody>
+    </DocsPage>
   );
 }

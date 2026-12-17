@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { commandPages } from "../../../../../components/reference/command-index";
 
 export async function generateStaticParams() {
@@ -11,46 +12,50 @@ export default async function CommandPage({ params }: { params: Promise<{ path: 
   const command = (await commandPages()).find((page) => page.route === path.join("/"));
   if (!command) notFound();
   return (
-    <article>
-      <Link href="/docs/referencia">← Referência</Link>
-      <h1>{command.title}</h1>
-      <p>{command.summary}</p>
-      {command.description && <p>{command.description}</p>}
-      <p>Addon: {command.addon}</p>
-      <h2>Argumentos</h2>
-      {command.args.length ? (
-        <ul>
-          {command.args.map((arg) => (
-            <li key={arg.name}>
-              <code>{arg.required ? `<${arg.name}>` : `[${arg.name}]`}</code> {arg.description}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>Sem argumentos.</p>
-      )}
-      <h2>Opções</h2>
-      {command.options.length ? (
-        <ul>
-          {command.options.map((option) => (
-            <li key={option.name}>
-              <code>
-                {option.short ? `-${option.short}, ` : ""}--{option.name}
-                {option.type === "boolean" ? "" : ` <${option.type}>`}
-              </code>{" "}
-              {option.description}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>Sem opções específicas.</p>
-      )}
-      {command.examples.length > 0 && (
-        <>
-          <h2>Exemplos</h2>
-          <pre>{command.examples.join("\n")}</pre>
-        </>
-      )}
-    </article>
+    <DocsPage toc={[]}>
+      <DocsTitle>{command.title}</DocsTitle>
+      <DocsDescription>{command.summary}</DocsDescription>
+      <DocsBody>
+        <p>
+          <Link href="/docs/referencia">← Referência</Link>
+        </p>
+        {command.description && <p>{command.description}</p>}
+        <p>Addon: {command.addon}</p>
+        <h2>Argumentos</h2>
+        {command.args.length ? (
+          <ul>
+            {command.args.map((arg) => (
+              <li key={arg.name}>
+                <code>{arg.required ? `<${arg.name}>` : `[${arg.name}]`}</code> {arg.description}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Sem argumentos.</p>
+        )}
+        <h2>Opções</h2>
+        {command.options.length ? (
+          <ul>
+            {command.options.map((option) => (
+              <li key={option.name}>
+                <code>
+                  {option.short ? `-${option.short}, ` : ""}--{option.name}
+                  {option.type === "boolean" ? "" : ` <${option.type}>`}
+                </code>{" "}
+                {option.description}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Sem opções específicas.</p>
+        )}
+        {command.examples.length > 0 && (
+          <>
+            <h2>Exemplos</h2>
+            <pre>{command.examples.join("\n")}</pre>
+          </>
+        )}
+      </DocsBody>
+    </DocsPage>
   );
 }

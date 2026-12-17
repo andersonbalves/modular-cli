@@ -9,11 +9,8 @@ import {
 } from "react-zoom-pan-pinch";
 
 function currentTheme(): "dark" | "default" {
-  const preference = document.documentElement.dataset.theme;
-  return preference === "dark" ||
-    (preference !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ? "dark"
-    : "default";
+  // next-themes, used by the Fumadocs provider, marks the dark theme with a class on <html>.
+  return document.documentElement.classList.contains("dark") ? "dark" : "default";
 }
 
 function save(blob: Blob, name: string) {
@@ -36,16 +33,8 @@ export default function Viewer({ chart }: { chart: string }) {
     const update = () => setTheme(currentTheme());
     update();
     const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener("change", update);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", update);
-    };
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     let alive = true;
@@ -152,7 +141,7 @@ export default function Viewer({ chart }: { chart: string }) {
       );
   }
   return (
-    <div ref={panel} className="diagram-panel">
+    <div ref={panel} className="diagram-panel not-prose">
       <div className="diagram-controls" aria-label="Controles do diagrama">
         <button type="button" onClick={() => void controls.current?.zoomIn()}>
           Ampliar
@@ -192,8 +181,12 @@ export default function Viewer({ chart }: { chart: string }) {
           Baixar PNG
         </button>
       </div>
-      {error && <p role="alert">{error}</p>}
-      <p>
+      {error && (
+        <p role="alert" className="diagram-hint">
+          {error}
+        </p>
+      )}
+      <p className="diagram-hint">
         Arraste ou use as setas para mover; use os botões para ampliar. A rolagem da página
         permanece disponível.
       </p>

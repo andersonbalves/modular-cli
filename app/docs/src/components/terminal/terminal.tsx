@@ -34,16 +34,16 @@ export async function Terminal({ id }: { id: ExampleId }) {
       themes: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
     });
     return (
-      <figure className="terminal-example">
-        <figcaption>
-          <code>{command}</code>
-          <CopyCommand command={command} />
-        </figcaption>
-        <div
-          className="terminal-output"
-          aria-label="Saída do comando"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+      <figure className="terminal-example not-prose">
+        <TerminalBar command={command} />
+        <div className="terminal-body">
+          <Prompt command={command} />
+          <div
+            className="terminal-output"
+            aria-label="Saída do comando"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        </div>
       </figure>
     );
   }
@@ -51,16 +51,41 @@ export async function Terminal({ id }: { id: ExampleId }) {
   const transcript = await asset(`${id}.transcript.txt`);
   if (!isSafe(transcript, [])) throw new Error(`Unsafe terminal transcript: ${id}`);
   return (
-    <figure className="terminal-example">
-      <figcaption>
-        <code>{command}</code>
-        <CopyCommand command={command} />
-      </figcaption>
-      <Replay cast={cast} />
-      <details>
+    <figure className="terminal-example not-prose">
+      <TerminalBar command={command} />
+      <div className="terminal-body">
+        <Prompt command={command} />
+        <Replay cast={cast} />
+      </div>
+      <details className="terminal-transcript">
         <summary>Transcrição da sessão</summary>
         <pre>{transcript}</pre>
       </details>
     </figure>
+  );
+}
+
+function TerminalBar({ command }: { command: string }) {
+  return (
+    <figcaption className="terminal-bar">
+      <span className="terminal-dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span className="terminal-title">Terminal</span>
+      <CopyCommand command={command} />
+    </figcaption>
+  );
+}
+
+function Prompt({ command }: { command: string }) {
+  return (
+    <div className="terminal-command">
+      <span className="prompt" aria-hidden="true">
+        ${" "}
+      </span>
+      <code>{command}</code>
+    </div>
   );
 }
