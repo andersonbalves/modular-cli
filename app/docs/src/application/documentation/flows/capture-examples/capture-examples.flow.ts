@@ -98,7 +98,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
       await generateReference(workspace);
-      await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, { DOCS_BASE_PATH: request.basePath ?? "" });
+      await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, { DOCS_BASE_PATH: request.basePath ?? "", NODE_ENV: "production" });
       await writeFile(join(docs, "out", ".docs-build.json"), JSON.stringify({ basePath: request.basePath ?? "" }) + "\n");
       const stagedSite = `${request.siteOutput}.staging-${process.pid}-${crypto.randomUUID()}`;
       try {
