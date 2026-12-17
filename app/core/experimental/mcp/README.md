@@ -61,4 +61,4 @@ Apague `experimental/mcp/`, `experimental/features/mcp-consultas.feature`,
 | `REQ-MCP-01` | `tools.ts`, `server.ts`, `bin.ts` | [tools.test.ts](./tools.test.ts), [call.test.ts](./call.test.ts), [shipped.test.ts](../shipped.test.ts), [module-load.gate.test.ts](../../packages/cli/test/module-load.gate.test.ts), [mcp-consultas.feature](../features/mcp-consultas.feature) |
 | `REQ-MCP-02` | `call.ts`, `grants.ts`, `schema.ts` | [call.test.ts](./call.test.ts), [tools.test.ts](./tools.test.ts), [mcp-consultas.feature](../features/mcp-consultas.feature) |
 
-Fluxo: [flow.mmd](./flow.mmd).
+Fluxo: [mcp.flow.mmd](./mcp.flow.mmd).

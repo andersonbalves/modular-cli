@@ -13,7 +13,7 @@ export default defineAddon({
       summary: "Cumprimenta um nome",
       args: [{ name: "name", description: "Nome (padrão: mundo)" }],
       examples: ["modular-cli hello say Ana"],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).sayHandler,
+      loadHeadless: async () => (await import("./adapters/inbound/hello.handlers.js")).sayHandler,
     }),
     defineCommand({
       path: ["hello", "ask"],
@@ -21,7 +21,7 @@ export default defineAddon({
       args: [{ name: "name", description: "Nome; sem ele, abre a tela interativa" }],
       examples: ["modular-cli hello ask", "modular-cli hello ask Ana --json"],
       resolveMode: tuiWhenMissingArgs(["name"]),
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).askHandler,
+      loadHeadless: async () => (await import("./adapters/inbound/hello.handlers.js")).askHandler,
       loadTui: () => import("./tui/AskView.js"),
     }),
   ],
