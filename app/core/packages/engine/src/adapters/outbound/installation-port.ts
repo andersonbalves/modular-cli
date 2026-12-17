@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { ResultAsync, cliError, err, ok } from "@modular-cli/sdk";
 import type { InstallationPort } from "@modular-cli/module-api";
-import { updateCli } from "../../application/self/flows/update/update.flow.js";
+import { updateCli } from "../../application/self/flows/update/self-update.flow.js";
 import type { NpmClient } from "./registry/npm-client.js";
 import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./filesystem/lock-file.js";
 import { readCurrentVersion } from "./versions-fs.js";

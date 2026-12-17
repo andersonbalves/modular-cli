@@ -3,7 +3,7 @@ export { createEngine, type Engine, type EngineDeps } from "./create-engine.js";
 
 // Flows and their data
 export type { BootInput, BootResult } from "./application/boot/boot.flow.js";
-export type { HostQueryInput } from "./application/diagnostics/query/flow.js";
+export type { HostQueryInput } from "./application/diagnostics/query/diagnostics-query.flow.js";
 export type {
   HostContext,
   RunCommandInput,

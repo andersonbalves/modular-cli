@@ -1,5 +1,5 @@
 /**
- * Read-only host queries (REQ-DIAG-01, REQ-DIAG-02). Flow: `flow.mmd`. Never boots: no directory
+ * Read-only host queries (REQ-DIAG-01, REQ-DIAG-02). Flow: `diagnostics-query.flow.mmd`. Never boots: no directory
  * creation, recovery, cache refresh, import, telemetry or network.
  */
 import { join } from "node:path";

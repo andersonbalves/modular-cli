@@ -11,7 +11,7 @@
 
 ## 3. Renames (REQ-GATE-17)
 
-- [ ] 3.1 Rename engine flow sources, diagrams and flow tests per design decision 1 with `git mv`; fix imports and README links; verify `typecheck` and `vitest run packages/engine`
+- [x] 3.1 Rename engine flow sources, diagrams and flow tests per design decision 1 with `git mv`; fix imports and README links; verify `typecheck` and `vitest run packages/engine`
 - [ ] 3.2 Rename module `flows.ts`, `flow.mmd` and every `handlers.ts` (with tests) in `app/core`, including lazy `import()` targets; verify `vitest run packages/modules`
 - [ ] 3.3 Rename diagrams in `bench/` and `experimental/` and the `handlers.ts` of `app/addons-examples`; verify each project's tests
 - [ ] 3.4 Copy the gate script change to `app/api` and `app/addons-examples` and enable the rule in all three; verify `pnpm run boundaries` passes in each

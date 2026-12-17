@@ -74,7 +74,7 @@ export const evidenceConfig: EvidenceConfig = {
       covers: [
         "packages/engine/src/application/addons/rollback.flow.ts",
         "packages/engine/src/application/addons/uninstall.flow.ts",
-        "packages/engine/src/application/addons/update.flow.ts",
+        "packages/engine/src/application/addons/addon-update.flow.ts",
       ],
     },
     {

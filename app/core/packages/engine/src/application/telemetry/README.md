@@ -3,7 +3,7 @@
 End-of-execution pipeline: turns what the recorder holds into one sanitized, size-bounded JSONL file in `outbox/`. It does no network I/O and never changes a command's outcome. A detached worker (see `telemetry-worker`) exports the files later.
 
 - Spec: `openspec/changes/observability/specs/telemetry-pipeline` (merged into `openspec/specs/` on archive)
-- Flow: [flow.mmd](flow.mmd)
+- Flow: [flush-telemetry.flow.mmd](flush-telemetry.flow.mmd)
 - Called by: the `cli` shell (`createCli`), after the result is written to stdout/stderr
 - Acceptance features: `app/core/acceptance/features/{telemetria-ponta-a-ponta,opt-out-e-auditoria,sanitizacao}.feature`
 

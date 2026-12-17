@@ -18,7 +18,7 @@ import {
   installAddon,
   prepareInstallOperation,
   type InstallFlowDeps,
-} from "./flows/install/flow.js";
+} from "./flows/install/install.flow.js";
 import type { AddonLifecycleDeps } from "./prepare.flow.js";
 import {
   createPreparedHandleRegistry,
@@ -101,7 +101,7 @@ export const createPreparedHandleManager = (
           (async (): Promise<Result<PreparedOperation | null, CliError>> => {
             try {
               const [{ prepareUpdate }, deps, abort] = await Promise.all([
-                import("./update.flow.js"),
+                import("./addon-update.flow.js"),
                 buildLifecycleDeps(runtime),
                 loaders.loadAbort(),
               ]);

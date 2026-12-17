@@ -3,7 +3,7 @@ import type { InstalledAddonView, PreparedOperation } from "@modular-cli/module-
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../../prepare.flow.js";
 import type { AbortPrepared, HandleOwnership } from "../../prepared-handles.js";
-import { installAddon, prepareInstallOperation, type InstallFlowDeps } from "./flow.js";
+import { installAddon, prepareInstallOperation, type InstallFlowDeps } from "./install.flow.js";
 
 // The existing prepare step is replaced here; its own behaviour is covered by prepare-commit.flow.test.ts.
 const prepare = vi.hoisted(() => ({ prepareInstall: vi.fn() }));

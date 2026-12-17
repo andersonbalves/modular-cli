@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ok } from "@modular-cli/sdk";
 import { expect, test } from "vitest";
 import type { NpmClient } from "../../../../adapters/outbound/registry/npm-client.js";
-import { updateCli } from "./update.flow.js";
+import { updateCli } from "./self-update.flow.js";
 
 test("REQ-UPD-01 installs and verifies before switching, and cleans up a failed update", async () => {
   const home = await mkdtemp(join(tmpdir(), "self-update-"));

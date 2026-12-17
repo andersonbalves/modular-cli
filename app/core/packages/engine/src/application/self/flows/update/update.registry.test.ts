@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createNpmClient } from "../../../../adapters/outbound/registry/npm-client.js";
 import { takeLock, type HeldLock } from "../../../../adapters/outbound/filesystem/lock-file.js";
-import { updateCli, type SelfUpdateDeps } from "./update.flow.js";
+import { updateCli, type SelfUpdateDeps } from "./self-update.flow.js";
 
 // Real registry: publishes uniquely named prerelease fixtures of @modular-cli/cli under the
 // `fixture` tag (never `latest`) and removes them afterwards. Needs Verdaccio (`task registry:up`).
@@ -15,7 +15,7 @@ const REGISTRY = "http://localhost:48873/";
 const NODE = "26.15.0";
 const exec = promisify(execFile);
 const UPDATE_FLOW_URL = new URL(
-  "../../../../../dist/application/self/flows/update/update.flow.js",
+  "../../../../../dist/application/self/flows/update/self-update.flow.js",
   import.meta.url,
 ).href;
 const NPM_CLIENT_URL = new URL(

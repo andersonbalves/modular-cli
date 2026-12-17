@@ -1,6 +1,6 @@
 # Login
 
-Authorization Code with PKCE and a loopback callback. See the [specification](../../../../../../../../openspec/specs/user-authentication/spec.md) and [flow](flow.mmd).
+Authorization Code with PKCE and a loopback callback. See the [specification](../../../../../../../../openspec/specs/user-authentication/spec.md) and [flow](login.flow.mmd).
 
 | Requirement | Evidence |
 | --- | --- |
@@ -14,4 +14,4 @@ Authorization Code with PKCE and a loopback callback. See the [specification](..
 | REQ-POL-02 | `validate-policy.test.ts`, `embedded-policy.test.ts` |
 
 The listener is loaded dynamically. Its lifecycle belongs to the flow, including cancellation and failures.
-The [authenticated request and refresh flow](../refresh/flow.mmd) limits each request to one refresh attempt.
+The [authenticated request and refresh flow](../refresh/refresh.flow.mmd) limits each request to one refresh attempt.

@@ -7,7 +7,7 @@ import { createFsCliHome } from "../../../adapters/outbound/filesystem/fs-cli-ho
 import { pendingJournal, snapshotOf } from "../../../domain/diagnostics/snapshot-fixtures.js";
 import { homePathsOf } from "../../../domain/home/cli-home-layout.js";
 import { testPolicy } from "../../../domain/policy/policy-fixtures.js";
-import { hostQuery, type HostQueryDeps } from "./flow.js";
+import { hostQuery, type HostQueryDeps } from "./diagnostics-query.flow.js";
 
 let root: string;
 beforeEach(async () => {

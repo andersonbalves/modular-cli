@@ -17,7 +17,7 @@ import { commitPrepared } from "./commit.flow.js";
 import { prepareInstall, type AddonLifecycleDeps } from "./prepare.flow.js";
 import { rollbackAddon } from "./rollback.flow.js";
 import { uninstallAddon } from "./uninstall.flow.js";
-import { prepareUpdate } from "./update.flow.js";
+import { prepareUpdate } from "./addon-update.flow.js";
 
 const directories: string[] = [];
 const makeTempHome = async () => {

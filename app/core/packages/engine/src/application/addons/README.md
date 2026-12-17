@@ -22,7 +22,7 @@ Ownership of the prepared handle across prepare and commit: [ADR 0003](../../../
 | `REQ-INST-06` | `commit.flow.ts` | `prepare-commit.flow.test.ts` |
 | `REQ-INST-07` | `domain/install/decide-consent.ts`, `commit.flow.ts` | `decide-consent.test.ts`, `prepare-commit.flow.test.ts` |
 | `REQ-INST-08` | `journal-recovery.ts`, `commit.flow.ts` | `journal-recovery.test.ts` |
-| `REQ-INST-09` | `update.flow.ts` | `lifecycle-ops.test.ts` |
+| `REQ-INST-09` | `addon-update.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-10` | `uninstall.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-11` | `rollback.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-12` | `adapters/outbound/filesystem/lock-file.ts`, `journal-recovery.ts`, `boot.flow.ts` | `lock-file.test.ts`, `journal-recovery.test.ts` |

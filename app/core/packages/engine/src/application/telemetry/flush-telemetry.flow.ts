@@ -47,7 +47,7 @@ export type FlushResult =
 const META_SLACK_BYTES = 24;
 
 /**
- * End-of-execution pipeline (flow.mmd): sample, filter by opt-out and audit, sanitize, serialize,
+ * End-of-execution pipeline (flush-telemetry.flow.mmd): sample, filter by opt-out and audit, sanitize, serialize,
  * enforce the size bound and write one outbox file atomically. No network I/O. Never rejects:
  * telemetry cannot change a command's outcome.
  */

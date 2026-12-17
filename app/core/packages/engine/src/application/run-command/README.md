@@ -3,7 +3,7 @@
 Runs one selected command: imports only that source's manifest module, builds the addon context with real ports and turns whatever the addon does (return, throw, reject, wrong shape, cancellation) into a contract-conforming outcome. Rendering and exit are the shell's job (`cli`).
 
 - Spec: `openspec/changes/engine-host/specs/{addon-execution,addon-discovery,module-contract,command-dispatch}` (merged into `openspec/specs/` on archive)
-- Flow: [flow.mmd](flow.mmd)
+- Flow: [run-command.flow.mmd](run-command.flow.mmd)
 - Acceptance features: `app/core/acceptance/features/{rede-de-seguranca,politica-e-permissoes,cancelamento}.feature`
 
 ## External contract
