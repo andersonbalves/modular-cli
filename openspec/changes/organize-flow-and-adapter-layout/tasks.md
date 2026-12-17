@@ -33,7 +33,7 @@
 
 ## 7. Gates
 
-- [ ] 7.1 Run `pnpm run check` in `app/api`, `app/core`, `app/addons-examples` and the acceptance suite; record commands and results, comparing with task 1.1
+- [x] 7.1 Run `pnpm run check` in `app/api`, `app/core`, `app/addons-examples` and the acceptance suite; record commands and results, comparing with task 1.1
 
 ## Workflow follow-up
 
