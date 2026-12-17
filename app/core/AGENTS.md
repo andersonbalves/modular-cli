@@ -23,3 +23,7 @@ pnpm run mutation --target <file> --test <file>   # domain mutation pilot, on de
 - Gate fixtures live in `test/gates/fixtures/*.fixture` and are copied to a git-ignored `.scratch/` by the tests; they are never linted or formatted.
 - New behavioral files need a twin test or a reviewed mapping in `evidence.config.ts`; in `enforced` scopes the check fails without one.
 - Commit messages: `type(scope): subject` with scope in `api, core, examples, server, openspec, docs, skills`.
+
+## Experimental tools
+
+`experimental/` is a private project for the synthetic installation replay and the MCP prototype (ADR 0014). It imports build output, ships nowhere and no package may depend on it. Its Vitest tests run in `pnpm run check`; its Gherkin suite does not: `pnpm run build && pnpm --filter modular-cli-experimental run acceptance`.

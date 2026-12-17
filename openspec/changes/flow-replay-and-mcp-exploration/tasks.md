@@ -11,7 +11,7 @@
 - [x] 2.1 REQ-MCP-01, REQ-MCP-02 — Write failing selection and schema tests for writes, missing metadata, addon commands, invalid input and direct calls to hidden tools. Verify host dispatch stays untouched.
 - [x] 2.2 REQ-MCP-01, REQ-MCP-02 — Implement the explicit stdio entry for self commands and self describe. Verify a local client can list and invoke only approved tools and ordinary CLI boot loads no MCP dependency.
 - [x] 2.3 REQ-MCP-01, REQ-MCP-02 — Exercise grant revocation, unavailable consent, malformed output and host failure under @REQ-MCP-02. Verify safe errors and unchanged home contents. Document the trial, limitations and removal procedure.
-- [ ] 2.4 REQ-MCP-01, REQ-MCP-02 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on synthetic replay boundaries and opt-in MCP exposure and update docs/ROADMAP.md. Verify links and requirement IDs.
+- [x] 2.4 REQ-MCP-01, REQ-MCP-02 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on synthetic replay boundaries and opt-in MCP exposure and update docs/ROADMAP.md. Verify links and requirement IDs.
 
 ## 3. Integration checks
 

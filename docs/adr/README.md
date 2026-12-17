@@ -20,5 +20,6 @@ Cross-cutting decisions that apply to every project (api, core, addons). Decisio
 | [0011](0011-flow-directories-and-lazy-composition.md) | Flow directories and lazy adapter composition | accepted |
 | [0012](0012-test-evidence-and-incremental-enforcement.md) | Test evidence and incremental enforcement | accepted |
 | [0013](0013-read-only-diagnostics-and-conformance-versioning.md) | Read-only diagnostics and conformance versioning | accepted |
+| [0014](0014-synthetic-replay-boundaries-and-opt-in-mcp-exposure.md) | Synthetic replay boundaries and opt-in MCP exposure | accepted |
 
 Format: short MADR (Context, Decision, Consequences, Alternatives considered). New decisions take the next number; superseded ones keep their file and change status to `superseded by NNNN`.
