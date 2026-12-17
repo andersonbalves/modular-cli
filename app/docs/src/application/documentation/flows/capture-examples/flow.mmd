@@ -1,0 +1,26 @@
+flowchart TD
+    A["E: copy working sources or archive the revision"] --> R["E: reject tracked recordings and a changed verifier"]
+    R --> B["P: decode and authorize scenarios (plan)"]
+    B -->|invalid| F["F: redacted failure"]
+    B -->|valid| C["E: require registry, build api, core and Hello in isolation"]
+    C --> D{"D: mode"}
+    D -->|static| H["E: collect stdout and stderr"]
+    D -->|replay| T["E: drive PTY and record asciicast"]
+    H --> V["P: validate states, privacy and exit"]
+    T --> V
+    V -->|invalid| F
+    V -->|valid| M{"D: purpose"}
+    M -->|verify| X["E: discard recordings and report"]
+    M -->|capture| W["E: stage and promote generated recordings"]
+    M -->|prepare or build| G["E: generate reference and reviewed content"]
+    G -->|prepare| P["E: promote development inputs"]
+    G -->|build| N["E: export site and check links"]
+    N --> S["E: promote complete site"]
+    C -->|failure| F
+    G -->|failure| F
+    N -->|failure| F
+    F --> Z["E: reap children and remove workspace"]
+    X --> Z
+    W --> Z
+    P --> Z
+    S --> Z

@@ -13,6 +13,8 @@ Cobertura mostra quais linhas rodaram, não qual teste protege qual regra. Estas
 
 Retratos publicados: [rastreabilidade](RASTREABILIDADE.md) e o inventário de cada projeto ([api](../app/api/test-evidence.md), [core](../app/core/test-evidence.md), [addons-examples](../app/addons-examples/test-evidence.md)).
 
+O projeto `app/docs` fica fora do inventário por arquivo: a documentação não exige BDD, TDD nem E2E. Os testes unitários das regras determinísticas (cenários, validação de captura, mapeamento da referência e texto do terminal) estão ligados na [tabela do fluxo de captura](../app/docs/src/application/documentation/flows/capture-examples/README.md); `REQ-DOC-01`, `REQ-DOC-02`, `REQ-DOC-04` e `REQ-GATE-17` são verificados pela exportação e por revisão manual e estão no `baseline` da rastreabilidade.
+
 ## O que bloqueia hoje
 
 - **Inventário** (`api`, `core`, `addons-examples`): em todo `packages/`, arquivo com comportamento sem teste gêmeo e isenção órfã. O `baseline` dos três projetos está vazio.
