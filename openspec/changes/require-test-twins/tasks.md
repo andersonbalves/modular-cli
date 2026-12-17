@@ -28,7 +28,7 @@ Every twin task follows the same definition of done: the test is beside its sour
 - [x] 4.2 `engine/application`: write the twins per domain folder; enforce `engine/src/application/`
 - [x] 4.3 `engine/adapters`, `bootstrap` and root files: write the twins; enforce `engine/src/`
 - [x] 4.4 `module-api` and `modules/*`: write the twins; enforce their `src/`
-- [ ] 4.5 `cli`: write the twins, including the five files missing today; enforce `packages/cli/src/`
+- [x] 4.5 `cli`: write the twins, including the five files missing today; enforce `packages/cli/src/`
 
 ## 5. addons-examples twins (REQ-GATE-13)
 

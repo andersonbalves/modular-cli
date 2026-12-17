@@ -1,10 +1,8 @@
 /** Reviewed test evidence of this project (REQ-GATE-13). See `scripts/evidence.ts`. */
 import type { EvidenceConfig } from "./scripts/evidence.ts";
 
-// Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
-  // Installation pilot.
-  enforced: ["packages/engine/src/", "packages/module-api/src/", "packages/modules/"],
+  enforced: ["packages/"],
   exempt: {
     "packages/engine/src/domain/diagnostics/snapshot-fixtures.ts":
       "test data builder, imported only by test files",
@@ -17,16 +15,5 @@ export const evidenceConfig: EvidenceConfig = {
       "child process entry point",
   },
   // Twins still to be written (ADR 0015).
-  baseline: [
-    "packages/cli/src/adapters/inbound/commander/build-program.ts",
-    "packages/cli/src/adapters/inbound/commander/global-flags.ts",
-    "packages/cli/src/adapters/inbound/commander/ptbr-labels.ts",
-    "packages/cli/src/adapters/outbound/write-output.ts",
-    "packages/cli/src/domain/execution-env.ts",
-    "packages/cli/src/domain/render-human.ts",
-    "packages/cli/src/tui/command-host/launch-addon-view.ts",
-    "packages/cli/src/tui/path-consent/launch-path-consent.tsx",
-    "packages/cli/src/tui/root-shell/launch-root-shell.tsx",
-    "packages/cli/src/tui/stdin.ts",
-  ],
+  baseline: [],
 };
