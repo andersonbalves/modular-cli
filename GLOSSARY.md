@@ -88,3 +88,11 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Case** | One runnable scenario or outline example, identified by feature path, scenario line and example row line. | test |
 | **Parity** | Both executors ran the same cases, once each, and every case passed with the same steps and process exits. | equivalence |
 | **Pair** | One run of each executor under the same conditions (revision, binary, fixtures, services, worker count). | round |
+
+## Documentation
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Documentation scenario** | A versioned YAML entry in `app/docs/scenarios/` declaring an allowlisted CLI command, terminal size, synthetic input, ordered expectations, exit code and deadline (ADR 0014). It is not an acceptance case. | example test, fixture |
+| **Capture** | Running documentation scenarios against fresh isolated builds and validating their output; `static` collects headless streams, `replay` records an Ink session as asciicast. | snapshot, golden |
+| **Recording** | The generated `.ansi` or `.cast` output of a validated capture. Always regenerated, never tracked in Git. | transcript (for the generated file) |

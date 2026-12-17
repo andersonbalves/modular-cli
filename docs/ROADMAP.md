@@ -13,6 +13,8 @@ A **01**, a **02**, a **03** e a **04** estão arquivadas. Aplicar e arquivar um
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/addon-conformance-and-diagnostics/proposal.md) | 04 | Escrita |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/flow-replay-and-mcp-exploration/proposal.md) | 05 | Escrita |
 
+Em paralelo, [`add-documentation-site`](../openspec/changes/add-documentation-site/proposal.md) está **em implementação**: site estático em `app/docs` com exemplos de terminal capturados da CLI real ([ADR 0013](adr/0013-static-documentation-site.md), [ADR 0014](adr/0014-reproducible-terminal-capture.md)). Não altera contratos da CLI nem depende da 05 ou da 06.
+
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
 
 ```mermaid
@@ -70,6 +72,8 @@ flowchart LR
 - Confirmar se os serviços com Datadog APM aceitam W3C `tracecontext` (ADR 0006).
 
 ## Backlog futuro
+
+- Hospedagem e publicação do site de documentação, edições traduzidas e versões históricas (fora do escopo da `add-documentation-site`).
 
 - Política de addons servida por um server (adapter remoto do `PolicySourcePort`, ADR 0009).
 - Temas do usuário em `themes/` no CLI home.
