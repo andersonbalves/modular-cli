@@ -6,7 +6,12 @@ describe("REQ-ERR engine errors", () => {
     [engineErrors.invalidPolicy(["a", "b"]), "INTERNAL", "INVALID_POLICY", { issues: "a; b" }],
     [engineErrors.cliHomeUnavailable("/h"), "INTERNAL", "CLI_HOME_UNAVAILABLE", { path: "/h" }],
     [engineErrors.addonLoadFailed("p"), "INTERNAL", "ADDON_LOAD_FAILED", { package: "p" }],
-    [engineErrors.invalidAddonSettings("a", ["x"]), "VALIDATION", "INVALID_ADDON_SETTINGS", { addon: "a" }],
+    [
+      engineErrors.invalidAddonSettings("a", ["x"]),
+      "VALIDATION",
+      "INVALID_ADDON_SETTINGS",
+      { addon: "a" },
+    ],
     [engineErrors.invalidUsage("m"), "VALIDATION", "INVALID_USAGE", undefined],
     [engineErrors.hostFailure(), "INTERNAL", "UNEXPECTED_FAILURE", undefined],
   ])("%s/%s", (error, category, code, details) => {

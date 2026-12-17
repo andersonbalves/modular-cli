@@ -7,8 +7,16 @@ describe("REQ-INST-08 journal resolution", () => {
   });
 
   test("otherwise discards, removing only staged targets", () => {
-    expect(resolveJournal(1, 2, "staged")).toEqual({ action: "discard", generation: 2, removeTarget: true });
-    expect(resolveJournal(2, 1, "rollback")).toEqual({ action: "discard", generation: 1, removeTarget: false });
+    expect(resolveJournal(1, 2, "staged")).toEqual({
+      action: "discard",
+      generation: 2,
+      removeTarget: true,
+    });
+    expect(resolveJournal(2, 1, "rollback")).toEqual({
+      action: "discard",
+      generation: 1,
+      removeTarget: false,
+    });
   });
 
   test("applies desired state and removes secrets without mutating them", () => {

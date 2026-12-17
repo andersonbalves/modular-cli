@@ -60,7 +60,12 @@ describe("REQ-DISC-02/04 manifest cache entries", () => {
     };
     expect(decodeCache(encodeCache(cache))).toEqual({ kind: "ok", cache });
     expect(decodeCache(undefined)).toEqual({ kind: "absent" });
-    for (const text of ["{", "[]", '{"schemaVersion":2}', JSON.stringify({ ...cache, entries: { p: {} } })]) {
+    for (const text of [
+      "{",
+      "[]",
+      '{"schemaVersion":2}',
+      JSON.stringify({ ...cache, entries: { p: {} } }),
+    ]) {
       expect(decodeCache(text)).toEqual({ kind: "corrupt" });
     }
   });

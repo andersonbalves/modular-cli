@@ -16,7 +16,13 @@ describe("REQ-DISC-07 installed packages", () => {
       "/nm",
     );
     expect(installed).toEqual([
-      { packageName: "a", version: "1.0.0", integrity: "i", resolved: "r", directory: join("/nm", "a") },
+      {
+        packageName: "a",
+        version: "1.0.0",
+        integrity: "i",
+        resolved: "r",
+        directory: join("/nm", "a"),
+      },
     ]);
     expect(installedPackagesOf(null, {}, "/nm")).toEqual([]);
     expect(installedPackagesOf({}, {}, "/nm")).toEqual([]);

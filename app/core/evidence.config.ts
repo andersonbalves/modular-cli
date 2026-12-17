@@ -4,7 +4,7 @@ import type { EvidenceConfig } from "./scripts/evidence.ts";
 // Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
   // Installation pilot.
-  enforced: ["packages/engine/src/domain/", "packages/engine/src/application/addons/"],
+  enforced: ["packages/engine/src/domain/", "packages/engine/src/application/"],
   exempt: {
     "packages/engine/src/domain/diagnostics/snapshot-fixtures.ts":
       "test data builder, imported only by test files",
@@ -42,28 +42,6 @@ export const evidenceConfig: EvidenceConfig = {
     "packages/engine/src/adapters/outbound/shared-instance-hooks.ts",
     "packages/engine/src/adapters/outbound/telemetry/stderr-logger.ts",
     "packages/engine/src/adapters/outbound/telemetry/telemetry-worker-main.ts",
-    "packages/engine/src/application/addons/abort-prepared.ts",
-    "packages/engine/src/application/addons/addon-admin.ts",
-    "packages/engine/src/application/addons/flows/addon-update/addon-update.flow.ts",
-    "packages/engine/src/application/addons/flows/commit/commit.flow.ts",
-    "packages/engine/src/application/addons/flows/prepare/prepare.flow.ts",
-    "packages/engine/src/application/addons/flows/rollback/rollback.flow.ts",
-    "packages/engine/src/application/addons/flows/uninstall/uninstall.flow.ts",
-    "packages/engine/src/application/addons/prepared-handles.ts",
-    "packages/engine/src/application/addons/unexpected-failure.ts",
-    "packages/engine/src/application/admin-reads/build-module-context.ts",
-    "packages/engine/src/application/admin-reads/list-addons.ts",
-    "packages/engine/src/application/admin-reads/policy-view.ts",
-    "packages/engine/src/application/admin-reads/settings-view.ts",
-    "packages/engine/src/application/boot/boot.flow.ts",
-    "packages/engine/src/application/boot/check-addon-sdk.ts",
-    "packages/engine/src/application/boot/refresh-manifest-cache.ts",
-    "packages/engine/src/application/config/reset.flow.ts",
-    "packages/engine/src/application/config/set-addon-setting.flow.ts",
-    "packages/engine/src/application/config/set-setting.flow.ts",
-    "packages/engine/src/application/config/show-cli-settings.ts",
-    "packages/engine/src/application/run-command/invalidate-cache.ts",
-    "packages/engine/src/application/run-command/run-command.flow.ts",
     "packages/engine/src/bootstrap/lifecycle-store.ts",
     "packages/engine/src/create-engine.ts",
     "packages/modules/addon-manager/src/application/addon-manager.flows.ts",

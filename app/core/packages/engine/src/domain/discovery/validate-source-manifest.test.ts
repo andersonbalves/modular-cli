@@ -21,7 +21,9 @@ describe("REQ-MOD source manifest validation", () => {
   });
 
   test("a module still obeys every other rule", () => {
-    expect(validateSourceManifest({ ...manifest(["addon"]), apiVersion: 9 }, true).isErr()).toBe(true);
+    expect(validateSourceManifest({ ...manifest(["addon"]), apiVersion: 9 }, true).isErr()).toBe(
+      true,
+    );
     for (const raw of [null, [], { commands: 1 }, { commands: [null] }]) {
       expect(validateSourceManifest(raw, true).isErr()).toBe(true);
     }
