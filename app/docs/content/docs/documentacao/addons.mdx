@@ -1,0 +1,24 @@
+---
+title: Gerenciar Addons e permissões
+description: Instale, atualize e controle Addons.
+---
+
+```sh
+modular-cli addon list
+modular-cli addon install @modular-cli/addon-skills
+modular-cli addon update @modular-cli/addon-skills
+modular-cli addon disable @modular-cli/addon-skills
+modular-cli addon enable @modular-cli/addon-skills
+modular-cli addon rollback
+```
+
+O Host classifica fontes como `builtin`, `official` ou `community` conforme a política da release e a origem instalada. Um Addon comunitário nunca recebe acesso à autenticação. Antes de instalar um Addon comunitário, revise as permissões apresentadas. Sem TTY, informe consentimento explicitamente:
+
+```sh
+modular-cli addon install @acme/addon-exemplo --trust --grant-env MINHA_VARIAVEL
+modular-cli addon permissions @acme/addon-exemplo
+modular-cli addon permissions @acme/addon-exemplo --revoke-env MINHA_VARIAVEL
+modular-cli addon uninstall @acme/addon-exemplo
+```
+
+A instalação prepara uma geração e só a ativa após validação e consentimento. `addon rollback` restaura a geração anterior; a desinstalação preserva `config.yaml`. Pacotes locais `.tgz` são tratados como comunitários.

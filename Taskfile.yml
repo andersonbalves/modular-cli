@@ -44,12 +44,26 @@ tasks:
       - task: core:check
       - task: examples:check
       - task: scripts:test
+      - task: docs:check
       - task: trace
 
   scripts:test:
     desc: Test the repository-level scripts (development links, pushed-link re-check)
     cmds:
       - node --test scripts/dev-link.test.ts scripts/check-pushed-links.test.ts scripts/verify-isolation.test.ts scripts/dev-watch.test.ts
+
+  docs:dev:
+    desc: Capture examples and start the documentation development server
+    cmds:
+      - task: docs:capture
+      - pnpm --dir app/docs run dev
+
+  docs:check:
+    desc: Check documentation types, unit tests and captured examples
+    cmds:
+      - pnpm --dir app/docs exec tsc --noEmit
+      - pnpm --dir app/docs run test
+      - task: docs:verify
 
   docs:verify:
     desc: Verify terminal examples against HEAD or an explicit revision

@@ -1,0 +1,42 @@
+---
+title: Instalação e manutenção
+description: Instale, atualize e reverta a CLI.
+---
+
+A instalação inicial requer Node.js 18 ou superior e acesso a um registro npm que contenha `@modular-cli/cli` e os pacotes de runtime da sua plataforma. A release inclui seu próprio Node.js e npm para as execuções seguintes.
+
+```sh
+npm install -g @modular-cli/cli
+modular-cli --version
+modular-cli --help
+```
+
+O launcher prepara a instalação em `~/.modular-cli`. Em um terminal interativo, ele pergunta antes de alterar o PATH; em CI, mostra as instruções sem alterar o perfil do shell. Defina `MODULAR_CLI_HOME` para escolher outro diretório.
+
+## Atualizar e reverter
+
+```sh
+modular-cli self status
+modular-cli self update
+modular-cli self update --channel dev
+modular-cli self update --version 1.2.3
+modular-cli self rollback
+```
+
+A atualização verifica a nova versão antes de torná-la ativa. Se falhar, a versão anterior continua disponível. `self rollback` exige uma versão anterior já instalada e não altera os Addons nem a configuração.
+
+## Desinstalar
+
+```sh
+modular-cli self uninstall --yes
+npm uninstall -g @modular-cli/cli
+```
+
+O primeiro comando mantém os dados do usuário. Acrescente `--purge` somente se quiser removê-los também. A remoção automática do PATH no Windows ainda não está disponível.
+
+## Solução de problemas
+
+- Confira o endereço e as credenciais do registro npm se o download falhar.
+- Confirme acesso de leitura e escrita ao CLI home quando houver erro de instalação.
+- `OPERATION_IN_PROGRESS` indica outra operação concorrente; espere terminar antes de repetir.
+- `NO_ROLLBACK_AVAILABLE` indica que não há versão anterior instalada.

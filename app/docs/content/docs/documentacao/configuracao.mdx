@@ -1,0 +1,24 @@
+---
+title: Configuração e autenticação
+description: Ajuste preferências e gerencie sua sessão.
+---
+
+O arquivo `config.yaml` pertence ao usuário. A CLI guarda estado e segredos separadamente no CLI home e não altera a política embutida na release a partir da configuração.
+
+```sh
+modular-cli config show
+modular-cli config get cli.theme
+modular-cli config set cli.theme catppuccin
+modular-cli config addon devin
+modular-cli config addon devin set baseUrl https://api.devin.ai
+```
+
+Para restaurar preferências, `modular-cli config reset --yes` move o arquivo para um backup; estado e Addons permanecem. Para gerenciar a sessão:
+
+```sh
+modular-cli login
+modular-cli auth status
+modular-cli logout
+```
+
+O Host guarda os tokens no CLI home; Addons autenticados recebem uma porta de acesso e não o token. A integração de identidade depende da política distribuída com a CLI. Tokens locais usam permissões de arquivo restritas.
