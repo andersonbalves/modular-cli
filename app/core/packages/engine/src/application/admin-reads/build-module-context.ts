@@ -108,6 +108,7 @@ export const buildModuleContext = (
           hostSdkVersion: runtime.hostSdkVersion ?? boot.cliVersion,
           now,
           lockMetadata,
+          getStore: () => runtime.providers.lifecycleStore(runtime.home.paths),
           getNpm: runtime.providers.npm,
           getInspector: runtime.providers.inspector,
           ...(runtime.signal === undefined ? {} : { signal: runtime.signal }),

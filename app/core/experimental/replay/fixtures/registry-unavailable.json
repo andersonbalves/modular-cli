@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "request": {
+    "spec": "@community/demo"
+  },
+  "clock": [],
+  "ids": [],
+  "effects": [
+    {
+      "effect": "lock.acquire",
+      "input": {
+        "command": "install"
+      },
+      "response": {}
+    },
+    {
+      "effect": "journal.recover",
+      "input": {},
+      "response": {}
+    },
+    {
+      "effect": "npm.view",
+      "input": {
+        "name": "@community/demo",
+        "selector": ">=0.0.0"
+      },
+      "response": {
+        "error": {
+          "category": "NETWORK",
+          "code": "REGISTRY_UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "effect": "lock.release",
+      "input": {},
+      "response": {}
+    }
+  ],
+  "result": {
+    "error": {
+      "category": "NETWORK",
+      "code": "REGISTRY_UNAVAILABLE"
+    }
+  }
+}

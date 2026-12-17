@@ -1,4 +1,3 @@
-import { removeStagedGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
 import type { PreparedAddonTransaction } from "./prepare.flow.js";
 
 /** A cleanup step that failed, reported apart from the error that caused the cleanup. */
@@ -12,7 +11,7 @@ export const abortPrepared = async (
   prepared: PreparedAddonTransaction,
 ): Promise<readonly CleanupFailure[]> => {
   const failures: CleanupFailure[] = [];
-  await removeStagedGeneration(prepared.staged.tempDir).catch(() => failures.push("staging"));
+  await prepared.store.discard(prepared.staged.tempDir).catch(() => failures.push("staging"));
   await prepared.lock.release().catch(() => failures.push("lock"));
   return failures;
 };

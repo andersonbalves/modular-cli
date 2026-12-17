@@ -38,6 +38,11 @@ export default defineConfig({
           exclude: ["**/node_modules/**", "test/gates/.scratch/**"],
         },
       },
+      {
+        // Opt-in development tools; they import the built engine, as `global-setup` leaves it.
+        extends: true as const,
+        test: { name: "experimental", root: join(root, "experimental") },
+      },
       ...workspacePackages.map(({ name, dir }) => ({
         extends: true as const,
         resolve: { alias },

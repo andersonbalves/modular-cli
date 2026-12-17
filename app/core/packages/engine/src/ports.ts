@@ -4,6 +4,36 @@ import type { HostWarning } from "./domain/home/warnings.js";
 
 export type { HomePaths };
 
+type Fs = typeof import("./adapters/outbound/filesystem/generations-fs.js");
+type Locks = typeof import("./adapters/outbound/filesystem/lock-file.js");
+
+/**
+ * The effects of an addon home transaction: the `addons` lock, staging, the commit journal and
+ * generation cleanup. Bound to one CLI home by the composition root; required, so a memory
+ * implementation can never fall back to the real file system (REQ-REPLAY-02). That holds for
+ * install; update still takes the lock, recovers and stages with the adapters directly.
+ */
+export interface LifecycleStorePort {
+  lock(
+    metadata: import("./adapters/outbound/filesystem/lock-file.js").LockMetadata,
+    options: import("./adapters/outbound/filesystem/lock-file.js").TakeLockOptions,
+  ): ReturnType<Locks["takeResourceLocks"]>;
+  /** Replays or discards a pending journal, under the held lock. */
+  recover(): Promise<Result<unknown, CliError>>;
+  stage(): ReturnType<Fs["stageGeneration"]>;
+  discard(stagedDir: string): Promise<void>;
+  commit(
+    journal: import("./adapters/outbound/filesystem/journal-store.js").CommitJournal,
+    options?: import("./application/addons/journal-recovery.js").CommitBoundaryOptions,
+  ): Promise<void>;
+  collect(
+    current: number,
+    previous: number | undefined,
+    metadata: import("./adapters/outbound/filesystem/lock-file.js").LockMetadata,
+    options: import("./adapters/outbound/filesystem/lock-file.js").TakeLockOptions,
+  ): Promise<unknown>;
+}
+
 /** Source of the addon policy. Returns raw data that the engine validates (ADR 0009). */
 export interface PolicySourcePort {
   load(): Result<unknown, CliError>;
@@ -113,6 +143,7 @@ export interface AdapterProviders {
   readonly inspector: () => Promise<
     import("./adapters/outbound/inspection/manifest-inspector.js").ManifestInspector
   >;
+  readonly lifecycleStore: (paths: HomePaths) => Promise<LifecycleStorePort>;
   readonly scaffold: import("@modular-cli/module-api").ScaffoldPort;
   readonly session: (
     input: SessionPortInput,

@@ -97,3 +97,14 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Case** | One runnable scenario or outline example, identified by feature path, scenario line and example row line. | test |
 | **Parity** | Both executors ran the same cases, once each, and every case passed with the same steps and process exits. | equivalence |
 | **Pair** | One run of each executor under the same conditions (revision, binary, fixtures, services, worker count). | round |
+
+## Experimental tools
+
+Development-only, never published (ADR 0014).
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Synthetic replay** | Running the installation flow from a hand-written fixture over memory ports and comparing effects and result. | recording, playback |
+| **Replay fixture** | The versioned synthetic input of a replay: request, clock, IDs, ordered effects with their responses, and expected result. | trace dump |
+| **Drift** | The first difference between the expected and the observed replay, reported as a position and a field path. | |
+| **Grants file** | The MCP prototype's opt-in list of tool names, read on every request. It is not a Grant: no addon permission is involved. | token, ACL |

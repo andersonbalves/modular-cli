@@ -2,7 +2,7 @@
 
 ## Próxima entrega
 
-A **01**, a **02**, a **03**, a **04** e a **05** estão arquivadas. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
+As changes **01** a **06** estão arquivadas. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
 
 | Ordem | Change | Depende de | Estado |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ A **01**, a **02**, a **03**, a **04** e a **05** estão arquivadas. Aplicar e a
 | 03 | [`standardize-fcis-architecture`](../openspec/changes/archive/2026-12-16-standardize-fcis-architecture/proposal.md) | 02 | **Arquivada** |
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/archive/2026-12-16-strengthen-testing-and-traceability/proposal.md) | 03 | **Arquivada** |
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/archive/2026-12-16-addon-conformance-and-diagnostics/proposal.md) | 04 | **Arquivada** |
-| 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/flow-replay-and-mcp-exploration/proposal.md) | 05 | Escrita |
+| 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/archive/2026-12-16-flow-replay-and-mcp-exploration/proposal.md) | 05 | **Arquivada** |
 
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
 
@@ -64,6 +64,7 @@ flowchart LR
 
 - Reproduzir uma instalação sintética em memória e avaliar consultas MCP selecionadas a partir do catálogo da 05.
 - **Conclusão** — replay identifica divergências sem efeitos reais e o protótipo recusa operações fora do escopo, preservando permissões e consentimento do host.
+- **Resultado** — [replay sintético](../app/core/experimental/replay/README.md) da instalação e [protótipo MCP](../app/core/experimental/mcp/README.md) com duas consultas, ambos fora dos pacotes publicados ([ADR 0014](adr/0014-synthetic-replay-boundaries-and-opt-in-mcp-exposure.md)).
 
 ## Pendências de validação
 

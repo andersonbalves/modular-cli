@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "request": {
+    "spec": "@community/demo",
+    "trust": true,
+    "grantEnv": ["DEMO_VAR"]
+  },
+  "clock": ["2026-01-01T00:00:00.000Z"],
+  "ids": [1],
+  "effects": [
+    {
+      "effect": "lock.acquire",
+      "input": {
+        "command": "install"
+      },
+      "response": {}
+    },
+    {
+      "effect": "journal.recover",
+      "input": {},
+      "response": {}
+    },
+    {
+      "effect": "npm.view",
+      "input": {
+        "name": "@community/demo",
+        "selector": ">=0.0.0"
+      },
+      "response": {
+        "document": [
+          {
+            "version": "1.0.0",
+            "peerDependencies": {
+              "@modular-cli/sdk": "^0.1.0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "effect": "generation.stage",
+      "input": {},
+      "response": {
+        "previous": null
+      }
+    },
+    {
+      "effect": "npm.install",
+      "input": {
+        "generation": 1,
+        "specs": ["@community/demo@1.0.0"]
+      },
+      "response": {}
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "addons/generations/1.tmp/package.json"
+      },
+      "response": {
+        "json": {
+          "dependencies": {
+            "@community/demo": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "addons/generations/1.tmp/package-lock.json"
+      },
+      "response": {
+        "json": {
+          "packages": {
+            "node_modules/@community/demo": {
+              "version": "1.0.0",
+              "integrity": "sha512-synthetic",
+              "resolved": "https://registry.other.invalid/demo-1.0.0.tgz"
+            }
+          }
+        }
+      }
+    },
+    {
+      "effect": "inspector.inspect",
+      "input": {
+        "packageName": "@community/demo"
+      },
+      "response": {
+        "manifest": {
+          "id": "demo",
+          "apiVersion": 1,
+          "description": "Addon sintético",
+          "commandPrefix": "demo",
+          "commands": [
+            {
+              "path": ["demo", "go"],
+              "summary": "Executa",
+              "args": [],
+              "options": []
+            }
+          ],
+          "permissions": {
+            "env": ["DEMO_VAR"]
+          },
+          "configFields": []
+        }
+      }
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "state/addons.json"
+      },
+      "response": {
+        "json": null
+      }
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "state/addons.json"
+      },
+      "response": {
+        "json": null
+      }
+    },
+    {
+      "effect": "home.readText",
+      "input": {
+        "path": "addons/manifest-cache.json"
+      },
+      "response": {
+        "json": null
+      }
+    },
+    {
+      "effect": "journal.commit",
+      "input": {
+        "schemaVersion": 1,
+        "operation": "install",
+        "kind": "staged",
+        "targetGeneration": 1,
+        "desiredState": {
+          "@community/demo": {
+            "enabled": true,
+            "origin": "registry",
+            "source": "registry.other.invalid",
+            "selector": "*",
+            "installedAt": "2026-01-01T00:00:00.000Z",
+            "grants": {
+              "env": ["DEMO_VAR"]
+            }
+          }
+        },
+        "desiredCache": {
+          "schemaVersion": 1,
+          "cliVersion": "0.1.0",
+          "entries": {
+            "@community/demo": {
+              "key": {
+                "version": "1.0.0",
+                "integrity": "sha512-synthetic",
+                "resolved": "https://registry.other.invalid/demo-1.0.0.tgz"
+              },
+              "status": "valid",
+              "manifest": {
+                "id": "demo",
+                "apiVersion": 1,
+                "description": "Addon sintético",
+                "commandPrefix": "demo",
+                "commands": [
+                  {
+                    "path": ["demo", "go"],
+                    "summary": "Executa",
+                    "args": [],
+                    "options": []
+                  }
+                ],
+                "permissions": {
+                  "env": ["DEMO_VAR"]
+                },
+                "configFields": []
+              }
+            }
+          }
+        },
+        "removeSecrets": []
+      },
+      "response": {}
+    },
+    {
+      "effect": "generation.collect",
+      "input": {
+        "current": 1,
+        "previous": null
+      },
+      "response": {}
+    },
+    {
+      "effect": "lock.release",
+      "input": {},
+      "response": {}
+    }
+  ],
+  "result": {
+    "ok": {
+      "packageName": "@community/demo",
+      "version": "1.0.0",
+      "origin": "registry",
+      "source": "registry.other.invalid",
+      "trustTier": "community",
+      "enabled": true,
+      "installedAt": "2026-01-01T00:00:00.000Z",
+      "declared": {
+        "env": ["DEMO_VAR"]
+      },
+      "effective": {
+        "auth": false,
+        "env": ["DEMO_VAR"]
+      },
+      "cache": {
+        "status": "valid"
+      }
+    }
+  }
+}

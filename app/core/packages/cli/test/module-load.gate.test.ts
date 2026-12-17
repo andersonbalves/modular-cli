@@ -127,6 +127,18 @@ afterAll(async () => {
   await rm(home, { recursive: true, force: true });
 });
 
+describe("REQ-MCP-01 disabled prototype", () => {
+  test.each([["--version"], ["--help"]])(
+    "%s loads no MCP dependency and no experimental module",
+    async (flag) => {
+      const result = await run([flag]);
+      expect(result.code).toBe(0);
+      expect(mentions(result, "modelcontextprotocol")).toEqual([]);
+      expect(mentions(result, "/experimental/")).toEqual([]);
+    },
+  );
+});
+
 describe("REQ-GATE-11 deferred providers", () => {
   test("a module command that needs an adapter loads it on use", async () => {
     const result = await run(["self", "status", "--json"]);
