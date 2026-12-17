@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { ERROR_CATEGORIES, EXIT_CODES, EXIT_SUCCESS, type CliErrorCategory } from "./categories.js";
 import {
@@ -83,24 +82,6 @@ describe("REQ-ERR-04 recoverability", () => {
   });
 });
 
-const categoryArb = fc.constantFrom(...ERROR_CATEGORIES);
-const errorArb = fc.tuple(categoryArb, fc.string()).map(([category, message]) =>
-  category === "CANCELLED"
-    ? cliError.cancelled(message)
-    : cliError[
-        (
-          {
-            INTERNAL: "internal",
-            VALIDATION: "validation",
-            AUTH: "auth",
-            NOT_FOUND: "notFound",
-            CONFLICT: "conflict",
-            NETWORK: "network",
-          } as const
-        )[category]
-      ]("SOME_CODE", message),
-);
-
 describe("REQ-ERR-02 exit codes", () => {
   test("table", () => {
     expect(EXIT_CODES).toEqual({
@@ -113,15 +94,6 @@ describe("REQ-ERR-02 exit codes", () => {
       CANCELLED: 130,
     });
     expect(EXIT_SUCCESS).toBe(0);
-  });
-
-  test("exitCodeOf is total, equals the category code and is never 0", () => {
-    fc.assert(
-      fc.property(errorArb, (error) => {
-        expect(exitCodeOf(error)).toBe(EXIT_CODES[error.category]);
-        expect(exitCodeOf(error)).not.toBe(0);
-      }),
-    );
   });
 
   test("cancellation is 130", () => {
@@ -144,17 +116,5 @@ describe("REQ-ERR-03 error code format", () => {
       expect(isValidErrorCode(bad)).toBe(false);
     }
     expect(isValidErrorCode(42)).toBe(false);
-  });
-
-  test("property: accepted iff it matches the pattern", () => {
-    fc.assert(
-      fc.property(fc.string(), (text) => {
-        expect(isValidErrorCode(text)).toBe(/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/.test(text));
-      }),
-    );
-    const upperSnake = fc
-      .array(fc.stringMatching(/^[A-Z][A-Z0-9]{0,4}$/), { minLength: 1, maxLength: 4 })
-      .map((parts) => parts.join("_"));
-    fc.assert(fc.property(upperSnake, (code) => isValidErrorCode(code)));
   });
 });

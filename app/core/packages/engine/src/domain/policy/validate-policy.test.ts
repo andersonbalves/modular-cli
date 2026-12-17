@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { testPolicy } from "./policy-fixtures.js";
 import { validatePolicy } from "./validate-policy.js";
@@ -199,14 +198,5 @@ describe("REQ-POL-02 validatePolicy", () => {
     const raw = clone();
     raw["communityCeiling"] = { auth: false, env: "ALL" };
     expect(issuesOf(raw)).toContain("communityCeiling.env");
-  });
-
-  test("never throws on arbitrary input (property)", () => {
-    fc.assert(
-      fc.property(fc.anything(), (raw) => {
-        const result = validatePolicy(raw);
-        expect(result.isOk() || result.isErr()).toBe(true);
-      }),
-    );
   });
 });

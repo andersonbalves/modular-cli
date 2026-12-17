@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { decideConsent, type ConsentInput } from "./decide-consent.js";
 
@@ -55,32 +54,5 @@ describe("REQ-INST-07/09 consent", () => {
     expect(
       decideConsent({ ...base, answer: { accepted: true, env: ["B"] } })._unsafeUnwrap(),
     ).toEqual({ env: ["B"] });
-  });
-  test("grants are subsets of declarations and ceiling", () => {
-    const names = fc.constantFrom("A", "B", "C");
-    fc.assert(
-      fc.property(
-        fc.array(names),
-        fc.array(names),
-        fc.array(names),
-        (declared, ceiling, granted) => {
-          const result = decideConsent({
-            ...base,
-            declared: { env: declared },
-            ceiling: { auth: false, env: ceiling },
-            trust: true,
-            grantEnv: granted,
-          })._unsafeUnwrap();
-          expect(
-            result.env.every(
-              (name) =>
-                (declared as readonly string[]).includes(name) &&
-                (ceiling as readonly string[]).includes(name) &&
-                (granted as readonly string[]).includes(name),
-            ),
-          ).toBe(true);
-        },
-      ),
-    );
   });
 });

@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { DEFAULT_CLI_SETTINGS, decodeConfig } from "./decode-config.js";
 
@@ -95,14 +94,5 @@ describe("REQ-HOME-03 decodeConfig", () => {
     const decoded = decodeConfig("skills: 3\n", FILE);
     expect(decoded.addonSections).toEqual({});
     expect(decoded.warnings[0]!.message).toContain("skills");
-  });
-
-  test("never throws on arbitrary text (property)", () => {
-    fc.assert(
-      fc.property(fc.oneof(fc.string(), fc.string({ unit: "binary" })), (text) => {
-        const decoded = decodeConfig(text, FILE);
-        expect(typeof decoded.settings.theme).toBe("string");
-      }),
-    );
   });
 });

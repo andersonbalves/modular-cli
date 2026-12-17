@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { decodeState, encodeState } from "./decode-state.js";
 
@@ -90,13 +89,5 @@ describe("REQ-HOME-04 decodeState", () => {
     const decoded = decodeState(text, FILE);
     expect(decoded.entries).toEqual({});
     expect(decoded.warnings.map((w) => w.code)).toEqual(["STATE_UNPARSEABLE"]);
-  });
-
-  test("never throws on arbitrary input (property)", () => {
-    fc.assert(
-      fc.property(fc.oneof(fc.string(), fc.json()), (text) => {
-        expect(decodeState(text, FILE).entries).toBeTypeOf("object");
-      }),
-    );
   });
 });

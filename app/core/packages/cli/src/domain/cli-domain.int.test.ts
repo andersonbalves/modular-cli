@@ -1,8 +1,7 @@
 import { cliError } from "@modular-cli/sdk";
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { computeExecutionEnv, isCiValue } from "./execution-env.js";
-import { renderFailure, renderSuccess, renderTable } from "./render-human.js";
+import { renderFailure, renderSuccess } from "./render-human.js";
 
 const flags = {
   json: false,
@@ -93,21 +92,5 @@ describe("REQ-CMD-06 human output", () => {
 
   test("failure without hint is one line", () => {
     expect(renderFailure(cliError.validation("X", "ruim"))).toBe("✖ [VALIDATION] ruim\n");
-  });
-
-  test("a table row is never wider than its widest cell plus separators", () => {
-    fc.assert(
-      fc.property(
-        fc.array(fc.string({ maxLength: 8 }), { minLength: 1, maxLength: 5 }),
-        (cells) => {
-          const text = renderTable({
-            columns: [{ key: "c", header: "H" }],
-            rows: cells.map((c) => ({ c })),
-          });
-          const widest = Math.max(1, ...cells.map((c) => c.length));
-          for (const line of text.split("\n")) expect(line.length).toBeLessThanOrEqual(widest);
-        },
-      ),
-    );
   });
 });

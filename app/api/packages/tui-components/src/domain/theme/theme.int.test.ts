@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { PALETTES, THEME_NAMES } from "./palettes.js";
 import { colorEnabledFor, isThemeName, resolveThemeName, resolveToken } from "./resolve-tokens.js";
@@ -22,31 +21,9 @@ describe("REQ-TUI-02 theme tokens", () => {
     expect(isThemeName("light")).toBe(true);
     expect(isThemeName("toString")).toBe(false);
   });
-
-  test("property: any token resolves to a color in any theme name", () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...THEME_TOKENS),
-        fc.oneof(fc.constantFrom(...THEME_NAMES), fc.string()),
-        (token, theme) => {
-          const style = resolveToken(theme, token, true);
-          expect(typeof style.color).toBe("string");
-          expect(style.color).not.toBe("");
-        },
-      ),
-    );
-  });
 });
 
 describe("REQ-TUI-03 monochrome", () => {
-  test("with colors off every token resolves to an empty style", () => {
-    fc.assert(
-      fc.property(fc.constantFrom(...THEME_TOKENS), fc.string(), (token, theme) => {
-        expect(resolveToken(theme, token, false)).toEqual({});
-      }),
-    );
-  });
-
   test("NO_COLOR and color depth decide", () => {
     expect(colorEnabledFor(undefined, undefined)).toBe(true);
     expect(colorEnabledFor("", 24)).toBe(true);

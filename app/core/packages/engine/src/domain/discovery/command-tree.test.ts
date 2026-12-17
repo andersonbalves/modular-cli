@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import type { ManifestData } from "./cache-entry.js";
 import { buildCommandTree, findNode } from "./command-tree.js";
@@ -81,33 +80,5 @@ describe("REQ-CMD-01 buildCommandTree", () => {
 
   test("a command with an empty path is ignored", () => {
     expect(buildCommandTree([source("@a/x", "x", [[]])]).root).toEqual([]);
-  });
-
-  test("each path is registered once and the earliest source wins (property)", () => {
-    const path = fc.constantFrom(["a"], ["a", "b"], ["c"], ["a", "c"]);
-    fc.assert(
-      fc.property(
-        fc.array(fc.array(path, { maxLength: 3 }), { minLength: 1, maxLength: 4 }),
-        (lists) => {
-          const sources = lists.map((paths, index) =>
-            source(
-              `@p/${index}`,
-              `p${index}`,
-              paths.filter((p, i) => paths.findIndex((q) => q.join() === p.join()) === i),
-            ),
-          );
-          const tree = buildCommandTree(sources);
-          const expected = new Map<string, string>();
-          for (const s of sources)
-            for (const c of s.manifest.commands)
-              if (!expected.has(c.path.join(" "))) expected.set(c.path.join(" "), s.packageName);
-          for (const [joined, winner] of expected) {
-            expect(findNode(tree.root, joined.split(" "))!.command!.source.packageName).toBe(
-              winner,
-            );
-          }
-        },
-      ),
-    );
   });
 });

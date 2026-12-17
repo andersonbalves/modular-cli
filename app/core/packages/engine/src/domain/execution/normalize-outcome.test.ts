@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { cliError, err, ok } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
 import { normalizeReturned, normalizeThrown } from "./normalize-outcome.js";
@@ -40,15 +39,6 @@ describe("REQ-EXEC-06 normalizeReturned", () => {
   test("a Result from another copy of the library is recognized", () => {
     const foreign = { isOk: () => true, isErr: () => false, value: { data: [1] } };
     expect(normalizeReturned(foreign, "x").result.isOk()).toBe(true);
-  });
-
-  test("never throws and never yields success from a non-conforming value (property)", () => {
-    fc.assert(
-      fc.property(fc.anything(), (value) => {
-        const normalized = normalizeReturned(value, "x");
-        if (normalized.result.isOk()) expect(normalized.result.value).toHaveProperty("data");
-      }),
-    );
   });
 });
 

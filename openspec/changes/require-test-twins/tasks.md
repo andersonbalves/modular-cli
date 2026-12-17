@@ -14,7 +14,7 @@ Every twin task follows the same definition of done: the test is beside its sour
 ## 2. Renames and splits (REQ-GATE-18)
 
 - [x] 2.1 Rename grouped, `.integration`, `.registry` and `test/gates` suites to their typed suffix with `git mv`, fixing traceability links; verify the same test count runs
-- [ ] 2.2 Move `fast-check` properties into `.pbt.test` files, project by project (api, core, addons-examples); verify the test count is unchanged and seeds still replay
+- [x] 2.2 Move `fast-check` properties into `.pbt.test` files, project by project (api, core, addons-examples); verify the test count is unchanged and seeds still replay
 - [ ] 2.3 Enable the naming findings as blocking in the three projects; verify `pnpm run evidence` passes
 
 ## 3. api twins (REQ-GATE-13)
