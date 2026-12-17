@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { CaptureWorkspace } from "../../../../adapters/outbound/capture/prepare.ts";
 import { asciicast, captureScenario, type Recording } from "../../../../adapters/outbound/capture/observe.ts";
+import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
 import { plan } from "../../../../domain/documentation/capture/scenario.ts";
 
 export type CaptureRequest = Readonly<{ repository: string; revision: string | null; output: string | null; siteOutput?: string | null; basePath?: string; signal: AbortSignal }>;
@@ -96,6 +97,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       const docs = join(workspace.snapshot, "app/docs");
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
+      await generateReference(workspace);
       await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, { DOCS_BASE_PATH: request.basePath ?? "" });
       await writeFile(join(docs, "out", ".docs-build.json"), JSON.stringify({ basePath: request.basePath ?? "" }) + "\n");
       const stagedSite = `${request.siteOutput}.staging-${process.pid}-${crypto.randomUUID()}`;

@@ -29,6 +29,7 @@ tasks:
       - task: core:install
       - task: examples:install
       - pnpm --dir app/docs install --frozen-lockfile
+      - pnpm --dir app/docs/tools/typedoc install --frozen-lockfile
       - prek install --hook-type pre-commit --hook-type commit-msg
       - prek install --hook-type pre-push --hook-command 'node scripts/prek-wrapper.mjs'
 
