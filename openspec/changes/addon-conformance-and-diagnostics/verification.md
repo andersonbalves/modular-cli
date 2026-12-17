@@ -49,3 +49,14 @@ SDK and TUI components: `0.1.0-dev.20261216T232424903Z`. Integrities are pinned 
   twice and passed alone and on the next full run.
 - Under the same load, some example gate tests passed their 5 s default once; the later
   `task examples:check` run passed with no override.
+
+## Fixes after `openspec verify` (2026-12-16)
+
+Journal validation shared with recovery, global and scoped npm registries in `self doctor`, a process
+test for the fatal read and a parity test for the three read-only query rules.
+
+| Command | Result |
+| :--- | :--- |
+| `task core:check` | exit 0: 142 test files passed, 3 skipped; 1083 tests passed, 10 skipped; lines 91.45% |
+| `node bench/suite.ts parity --workers 1 --tags "@REQ-DIAG-01 or @REQ-DIAG-02"` | 8 cases in each executor, `parity: ok` |
+| `openspec validate addon-conformance-and-diagnostics --strict` | valid |

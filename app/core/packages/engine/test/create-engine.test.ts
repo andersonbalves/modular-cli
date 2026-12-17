@@ -44,6 +44,7 @@ describe("createEngine wires only the ports it is given", () => {
     },
     worker: { ensureRunning: () => okAsync("running") },
     homeDir: "/home/ana",
+    nodePath: "/usr/bin/node",
     pid: 1,
     resource: { os: "linux", arch: "x64" },
     writeStderr: () => undefined,
