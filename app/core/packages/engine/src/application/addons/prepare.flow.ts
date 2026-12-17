@@ -21,21 +21,15 @@ import { checkPostStagingPolicy, checkPreNpmPolicy } from "../../domain/install/
 import { computeTrust, hostOfResolved } from "../../domain/policy/compute-trust.js";
 import { ceilingFor, effectivePermissions } from "../../domain/policy/effective-permissions.js";
 import type { Policy } from "../../domain/policy/policy.js";
-import {
-  removeStagedGeneration,
-  stageGeneration,
-  type StagedGeneration,
-} from "../../adapters/outbound/filesystem/generations-fs.js";
-import {
-  takeResourceLocks,
-  type FilesystemSafetyCheck,
-  type HeldLock,
-  type LockMetadata,
+import type { StagedGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
+import type {
+  FilesystemSafetyCheck,
+  HeldLock,
+  LockMetadata,
 } from "../../adapters/outbound/filesystem/lock-file.js";
 import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
-import type { CliHomePort } from "../../ports.js";
-import { recoverPendingJournal } from "./journal-recovery.js";
+import type { CliHomePort, LifecycleStorePort } from "../../ports.js";
 
 export interface PreparedPackageItem {
   readonly packageName: string;
@@ -57,6 +51,8 @@ export interface PreparedPackageItem {
 export interface PreparedAddonTransaction {
   readonly operation: "install" | "update";
   readonly staged: StagedGeneration;
+  /** The store that staged it, so any cleanup goes through the same one. */
+  readonly store: LifecycleStorePort;
   readonly lock: HeldLock;
   readonly items: readonly PreparedPackageItem[];
 }
@@ -66,6 +62,7 @@ export interface AddonLifecycleDeps {
   readonly policy: Policy;
   readonly hostSdkVersion: string;
   readonly cliVersion: string;
+  readonly store: LifecycleStorePort;
   readonly npm: NpmClient;
   readonly inspector: ManifestInspector;
   readonly now: () => string;
@@ -137,12 +134,7 @@ export const prepareInstall = async (
 
   const lockOptions =
     deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe };
-  const lockRes = await takeResourceLocks(
-    deps.home.paths.locksDir,
-    ["addons"],
-    deps.lockMetadata("install"),
-    lockOptions,
-  );
+  const lockRes = await deps.store.lock(deps.lockMetadata("install"), lockOptions);
   if (lockRes.isErr()) return err(lockRes.error);
   const lock = lockRes.value;
 
@@ -150,13 +142,13 @@ export const prepareInstall = async (
   const cleanupAndFail = async (
     error: CliError,
   ): Promise<Result<PreparedAddonTransaction, CliError>> => {
-    if (staged !== undefined) await removeStagedGeneration(staged.tempDir).catch(() => undefined);
+    if (staged !== undefined) await deps.store.discard(staged.tempDir).catch(() => undefined);
     await lock.release().catch(() => undefined);
     return err(error);
   };
 
   try {
-    const recovered = await recoverPendingJournal(deps.home.paths);
+    const recovered = await deps.store.recover();
     if (recovered.isErr()) return cleanupAndFail(recovered.error);
 
     let npmInstallSpec: string;
@@ -180,7 +172,7 @@ export const prepareInstall = async (
       npmInstallSpec = spec.path;
     }
 
-    staged = await stageGeneration(deps.home.paths);
+    staged = await deps.store.stage();
     const beforePackages =
       staged.previous === undefined
         ? []
@@ -287,6 +279,7 @@ export const prepareInstall = async (
     return ok({
       operation: "install",
       staged,
+      store: deps.store,
       lock,
       items: [item],
     });

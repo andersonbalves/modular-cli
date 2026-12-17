@@ -1,3 +1,4 @@
+import { createLifecycleStore } from "../../../test/support/lifecycle-store.js";
 import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -107,6 +108,7 @@ const makeRuntime = async (): Promise<AddonWriteRuntime & { publish(version: str
       startedAt: "2026-01-01T00:00:00.000Z",
       command,
     }),
+    getStore: async () => createLifecycleStore(home.paths),
     getNpm: async () => npm,
     getInspector: async () => inspector,
   };

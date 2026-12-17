@@ -1,3 +1,4 @@
+import { createLifecycleStore } from "../../../test/support/lifecycle-store.js";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -104,6 +105,7 @@ const makeDeps = (
   npm: NpmClient,
 ): AddonLifecycleDeps => ({
   home,
+  store: createLifecycleStore(home.paths),
   policy,
   hostSdkVersion: "0.1.0",
   cliVersion: "0.1.0",

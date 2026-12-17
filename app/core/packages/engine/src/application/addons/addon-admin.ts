@@ -11,7 +11,7 @@ import type {
 } from "../../adapters/outbound/filesystem/lock-file.js";
 import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
-import type { CliHomePort } from "../../ports.js";
+import type { CliHomePort, LifecycleStorePort } from "../../ports.js";
 import type { Policy } from "../../domain/policy/policy.js";
 import { listAddons } from "../admin-reads/list-addons.js";
 import {
@@ -45,6 +45,7 @@ export interface AddonWriteRuntime {
   readonly hostSdkVersion: string;
   readonly now: () => string;
   readonly lockMetadata: (command: string) => LockMetadata;
+  readonly getStore: () => Promise<LifecycleStorePort>;
   readonly getNpm: () => Promise<NpmClient>;
   readonly getInspector: () => Promise<ManifestInspector>;
   readonly signal?: AbortSignal;
@@ -74,6 +75,7 @@ export const createPreparedHandleManager = (
     policy: runtime.policy,
     hostSdkVersion: runtime.hostSdkVersion,
     cliVersion: runtime.cliVersion,
+    store: await runtime.getStore(),
     npm: await runtime.getNpm(),
     inspector: await runtime.getInspector(),
     now: runtime.now,

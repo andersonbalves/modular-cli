@@ -254,6 +254,7 @@ export const prepareUpdate = async (
     return ok({
       operation: "update",
       staged,
+      store: deps.store,
       lock,
       items,
     });

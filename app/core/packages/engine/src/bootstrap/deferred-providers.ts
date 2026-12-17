@@ -7,6 +7,7 @@ export interface ProviderLoaders {
   readonly inspector: () => Promise<
     typeof import("../adapters/outbound/inspection/manifest-inspector.js")
   >;
+  readonly lifecycleStore: () => Promise<typeof import("./lifecycle-store.js")>;
   readonly scaffold: () => Promise<
     typeof import("../adapters/outbound/filesystem/scaffold-writer.js")
   >;
@@ -17,6 +18,7 @@ export interface ProviderLoaders {
 const defaultLoaders: ProviderLoaders = {
   npm: () => import("../adapters/outbound/registry/npm-client.js"),
   inspector: () => import("../adapters/outbound/inspection/manifest-inspector.js"),
+  lifecycleStore: () => import("./lifecycle-store.js"),
   scaffold: () => import("../adapters/outbound/filesystem/scaffold-writer.js"),
   session: () => import("../adapters/outbound/session-port.js"),
   installation: () => import("../adapters/outbound/installation-port.js"),
@@ -55,6 +57,7 @@ export const createDeferredProviders = (
         : createNpmClient({ npmBin: command.node, npmArgs: [command.cli] });
     }),
     inspector: once(async () => (await loaders.inspector()).createManifestInspector()),
+    lifecycleStore: async (paths) => (await loaders.lifecycleStore()).createLifecycleStore(paths),
     scaffold: {
       writeProject: (dir, files) =>
         new ResultAsync(loaders.scaffold().then((mod) => mod.writeScaffoldProject(dir, files))),

@@ -1,3 +1,4 @@
+import { createLifecycleStore } from "../support/lifecycle-store.js";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -118,6 +119,7 @@ export const createPreparedSystem = async (): Promise<PreparedSystem> => {
     hostSdkVersion: "0.1.0",
     now: () => "2026-01-01T00:00:00.000Z",
     lockMetadata,
+    getStore: async () => createLifecycleStore(paths),
     getNpm: async () => npm,
     getInspector: async () => inspector,
   };

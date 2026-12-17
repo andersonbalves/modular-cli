@@ -69,7 +69,7 @@ export const compositionRule: CompositionRule = {
   from: [
     `${SRC}application/addons/flows/`,
     `${SRC}application/diagnostics/`,
-    `${SRC}application/addons/(?:addon-admin|prepared-handles|unexpected-failure)\\.ts$`,
+    `${SRC}application/addons/(?:addon-admin|prepared-handles|unexpected-failure|prepare\\.flow|commit\\.flow|abort-prepared)\\.ts$`,
     `${SRC}application/admin-reads/`,
   ],
   to: `${SRC}adapters/outbound/`,
