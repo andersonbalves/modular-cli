@@ -57,7 +57,9 @@ export default function Viewer({ chart }: { chart: string }) {
           startOnLoad: false,
           securityLevel: "strict",
           theme,
-          flowchart: { htmlLabels: false },
+          // Root-level since Mermaid 11.12.3; the flowchart option is ignored. HTML labels would
+          // become foreignObject, which the sanitizer removes along with the label text.
+          htmlLabels: false,
         });
         const rendered = await mermaid.render(`diagram${id}`, chart);
         const safe = DOMPurify.sanitize(rendered.svg, {
@@ -75,20 +77,39 @@ export default function Viewer({ chart }: { chart: string }) {
     };
   }, [chart, id, theme]);
   async function downloadPng() {
+    // Mermaid emits width="100%" without a height, so the browser would rasterize the SVG at its
+    // default 300×150 box; size it from the viewBox instead.
+    const graphic = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+    const [, , width = 0, height = 0] = (graphic.getAttribute("viewBox") ?? "")
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    const scale = 2;
+    graphic.setAttribute("width", String(width));
+    graphic.setAttribute("height", String(height));
+    graphic.removeAttribute("style");
+    const sized = new XMLSerializer().serializeToString(graphic);
     const image = new Image();
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml;charset=utf-8" }));
     try {
+      if (!(width > 0 && height > 0)) throw new Error("diagram without dimensions");
       await new Promise<void>((resolve, reject) => {
         image.onload = () => resolve();
         image.onerror = reject;
         image.src = url;
       });
       const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
+      canvas.width = Math.ceil(width * scale);
+      canvas.height = Math.ceil(height * scale);
       const context = canvas.getContext("2d");
-      if (!context || !canvas.width || !canvas.height) throw new Error("canvas unavailable");
-      context.drawImage(image, 0, 0);
+      if (!context) throw new Error("canvas unavailable");
+      const background = panel.current ? getComputedStyle(panel.current).backgroundColor : "";
+      context.fillStyle =
+        background && background !== "rgba(0, 0, 0, 0)"
+          ? background
+          : getComputedStyle(document.body).backgroundColor;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("PNG conversion failed");
       save(blob, "diagrama.png");
@@ -182,7 +203,7 @@ export default function Viewer({ chart }: { chart: string }) {
           initialScale={1}
           minScale={0.1}
           maxScale={8}
-          centerOnInit
+          onInit={() => requestAnimationFrame(fit)}
           wheel={{ disabled: true }}
           doubleClick={{ disabled: true }}
         >
