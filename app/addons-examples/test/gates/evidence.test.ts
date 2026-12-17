@@ -11,7 +11,7 @@ afterAll(() => clearScratch(NS));
 type Files = Record<string, string>;
 type Config = {
   enforced?: string[];
-  groups?: { test: string; reason: string; covers: string[] }[];
+  naming?: "report";
   exempt?: Record<string, string>;
   baseline?: string[];
 };
@@ -20,7 +20,7 @@ const SRC = "packages/engine/src";
 const RULE = "export const double = (value: number): number => value * 2;\n";
 
 const run = (id: string, files: Files, config: Config = {}, args: string[] = []) => {
-  const full = { enforced: [], groups: [], exempt: {}, baseline: [], ...config };
+  const full = { enforced: [], exempt: {}, baseline: [], ...config };
   const all = {
     "packages/engine/package.json": JSON.stringify({ name: "@modular-cli/engine" }),
     "evidence.config.ts": `export const evidenceConfig = ${JSON.stringify(full)};\n`,
@@ -48,83 +48,37 @@ describe("REQ-GATE-13 test evidence classification", () => {
     expect(result.output).toContain(`exempt  ${SRC}/domain/types.ts (declarations only`);
   });
 
-  test("a twin and a grouped test that reaches the file both count", () => {
+  test("a grouped suite or a typed suite is not a twin", () => {
+    const member = `${SRC}/domain/member.ts`;
     const result = run(
-      "grouped",
+      "not-a-twin",
       {
         [`${SRC}/domain/twin.ts`]: RULE,
         [`${SRC}/domain/twin.test.ts`]: "export {};\n",
-        [`${SRC}/domain/member.ts`]: RULE,
-        "packages/engine/test/suite.test.ts":
+        [member]: RULE,
+        [`${SRC}/domain/member.int.test.ts`]: 'import { double } from "./member.js";\n',
+        "packages/engine/test/suite.int.test.ts":
           'import { double } from "../src/domain/member.js";\ndouble(1);\n',
       },
-      {
-        groups: [
-          {
-            test: "packages/engine/test/suite.test.ts",
-            reason: "integration suite",
-            covers: [`${SRC}/domain/member.ts`],
-          },
-        ],
-      },
-    );
-    expect(result.status).toBe(0);
-    expect(result.output).toContain(`twin    ${SRC}/domain/twin.ts`);
-    expect(result.output).toContain(`grouped ${SRC}/domain/member.ts (integration suite`);
-  });
-
-  test("a .js specifier reaches the .tsx source it compiles from", () => {
-    const view = `${SRC}/tui/View.tsx`;
-    const result = run(
-      "tsx",
-      {
-        [view]: "export const View = () => null;\n",
-        [`${SRC}/tui/views.test.tsx`]: 'import { View } from "./View.js";\nView();\n',
-      },
-      { groups: [{ test: `${SRC}/tui/views.test.tsx`, reason: "views", covers: [view] }] },
-    );
-    expect(result.output).toContain(`grouped ${view}`);
-  });
-
-  test("a group whose test never imports the file is located and the file stays missing", () => {
-    const result = run(
-      "unreached",
-      {
-        [`${SRC}/domain/member.ts`]: RULE,
-        "packages/engine/test/suite.test.ts": 'import type { X } from "../src/domain/member.js";\n',
-      },
-      {
-        enforced: [`${SRC}/domain/`],
-        groups: [
-          {
-            test: "packages/engine/test/suite.test.ts",
-            reason: "claimed",
-            covers: [`${SRC}/domain/member.ts`],
-          },
-        ],
-      },
+      { enforced: [`${SRC}/domain/`] },
     );
     expect(result.status).toBe(1);
-    expect(result.output).toContain(
-      `error evidence-unreached: packages/engine/test/suite.test.ts → ${SRC}/domain/member.ts`,
-    );
-    expect(result.output).toContain(`missing ${SRC}/domain/member.ts`);
+    expect(result.output).toContain(`twin    ${SRC}/domain/twin.ts`);
+    expect(result.output).toContain(`error evidence-missing: ${member}`);
   });
 
-  test("orphan exemptions, groups and baseline entries are reported with their path", () => {
+  test("orphan exemptions and stale baseline entries are reported with their path", () => {
     const result = run(
       "orphan",
       { [`${SRC}/domain/kept.ts`]: RULE, [`${SRC}/domain/kept.test.ts`]: "export {};\n" },
       {
         enforced: [`${SRC}/`],
         exempt: { [`${SRC}/domain/gone.ts`]: "generated" },
-        groups: [{ test: `${SRC}/gone.test.ts`, reason: "x", covers: [`${SRC}/domain/kept.ts`] }],
         baseline: [`${SRC}/domain/kept.ts`],
       },
     );
     expect(result.status).toBe(1);
     expect(result.output).toContain(`error evidence-orphan: ${SRC}/domain/gone.ts`);
-    expect(result.output).toContain(`error evidence-orphan: ${SRC}/gone.test.ts`);
     expect(result.output).toContain(`warning evidence-stale-baseline: ${SRC}/domain/kept.ts`);
   });
 
@@ -153,5 +107,65 @@ describe("REQ-GATE-13 test evidence classification", () => {
     );
     expect(result.status).toBe(0);
     expect(result.output).toContain(`exempt  ${SRC}/domain/fixtures.ts (test fixture)`);
+  });
+});
+
+describe("REQ-GATE-18 test type in the filename", () => {
+  const BODY = "export {};\n";
+  const source = { [`${SRC}/domain/rule.ts`]: RULE, [`${SRC}/domain/rule.test.ts`]: BODY };
+
+  test.each(["integration", "registry", "spec"])(
+    "the retired .%s.test suffix fails naming the accepted ones",
+    (suffix) => {
+      const path = `${SRC}/domain/rule.${suffix}.test.ts`;
+      const result = run(`retired-${suffix}`, { ...source, [path]: BODY });
+      expect(result.status).toBe(1);
+      expect(result.output).toContain(`error test-naming: ${path}`);
+      expect(result.output).toContain(".test, .int.test, .pbt.test, .contract.test or .gate.test");
+    },
+  );
+
+  test("a plain test without a source of the same name fails, in src/ or test/", () => {
+    const stray = `${SRC}/domain/stray.test.ts`;
+    const outside = "packages/engine/test/suite.test.ts";
+    const result = run("plain", { ...source, [stray]: BODY, [outside]: BODY });
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(`error test-naming: ${stray} (no source named`);
+    expect(result.output).toContain(`error test-naming: ${outside} (no source named`);
+  });
+
+  test("typed suffixes, flow and state twins and .tsx sources are accepted", () => {
+    const result = run("accepted", {
+      ...source,
+      [`${SRC}/domain/login.flow.ts`]: RULE,
+      [`${SRC}/domain/login.flow.test.ts`]: BODY,
+      [`${SRC}/tui/View.tsx`]: RULE,
+      [`${SRC}/tui/View.test.tsx`]: BODY,
+      [`${SRC}/domain/scenario.int.test.ts`]: BODY,
+      [`${SRC}/domain/scenario.pbt.test.ts`]: 'import fc from "fast-check";\n',
+      [`${SRC}/domain/scenario.contract.test.ts`]: BODY,
+      "test/gates/boundaries.gate.test.ts": BODY,
+    });
+    expect(result.status).toBe(0);
+    expect(result.output).not.toContain("test-naming");
+  });
+
+  test("fast-check outside a .pbt.test file fails naming the file", () => {
+    const twin = `${SRC}/domain/rule.test.ts`;
+    const result = run("property", {
+      ...source,
+      [twin]: 'import fc from "fast-check";\n',
+      "test/gates/tool.gate.test.ts": 'import * as fc from "fast-check";\n',
+    });
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(`error test-naming: ${twin} (imports fast-check`);
+    expect(result.output).toContain("error test-naming: test/gates/tool.gate.test.ts");
+  });
+
+  test("report mode keeps naming findings advisory", () => {
+    const path = `${SRC}/domain/rule.spec.test.ts`;
+    const result = run("naming-report", { ...source, [path]: BODY }, { naming: "report" });
+    expect(result.status).toBe(0);
+    expect(result.output).toContain(`warning test-naming: ${path}`);
   });
 });

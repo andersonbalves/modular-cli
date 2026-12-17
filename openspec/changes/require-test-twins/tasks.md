@@ -7,8 +7,8 @@ Every twin task follows the same definition of done: the test is beside its sour
 ## 1. Rule and gate (REQ-GATE-13, REQ-GATE-18)
 
 - [x] 1.1 Write ADR 0015 and mark ADR 0012 partially superseded; verify both cross-reference
-- [ ] 1.2 Write failing tests in `app/core/test/gates/evidence.test.ts` (grouped is not a twin, retired suffix, plain test without source, `fast-check` outside `.pbt.test`), then change `scripts/evidence.ts`; verify they pass
-- [ ] 1.3 Copy the script to `app/api` and `app/addons-examples`, remove `groups` from the three configs and fill `baseline`; verify `pnpm run evidence` exits 0 in each
+- [x] 1.2 Write failing tests in `app/core/test/gates/evidence.test.ts` (grouped is not a twin, retired suffix, plain test without source, `fast-check` outside `.pbt.test`), then change `scripts/evidence.ts`; verify they pass
+- [x] 1.3 Copy the script to `app/api` and `app/addons-examples`, remove `groups` from the three configs and fill `baseline`; verify `pnpm run evidence` exits 0 in each
 - [ ] 1.4 Document the suffixes in the root and package `AGENTS.md`; verify the five suffixes are listed
 
 ## 2. Renames and splits (REQ-GATE-18)
