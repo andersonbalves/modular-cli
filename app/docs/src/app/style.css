@@ -2,42 +2,190 @@
 @import "asciinema-player/dist/bundle/asciinema-player.css";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; --base: #eff1f5; --text: #4c4f69; --surface: #e6e9ef; --accent: #1e66f5; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --base: #1e1e2e; --text: #cdd6f4; --surface: #313244; --accent: #89b4fa; } }
-:root[data-theme="dark"] { color-scheme: dark; --base: #1e1e2e; --text: #cdd6f4; --surface: #313244; --accent: #89b4fa; }
-:root[data-theme="light"] { color-scheme: light; }
-body { margin: 0; background: var(--base); color: var(--text); }
-a { color: var(--accent); }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding: 1rem 2rem; background: var(--surface); }
-header nav { display: flex; flex-wrap: wrap; gap: 1rem; flex: 1; }
-.brand { font-weight: 700; font-size: 1.2rem; }
-.container { max-width: 72rem; margin: auto; padding: 2rem 1.5rem; }
-.search { margin-bottom: 3rem; max-width: 32rem; }
-.search label { display: block; }
-.search input { width: 100%; border: 1px solid var(--text); border-radius: .4rem; padding: .5rem; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 3rem; }
-.card { background: var(--surface); border-radius: .75rem; padding: 1.25rem; text-decoration: none; }
-.card p { color: var(--text); }
-article { max-width: 48rem; line-height: 1.7; }
-article h1, main h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
-article h2, .card h2 { font-size: 1.25rem; font-weight: 700; }
-.doc-layout { display: grid; grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); gap: 2rem; }
-.doc-layout aside a[aria-current="page"] { font-weight: 700; }
-@media (max-width: 42rem) { .doc-layout { grid-template-columns: 1fr; } }
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --base: #eff1f5;
+  --text: #4c4f69;
+  --surface: #e6e9ef;
+  --accent: #1e66f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --base: #1e1e2e;
+    --text: #cdd6f4;
+    --surface: #313244;
+    --accent: #89b4fa;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --base: #1e1e2e;
+  --text: #cdd6f4;
+  --surface: #313244;
+  --accent: #89b4fa;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--text);
+}
+a {
+  color: var(--accent);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 2rem;
+  background: var(--surface);
+}
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  flex: 1;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.container {
+  max-width: 72rem;
+  margin: auto;
+  padding: 2rem 1.5rem;
+}
+.search {
+  margin-bottom: 3rem;
+  max-width: 32rem;
+}
+.search label {
+  display: block;
+}
+.search input {
+  width: 100%;
+  border: 1px solid var(--text);
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-top: 3rem;
+}
+.card {
+  background: var(--surface);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  text-decoration: none;
+}
+.card p {
+  color: var(--text);
+}
+article {
+  max-width: 48rem;
+  line-height: 1.7;
+}
+article h1,
+main h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+article h2,
+.card h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.doc-layout {
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
+  gap: 2rem;
+}
+.doc-layout aside a[aria-current="page"] {
+  font-weight: 700;
+}
+@media (max-width: 42rem) {
+  .doc-layout {
+    grid-template-columns: 1fr;
+  }
+}
 
-.diagram-shell { margin: 2rem 0; }
-.diagram-panel { background: var(--surface); padding: 1rem; border-radius: .75rem; }
-.diagram-panel:fullscreen { overflow: auto; }
-.diagram-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
-.diagram-controls button { border: 1px solid currentColor; border-radius: .35rem; padding: .35rem .6rem; }
-.diagram-viewport { width: 100% !important; height: 30rem !important; overflow: hidden; touch-action: pan-y; }
-.diagram-content { min-width: 100%; min-height: 100%; }
-.diagram-content svg { max-width: none; }
-.diagram-shell pre { overflow: auto; }
+.diagram-shell {
+  margin: 2rem 0;
+}
+.diagram-panel {
+  background: var(--surface);
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+.diagram-panel:fullscreen {
+  overflow: auto;
+}
+.diagram-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.diagram-controls button {
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.6rem;
+}
+.diagram-viewport {
+  width: 100% !important;
+  height: 30rem !important;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.diagram-content {
+  min-width: 100%;
+  min-height: 100%;
+}
+.diagram-content svg {
+  max-width: none;
+}
+.diagram-shell pre {
+  overflow: auto;
+}
 
-.terminal-example { margin: 1.5rem 0; border-radius: .75rem; overflow: hidden; background: var(--surface); }
-.terminal-example figcaption { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; padding: .75rem; }
-.terminal-example button { border: 1px solid currentColor; border-radius: .35rem; padding: .25rem .5rem; }
-.terminal-output pre, .terminal-example details { padding: 1rem; overflow: auto; }
-:root[data-theme="dark"] .terminal-output .shiki, :root[data-theme="dark"] .terminal-output .shiki span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .terminal-output .shiki, :root:not([data-theme="light"]) .terminal-output .shiki span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; } }
+.terminal-example {
+  margin: 1.5rem 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.terminal-example figcaption {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.75rem;
+}
+.terminal-example button {
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.5rem;
+}
+.terminal-output pre,
+.terminal-example details {
+  padding: 1rem;
+  overflow: auto;
+}
+:root[data-theme="dark"] .terminal-output .shiki,
+:root[data-theme="dark"] .terminal-output .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .terminal-output .shiki,
+  :root:not([data-theme="light"]) .terminal-output .shiki span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}

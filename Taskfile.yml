@@ -72,7 +72,9 @@ tasks:
   docs:check:
     desc: Check documentation types, unit tests and captured examples
     cmds:
-      - pnpm --dir app/docs exec tsc --noEmit
+      - pnpm --dir app/docs run format:check
+      - pnpm --dir app/docs run lint
+      - pnpm --dir app/docs run typecheck
       - pnpm --dir app/docs run test
       - task: docs:verify
 
