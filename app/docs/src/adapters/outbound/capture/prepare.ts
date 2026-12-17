@@ -29,7 +29,7 @@ export class CaptureWorkspace {
       PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: join(root, "home"), USERPROFILE: join(root, "home"),
       XDG_CONFIG_HOME: join(root, "home", ".config"), XDG_CACHE_HOME: join(root, "cache"),
       NPM_CONFIG_USERCONFIG: join(root, "npmrc"), NPM_CONFIG_GLOBALCONFIG: join(root, "empty-global-npmrc"),
-      npm_config_store_dir: store, COREPACK_HOME: join(homedir(), ".cache/node/corepack"),
+      npm_config_store_dir: store, npm_config_devdir: join(homedir(), ".cache/node-gyp"), COREPACK_HOME: join(homedir(), ".cache/node/corepack"),
       npm_config_fetch_retries: "0", npm_config_audit: "false", npm_config_fund: "false",
       LANG: "C.UTF-8", LC_ALL: "C.UTF-8", NODE_ENV: "development", ...extra,
     };
@@ -52,7 +52,7 @@ export class CaptureWorkspace {
         clearTimeout(timer); this.children.delete(child);
         if (code === 0 && !timeout && !overflow && !this.stopped) resolvePromise(stdout);
         else {
-          let detail = (stderr || stdout).slice(-1200).replace(/\x1b\[[0-9;]*m/g, "").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
+          let detail = (stdout.slice(-2400) + "\n" + stderr.slice(-1000)).slice(-3000).replace(/\x1b\[[0-9;]*m/g, "").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
           for (const [key, value] of Object.entries(process.env)) {
             if (/TOKEN|SECRET|PASSWORD|PRIVATE_KEY|CREDENTIAL/i.test(key) && value && value.length >= 4) detail = detail.split(value).join("[REDACTED]");
           }
