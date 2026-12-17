@@ -43,7 +43,21 @@ tasks:
       - task: api:check
       - task: core:check
       - task: examples:check
+      - task: docs:check
       - task: trace
+
+  docs:dev:
+    desc: Capture examples and start the documentation development server
+    cmds:
+      - task: docs:capture
+      - pnpm --dir app/docs run dev
+
+  docs:check:
+    desc: Check documentation types, unit tests and captured examples
+    cmds:
+      - pnpm --dir app/docs exec tsc --noEmit
+      - pnpm --dir app/docs run test
+      - task: docs:verify
 
   docs:verify:
     desc: Verify terminal examples against HEAD or an explicit revision

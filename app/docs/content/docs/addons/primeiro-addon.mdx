@@ -1,0 +1,44 @@
+---
+title: Crie e publique seu primeiro Addon
+---
+
+Este roteiro usa a CLI instalada e um registro npm de teste acessível. Para desenvolver neste repositório, execute `task setup` e confirme que o Verdaccio está em `http://localhost:48873/`. O SDK e os componentes TUI devem estar publicados nesse registro antes de instalar dependências.
+
+## Criar e compilar
+
+```sh
+modular-cli init addon ./meu-addon --id meu-addon --package @acme/meu-addon --prefix meuaddon
+cd meu-addon
+pnpm install
+pnpm run build
+pnpm run test
+```
+
+O projeto gerado usa o SDK público. Declare `@modular-cli/sdk` em `peerDependencies` com uma faixa compatível; se usar componentes Ink, declare também `@modular-cli/tui-components`, React e Ink como peers. Publique os arquivos compilados e não dependa de scripts de instalação.
+
+## Conheça o Hello
+
+No repositório, `app/addons-examples/packages/hello` contém `hello say` e a tela `hello ask`. O manifesto declara `apiVersion`, caminhos, argumentos e funções de carregamento adiadas. O código do comando só é carregado quando ele é executado.
+
+```sh
+task setup
+pnpm --dir app/addons-examples run build
+MODULAR_CLI_DEV_ADDONS="$PWD/app/addons-examples/packages/hello" task cli -- hello say Ana
+MODULAR_CLI_DEV_ADDONS="$PWD/app/addons-examples/packages/hello" task cli -- hello ask
+```
+
+Na segunda execução, digite o nome e pressione Enter; após a saudação, pressione `q`. Para execução sem TTY, informe o nome ou use `hello say`.
+
+## Empacotar e publicar em registro de teste
+
+Antes de publicar, confira o nome, a versão e o conteúdo com `npm pack --dry-run`. A publicação abaixo envia o pacote ao registro explicitamente indicado; use somente um registro de teste sob seu controle.
+
+```sh
+npm pack --dry-run
+npm publish --registry http://localhost:48873/
+modular-cli addon install @acme/meu-addon --registry http://localhost:48873/ --trust
+modular-cli addon list
+modular-cli meuaddon --help
+```
+
+A instalação headless de um Addon comunitário exige `--trust` e, quando necessárias, concessões explícitas de variáveis com `--grant-env`. O repositório também contém exemplos de Skills e Devin em `app/addons-examples/packages/skills` e `app/addons-examples/packages/devin`.

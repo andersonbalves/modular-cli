@@ -1,0 +1,14 @@
+---
+title: JSON e automação
+---
+
+Use `--json` para obter um único envelope versionado em stdout. Avisos são escritos em stderr; inspecione também o código de saída. As opções globais podem aparecer antes ou depois do caminho do comando.
+
+```sh
+modular-cli --json addon list > resultado.json
+modular-cli --no-tui config show
+```
+
+`--no-tui` impede a interface interativa. A variável `CI`, quando não vazia e diferente de `false` ou `0`, também desliga a TUI. `--theme`, `--verbose` e `--debug-telemetry` ajustam a apresentação e os diagnósticos. Não inclua tokens ou informações pessoais em logs de CI.
+
+As categorias de erro são `INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK` e `CANCELLED`; cada categoria corresponde a um código de saída definido pelo SDK. Um resultado de erro não deve ser tratado como sucesso apenas porque o envelope é JSON válido.
