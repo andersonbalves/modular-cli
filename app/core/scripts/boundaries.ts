@@ -9,7 +9,7 @@
  * Tooling script (imperative shell): not product code, excluded from coverage.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, normalize, relative, resolve } from "node:path";
+import { basename, dirname, join, normalize, relative, resolve } from "node:path";
 import { cruise, type IViolation } from "dependency-cruiser";
 import { parseSync } from "oxc-parser";
 import {
@@ -238,9 +238,12 @@ const relativeLinks = (markdown: string): string[] =>
     .map((match) => match[1]!.split("#")[0]!)
     .filter((target) => target !== "" && !/^[a-z][a-z0-9+.-]*:/i.test(target));
 
+const FLOW_ENTRY_FILE = /^.+\.flow\.ts$/;
+
 /**
- * Navigation of migrated flows (REQ-GATE-12): entry, diagram, README with linked tests and no stale
- * link. A listed flow is checked once its directory exists; flows not listed are never read.
+ * Navigation of migrated flows (REQ-GATE-12): exactly one `<name>.flow.ts` entry, a matching
+ * `<name>.flow.mmd` diagram, and a README with linked tests and no stale link. A listed flow is
+ * checked once its directory exists; flows not listed are never read.
  */
 const checkFlowNavigation = (root: string): string[] =>
   migratedFlows
@@ -248,34 +251,99 @@ const checkFlowNavigation = (root: string): string[] =>
     .flatMap((flow) => {
       const problem = (path: string, reason: string) =>
         `error flow-navigation: ${flow} → ${path} (${reason})`;
-      const required = [
-        ["flow.ts", "missing flow entry"],
-        ["flow.mmd", "missing flow diagram"],
-        ["README.md", "missing flow README"],
-      ] as const;
-      const missing = required
-        .filter(([file]) => !existsSync(join(root, flow, file)))
-        .map(([file, reason]) => problem(`${flow}/${file}`, reason));
+      const files = readdirSync(join(root, flow), { withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => entry.name)
+        .sort();
+      const entries = files.filter((file) => FLOW_ENTRY_FILE.test(file));
+      const missing: string[] = [];
+      let diagramFile: string | undefined;
+
+      if (entries.length === 0) {
+        missing.push(problem(`${flow}/*.flow.ts`, "missing flow entry"));
+      } else if (entries.length > 1) {
+        missing.push(
+          problem(
+            `${flow}/*.flow.ts`,
+            `expected a single *.flow.ts entry, found ${entries.join(", ")}`,
+          ),
+        );
+      } else {
+        diagramFile = entries[0]!.replace(/\.flow\.ts$/, ".flow.mmd");
+        if (!files.includes(diagramFile)) {
+          missing.push(problem(`${flow}/${diagramFile}`, "missing flow diagram"));
+        }
+      }
+
       const readmePath = join(root, flow, "README.md");
-      if (!existsSync(readmePath)) return missing;
+      if (!existsSync(readmePath)) {
+        missing.push(problem(`${flow}/README.md`, "missing flow README"));
+        return missing;
+      }
 
       const links = relativeLinks(readFileSync(readmePath, "utf8")).map((target) =>
         normalize(`${flow}/${target}`),
       );
+      const skipped = new Set(diagramFile === undefined ? [] : [`${flow}/${diagramFile}`]);
       const stale = [...new Set(links)]
-        .filter((path) => !existsSync(join(root, path)))
-        .filter((path) => !required.some(([file]) => path === `${flow}/${file}`))
+        .filter((path) => !existsSync(join(root, path)) && !skipped.has(path))
         .map((path) => problem(path, "stale link in README.md"));
       const evidence = [
-        ...(links.includes(`${flow}/flow.mmd`)
+        ...(diagramFile === undefined || links.includes(`${flow}/${diagramFile}`)
           ? []
-          : [problem(`${flow}/README.md`, "README.md does not link flow.mmd")]),
+          : [problem(`${flow}/README.md`, `README.md does not link ${diagramFile}`)]),
         ...(links.some((path) => TEST_FILE.test(path))
           ? []
           : [problem(`${flow}/README.md`, "traceability table links no test")]),
       ];
       return [...missing, ...stale, ...evidence];
     });
+
+const GENERIC_NAMES: Readonly<Record<string, string>> = {
+  "flow.ts": "<name>.flow.ts",
+  "flow.tsx": "<name>.flow.tsx",
+  "flow.mmd": "<name>.flow.mmd",
+  "flows.ts": "<module>.flows.ts",
+  "handlers.ts": "<module>.handlers.ts",
+  "handlers.tsx": "<module>.handlers.tsx",
+};
+
+const NAMED_FLOW_OR_HANDLER = /\.flow\.tsx?$|\.flow\.mmd$|\.flows\.ts$|\.handlers\.tsx?$/;
+
+/**
+ * Distinct descriptive names for flow sources, flow diagrams and handler files (REQ-GATE-17).
+ * Pure classification over paths relative to the project root.
+ */
+export const classifyFlowNames = (files: readonly string[]): string[] => {
+  const generic: string[] = [];
+  const byName = new Map<string, string[]>();
+
+  for (const file of files) {
+    const name = basename(file);
+    const expected = GENERIC_NAMES[name];
+    if (expected !== undefined) {
+      generic.push(`error flow-naming: ${file} (use ${expected})`);
+      continue;
+    }
+    if (NAMED_FLOW_OR_HANDLER.test(name)) {
+      const group = byName.get(name) ?? [];
+      group.push(file);
+      byName.set(name, group);
+    }
+  }
+
+  const duplicates = [...byName.entries()]
+    .filter(([, paths]) => paths.length > 1)
+    .map(
+      ([name, paths]) =>
+        `error flow-naming: ${[...paths].sort().join(", ")} (duplicate ${name}; use a distinct name)`,
+    );
+
+  return [...generic, ...duplicates];
+};
+
+export const checkFlowNaming = (root: string): string[] =>
+  classifyFlowNames(findFiles(root, "packages"));
 
 const describeViolation = (violation: IViolation, workspace: Workspace): string => {
   const base = `error ${violation.rule.name}: ${violation.from} → ${violation.to}`;
@@ -329,4 +397,4 @@ const main = async (): Promise<number> => {
   return 1;
 };
 
-process.exitCode = await main();
+if (import.meta.main) process.exitCode = await main();
