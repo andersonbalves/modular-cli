@@ -4,12 +4,10 @@ import type { EvidenceConfig } from "./scripts/evidence.ts";
 // Report mode: enforcement starts only in reviewed scopes (`enforced`); `[]` is the rollback.
 export const evidenceConfig: EvidenceConfig = {
   // Installation pilot.
-  enforced: [
-    "packages/engine/src/domain/install/",
-    "packages/engine/src/domain/policy/",
-    "packages/engine/src/application/addons/",
-  ],
+  enforced: ["packages/engine/src/domain/", "packages/engine/src/application/addons/"],
   exempt: {
+    "packages/engine/src/domain/diagnostics/snapshot-fixtures.ts":
+      "test data builder, imported only by test files",
     "packages/cli/src/bin.ts": "process entry point, exercised by cli/test/bin.int.test.ts",
     "packages/engine/src/adapters/outbound/telemetry/telemetry-worker-entry.ts":
       "detached worker entry point",
@@ -68,21 +66,6 @@ export const evidenceConfig: EvidenceConfig = {
     "packages/engine/src/application/run-command/run-command.flow.ts",
     "packages/engine/src/bootstrap/lifecycle-store.ts",
     "packages/engine/src/create-engine.ts",
-    "packages/engine/src/domain/diagnostics/registry-config.ts",
-    "packages/engine/src/domain/diagnostics/render.ts",
-    "packages/engine/src/domain/diagnostics/snapshot-fixtures.ts",
-    "packages/engine/src/domain/diagnostics/snapshot.ts",
-    "packages/engine/src/domain/discovery/cache-entry.ts",
-    "packages/engine/src/domain/discovery/read-installed.ts",
-    "packages/engine/src/domain/discovery/validate-source-manifest.ts",
-    "packages/engine/src/domain/errors/engine-errors.ts",
-    "packages/engine/src/domain/home/journal-shape.ts",
-    "packages/engine/src/domain/home/warnings.ts",
-    "packages/engine/src/domain/install/journal.ts",
-    "packages/engine/src/domain/install/plan-generation.ts",
-    "packages/engine/src/domain/self/shims.ts",
-    "packages/engine/src/domain/telemetry/ids.ts",
-    "packages/engine/src/domain/telemetry/span-record.ts",
     "packages/modules/addon-manager/src/application/addon-manager.flows.ts",
     "packages/modules/addon-manager/src/domain/list-view.ts",
     "packages/modules/addon-manager/src/index.ts",

@@ -24,7 +24,7 @@ Every twin task follows the same definition of done: the test is beside its sour
 
 ## 4. core twins (REQ-GATE-13)
 
-- [ ] 4.1 `engine/domain`: write the twins (diagnostics, home, discovery, others); enforce `engine/src/domain/`
+- [x] 4.1 `engine/domain`: write the twins (diagnostics, home, discovery, others); enforce `engine/src/domain/`
 - [ ] 4.2 `engine/application`: write the twins per domain folder; enforce `engine/src/application/`
 - [ ] 4.3 `engine/adapters`, `bootstrap` and root files: write the twins; enforce `engine/src/`
 - [ ] 4.4 `module-api` and `modules/*`: write the twins; enforce their `src/`
