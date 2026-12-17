@@ -45,6 +45,7 @@ const makeFakeModuleContext = (
     moduleId: "config-manager",
     session: {} as ModuleContext["session"],
     installation: {} as ModuleContext["installation"],
+    queries: {} as ModuleContext["queries"],
     addons: {} as AddonAdminPort,
     settings,
     policy: { telemetry: { auditAlwaysOn: options.auditAlwaysOn ?? true } } as PolicyView,

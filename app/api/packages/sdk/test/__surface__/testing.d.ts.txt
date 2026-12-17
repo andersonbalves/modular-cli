@@ -316,6 +316,7 @@ span<T>(name: string, fn: (span: SpanHandle) => ResultAsync<T, CliError>, attrib
 // testing.d.ts
 export { createTestContext, type TestCaptures, type TestContext, type TestContextOptions, } from "./testing/create-test-context.js";
 export { runCommand } from "./testing/run-command.js";
+export { verifyAddon, type AddonCheck, type AddonCheckId, type AddonCheckStatus, type AddonFinding, type AddonFixture, type AddonReport, type ExpectedOutcome, type VerifyAddonInput, } from "./testing/verify-addon.js";
 export { httpTransportFailure, type HttpHandler, type HttpTransportFailure, type RecordedRequest, } from "./testing/fakes/auth-fake.js";
 export { FIXED_EPOCH, createCounterClock, type Clock } from "./testing/fakes/clock.js";
 export type { LogCapture, LogLevel } from "./testing/fakes/logger-fake.js";
@@ -458,3 +459,65 @@ import type { AddonContext } from "../domain/ports/addon-context.js";
 * safety net: a throw or rejection becomes `INTERNAL/UNEXPECTED_FAILURE` with the thrown value as cause.
 */
 export declare const runCommand: (command: Pick<CommandDefinition, "loadHeadless">, context: AddonContext, input?: CommandInput) => Promise<Result<HeadlessOutput, CliError>>;
+
+// testing/verify-addon.d.ts
+import type { CliErrorCategory } from "../domain/errors/categories.js";
+import type { CommandInput } from "../domain/execution/execution-env.js";
+import type { JsonValue } from "../domain/execution/headless-output.js";
+import type { TuiView, TuiViewProps } from "../domain/manifest/command-definition.js";
+import { type TestContextOptions } from "./create-test-context.js";
+export type AddonCheckId = "manifest" | "api-version" | "lazy-loading" | "headless" | "serialization" | "errors" | "cancellation" | "views";
+/** `missing`: required evidence was not provided or could not be produced; it never passes. */
+export type AddonCheckStatus = "passed" | "failed" | "missing" | "not-applicable";
+export interface AddonFinding {
+readonly code: string;
+/** Command path, space separated. */
+readonly command?: string;
+/** SDK validation text; only for the manifest checks. */
+readonly message?: string;
+}
+export interface AddonCheck {
+readonly id: AddonCheckId;
+readonly status: AddonCheckStatus;
+readonly findings: readonly AddonFinding[];
+}
+export interface AddonReport {
+/** Every check passed or does not apply. */
+readonly passed: boolean;
+readonly checks: readonly AddonCheck[];
+}
+export type ExpectedOutcome = {
+readonly ok: true;
+readonly data?: JsonValue;
+} | {
+readonly ok: false;
+readonly category: CliErrorCategory;
+readonly code: string;
+};
+export interface AddonFixture {
+/** The command path, as segments or space separated. */
+readonly command: string | readonly string[];
+/** Default: no arguments and no options. */
+readonly input?: CommandInput;
+/** Options of the fake context. `addonId` defaults to the manifest id. */
+readonly context?: TestContextOptions;
+/** Runs the command headless and compares the outcome. */
+readonly expect?: ExpectedOutcome;
+/** Runs the command with the run already cancelled; it must end in a `CANCELLED` failure. */
+readonly cancel?: boolean;
+/** A disposable renderer for the command's view; throwing fails the check. */
+readonly renderView?: (view: TuiView, props: TuiViewProps) => unknown;
+}
+export interface VerifyAddonInput {
+readonly manifest: unknown;
+readonly fixtures: readonly AddonFixture[];
+/** API versions of the targeted host. Default: the ones this SDK implements. */
+readonly supportedApiVersions?: readonly number[];
+/** Deadline for one handler or view. Default 5000. */
+readonly timeoutMs?: number;
+}
+/**
+* Checks an addon the way the host would see it, without a TTY, credentials or network. It executes
+* the addon's own handlers and views: run it on code you trust, such as in the addon's test suite.
+*/
+export declare const verifyAddon: (input: VerifyAddonInput) => Promise<AddonReport>;

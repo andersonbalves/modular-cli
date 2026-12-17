@@ -1,0 +1,20 @@
+%% Read-only host queries: self doctor, self commands, self describe.
+%% Legend: P = pure transformation, D = decision, E = effect, F = failure.
+%% Requirements: REQ-DIAG-01, REQ-DIAG-02 (see README.md)
+flowchart TD
+    A[/"query, CLI version"/] --> E1["E: read pointer and journal"]
+    E1 --> E2["E: read config, state, cache, active generation and npmrc"]
+    E2 --> E3["E: read pointer and journal again"]
+    E1 -->|unexpected I/O failure| F1["F: INTERNAL/UNEXPECTED_FAILURE"]
+    E2 -->|unexpected I/O failure| F1
+    E3 -->|unexpected I/O failure| F1
+    E3 --> P1["P: snapshot, marked changed when the two reads differ"]
+    P1 --> D1{"query?"}
+    D1 -->|doctor| P2["P: projectHealth"]
+    D1 -->|commands or describe| P3["P: validate policy, buildCatalog"]
+    P3 -->|invalid policy| F2["F: INTERNAL/INVALID_POLICY"]
+    P3 --> D2{"describe path in the catalog?"}
+    D2 -->|no| F3["F: NOT_FOUND/COMMAND_NOT_FOUND"]
+    D2 -->|yes or commands| P4["P: render data and PT-BR message"]
+    P2 --> P4
+    P4 --> O[/"HeadlessOutput"/]

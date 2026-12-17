@@ -7,6 +7,17 @@ export {
 } from "./testing/create-test-context.js";
 export { runCommand } from "./testing/run-command.js";
 export {
+  verifyAddon,
+  type AddonCheck,
+  type AddonCheckId,
+  type AddonCheckStatus,
+  type AddonFinding,
+  type AddonFixture,
+  type AddonReport,
+  type ExpectedOutcome,
+  type VerifyAddonInput,
+} from "./testing/verify-addon.js";
+export {
   httpTransportFailure,
   type HttpHandler,
   type HttpTransportFailure,

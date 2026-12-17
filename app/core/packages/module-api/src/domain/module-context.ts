@@ -1,5 +1,6 @@
 import type { AddonContext } from "@modular-cli/sdk";
 import type { AddonAdminPort } from "./addon-admin-port.js";
+import type { HostQueryPort } from "./host-query-port.js";
 import type { PolicyView } from "./policy-view.js";
 import type { ScaffoldPort } from "./scaffold-port.js";
 import type { SettingsAdminPort } from "./settings-admin-port.js";
@@ -16,4 +17,6 @@ export interface ModuleContext extends AddonContext {
   readonly scaffold: ScaffoldPort;
   readonly session: SessionPort;
   readonly installation: InstallationPort;
+  /** Read-only host facts for the `self` queries. */
+  readonly queries: HostQueryPort;
 }

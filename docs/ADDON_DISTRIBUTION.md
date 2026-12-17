@@ -28,7 +28,7 @@ A CLI mantém um projeto npm dedicado em `~/.modular-cli/addons/` (ou `$MODULAR_
 
 ## Publicando um addon
 
-1. Declare `@modular-cli/sdk` (e `@modular-cli/tui-components`, se tiver TUI) em `peerDependencies` com a faixa compatível (por exemplo `^0.1.0`). A CLI usa essa faixa para selecionar a maior versão compatível com o SDK do host.
+1. Declare `@modular-cli/sdk` (e `@modular-cli/tui-components`, se tiver TUI) em `peerDependencies` com a faixa compatível (por exemplo `^0.1.0`; enquanto a CLI for publicada como `-dev`, use `>=0.1.0-0 <0.2.0`, porque um SDK prerelease não satisfaz `^0.1.0`). A CLI usa essa faixa para selecionar a maior versão compatível com o SDK do host.
 2. Publique o pacote pré-compilado (`dist/`) e **não dependa de scripts de instalação** (`preinstall`, `install`, `postinstall`): eles nunca executam por padrão.
 3. Para começar um novo projeto já no padrão FCIS:
 

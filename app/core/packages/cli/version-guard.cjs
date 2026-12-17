@@ -8,6 +8,22 @@ const { spawnSync } = require("node:child_process");
 const { hostname } = require("node:os");
 const validVersion =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+// `self doctor|commands|describe` leave the home as they found it, so they take no lease.
+const isReadOnlyQuery = (args) => {
+  const rest = args.filter(
+    (arg, index) =>
+      !["--json", "--no-tui", "--simulate-tui", "--verbose", "--debug-telemetry"].includes(arg) &&
+      arg !== "--theme" &&
+      args[index - 1] !== "--theme" &&
+      !arg.startsWith("--theme="),
+  );
+  return (
+    rest[0] === "self" &&
+    ["doctor", "commands", "describe"].includes(rest[1]) &&
+    !rest.includes("--help") &&
+    !rest.includes("-h")
+  );
+};
 const pause = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 async function run() {
@@ -38,6 +54,13 @@ async function run() {
         }
         await pause();
         continue;
+      }
+      if (isReadOnlyQuery(args)) {
+        fs.writeFileSync(marker, "started");
+        process.env.MODULAR_CLI_HOME = home;
+        process.argv = [process.execPath, metadata.entry, ...args];
+        await import(pathToFileURL(metadata.entry).href);
+        return;
       }
       const requireFromEntry = createRequire(metadata.entry);
       const engine = await import(
@@ -81,7 +104,11 @@ async function run() {
   }
   throw new Error("A versão ativa mudou repetidamente durante a inicialização.");
 }
-run().catch((error) => {
-  process.stderr.write(`[INTERNAL/CLI_HOME_UNAVAILABLE] ${error.message}\n`);
-  process.exitCode = 1;
-});
+module.exports = { isReadOnlyQuery };
+
+if (require.main === module) {
+  run().catch((error) => {
+    process.stderr.write(`[INTERNAL/CLI_HOME_UNAVAILABLE] ${error.message}\n`);
+    process.exitCode = 1;
+  });
+}

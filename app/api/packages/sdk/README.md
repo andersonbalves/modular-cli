@@ -9,7 +9,7 @@ Contrato público para addons do `modular-cli`: manifesto e `apiVersion`, contex
 | Importação | Conteúdo |
 | :--- | :--- |
 | `@modular-cli/sdk` | Contrato: manifesto, comandos, portas, `CliError`, códigos, envelope, helpers de modo de execução e `Result`/`match` reexportados |
-| `@modular-cli/sdk/testing` | Fakes determinísticos das portas, `createTestContext` e `runCommand` (nunca carregado pela CLI) |
+| `@modular-cli/sdk/testing` | Fakes determinísticos das portas, `createTestContext`, `runCommand` e `verifyAddon` (nunca carregado pela CLI) |
 | `@modular-cli/sdk/schemas/envelope.v1.json` | JSON Schema do envelope `--json` v1 |
 
 `Result`, `ResultAsync`, `ok`, `err`, `safeTry`, `match` e `P` são reexportados de `neverthrow` e `ts-pattern`: importe-os do SDK, para que haja uma única instância em tempo de execução.
@@ -153,6 +153,46 @@ describe("addon contract smoke", () => {
 ```
 
 Padrões do `createTestContext`: `addonId` `test-addon`, `trustTier` `official`, sessão autenticada (`test-user`), `cwd` `/workspace`, apenas as variáveis de `env` informadas (todas concedidas) e nenhuma resposta HTTP: sem `http`, `auth.fetch` falha com `NETWORK/REQUEST_FAILED` e nenhuma requisição real é feita. Opções: `session: null`, `grantedPermissions: { auth: false }`, `scopes`, `http`, `clock`.
+
+## Conformidade com `verifyAddon`
+
+`verifyAddon({ manifest, fixtures, supportedApiVersions })` roda o addon como a CLI o veria, sem TTY, credenciais ou rede, e devolve um relatório por verificação. Ele executa os handlers e as telas do próprio addon: use-o na suíte de testes dele.
+
+```ts
+import { verifyAddon } from "@modular-cli/sdk/testing";
+import { render } from "ink-testing-library";
+import { createElement } from "react";
+import manifest from "../src/index.js";
+
+const report = await verifyAddon({
+  manifest,
+  fixtures: [
+    { command: "hello say", input: { args: { name: "Ana" }, options: {} }, expect: { ok: true } },
+    {
+      command: "hello ask",
+      expect: { ok: false, category: "VALIDATION", code: "NAME_REQUIRED" },
+      renderView: (View, props) => render(createElement(View as never, props as never)).unmount(),
+    },
+  ],
+});
+expect(report.checks.filter((check) => check.status === "failed")).toEqual([]);
+```
+
+| Verificação | Passa quando | Evidência exigida |
+| :--- | :--- | :--- |
+| `manifest` | o SDK aceita o manifesto (senão, o achado traz o código do SDK) | o manifesto |
+| `api-version` | `apiVersion` está em `supportedApiVersions` (padrão: as do SDK) | o manifesto |
+| `lazy-loading` | os loaders devolvem promises e a tela só é carregada para ser exibida | algum fixture executado |
+| `headless` | cada resultado é o declarado em `expect`, sem `UNEXPECTED_FAILURE` nem estouro de `timeoutMs` (padrão 5000) | um `expect` por comando |
+| `serialization` | o envelope `--json` lido de volta é igual ao resultado lógico | algum `expect` executado |
+| `errors` | as falhas são `CliError` válidos | ao menos um `expect` de falha |
+| `cancellation` | com `context.signal` abortado e `auth.fetch` cancelado, o comando termina em `CANCELLED` | um fixture `cancel: true`, se o addon pede `permissions.auth` |
+| `views` | o `loadTui` traz `View` e o `renderView` não lança | um `renderView` por comando com `loadTui` |
+
+Uma tela que usa `useKeybindings` ou o tema precisa ser desenhada pelo `renderView` dentro de
+`KeymapProvider` e `ThemeProvider` (`@modular-cli/tui-components`), como faz o host.
+
+Cada verificação termina em `passed`, `failed`, `missing` (faltou evidência) ou `not-applicable`; `report.passed` só é verdadeiro sem `failed` e sem `missing`. Os achados levam código e caminho do comando, nunca o valor lançado. Limite conhecido: um `import` estático de tela no módulo do manifesto acontece antes da verificação e não é detectado.
 
 ## Erros
 

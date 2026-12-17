@@ -1,3 +1,4 @@
+import type { HostQueryPort } from "@modular-cli/module-api";
 import {
   err,
   exitCodeOfOutcome,
@@ -59,6 +60,8 @@ export interface RunCommandDeps {
   readonly lockMetadata?: (command: string) => LockMetadata;
   readonly filesystemSafe?: FilesystemSafetyCheck;
   readonly handleManager?: PreparedHandleManager;
+  /** The read-only host queries, bound to the booted CLI version. */
+  readonly queries?: (cliVersion: string) => HostQueryPort;
 }
 
 export interface RunCommandInput {
@@ -182,6 +185,7 @@ const buildContext = (
         home: deps.home,
         handleManager,
         ...(deps.hostSdkVersion === undefined ? {} : { hostSdkVersion: deps.hostSdkVersion }),
+        ...(deps.queries === undefined ? {} : { queries: deps.queries(boot.cliVersion) }),
         ...(deps.now === undefined ? {} : { now: deps.now }),
         ...(deps.lockMetadata === undefined ? {} : { lockMetadata: deps.lockMetadata }),
         providers: deps.providers,

@@ -18,6 +18,8 @@ Specs: [addon-installation](../../../../openspec/specs/addon-installation/spec.m
 }
 ```
 
+Against `-dev` hosts, `^0.1.0` installs nowhere (`NO_COMPATIBLE_VERSION`: a prerelease SDK does not satisfy it). Use `>=0.1.0-0 <0.2.0`.
+
 The same packages, at exact development versions, go in `devDependencies`.
 
 - **Peer on the SDK.** The CLI installs the highest version whose `peerDependencies["@modular-cli/sdk"]` accepts its own SDK, else fails with `CONFLICT/NO_COMPATIBLE_VERSION` (REQ-INST-03). A new `apiVersion` is a separate, breaking step (REQ-ADDON-03).

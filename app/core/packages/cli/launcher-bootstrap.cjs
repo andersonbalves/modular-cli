@@ -8,6 +8,23 @@ const childProcess = require("node:child_process");
 const versionPattern =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
+/** `self doctor|commands|describe`: they must leave the CLI home as they found it. */
+function isReadOnlyQuery(args) {
+  const rest = args.filter(
+    (arg, index) =>
+      !["--json", "--no-tui", "--simulate-tui", "--verbose", "--debug-telemetry"].includes(arg) &&
+      arg !== "--theme" &&
+      args[index - 1] !== "--theme" &&
+      !arg.startsWith("--theme="),
+  );
+  return (
+    rest[0] === "self" &&
+    ["doctor", "commands", "describe"].includes(rest[1]) &&
+    !rest.includes("--help") &&
+    !rest.includes("-h")
+  );
+}
+
 function start(attempt = 0) {
   const home = path.resolve(
     process.env.MODULAR_CLI_HOME || path.join(os.homedir(), ".modular-cli"),
@@ -45,6 +62,16 @@ function start(attempt = 0) {
       process.platform === "win32"
         ? path.join(runtimeDir, "node.exe")
         : path.join(runtimeDir, "bin", "node");
+    if (isReadOnlyQuery(process.argv.slice(2))) {
+      // Answered by the installed package itself: bootstrapping would create the home.
+      const query = childProcess.spawnSync(
+        bundledNode,
+        [path.join(__dirname, "dist", "bin.js"), ...process.argv.slice(2)],
+        { stdio: "inherit", env: process.env },
+      );
+      process.exitCode = query.status ?? 1;
+      return;
+    }
     const bootstrap = childProcess.spawnSync(
       bundledNode,
       [path.join(__dirname, "bootstrap-worker.cjs"), home, runtimeDir, __dirname],
@@ -84,4 +111,4 @@ function start(attempt = 0) {
   }
 }
 
-module.exports = { start };
+module.exports = { start, isReadOnlyQuery };

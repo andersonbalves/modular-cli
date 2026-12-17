@@ -50,6 +50,36 @@ fn names(world: &World, relative: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
+/// Every entry with its modification time and content, so any write shows.
+fn photograph(directory: &std::path::Path, lines: &mut Vec<String>) -> Outcome {
+    for entry in fs::read_dir(directory).map_err(|e| e.to_string())? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
+        let modified = if meta.is_symlink() {
+            None
+        } else {
+            meta.modified().ok()
+        };
+        let content = if meta.is_file() {
+            fs::read(&path).map_err(|e| e.to_string())?
+        } else {
+            Vec::new()
+        };
+        lines.push(format!("{}|{modified:?}|{content:?}", path.display()));
+        if meta.is_dir() {
+            photograph(&path, lines)?;
+        }
+    }
+    Ok(())
+}
+
+fn picture(world: &World) -> Result<Vec<String>, String> {
+    let mut lines = Vec::new();
+    photograph(world.cli_home()?, &mut lines)?;
+    lines.sort();
+    Ok(lines)
+}
+
 pub fn definitions() -> Vec<Definition> {
     vec![
         step(
@@ -57,6 +87,26 @@ pub fn definitions() -> Vec<Definition> {
             |w, _, _| w.make_home(true),
         ),
         step("um diretório da CLI vazio", |w, _, _| w.make_home(false)),
+        step("um diretório da CLI inexistente", |w, _, _| {
+            w.use_absent_home()
+        }),
+        step("o diretório da CLI continua inexistente", |w, _, _| {
+            let found = w.cli_home()?.exists();
+            ensure(!found, || "o diretório da CLI foi criado".to_owned())
+        }),
+        step("um retrato do diretório da CLI", |w, _, _| {
+            w.picture = Some(picture(w)?);
+            Ok(())
+        }),
+        step(
+            "o diretório da CLI continua igual ao retrato",
+            |w, _, _| {
+                let now = picture(w)?;
+                ensure(w.picture.as_ref() == Some(&now), || {
+                    "o diretório da CLI mudou".to_owned()
+                })
+            },
+        ),
         step(
             "a variável de ambiente {string} com o valor {string}",
             |w, a, _| {

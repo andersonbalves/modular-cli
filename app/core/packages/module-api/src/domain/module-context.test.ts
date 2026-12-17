@@ -18,6 +18,7 @@ describe("REQ-MOD-01..05 contracts (type level)", () => {
       | "scaffold"
       | "session"
       | "installation"
+      | "queries"
     >();
     expectTypeOf<ModuleContext["addons"]>().toEqualTypeOf<AddonAdminPort>();
     expectTypeOf<ModuleContext["settings"]>().toEqualTypeOf<SettingsAdminPort>();
