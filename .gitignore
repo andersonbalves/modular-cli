@@ -177,3 +177,7 @@ vite.config.ts.timestamp-*
 /app/docs/**/*.cast
 /app/docs/generated/
 /app/docs/public/generated/
+/app/docs/.capture-*
+/app/docs/out.staging-*
+/app/docs/out.lock/
+/app/docs/generated.lock/

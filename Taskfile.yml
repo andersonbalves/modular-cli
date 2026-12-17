@@ -58,6 +58,16 @@ tasks:
       - task: docs:capture
       - pnpm --dir app/docs run dev
 
+  docs:build:
+    desc: Capture examples and publish a complete static documentation export
+    cmds:
+      - pnpm --dir app/docs run build
+
+  docs:preview:
+    desc: Serve the last complete documentation export locally
+    cmds:
+      - pnpm --dir app/docs run preview
+
   docs:check:
     desc: Check documentation types, unit tests and captured examples
     cmds:

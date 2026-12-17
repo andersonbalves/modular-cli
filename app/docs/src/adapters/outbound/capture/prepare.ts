@@ -32,10 +32,10 @@ export class CaptureWorkspace {
     };
   }
 
-  async run(command: string, args: readonly string[], cwd: string, stage: string, deadlineMs = 300_000, maxStdoutBytes: number | null = null): Promise<string> {
+  async run(command: string, args: readonly string[], cwd: string, stage: string, deadlineMs = 300_000, maxStdoutBytes: number | null = null, extraEnv: Record<string, string> = {}): Promise<string> {
     if (this.stopped) throw new Error(`${stage}: interrupted`);
     return new Promise((resolvePromise, reject) => {
-      const child = spawn(command, [...args], { cwd, env: this.environment(), stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+      const child = spawn(command, [...args], { cwd, env: this.environment(extraEnv), stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
       this.children.add(child);
       let stdout = ""; let overflow = false; let timeout = false;
       child.stdout.on("data", (chunk: Buffer) => {

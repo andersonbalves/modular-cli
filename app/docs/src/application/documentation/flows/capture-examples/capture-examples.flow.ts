@@ -1,11 +1,11 @@
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { CaptureWorkspace } from "../../../../adapters/outbound/capture/prepare.ts";
 import { asciicast, captureScenario, type Recording } from "../../../../adapters/outbound/capture/observe.ts";
 import { plan } from "../../../../domain/documentation/capture/scenario.ts";
 
-export type CaptureRequest = Readonly<{ repository: string; revision: string | null; output: string | null; signal: AbortSignal }>;
+export type CaptureRequest = Readonly<{ repository: string; revision: string | null; output: string | null; siteOutput?: string | null; basePath?: string; signal: AbortSignal }>;
 
 async function rejectTrackedRecordings(workspace: CaptureWorkspace, request: CaptureRequest): Promise<void> {
   const args = request.revision === null ? ["ls-files", "-z", "--", "app/docs"] : ["ls-tree", "-r", "-z", "--name-only", request.revision, "--", "app/docs"];
@@ -37,7 +37,7 @@ async function requireRegistry(signal: AbortSignal): Promise<void> {
   }
 }
 
-async function publishCaptures(output: string, staging: string, recordings: readonly Recording[]): Promise<void> {
+async function writeCaptures(staging: string, recordings: readonly Recording[]): Promise<void> {
   await mkdir(staging);
   for (const recording of recordings) {
     const { scenario } = recording;
@@ -49,7 +49,10 @@ async function publishCaptures(output: string, staging: string, recordings: read
       await writeFile(join(staging, `${scenario.id}.transcript.txt`), recording.screens.join("\n\n"));
     }
   }
-  // The lock makes simultaneous runs fail safely instead of interleaving final replacement.
+}
+
+/** Replace only after all generation succeeds; retain the previous directory on failure. */
+async function promote(output: string, staging: string): Promise<void> {
   const lock = `${output}.lock`;
   try { await mkdir(lock); } catch { throw new Error("capture output is busy; retry after the other run finishes"); }
   const previous = `${staging}.previous`;
@@ -86,8 +89,21 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
     if (request.output !== null) {
       const parent = join(request.repository, "app/docs");
       const staging = join(parent, `.capture-${process.pid}-${crypto.randomUUID()}`);
-      try { await publishCaptures(request.output, staging, recordings); }
+      try { await writeCaptures(staging, recordings); await promote(request.output, staging); }
       finally { await rm(staging, { recursive: true, force: true }); }
+    }
+    if (request.siteOutput) {
+      const docs = join(workspace.snapshot, "app/docs");
+      await writeCaptures(join(docs, "generated"), recordings);
+      await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
+      await workspace.run("pnpm", ["run", "build:next"], docs, "docs: export", 600_000, null, { DOCS_BASE_PATH: request.basePath ?? "" });
+      await writeFile(join(docs, "out", ".docs-build.json"), JSON.stringify({ basePath: request.basePath ?? "" }) + "\n");
+      const stagedSite = `${request.siteOutput}.staging-${process.pid}-${crypto.randomUUID()}`;
+      try {
+        await cp(join(docs, "out"), stagedSite, { recursive: true, errorOnExist: true, force: false });
+        if (request.signal.aborted) throw new Error("interrupted");
+        await promote(request.siteOutput, stagedSite);
+      } finally { await rm(stagedSite, { recursive: true, force: true }); }
     }
     return recordings.map((recording) => recording.scenario.id);
   } finally {
