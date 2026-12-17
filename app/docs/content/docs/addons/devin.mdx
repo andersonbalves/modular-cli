@@ -1,0 +1,13 @@
+---
+title: Exemplo Devin
+---
+
+O Addon Devin demonstra configuração por Addon e chamadas autenticadas por meio de `context.auth.fetch`; o código está em `app/addons-examples/packages/devin`.
+
+```sh
+modular-cli config addon devin set baseUrl https://api.devin.ai
+modular-cli login
+modular-cli devin sessions list
+```
+
+O acesso exige uma sessão e uma política que permitam a autenticação para o destino. Addons comunitários não recebem a permissão `auth`.

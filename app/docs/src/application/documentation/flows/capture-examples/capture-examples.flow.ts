@@ -7,6 +7,8 @@ import {
   captureScenario,
   type Recording,
 } from "../../../../adapters/outbound/capture/observe.ts";
+import { checkLinks } from "../../../../adapters/outbound/reference/check-links.ts";
+import { generateReviewedContent } from "../../../../adapters/outbound/reference/reviewed-content.ts";
 import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
 import { plan } from "../../../../domain/documentation/capture/scenario.ts";
 
@@ -191,6 +193,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
       await generateReference(workspace);
+      await generateReviewedContent(workspace);
       if (request.developmentOutput) {
         const output = request.developmentOutput;
         const publicParent = join(request.repository, "app/docs/public/generated");
@@ -198,6 +201,8 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
         await mkdir(publicParent, { recursive: true });
         const generatedStaging = `${output}.staging-${process.pid}-${crypto.randomUUID()}`;
         const referenceStaging = `${reference}.staging-${process.pid}-${crypto.randomUUID()}`;
+        const reviewed = join(request.repository, "app/docs/content/docs/arquitetura/gerado");
+        const reviewedStaging = `${reviewed}.staging-${process.pid}-${crypto.randomUUID()}`;
         try {
           await cp(join(docs, "generated"), generatedStaging, {
             recursive: true,
@@ -209,12 +214,19 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
             errorOnExist: true,
             force: false,
           });
+          await cp(join(docs, "content/docs/arquitetura/gerado"), reviewedStaging, {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+          });
           if (request.signal.aborted) throw new Error("interrupted");
           await promote(reference, referenceStaging);
+          await promote(reviewed, reviewedStaging);
           await promote(output, generatedStaging);
         } finally {
           await rm(generatedStaging, { recursive: true, force: true });
           await rm(referenceStaging, { recursive: true, force: true });
+          await rm(reviewedStaging, { recursive: true, force: true });
         }
       }
       if (!request.siteOutput) return recordings.map((recording) => recording.scenario.id);
@@ -226,6 +238,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
         join(docs, "out", ".docs-build.json"),
         JSON.stringify({ basePath: request.basePath ?? "" }) + "\n",
       );
+      await checkLinks(join(docs, "out"), request.basePath ?? "");
       const stagedSite = `${request.siteOutput}.staging-${process.pid}-${crypto.randomUUID()}`;
       try {
         await cp(join(docs, "out"), stagedSite, {
