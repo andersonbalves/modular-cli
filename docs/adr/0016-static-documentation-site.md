@@ -9,7 +9,7 @@ Users, Addon authors and contributors had no single place to learn the CLI. Guid
 
 ## Decision
 
-- **Private project.** `app/docs` is a private pnpm project: Next.js App Router with static export, trailing slashes and a configurable base path (`DOCS_BASE_PATH`), Fumadocs Core/UI and MDX, Tailwind v4 with Catppuccin Latte and Mocha tokens. The landing page offers four independently navigated sections — Documentação, Desenvolvimento de Addons, Referência and Arquitetura — plus a changelog, all in PT-BR. One current version only.
+- **Private project.** `app/docs` is a private pnpm project: Next.js App Router with static export, trailing slashes and a configurable base path (`DOCS_BASE_PATH`), Fumadocs Core/UI and MDX, Tailwind v4 through PostCSS with the Fumadocs Catppuccin preset (Latte and Mocha). Fumadocs' `HomeLayout`, `DocsLayout` and `DocsPage` supply the shell, sidebar tabs (one root folder per section), table of contents and search dialog. The landing page offers four independently navigated sections — Documentação, Desenvolvimento de Addons, Referência and Arquitetura — plus a changelog, all in PT-BR. One current version only.
 - **No runtime services.** Search is a build-time index queried in the browser; the site uses system fonts, and Mermaid, the asciinema player and Shiki load from local assets. The export works under a prefix with external requests blocked.
 - **Generated reference.** Root orchestration supplies built public manifests, command help and TypeDoc output for the SDK, its testing helpers and the TUI components. Docs never imports sibling sources nor runs command loaders. Missing or malformed metadata fails the build naming the source.
 - **Reviewed imports only.** Accepted ADRs, the glossary and an explicit list of `flow.mmd` files are copied into the isolated build; private engineering notes are not. Local links and assets are checked before an export replaces the previous one.
@@ -20,7 +20,7 @@ Users, Addon authors and contributors had no single place to learn the CLI. Guid
 
 - The reference changes with public metadata and cannot drift from a second declaration.
 - Every build costs a full capture and export (about 75 s locally); hosting and deployment remain out of scope.
-- Fumadocs layout components are used selectively; the shell and sidebar are local components, so upgrades touch less of the UI.
+- The site follows Fumadocs' layouts, so a Fumadocs upgrade can change the shell; the terminal frame and diagram viewer are local components themed with the same Catppuccin tokens.
 
 ## Alternatives considered
 
