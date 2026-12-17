@@ -176,10 +176,10 @@ export const evidenceConfig: EvidenceConfig = {
       ],
     },
     {
-      test: "packages/modules/addon-manager/src/adapters/inbound/handlers.test.ts",
+      test: "packages/modules/addon-manager/src/adapters/inbound/addon-manager.handlers.test.ts",
       reason: "addon-manager handlers suite",
       covers: [
-        "packages/modules/addon-manager/src/application/flows.ts",
+        "packages/modules/addon-manager/src/application/addon-manager.flows.ts",
         "packages/modules/addon-manager/src/domain/list-view.ts",
         "packages/modules/addon-manager/src/index.ts",
       ],
@@ -190,16 +190,16 @@ export const evidenceConfig: EvidenceConfig = {
       covers: ["packages/modules/addon-manager/src/tui/install-progress/UpdateProgressView.tsx"],
     },
     {
-      test: "packages/modules/auth-manager/src/adapters/inbound/handlers.test.ts",
+      test: "packages/modules/auth-manager/src/adapters/inbound/auth-manager.handlers.test.ts",
       reason: "auth-manager handlers suite",
       covers: ["packages/modules/auth-manager/src/index.ts"],
     },
     {
-      test: "packages/modules/config-manager/src/adapters/inbound/handlers.test.ts",
+      test: "packages/modules/config-manager/src/adapters/inbound/config-manager.handlers.test.ts",
       reason: "config-manager handlers suite",
       covers: [
         "packages/modules/config-manager/src/index.ts",
-        "packages/modules/config-manager/src/application/flows.ts",
+        "packages/modules/config-manager/src/application/config-manager.flows.ts",
       ],
     },
     {

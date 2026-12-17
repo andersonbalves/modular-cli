@@ -11,13 +11,13 @@ Módulo embutido da `modular-cli` que gerencia a própria instalação: atualiza
 
 ## Fluxo e rastreabilidade
 
-- Instalação e atualização: [`../../engine/src/application/self/flows/update/flow.mmd`](../../engine/src/application/self/flows/update/flow.mmd) e o [README do fluxo](../../engine/src/application/self/flows/update/README.md).
-- Primeira execução: [`../../engine/src/application/self/flows/bootstrap/flow.mmd`](../../engine/src/application/self/flows/bootstrap/flow.mmd).
+- Instalação e atualização: [`../../engine/src/application/self/flows/update/self-update.flow.mmd`](../../engine/src/application/self/flows/update/self-update.flow.mmd) e o [README do fluxo](../../engine/src/application/self/flows/update/README.md).
+- Primeira execução: [`../../engine/src/application/self/flows/bootstrap/self-bootstrap.flow.mmd`](../../engine/src/application/self/flows/bootstrap/self-bootstrap.flow.mmd).
 - Especificação: `openspec/changes/runtime-distribution/specs/self-update/spec.md` e `cli-installation/spec.md`.
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-UPD-01..06` | `src/handlers.ts` e `engine/.../flows/update/` | `update.flow.test.ts`, `update.registry.test.ts` (Verdaccio), acceptance `atualizacao.feature` |
+| `REQ-UPD-01..06` | `src/self-manager.handlers.ts` e `engine/.../flows/update/` | `self-update.flow.test.ts`, `update.registry.test.ts` (Verdaccio), acceptance `atualizacao.feature` |
 | `REQ-INSTL-05` | `engine/.../adapters/outbound/uninstall-cli.ts` | `uninstall-cli.test.ts`, acceptance `desinstalacao.feature` |
 | `REQ-INSTL-01` | `cli/launcher-bootstrap.cjs`, `engine/.../flows/bootstrap/` | `cli/test/launcher.test.cjs`, acceptance `primeira-execucao.feature` |
 

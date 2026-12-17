@@ -10,7 +10,7 @@ import {
   runSetEnabledFlow,
   runUninstallFlow,
   runUpdateFlow,
-} from "../../application/flows.js";
+} from "../../application/addon-manager.flows.js";
 
 const asModule = (context: unknown): ModuleContext => context as ModuleContext;
 const str = (v: unknown): string | undefined =>

@@ -1,7 +1,7 @@
 import { okAsync } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, it, test, vi } from "vitest";
-import { commandsHandler, describeHandler, doctorHandler } from "./handlers.js";
+import { commandsHandler, describeHandler, doctorHandler } from "./self-manager.handlers.js";
 import manifest from "./index.js";
 
 test("self commands forward options and report installation results", async () => {

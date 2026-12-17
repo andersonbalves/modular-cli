@@ -3,7 +3,7 @@ import { exitCodeOf, type TuiViewProps } from "@modular-cli/sdk";
 import { KeyHintBar, Panel, Stack, Text } from "@modular-cli/tui-components";
 import { useInput } from "ink";
 import { useReducer, useState } from "react";
-import { runInitAddonFlow } from "../../application/flows.js";
+import { runInitAddonFlow } from "../../application/addon-manager.flows.js";
 import { createInitWizardState, reduceInitWizardState } from "./init-addon.state.js";
 
 /** Interactive TUI wizard for `init addon` (REQ-SCAF-02). */

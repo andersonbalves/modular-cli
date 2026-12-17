@@ -6,7 +6,7 @@ import {
   runResetFlow,
   runSetFlow,
   runShowFlow,
-} from "../../application/flows.js";
+} from "../../application/config-manager.flows.js";
 
 const asModule = (context: unknown): ModuleContext => context as ModuleContext;
 const str = (v: unknown): string | undefined =>
