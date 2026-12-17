@@ -22,3 +22,5 @@ Platform implementation, full FCIS. Never imports `cli` or modules.
 pnpm --filter @modular-cli/engine run build
 pnpm exec vitest run packages/engine         # from app/core
 ```
+
+Tests: unit twin `<name>.test.ts(x)` beside each behavioral file; other suites use `.int.test`, `.pbt.test`, `.contract.test` or `.gate.test` (ADR 0015).

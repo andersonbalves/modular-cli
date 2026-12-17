@@ -14,3 +14,5 @@ Privileged module contract. Contract-only: types and the `MASKED_SECRET` constan
 ```sh
 pnpm --filter @modular-cli/module-api run build   # from app/core
 ```
+
+Tests: unit twin `<name>.test.ts(x)` beside each behavioral file; other suites use `.int.test`, `.pbt.test`, `.contract.test` or `.gate.test` (ADR 0015).
