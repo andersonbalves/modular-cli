@@ -111,4 +111,4 @@ function start(attempt = 0) {
   }
 }
 
-module.exports = { start };
+module.exports = { start, isReadOnlyQuery };

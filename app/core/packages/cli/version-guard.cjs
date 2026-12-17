@@ -104,7 +104,11 @@ async function run() {
   }
   throw new Error("A versão ativa mudou repetidamente durante a inicialização.");
 }
-run().catch((error) => {
-  process.stderr.write(`[INTERNAL/CLI_HOME_UNAVAILABLE] ${error.message}\n`);
-  process.exitCode = 1;
-});
+module.exports = { isReadOnlyQuery };
+
+if (require.main === module) {
+  run().catch((error) => {
+    process.stderr.write(`[INTERNAL/CLI_HOME_UNAVAILABLE] ${error.message}\n`);
+    process.exitCode = 1;
+  });
+}
