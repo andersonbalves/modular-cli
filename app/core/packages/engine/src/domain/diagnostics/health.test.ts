@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { pendingJournal, snapshotOf } from "./snapshot-fixtures.js";
+import { globalNpmrcPath } from "./registry-config.js";
 import { projectHealth, type CheckName } from "./health.js";
 
 const byName = (snapshot: ReturnType<typeof snapshotOf>, name: CheckName) =>
@@ -89,7 +90,9 @@ describe("REQ-DIAG-01 health projection", () => {
   test("REQ-DIAG-01 only registry hosts are shown, never credentials or paths", () => {
     const snapshot = {
       ...snapshotOf(),
-      envRegistry: "https://user:secret-canary@registry.acme.test/path?token=secret-canary",
+      envRegistries: {
+        default: "https://user:secret-canary@registry.acme.test/path?token=secret-canary",
+      },
       npmrc: [
         "@modular-cli:registry=http://localhost:48873/",
         "//localhost:48873/:_authToken=secret-canary",
@@ -101,8 +104,27 @@ describe("REQ-DIAG-01 health projection", () => {
     expect(JSON.stringify(projectHealth(snapshot))).not.toContain("secret-canary");
   });
 
+  test("REQ-DIAG-01 the user file wins over the global one", () => {
+    const snapshot = {
+      ...snapshotOf(),
+      globalNpmrc: "registry=http://global.test/",
+      npmrc: "registry=http://user.test/",
+    };
+    expect(byName(snapshot, "registry").message).toContain("default: user.test");
+  });
+
+  test.each([
+    [{}, undefined, "linux", "/opt/node/bin/node", "/opt/node/etc/npmrc"],
+    [{}, "prefix=/custom", "linux", "/opt/node/bin/node", "/custom/etc/npmrc"],
+    [{ NPM_CONFIG_PREFIX: "/env" }, "prefix=/custom", "linux", "/n/bin/node", "/env/etc/npmrc"],
+    [{ npm_config_globalconfig: "/g/npmrc" }, undefined, "linux", "/n/bin/node", "/g/npmrc"],
+    [{}, undefined, "win32", "C:\\node\\node.exe", "C:\\node\\etc\\npmrc"],
+  ])("REQ-DIAG-01 global npmrc of %j %s on %s", (env, user, platform, nodePath, expected) => {
+    expect(globalNpmrcPath({ env, platform, nodePath }, user)).toBe(expected);
+  });
+
   test("REQ-DIAG-01 an unusable registry URL is a warning that does not echo it", () => {
-    const snapshot = { ...snapshotOf(), envRegistry: "secret-canary" };
+    const snapshot = { ...snapshotOf(), envRegistries: { default: "secret-canary" } };
     expect(byName(snapshot, "registry").code).toBe("REGISTRY_INVALID");
     expect(JSON.stringify(projectHealth(snapshot))).not.toContain("secret-canary");
   });

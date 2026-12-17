@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -134,6 +134,23 @@ describe("modular-cli process: read-only queries", () => {
     expect(await photograph(home)).toEqual(before);
     await expect(stat(mark)).rejects.toThrow("ENOENT");
   });
+
+  test.skipIf(process.getuid?.() === 0)(
+    "REQ-DIAG-01 an unreadable file exits 1 in human and JSON form",
+    async () => {
+      const { home } = await homeWithAddon();
+      await chmod(join(home, "addons", "manifest-cache.json"), 0o000);
+      const human = await run(home, ["self", "doctor"]);
+      expect(human.code).toBe(1);
+      expect(human.stderr).toContain("Falha no diagnóstico.");
+      const json = await run(home, ["self", "doctor", "--json"]);
+      expect(json.code).toBe(1);
+      expect(JSON.parse(json.stdout).error).toMatchObject({
+        category: "INTERNAL",
+        code: "UNEXPECTED_FAILURE",
+      });
+    },
+  );
 
   test("REQ-DIAG-01 an absent home is not created", async () => {
     const home = join(root, "absent");

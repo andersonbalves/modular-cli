@@ -46,7 +46,8 @@ export const snapshotOf = (
     homeExists: true,
     nodeModulesDir: "/home/u/.modular-cli/addons/generations/1/node_modules",
     changed: false,
-    envRegistry: undefined,
+    envRegistries: {},
+    globalNpmrc: undefined,
     npmrc: undefined,
     files: {
       config: undefined,

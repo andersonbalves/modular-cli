@@ -41,7 +41,7 @@ Com `--json`, `data.checks` é uma lista sempre na mesma ordem:
 | `state` | `state/addons.json` |
 | `addons` | a geração ativa de addons |
 | `cache` | o cache de manifestos |
-| `registry` | os hosts de registry configurados, sem credenciais |
+| `registry` | os hosts de registry do `.npmrc` global e do usuário e das variáveis `npm_config_*`, sem credenciais |
 | `registry-reachability` | sempre `unavailable`: nada é testado na rede |
 | `recovery` | operação de addons interrompida |
 
@@ -49,6 +49,9 @@ Cada item tem `check`, `status` (`ok`, `warning`, `error` ou `unavailable`), `co
 scripts), `message` (PT-BR, pode mudar) e, quando há o que fazer, `nextStep`. `unavailable` significa
 que não há evidência: não é o mesmo que saudável. `SNAPSHOT_CHANGED` indica que os arquivos mudaram
 durante a leitura; execute de novo.
+
+O `registry` não considera o `.npmrc` embutido no npm nem `.npmrc` de projeto, e valores com
+`${VARIAVEL}` não são expandidos.
 
 ## `self commands` e `self describe`
 

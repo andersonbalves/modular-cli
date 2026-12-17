@@ -56,6 +56,7 @@ const depsFor = (home: string): HostQueryDeps => ({
   builtinManifests: {},
   hostEnv: {},
   homeDir: root,
+  nodePath: join(root, "node", "bin", "node"),
   runtimeFacts: { sdkVersion: "0.1.0", nodeVersion: "26.0.0", platform: "linux" },
 });
 const run = (home: string, query: Parameters<typeof hostQuery>[1]["query"]) =>
@@ -98,6 +99,20 @@ describe("host query flow", () => {
       expect(error.message).toBe("Falha no diagnóstico.");
     },
   );
+
+  test("REQ-DIAG-01 registries come from the global file and scoped variables too", async () => {
+    await put(join(root, "node", "etc", "npmrc"), "registry=http://global.acme.test/\n");
+    const report = await hostQuery(
+      {
+        ...depsFor(join(root, "home")),
+        hostEnv: { "npm_config_@acme:registry": "http://scoped.acme.test/" },
+      },
+      { query: { kind: "doctor" }, cliVersion: "1.0.0" },
+    );
+    const text = report._unsafeUnwrap().message;
+    expect(text).toContain("default: global.acme.test");
+    expect(text).toContain("@acme: scoped.acme.test");
+  });
 
   test("REQ-DIAG-02 an absent path is NOT_FOUND/COMMAND_NOT_FOUND", async () => {
     const error = (

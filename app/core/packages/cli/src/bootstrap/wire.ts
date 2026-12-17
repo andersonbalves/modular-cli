@@ -83,6 +83,7 @@ export const wire = async (
       nodePath: process.execPath,
     }),
     homeDir: facts.userHome,
+    nodePath: facts.npmCommand?.node ?? process.execPath,
     pid: process.pid,
     resource: { os: facts.platform, arch: process.arch },
     tui: {

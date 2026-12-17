@@ -151,8 +151,8 @@ const cacheFinding = (snapshot: DiagnosticSnapshot, home: AssessedHome): Finding
     : found("cache", "ok", "CACHE_CURRENT", "Cache de manifestos atual.");
 };
 
-const registryFinding = ({ npmrc, envRegistry }: DiagnosticSnapshot): Finding => {
-  const { registries, invalid } = registryConfigOf(npmrc, envRegistry);
+const registryFinding = ({ globalNpmrc, npmrc, envRegistries }: DiagnosticSnapshot): Finding => {
+  const { registries, invalid } = registryConfigOf([globalNpmrc, npmrc], envRegistries);
   if (invalid) {
     return found(
       "registry",

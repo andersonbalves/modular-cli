@@ -20,8 +20,10 @@ export interface DiagnosticSnapshot {
   readonly nodeModulesDir: string;
   /** The pointer or the journal moved while the files were being read. */
   readonly changed: boolean;
-  /** `npm_config_registry`, when set. */
-  readonly envRegistry: string | undefined;
+  /** Registries set by `npm_config_*` variables, by scope. */
+  readonly envRegistries: Readonly<Record<string, string>>;
+  /** The global npm configuration file, when readable. */
+  readonly globalNpmrc: string | undefined;
   /** The user's npm configuration file. */
   readonly npmrc: string | undefined;
   readonly files: {

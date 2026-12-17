@@ -18,6 +18,7 @@ import type { ManifestData } from "../../../domain/discovery/cache-entry.js";
 import { generationOfPointer } from "../../../domain/discovery/read-installed.js";
 import { buildCatalog, findCommand } from "../../../domain/diagnostics/catalog.js";
 import { projectHealth } from "../../../domain/diagnostics/health.js";
+import { envRegistriesOf, globalNpmrcPath } from "../../../domain/diagnostics/registry-config.js";
 import { renderCatalog, renderCommand, renderHealth } from "../../../domain/diagnostics/render.js";
 import type { DiagnosticSnapshot } from "../../../domain/diagnostics/snapshot.js";
 import { validatePolicy } from "../../../domain/policy/validate-policy.js";
@@ -30,6 +31,8 @@ export interface HostQueryDeps {
   readonly hostEnv: Readonly<Record<string, string | undefined>>;
   /** The user's home directory, where npm keeps `.npmrc`. */
   readonly homeDir: string;
+  /** The Node.js that runs npm; its location sets npm's default global prefix. */
+  readonly nodePath: string;
   readonly runtimeFacts: {
     readonly sdkVersion: string;
     readonly nodeVersion: string;
@@ -84,6 +87,15 @@ const takeSnapshot = async (
     inGeneration("package-lock.json"),
     read(home, userConfig),
   ]);
+  const npmEnvironment = {
+    env: hostEnv,
+    nodePath: deps.nodePath,
+    platform: deps.runtimeFacts.platform,
+  };
+  // A system file the user may not be able to read: npm goes on without it, and so does this.
+  const globalNpmrc = await home
+    .readText(globalNpmrcPath(npmEnvironment, npmrc))
+    .unwrapOr(undefined);
   const [pointerAfter, journalAfter] = await moving();
 
   return {
@@ -92,7 +104,8 @@ const takeSnapshot = async (
     homeExists: rootMode.value !== undefined,
     nodeModulesDir: join(directory ?? paths.generationsDir, "node_modules"),
     changed: pointer !== pointerAfter || journal !== journalAfter,
-    envRegistry: hostEnv["npm_config_registry"] ?? hostEnv["NPM_CONFIG_REGISTRY"],
+    envRegistries: envRegistriesOf(hostEnv),
+    globalNpmrc,
     npmrc,
     files: { config, state, pointer, packageJson, lockfile, cache, journal },
   };
