@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "node src/bootstrap/capture.ts build",
     "test": "vitest run",
     "capture": "node src/bootstrap/capture.ts capture",
-    "verify": "node src/bootstrap/capture.ts verify"
+    "verify": "node src/bootstrap/capture.ts verify",
+    "build:next": "next build --webpack",
+    "preview": "node scripts/preview.mjs"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
