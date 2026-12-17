@@ -63,6 +63,7 @@ async function capturePty(entry: string, cwd: string, env: NodeJS.ProcessEnv, sc
   const started = performance.now();
   const events: OutputEvent[] = []; const screens: string[] = [];
   let raw = ""; let inputIndex = 0; let queue = Promise.resolve(); let failure = "";
+  let pendingConfirmation: string | null = null;
   const screen = () => Array.from({ length: terminal.rows }, (_, index) => terminal.buffer.active.getLine(index)?.translateToString(true) ?? "").join("\n");
   const stop = (why: string) => { failure ||= why; try { child.kill("SIGKILL"); } catch { /* exited */ } };
   const abort = () => stop("interrupted");
@@ -73,16 +74,28 @@ async function capturePty(entry: string, cwd: string, env: NodeJS.ProcessEnv, sc
     raw += data;
     if (Buffer.byteLength(raw) > limit) { stop("output limit exceeded"); return; }
     events.push([Math.max(0, (performance.now() - started) / 1000), "o", data]);
-    queue = queue.then(() => new Promise<void>((resolve) => terminal.write(data, resolve))).then(() => {
+    queue = queue.then(() => new Promise<void>((resolve) => terminal.write(data, resolve))).then(async () => {
       const visible = screen(); screens.push(visible);
+      if (pendingConfirmation !== null) {
+        if (visible.includes(pendingConfirmation)) { pendingConfirmation = null; inputIndex++; child.write("\r"); }
+        return;
+      }
       const next = scenario.input[inputIndex];
-      if (next && visible.includes(next.after)) { inputIndex++; child.write(next.text); }
+      if (!next || !visible.includes(next.after)) return;
+      // Ink renders before its input effects are necessarily subscribed. Wait briefly,
+      // then confirm only after the typed text is visible, so chunk timing is irrelevant.
+      await new Promise<void>((resolve) => setTimeout(resolve, 100));
+      if (failure || signal.aborted) return;
+      if (next.text.endsWith("\r") && next.text.length > 1) {
+        pendingConfirmation = next.text.slice(0, -1);
+        child.write(pendingConfirmation);
+      } else { inputIndex++; child.write(next.text); }
     });
   });
   return new Promise((resolve, reject) => {
     child.onExit(({ exitCode, signal: exitSignal }) => { clearTimeout(timer); signal.removeEventListener("abort", abort); void queue.then(() => {
       terminal.dispose();
-      if (failure) reject(new Error(`${scenario.id}: ${failure}`));
+      if (failure) reject(new Error(`${scenario.id}: ${failure}; completed ${inputIndex}/${scenario.input.length} input steps; ${events.length} output chunks`));
       else if (inputIndex !== scenario.input.length) reject(new Error(`${scenario.id}: required prompt or state was not observed`));
       else resolve({ observation: { exitCode: exitSignal ? null : exitCode, stdout: raw, stderr: "", screens }, events });
     }).catch(() => reject(new Error(`${scenario.id}: terminal rendering failed`))); });
