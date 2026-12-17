@@ -9,6 +9,8 @@ export class CaptureWorkspace {
   readonly snapshot: string;
   private readonly children = new Set<ChildProcess>();
   private stopped = false;
+  private readonly controller = new AbortController();
+  get signal(): AbortSignal { return this.controller.signal; }
   private constructor(root: string) { this.root = root; this.snapshot = join(root, "source"); }
 
   static async create(): Promise<CaptureWorkspace> {
@@ -58,6 +60,7 @@ export class CaptureWorkspace {
 
   async dispose(): Promise<void> {
     this.stopped = true;
+    this.controller.abort();
     const children = [...this.children];
     const exits = children.map((child) => new Promise<void>((resolveExit) => {
       if (child.exitCode !== null || child.signalCode !== null) resolveExit();

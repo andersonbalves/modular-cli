@@ -1,5 +1,5 @@
 import { err, ok, type Result } from "neverthrow";
-import type { Scenario } from "./scenario";
+import type { Scenario } from "./scenario.ts";
 
 export type CaptureFailure = Readonly<{ kind: "unsafe-output" | "unexpected-exit" | "missing-state"; reason: string }>;
 export type Progress = Readonly<{ next: number }>;

@@ -1,0 +1,26 @@
+version: 1
+scenarios:
+  - id: hello-say
+    mode: static
+    command: modular-cli
+    argv: [hello, say, Ana]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Olá, Ana!"]
+    exitCode: 0
+  - id: hello-ask
+    mode: replay
+    command: modular-cli
+    argv: [hello, ask]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input:
+      - after: "Qual é o seu nome?"
+        text: "Ana\r"
+      - after: "Olá, Ana!"
+        text: "q"
+    expected: ["Qual é o seu nome?", "Olá, Ana!"]
+    exitCode: 0

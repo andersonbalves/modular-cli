@@ -171,3 +171,9 @@ vite.config.ts.timestamp-*
 
 # Local collector output (emulated Datadog)
 /server/.data/
+
+# Captures are regenerated and validated for every documentation build.
+/app/docs/**/*.ansi
+/app/docs/**/*.cast
+/app/docs/generated/
+/app/docs/public/generated/
