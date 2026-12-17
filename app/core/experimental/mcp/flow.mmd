@@ -1,0 +1,14 @@
+flowchart TD
+  I[/tools/call/] --> P1[P: decodeCall, nome revisado e schema de entrada]
+  P1 -- desconhecido ou inválido --> F1[F: erro sanitizado, sem dispatch]
+  P1 --> E1[E: reler o arquivo de grants]
+  E1 --> D1{D: tool concedida?}
+  D1 -- não ou ilegível --> F2[F: AUTH/CAPABILITY_DENIED]
+  D1 -- sim --> E2[E: consulta commands do host]
+  E2 --> P2{P: selectTools, efeito e saída declarados}
+  P2 -- não --> F3[F: NOT_FOUND/COMMAND_NOT_FOUND]
+  P2 -- sim --> E3[E: consulta tipada do host]
+  E3 -- falha --> F4[F: só categoria e código]
+  E3 --> P3{P: saída confere com o schema?}
+  P3 -- não --> F5[F: INTERNAL/UNEXPECTED_FAILURE]
+  P3 -- sim --> O[/structuredContent/]
