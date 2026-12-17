@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "asciinema-player/dist/bundle/asciinema-player.css";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; --base: #eff1f5; --text: #4c4f69; --surface: #e6e9ef; --accent: #1e66f5; }
@@ -33,3 +34,10 @@ article h2, .card h2 { font-size: 1.25rem; font-weight: 700; }
 .diagram-content { min-width: 100%; min-height: 100%; }
 .diagram-content svg { max-width: none; }
 .diagram-shell pre { overflow: auto; }
+
+.terminal-example { margin: 1.5rem 0; border-radius: .75rem; overflow: hidden; background: var(--surface); }
+.terminal-example figcaption { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; padding: .75rem; }
+.terminal-example button { border: 1px solid currentColor; border-radius: .35rem; padding: .25rem .5rem; }
+.terminal-output pre, .terminal-example details { padding: 1rem; overflow: auto; }
+:root[data-theme="dark"] .terminal-output .shiki, :root[data-theme="dark"] .terminal-output .shiki span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .terminal-output .shiki, :root:not([data-theme="light"]) .terminal-output .shiki span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; } }
