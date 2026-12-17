@@ -62,6 +62,20 @@ export async function generateReviewedContent(workspace: CaptureWorkspace): Prom
       `---\ntitle: ${JSON.stringify(title)}\n---\n\nDocumento original do repositório, em inglês.\n\n${body}`,
     );
   }
+  await writeFile(
+    join(output, "meta.json"),
+    JSON.stringify({
+      title: "Documentos do repositório",
+      pages: ["glossario", ...diagrams.map((item) => item.id), "decisoes"],
+    }) + "\n",
+  );
+  await writeFile(
+    join(adrDir, "meta.json"),
+    JSON.stringify({
+      title: "Decisões (ADRs)",
+      pages: decisions.map((name) => name.replace(/\.md$/, "")),
+    }) + "\n",
+  );
   const glossary = await source(root, "GLOSSARY.md");
   await writeFile(
     join(output, "glossario.md"),

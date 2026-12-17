@@ -1,0 +1,6 @@
+{
+  "title": "Documentação",
+  "description": "Instalação e uso da CLI",
+  "root": true,
+  "pages": ["index", "instalacao", "configuracao", "addons", "automacao"]
+}
