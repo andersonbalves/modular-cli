@@ -36,4 +36,17 @@ Every twin task follows the same definition of done: the test is beside its sour
 
 ## 6. Gates
 
-- [ ] 6.1 Verify every `baseline` is empty, run `pnpm run check` in the three projects and the acceptance suite; record commands, results and test duration
+- [x] 6.1 Verify every `baseline` is empty, run `pnpm run check` in the three projects and the acceptance suite; record commands, results and test duration
+
+### 6.1 record (2026-12-17)
+
+`baseline` is empty and `enforced` is `["packages/"]` in the three `evidence.config.ts`.
+
+| Command | Result | Evidence | Tests | `pnpm run test` before → after |
+| :--- | :--- | :--- | :--- | :--- |
+| `cd app/api && pnpm run check` | exit 0, 29 s | 48 twin, 11 exempt, 0 missing | 511 passed | 369 tests, 19 s → 511 tests, 24 s |
+| `cd app/core && pnpm run check` | exit 0, 64 s | 164 twin, 19 exempt, 0 missing | 1417 passed, 10 skipped | 1170 passed, 48 s → 1417 passed, 51 s |
+| `cd app/addons-examples && pnpm run check` | exit 0, 21 s | 12 twin, 0 exempt, 0 missing | 125 passed | 111 tests, 20 s → 125 tests, 19 s |
+| `cd app/core && pnpm run build && pnpm --filter modular-cli-acceptance run test` | exit 0, 297 s | — | 114 scenarios, 883 steps passed | not measured before |
+
+`openspec validate require-test-twins --strict` passes; `node scripts/traceability.ts` reports 0 blocking.

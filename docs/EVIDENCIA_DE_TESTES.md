@@ -15,12 +15,11 @@ Retratos publicados: [rastreabilidade](RASTREABILIDADE.md) e o inventário de ca
 
 ## O que bloqueia hoje
 
-Só o piloto de instalação:
+- **Inventário** (`api`, `core`, `addons-examples`): em todo `packages/`, arquivo com comportamento sem teste gêmeo e isenção órfã. O `baseline` dos três projetos está vazio.
+- **Nome de arquivo de teste**: sufixo aposentado, teste sem arquivo de origem e `fast-check` fora de `.pbt.test`, em qualquer lugar.
+- **Rastreabilidade**: apenas o piloto de instalação — `REQ-INST-*` sem evidência, duplicado ou desconhecido, e link quebrado em tabela de fluxo do engine.
 
-- **Inventário** (`app/core`): arquivo com comportamento sem teste gêmeo, e isenção órfã, em `domain/install/`, `domain/policy/` e `application/addons/` do engine.
-- **Rastreabilidade**: `REQ-INST-*` sem evidência, duplicado ou desconhecido, e link quebrado em tabela de fluxo do engine.
-
-`api` e `addons-examples` estão em modo relatório. O restante aparece como `warning`, inclusive a dívida registrada em `baseline`. Os limites de cobertura não mudaram.
+O restante da rastreabilidade aparece como `warning`. Os limites de cobertura não mudaram.
 
 ## Como classificar um arquivo novo
 
