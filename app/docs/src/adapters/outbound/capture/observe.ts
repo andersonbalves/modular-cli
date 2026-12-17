@@ -22,7 +22,7 @@ async function scenarioEnvironment(workspace: CaptureWorkspace, scenario: Scenar
   const home = await mkdtemp(join(workspace.root, `${scenario.id}-`));
   const cliHome = join(home, "cli");
   await mkdir(cliHome);
-  await writeFile(join(cliHome, "config.yaml"), "cli:\n  telemetry: false\n  showFarewell: false\n");
+  await writeFile(join(cliHome, "config.yaml"), "cli:\n  telemetry:\n    enabled: false\n  showFarewell: false\n");
   return workspace.environment({ HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: join(home, ".config"), MODULAR_CLI_HOME: cliHome, MODULAR_CLI_DEV_ADDONS: join(workspace.snapshot, "app/addons-examples/packages/hello"), TERM: "xterm-256color", FORCE_COLOR: "1" });
 }
 
