@@ -31,5 +31,10 @@ export const traceabilityConfig: TraceabilityConfig = {
     "missing-evidence REQ-GATE-03",
     "missing-evidence REQ-GATE-08",
     "missing-evidence REQ-GATE-09",
+    // Documentation site: verified by its export and manual review, not by tests (design).
+    "missing-evidence REQ-DOC-01",
+    "missing-evidence REQ-DOC-02",
+    "missing-evidence REQ-DOC-04",
+    "missing-evidence REQ-GATE-17",
   ],
 };
