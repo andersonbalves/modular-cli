@@ -71,6 +71,15 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Audit event** | Security-relevant event recorded by the host (`security.*`, `addon.throw_violation`, `command.unhandled_crash`), never by an addon's `track`. It is persisted and exported even when the user disables usage telemetry, if the policy sets `auditAlwaysOn`, and is never dropped by sampling. | security log |
 | **Sample rate** | Share of executions (`telemetry.sampleRate`, 0 to 1) whose trace is kept. Decided once per execution; the same decision sets the `traceparent` flags sent to propagation targets. | |
 
+## Diagnostics and conformance
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Host query** | `self doctor`, `self commands` or `self describe`: answered before the boot, without writing, importing installed code or using the network (ADR 0013). | read command |
+| **Finding** | One line of the health report: check, status, stable code, message and next step. `unavailable` means there is no evidence, not that it is healthy. | error |
+| **Command catalog** | Versioned, allowlisted description of the commands the host can tell without importing code; `partial` when some may be missing. | manifest dump |
+| **Conformance report** | Result of `verifyAddon`: one status per check, where required evidence that is absent is `missing` and never passes. | validation result |
+
 ## Test evidence
 
 | Term | Definition | Avoid |

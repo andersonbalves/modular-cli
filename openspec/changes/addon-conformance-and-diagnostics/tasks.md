@@ -19,7 +19,7 @@
 ## 4. Example consumers
 
 - [x] 4.1 REQ-TKIT-08, REQ-TKIT-09 — Run failing conformance fixtures in the examples before wiring the public helper. Verify shipped examples pass through the public entry and retain incompatible-version diagnostics.
-- [ ] 4.2 REQ-TKIT-08, REQ-TKIT-09 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on read-only diagnostics and conformance versioning and update docs/ROADMAP.md. Verify links and requirement IDs.
+- [x] 4.2 REQ-TKIT-08, REQ-TKIT-09 — Reconcile the flow.mmd and README evidence with the implementation, update the glossary where terms changed, record the ADR on read-only diagnostics and conformance versioning and update docs/ROADMAP.md. Verify links and requirement IDs.
 
 ## 5. Integration checks
 

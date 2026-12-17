@@ -10,7 +10,7 @@ A **01**, a **02**, a **03** e a **04** estão arquivadas. Aplicar e arquivar um
 | 02 | [`benchmark-and-compare-acceptance-runners`](../openspec/changes/archive/2026-12-16-benchmark-and-compare-acceptance-runners/proposal.md) | 01 | **Arquivada** |
 | 03 | [`standardize-fcis-architecture`](../openspec/changes/archive/2026-12-16-standardize-fcis-architecture/proposal.md) | 02 | **Arquivada** |
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/archive/2026-12-16-strengthen-testing-and-traceability/proposal.md) | 03 | **Arquivada** |
-| 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/addon-conformance-and-diagnostics/proposal.md) | 04 | Escrita |
+| 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/addon-conformance-and-diagnostics/proposal.md) | 04 | Em implementação |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/flow-replay-and-mcp-exploration/proposal.md) | 05 | Escrita |
 
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
@@ -58,6 +58,7 @@ flowchart LR
 
 - Validar addons por uma API pública de testes. Oferecer `self doctor`, `self commands` e `self describe <path...>` em português e JSON sob a raiz já reservada `self`.
 - **Conclusão** — consumidor externo e versão publicada compatível verificados, catálogo versionado e consultas sem exposição de segredos.
+- **Resultado** — `verifyAddon` no kit de testes do SDK, matriz de artefatos publicados no `contract-smoke` e [consultas somente leitura](DIAGNOSTICO.md) ([ADR 0013](adr/0013-read-only-diagnostics-and-conformance-versioning.md)).
 
 ### 06 · Replay e MCP experimental
 
