@@ -3,7 +3,7 @@
 Turns the process context (CLI home, policy, installed addons) into the command tree **without importing code from installed addons that are not stale**. The boot cost depends on the number of stale packages, not on the number of installed addons.
 
 - Spec: `openspec/changes/engine-host/specs/{addon-discovery,cli-home,addon-policy,command-dispatch}` (merged into `openspec/specs/` on archive)
-- Flow: [flow.mmd](flow.mmd)
+- Flow: [boot.flow.mmd](boot.flow.mmd)
 - Acceptance features: `app/core/acceptance/features/{descoberta-de-addons,cache-de-manifestos,cli-home,politica-e-permissoes}.feature`
 
 ## External contract

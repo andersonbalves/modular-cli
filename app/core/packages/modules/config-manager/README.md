@@ -12,10 +12,10 @@ Módulo embutido da `modular-cli` para consultar, editar e redefinir a configura
 
 ## Fluxo e rastreabilidade
 
-Diagrama de fluxo: [src/application/flow.mmd](./src/application/flow.mmd).
+Diagrama de fluxo: [src/application/config-manager.flow.mmd](./src/application/config-manager.flow.mmd).
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-CFG-01` | `src/application/flows.ts`, `src/tui/config/ConfigView.tsx` | `src/adapters/inbound/handlers.test.ts`, `ConfigView.test.tsx` |
-| `REQ-CFG-02..04` | `src/application/flows.ts`, `src/adapters/inbound/handlers.ts` | `src/adapters/inbound/handlers.test.ts` |
-| `REQ-CFG-05` | `src/application/flows.ts`, `src/tui/config/ConfigResetView.tsx` | `src/adapters/inbound/handlers.test.ts`, `ConfigView.test.tsx` |
+| `REQ-CFG-01` | `src/application/config-manager.flows.ts`, `src/tui/config/ConfigView.tsx` | `src/adapters/inbound/config-manager.handlers.test.ts`, `ConfigView.test.tsx` |
+| `REQ-CFG-02..04` | `src/application/config-manager.flows.ts`, `src/adapters/inbound/config-manager.handlers.ts` | `src/adapters/inbound/config-manager.handlers.test.ts` |
+| `REQ-CFG-05` | `src/application/config-manager.flows.ts`, `src/tui/config/ConfigResetView.tsx` | `src/adapters/inbound/config-manager.handlers.test.ts`, `ConfigView.test.tsx` |

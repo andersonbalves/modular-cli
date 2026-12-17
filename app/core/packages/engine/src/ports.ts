@@ -126,12 +126,12 @@ export interface TelemetryWorkerPort {
 
 /** What a session port needs; the adapter is chosen by the composition root. */
 export type SessionPortInput = Parameters<
-  typeof import("./adapters/outbound/session-port.js").createSessionPort
+  typeof import("./adapters/outbound/auth/session-port.js").createSessionPort
 >[0];
 
 /** What an installation port needs; the adapter is chosen by the composition root. */
 export type InstallationPortInput =
-  import("./adapters/outbound/installation-port.js").InstallationRuntime;
+  import("./adapters/outbound/self/installation-port.js").InstallationRuntime;
 
 /**
  * Concrete adapters handed to the application instead of being selected there (REQ-GATE-11, ADR

@@ -235,7 +235,7 @@ const countingManager = (loadCommitFlow?: PreparedHandleLoaders["loadCommitFlow"
   const manager = createPreparedHandleManager({
     loadCommitFlow: async () => {
       calls.commitLoads += 1;
-      return (loadCommitFlow ?? (() => import("../addons/commit.flow.js")))();
+      return (loadCommitFlow ?? (() => import("../addons/flows/commit/commit.flow.js")))();
     },
     loadAbort: async () => {
       const { abortPrepared } = await import("../addons/abort-prepared.js");

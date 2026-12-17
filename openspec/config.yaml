@@ -39,7 +39,7 @@ rules:
     - "Describe observable behavior (stdout/stderr, --json envelope, exit code, files under the CLI home), invariants (property-test candidates) and every expected failure path."
     - "Cover, where applicable: trust tier and permission grants, untrusted input (manifests, config, install specs), concurrent CLI processes over the same CLI home, interrupted operations (install/update/self-update), offline/registry failure, headless vs TUI behavior."
   design:
-    - "Draw the planned pipeline in Mermaid with P (pure), D (decision), E (effect) and F (failure) nodes; it becomes the flow's flow.mmd."
+    - "Draw the planned pipeline in Mermaid with P (pure), D (decision), E (effect) and F (failure) nodes; it becomes the flow's <name>.flow.mmd."
     - "State inputs, outputs, domain types, pure core functions and shell effects, naming the package and layer of each."
     - "Include a failure mapping table: failure kind -> CliError code -> exit code -> human message and --json output."
     - "State lazy-loading impact (what loads at boot vs on demand) and any change to the public contract or dependency rules."
@@ -48,6 +48,6 @@ rules:
   tasks:
     - "Follow test-first order (Red -> Green -> Refactor), core before shell, per pnpm project in dependency order (api -> core -> addons-examples)."
     - "Link every task to requirement IDs and name the failing test written first."
-    - "Include tasks to update flow.mmd, the flow README traceability table, Gherkin features, GLOSSARY.md/ADRs and docs/ROADMAP.md when affected."
+    - "Include tasks to update <name>.flow.mmd, the flow README traceability table, Gherkin features, GLOSSARY.md/ADRs and docs/ROADMAP.md when affected."
     - "End by running the gates of each affected project and recording the actual commands and results."
     - "When a change modifies the addon-facing specs (addon-contract, addon-discovery, addon-execution, addon-installation, addon-policy, addon-ports, addon-testing-kit, command-dispatch, error-model, tui-components), include a task to update the modular-cli-addon skill (.claude/skills/modular-cli-addon)."

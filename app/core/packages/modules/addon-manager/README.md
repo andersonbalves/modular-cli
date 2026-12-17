@@ -15,11 +15,11 @@ Módulo embutido da `modular-cli` responsável por instalar, atualizar, remover,
 
 ## Fluxo e rastreabilidade
 
-Diagrama de fluxo: [src/application/flow.mmd](./src/application/flow.mmd).
+Diagrama de fluxo: [src/application/addon-manager.flow.mmd](./src/application/addon-manager.flow.mmd).
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
 | `REQ-INST-01` | `src/domain/install-spec.ts` | `src/domain/install-spec.test.ts` |
-| `REQ-INST-07..11` | `src/application/flows.ts`, `src/tui/{consent,install-progress}/` | `src/adapters/inbound/handlers.test.ts`, `ConsentView.test.tsx`, `InstallProgressView.test.tsx` |
-| `REQ-ADM-01..03` | `src/domain/list-view.ts`, `src/application/flows.ts` | `src/adapters/inbound/handlers.test.ts` |
+| `REQ-INST-07..11` | `src/application/addon-manager.flows.ts`, `src/tui/{consent,install-progress}/` | `src/adapters/inbound/addon-manager.handlers.test.ts`, `ConsentView.test.tsx`, `InstallProgressView.test.tsx` |
+| `REQ-ADM-01..03` | `src/domain/list-view.ts`, `src/application/addon-manager.flows.ts` | `src/adapters/inbound/addon-manager.handlers.test.ts` |
 | `REQ-SCAF-01..03` | `src/domain/scaffold/plan-scaffold.ts`, `src/tui/init-addon/` | `plan-scaffold.test.ts`, `InitAddonWizard.test.tsx` |

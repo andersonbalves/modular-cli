@@ -22,7 +22,8 @@ const runBoundaries = (id: string, files: Files) => {
 
 const RULE = "composition-lazy-adapters";
 const SRC = "packages/engine/src";
-const FLOW = `${SRC}/application/addons/flows/probe/flow.ts`;
+const FLOW_DIR = `${SRC}/application/addons/flows/install`;
+const FLOW = `${FLOW_DIR}/install.flow.ts`;
 const OUTBOUND = `${SRC}/adapters/outbound/npm-client.ts`;
 /** From the flow file to the adapter, written as the sources write it (`.js`). */
 const TO_OUTBOUND = "../../../../adapters/outbound/npm-client.js";
@@ -31,6 +32,14 @@ const workspace = (files: Files): Files => ({
   "packages/engine/package.json": JSON.stringify({ name: "@modular-cli/engine", version: "0.1.0" }),
   [OUTBOUND]:
     "export interface NpmClient { view(): void }\nexport const createNpmClient = () => ({ view() {} });\n",
+  ...(FLOW in files
+    ? {
+        [`${FLOW_DIR}/install.flow.mmd`]: "flowchart TD\n  A --> B\n",
+        [`${FLOW_DIR}/install.flow.test.ts`]: "export {};\n",
+        [`${FLOW_DIR}/README.md`]:
+          "# Install\n\n- [install.flow.mmd](./install.flow.mmd)\n- [test](./install.flow.test.ts)\n",
+      }
+    : {}),
   ...files,
 });
 
@@ -146,10 +155,16 @@ describe("REQ-GATE-11 references that stay valid", () => {
   });
 
   test("application code outside the migrated scope keeps its current imports", () => {
+    const updateDir = `${SRC}/application/addons/flows/addon-update`;
     const result = runBoundaries(
       "legacy",
       workspace({
         [`${SRC}/application/run-command/run.flow.ts`]: `import { createNpmClient } from "../../adapters/outbound/npm-client.js";\nexport const npm = () => createNpmClient();\n`,
+        [`${updateDir}/addon-update.flow.ts`]: `import { createNpmClient } from "${TO_OUTBOUND}";\nexport const npm = () => createNpmClient();\n`,
+        [`${updateDir}/addon-update.flow.mmd`]: "flowchart TD\n  A --> B\n",
+        [`${updateDir}/addon-update.flow.test.ts`]: "export {};\n",
+        [`${updateDir}/README.md`]:
+          "# Update\n\n- [addon-update.flow.mmd](./addon-update.flow.mmd)\n- [test](./addon-update.flow.test.ts)\n",
       }),
     );
     expectClean(result);

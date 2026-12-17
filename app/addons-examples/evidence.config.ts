@@ -8,13 +8,13 @@ export const evidenceConfig: EvidenceConfig = {
     {
       test: "packages/hello/src/index.test.ts",
       reason: "addon behaviour suite",
-      covers: ["packages/hello/src/adapters/inbound/handlers.ts"],
+      covers: ["packages/hello/src/adapters/inbound/hello.handlers.ts"],
     },
     {
       test: "packages/skills/src/index.test.ts",
       reason: "addon behaviour suite",
       covers: [
-        "packages/skills/src/adapters/inbound/handlers.ts",
+        "packages/skills/src/adapters/inbound/skills.handlers.ts",
         "packages/skills/src/domain/skills.ts",
       ],
     },
@@ -22,7 +22,7 @@ export const evidenceConfig: EvidenceConfig = {
       test: "packages/devin/src/index.test.ts",
       reason: "addon behaviour suite",
       covers: [
-        "packages/devin/src/adapters/inbound/handlers.ts",
+        "packages/devin/src/adapters/inbound/devin.handlers.ts",
         "packages/devin/src/domain/sessions.ts",
       ],
     },

@@ -1,5 +1,5 @@
 import { err, ok, sdkErrors, type CliError, type Result } from "@modular-cli/sdk";
-import type { StoredTokens, TokenStorePort } from "../../../adapters/outbound/token-store.js";
+import type { StoredTokens, TokenStorePort } from "../../../adapters/outbound/auth/token-store.js";
 import { decodeClaims, isExpired } from "../../../domain/auth/auth.js";
 
 export interface RefreshDependencies {

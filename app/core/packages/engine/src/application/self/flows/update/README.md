@@ -5,7 +5,9 @@ antes de substituir o ponteiro `versions/current`. Um download interrompido deix
 o ponteiro intacto, e a próxima atualização remove o estágio órfão. Versões com
 lease de um comando em execução são mantidas pela retenção até o lease ser liberado.
 
-Evidências em `update.flow.test.ts`:
+Diagrama: [self-update.flow.mmd](./self-update.flow.mmd).
+
+Evidências em `self-update.flow.test.ts`:
 
 | Requisito | Evidência |
 |---|---|

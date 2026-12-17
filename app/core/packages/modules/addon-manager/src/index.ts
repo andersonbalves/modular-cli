@@ -33,7 +33,8 @@ export default defineAddon({
         },
       ],
       resolveMode: tuiWhenInteractive,
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).installHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).installHandler,
       loadTui: () => import("./tui/install-progress/InstallProgressView.js"),
     }),
     defineCommand({
@@ -56,36 +57,42 @@ export default defineAddon({
         },
       ],
       resolveMode: tuiWhenInteractive,
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).updateHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).updateHandler,
       loadTui: () => import("./tui/install-progress/UpdateProgressView.js"),
     }),
     defineCommand({
       path: ["addon", "uninstall"],
       summary: "Remove um addon instalado",
       args: [{ name: "package", description: "Nome do pacote", required: true }],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).uninstallHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).uninstallHandler,
     }),
     defineCommand({
       path: ["addon", "rollback"],
       summary: "Restaura a geração anterior do addon home",
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).rollbackHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).rollbackHandler,
     }),
     defineCommand({
       path: ["addon", "list"],
       summary: "Lista módulos, built-ins e addons instalados",
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).listHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).listHandler,
     }),
     defineCommand({
       path: ["addon", "enable"],
       summary: "Habilita um addon instalado",
       args: [{ name: "package", description: "Nome do pacote", required: true }],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).enableHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).enableHandler,
     }),
     defineCommand({
       path: ["addon", "disable"],
       summary: "Desabilita um addon instalado",
       args: [{ name: "package", description: "Nome do pacote", required: true }],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).disableHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).disableHandler,
     }),
     defineCommand({
       path: ["addon", "permissions"],
@@ -95,7 +102,8 @@ export default defineAddon({
         { name: "grant-env", description: "Variáveis de ambiente a conceder", type: "string" },
         { name: "revoke-env", description: "Variáveis de ambiente a revogar", type: "string" },
       ],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).permissionsHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).permissionsHandler,
     }),
     defineCommand({
       path: ["init", "addon"],
@@ -108,7 +116,8 @@ export default defineAddon({
         { name: "prefix", description: "Prefixo de comando do addon", type: "string" },
       ],
       resolveMode: tuiWhenMissingArgs(["directory"]),
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).initAddonHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/addon-manager.handlers.js")).initAddonHandler,
       loadTui: () => import("./tui/init-addon/InitAddonWizard.js"),
     }),
   ],

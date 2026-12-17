@@ -47,7 +47,7 @@ Os três últimos estados seguem REQ-DISC-03/04, mas REQ-CMD-10 está escrito se
 
 ## Executores de aceitação (REQ-PERF-02, REQ-RUN-02)
 
-Precisa da CLI construída, de `task registry:up` e de `task otel:up`. O fluxo está em [`flow.mmd`](flow.mmd).
+Precisa da CLI construída, de `task registry:up` e de `task otel:up`. O fluxo está em [`bench.flow.mmd`](bench.flow.mmd).
 
 ```sh
 cd app/core

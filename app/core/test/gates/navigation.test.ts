@@ -23,25 +23,25 @@ const MANIFEST = JSON.stringify({ name: "@modular-cli/engine", version: "0.1.0" 
 const APP = "packages/engine/src/application";
 const FLOW = `${APP}/addons/flows/install`;
 
-const readme = (links: string[]): string =>
+const readme = (links: string[], diagram = "./install.flow.mmd"): string =>
   [
     "# Install flow",
     "",
-    "- [flow.mmd](./flow.mmd)",
+    `- [install.flow.mmd](${diagram})`,
     "",
     "| Requirement | Code | Evidence |",
     "| :--- | :--- | :--- |",
-    ...links.map((link) => `| \`REQ-INST-02\` | \`flow.ts\` | [test](${link}) |`),
+    ...links.map((link) => `| \`REQ-INST-02\` | \`install.flow.ts\` | [test](${link}) |`),
     "",
   ].join("\n");
 
-/** A complete pilot: entry, diagram, README with a traceability table and a linked test. */
+/** A complete pilot: entry, matching diagram, README with a traceability table and a linked test. */
 const pilot = (overrides: Files = {}): Files => ({
   "packages/engine/package.json": MANIFEST,
-  [`${FLOW}/flow.ts`]: "export const flow = 1;\n",
-  [`${FLOW}/flow.mmd`]: "flowchart TD\n  A --> B\n",
-  [`${FLOW}/flow.test.ts`]: "export {};\n",
-  [`${FLOW}/README.md`]: readme(["./flow.test.ts"]),
+  [`${FLOW}/install.flow.ts`]: "export const flow = 1;\n",
+  [`${FLOW}/install.flow.mmd`]: "flowchart TD\n  A --> B\n",
+  [`${FLOW}/install.flow.test.ts`]: "export {};\n",
+  [`${FLOW}/README.md`]: readme(["./install.flow.test.ts"]),
   ...overrides,
 });
 
@@ -55,19 +55,28 @@ describe("REQ-GATE-12 installation flow navigation", () => {
     expect(result.status).toBe(0);
   });
 
-  test("a missing flow diagram fails naming the flow and the stale path", () => {
-    const result = runBoundaries("no-diagram", without(pilot(), `${FLOW}/flow.mmd`));
-    expect(result.status).not.toBe(0);
-    expect(result.output).toContain("flow-navigation");
-    expect(result.output).toContain(FLOW);
-    expect(result.output).toContain(`${FLOW}/flow.mmd`);
+  test("a missing or mismatched flow diagram fails naming the flow and expected diagram", () => {
+    const missing = runBoundaries("no-diagram", without(pilot(), `${FLOW}/install.flow.mmd`));
+    expect(missing.status).not.toBe(0);
+    expect(missing.output).toContain("flow-navigation");
+    expect(missing.output).toContain(FLOW);
+    expect(missing.output).toContain(`${FLOW}/install.flow.mmd`);
+
+    const mismatched = runBoundaries("wrong-diagram", {
+      ...without(pilot(), `${FLOW}/install.flow.mmd`),
+      [`${FLOW}/other.flow.mmd`]: "flowchart TD\n  A --> B\n",
+      [`${FLOW}/README.md`]: readme(["./install.flow.test.ts"], "./other.flow.mmd"),
+    });
+    expect(mismatched.status).not.toBe(0);
+    expect(mismatched.output).toContain("flow-navigation");
+    expect(mismatched.output).toContain(`${FLOW}/install.flow.mmd`);
   });
 
   test("a link to a moved test fails naming the flow and the stale path", () => {
     const result = runBoundaries(
       "stale-test",
       pilot({
-        [`${FLOW}/README.md`]: readme(["./flow.test.ts", "../prepare-commit.flow.test.ts"]),
+        [`${FLOW}/README.md`]: readme(["./install.flow.test.ts", "../prepare-commit.flow.test.ts"]),
       }),
     );
     expect(result.status).not.toBe(0);
@@ -76,10 +85,19 @@ describe("REQ-GATE-12 installation flow navigation", () => {
     expect(result.output).toContain(FLOW);
   });
 
-  test("a missing entry or a README without linked tests fails", () => {
-    const noEntry = runBoundaries("no-entry", without(pilot(), `${FLOW}/flow.ts`));
+  test("a missing entry, multiple entries, or a README without linked tests fails", () => {
+    const noEntry = runBoundaries("no-entry", without(pilot(), `${FLOW}/install.flow.ts`));
     expect(noEntry.status).not.toBe(0);
-    expect(noEntry.output).toContain(`${FLOW}/flow.ts`);
+    expect(noEntry.output).toContain("flow-navigation");
+    expect(noEntry.output).toContain(FLOW);
+
+    const multiple = runBoundaries(
+      "two-entries",
+      pilot({ [`${FLOW}/extra.flow.ts`]: "export const extra = 2;\n" }),
+    );
+    expect(multiple.status).not.toBe(0);
+    expect(multiple.output).toContain("flow-navigation");
+    expect(multiple.output).toContain(FLOW);
 
     const noTests = runBoundaries("no-tests", pilot({ [`${FLOW}/README.md`]: readme([]) }));
     expect(noTests.status).not.toBe(0);
@@ -91,7 +109,7 @@ describe("REQ-GATE-12 installation flow navigation", () => {
       ...pilot(),
       [`${APP}/boot/boot.flow.ts`]: "export const boot = 1;\n",
       [`${APP}/boot/README.md`]: "# Boot\n\n[missing](./gone.test.ts)\n",
-      [`${APP}/addons/update.flow.ts`]: "export const update = 1;\n",
+      [`${APP}/addons/addon-update.flow.ts`]: "export const update = 1;\n",
     });
     expect(result.output).not.toContain("error ");
     expect(result.status).toBe(0);

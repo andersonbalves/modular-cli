@@ -10,7 +10,10 @@ import {
   type RunCommandInput,
   type RunOutcome,
 } from "./application/run-command/run-command.flow.js";
-import type { HostQueryDeps, HostQueryInput } from "./application/diagnostics/query/flow.js";
+import type {
+  HostQueryDeps,
+  HostQueryInput,
+} from "./application/diagnostics/query/diagnostics-query.flow.js";
 import type {
   FlushResult,
   FlushTelemetryDeps,
@@ -41,7 +44,9 @@ export const createEngine = (deps: EngineDeps): Engine => {
   // Loaded only when a query runs: the projections stay off the boot path.
   const hostQuery = (input: HostQueryInput) =>
     new ResultAsync<HeadlessOutput, CliError>(
-      import("./application/diagnostics/query/flow.js").then((flow) => flow.hostQuery(deps, input)),
+      import("./application/diagnostics/query/diagnostics-query.flow.js").then((flow) =>
+        flow.hostQuery(deps, input),
+      ),
     );
   const queries = (cliVersion: string) => ({
     run: (query: HostQueryInput["query"]) => hostQuery({ query, cliVersion }),

@@ -1,6 +1,6 @@
 import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk";
-import type { BrowserPort } from "../../../adapters/outbound/auth-browser.js";
-import type { StoredTokens } from "../../../adapters/outbound/token-store.js";
+import type { BrowserPort } from "../../../adapters/outbound/auth/auth-browser.js";
+import type { StoredTokens } from "../../../adapters/outbound/auth/token-store.js";
 import {
   authorizationUrl,
   decodeClaims,

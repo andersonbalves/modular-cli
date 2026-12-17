@@ -15,7 +15,8 @@ export default defineAddon({
         { name: "interactive", description: "Abrir visualização interativa", type: "boolean" },
       ],
       resolveMode: tuiWhenFlag("interactive"),
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).showHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/config-manager.handlers.js")).showHandler,
       loadTui: () => import("./tui/config/ConfigView.js"),
     }),
     defineCommand({
@@ -24,7 +25,8 @@ export default defineAddon({
       args: [
         { name: "key", description: "Chave da configuração (ex.: cli.theme)", required: true },
       ],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).getHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/config-manager.handlers.js")).getHandler,
     }),
     defineCommand({
       path: ["config", "set"],
@@ -33,7 +35,8 @@ export default defineAddon({
         { name: "key", description: "Chave da configuração", required: true },
         { name: "value", description: "Novo valor", required: true },
       ],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).setHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/config-manager.handlers.js")).setHandler,
     }),
     defineCommand({
       path: ["config", "addon"],
@@ -44,7 +47,8 @@ export default defineAddon({
         { name: "key", description: "Nome do campo" },
         { name: "value", description: "Valor do campo" },
       ],
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).addonConfigHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/config-manager.handlers.js")).addonConfigHandler,
     }),
     defineCommand({
       path: ["config", "reset"],
@@ -54,7 +58,8 @@ export default defineAddon({
       ],
       resolveMode: (input, env) =>
         input.options["yes"] === true ? "headless" : tuiWhenInteractive(input, env),
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).resetHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/config-manager.handlers.js")).resetHandler,
       loadTui: () => import("./tui/config/ConfigResetView.js"),
     }),
   ],

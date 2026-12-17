@@ -20,7 +20,7 @@ export default defineAddon({
       path: ["devin", "sessions", "list"],
       summary: "Lista as sessões Devin",
       loadHeadless: async () =>
-        (await import("./adapters/inbound/handlers.js")).listSessionsHandler,
+        (await import("./adapters/inbound/devin.handlers.js")).listSessionsHandler,
     }),
   ],
 });

@@ -18,8 +18,8 @@ import {
   installAddon,
   prepareInstallOperation,
   type InstallFlowDeps,
-} from "./flows/install/flow.js";
-import type { AddonLifecycleDeps } from "./prepare.flow.js";
+} from "./flows/install/install.flow.js";
+import type { AddonLifecycleDeps } from "./flows/prepare/prepare.flow.js";
 import {
   createPreparedHandleRegistry,
   type AbortPrepared,
@@ -29,12 +29,14 @@ import { unexpectedFailure as unexpected } from "./unexpected-failure.js";
 
 /** Lazy imports of the registry, replaceable so that loading failures can be exercised. */
 export interface PreparedHandleLoaders {
-  readonly loadCommitFlow: () => Promise<Pick<typeof import("./commit.flow.js"), "commitPrepared">>;
+  readonly loadCommitFlow: () => Promise<
+    Pick<typeof import("./flows/commit/commit.flow.js"), "commitPrepared">
+  >;
   readonly loadAbort: () => Promise<AbortPrepared>;
 }
 
 const defaultLoaders: PreparedHandleLoaders = {
-  loadCommitFlow: () => import("./commit.flow.js"),
+  loadCommitFlow: () => import("./flows/commit/commit.flow.js"),
   loadAbort: async () => (await import("./abort-prepared.js")).abortPrepared,
 };
 
@@ -101,7 +103,7 @@ export const createPreparedHandleManager = (
           (async (): Promise<Result<PreparedOperation | null, CliError>> => {
             try {
               const [{ prepareUpdate }, deps, abort] = await Promise.all([
-                import("./update.flow.js"),
+                import("./flows/addon-update/addon-update.flow.js"),
                 buildLifecycleDeps(runtime),
                 loaders.loadAbort(),
               ]);
@@ -186,7 +188,7 @@ export const createPreparedHandleManager = (
           new ResultAsync(
             (async () => {
               const [{ uninstallAddon }, deps] = await Promise.all([
-                import("./uninstall.flow.js"),
+                import("./flows/uninstall/uninstall.flow.js"),
                 buildLifecycleDeps(runtime),
               ]);
               return uninstallAddon(
@@ -200,7 +202,7 @@ export const createPreparedHandleManager = (
           new ResultAsync(
             (async () => {
               const [{ rollbackAddon }, deps] = await Promise.all([
-                import("./rollback.flow.js"),
+                import("./flows/rollback/rollback.flow.js"),
                 buildLifecycleDeps(runtime),
               ]);
               return rollbackAddon(deps);

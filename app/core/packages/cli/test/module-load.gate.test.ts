@@ -106,7 +106,7 @@ const uiUrls = (r: Run): string[] => [
 // REQ-GATE-11: concrete adapters behind the deferred providers that bootstrap injects.
 const providedAdapterUrls = (r: Run): string[] =>
   r.loaded.filter((url) =>
-    /\/dist\/adapters\/outbound\/(?:registry\/|inspection\/manifest-inspector|filesystem\/scaffold-writer|session-port|installation-port)/.test(
+    /\/dist\/adapters\/outbound\/(?:registry\/|inspection\/manifest-inspector|filesystem\/scaffold-writer|auth\/session-port|self\/installation-port)/.test(
       url,
     ),
   );

@@ -11,8 +11,10 @@ export interface ProviderLoaders {
   readonly scaffold: () => Promise<
     typeof import("../adapters/outbound/filesystem/scaffold-writer.js")
   >;
-  readonly session: () => Promise<typeof import("../adapters/outbound/session-port.js")>;
-  readonly installation: () => Promise<typeof import("../adapters/outbound/installation-port.js")>;
+  readonly session: () => Promise<typeof import("../adapters/outbound/auth/session-port.js")>;
+  readonly installation: () => Promise<
+    typeof import("../adapters/outbound/self/installation-port.js")
+  >;
 }
 
 const defaultLoaders: ProviderLoaders = {
@@ -20,8 +22,8 @@ const defaultLoaders: ProviderLoaders = {
   inspector: () => import("../adapters/outbound/inspection/manifest-inspector.js"),
   lifecycleStore: () => import("./lifecycle-store.js"),
   scaffold: () => import("../adapters/outbound/filesystem/scaffold-writer.js"),
-  session: () => import("../adapters/outbound/session-port.js"),
-  installation: () => import("../adapters/outbound/installation-port.js"),
+  session: () => import("../adapters/outbound/auth/session-port.js"),
+  installation: () => import("../adapters/outbound/self/installation-port.js"),
 };
 
 export interface DeferredProviderOptions {

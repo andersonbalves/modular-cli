@@ -26,11 +26,11 @@ import {
   type NormalizedOutcome,
 } from "../../domain/execution/normalize-outcome.js";
 import type { AddonScope } from "../../domain/telemetry/span-record.js";
-import { createLazyAuthBroker } from "../../adapters/outbound/lazy-auth-broker.js";
+import { createLazyAuthBroker } from "../../adapters/outbound/auth/lazy-auth-broker.js";
 import { createConfigPort } from "../../adapters/outbound/config-port.js";
-import { installFetchInstrumentation } from "../../adapters/outbound/fetch-instrumentation.js";
-import type { Recorder } from "../../adapters/outbound/recorder.js";
-import { createStderrLogger } from "../../adapters/outbound/stderr-logger.js";
+import { installFetchInstrumentation } from "../../adapters/outbound/telemetry/fetch-instrumentation.js";
+import type { Recorder } from "../../adapters/outbound/telemetry/recorder.js";
+import { createStderrLogger } from "../../adapters/outbound/telemetry/stderr-logger.js";
 import type { AdapterProviders, CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
 import { buildModuleContext } from "../admin-reads/build-module-context.js";
 import { createPreparedHandleManager, type PreparedHandleManager } from "../addons/addon-admin.js";

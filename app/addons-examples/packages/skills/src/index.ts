@@ -15,7 +15,8 @@ export default defineAddon({
         { name: "interactive", description: "Abrir visualização interativa", type: "boolean" },
       ],
       resolveMode: tuiWhenFlag("interactive"),
-      loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).listSkillHandler,
+      loadHeadless: async () =>
+        (await import("./adapters/inbound/skills.handlers.js")).listSkillHandler,
       loadTui: () => import("./tui/SkillsView.js"),
     }),
     defineCommand({
@@ -23,7 +24,7 @@ export default defineAddon({
       summary: "Instala uma skill pelo nome",
       args: [{ name: "name", description: "Nome da skill", required: true }],
       loadHeadless: async () =>
-        (await import("./adapters/inbound/handlers.js")).installSkillHandler,
+        (await import("./adapters/inbound/skills.handlers.js")).installSkillHandler,
     }),
   ],
 });

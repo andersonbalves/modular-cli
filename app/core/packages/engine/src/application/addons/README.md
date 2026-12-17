@@ -4,9 +4,12 @@ Orchestrates staged addon installation, update, uninstall, rollback, journal rec
 
 ## Flows
 
-- [flows/install/](./flows/install/README.md) — flow-first pilot: the installation entry of the administration port (prepare, register the handle, single-call commit), with its own diagram and traceability.
-- [prepare.flow.mmd](./prepare.flow.mmd) — validates install specs, checks pre-npm and post-staging policy gates, acquires the `addons` OS lock (replaying any pending journal first), resolves compatible versions, stages a new generation with `--ignore-scripts`, inspects the manifest in a child process, and returns a single-use prepared handle with permission previews.
-- [commit.flow.mmd](./commit.flow.mmd) — starts with the ownership transfer of the prepared handle (`prepared-handles.ts`, driven by `addon-admin.ts`): the registry owns cleanup (`abort-prepared.ts`) until the commit flow is loaded. The flow then evaluates consent, writes the atomic commit journal (`locks/addons.journal`), commits the staged generation and `addons/current` pointer, applies state, manifest cache and secret deletions idempotently, deletes the journal, runs post-commit `npm rebuild` for official allowlisted `installScripts`, and garbage-collects unleased generations older than the rollback target.
+- [flows/install/](./flows/install/README.md) — installation entry of the administration port (prepare, register the handle, single-call commit).
+- [flows/prepare/](./flows/prepare/README.md) — validates install specs, checks policy gates, takes the `addons` lock, resolves versions, stages a generation and inspects the manifest.
+- [flows/commit/](./flows/commit/README.md) — receives handle ownership, evaluates consent, writes the commit journal, promotes the staged generation, applies state/cache/secrets and runs allowlisted `npm rebuild`.
+- [flows/addon-update/](./flows/addon-update/README.md) — stages an atomic update for one or all installed registry addons.
+- [flows/rollback/](./flows/rollback/README.md) — restores `addons/current`, `state-before.json` and manifest cache to the previous generation.
+- [flows/uninstall/](./flows/uninstall/README.md) — stages addon removal and deletes state, cache and secrets under total lock order.
 
 Ownership of the prepared handle across prepare and commit: [ADR 0003](../../../../../docs/adr/0003-prepared-operation-ownership.md).
 
@@ -22,7 +25,7 @@ Ownership of the prepared handle across prepare and commit: [ADR 0003](../../../
 | `REQ-INST-06` | `commit.flow.ts` | `prepare-commit.flow.test.ts` |
 | `REQ-INST-07` | `domain/install/decide-consent.ts`, `commit.flow.ts` | `decide-consent.test.ts`, `prepare-commit.flow.test.ts` |
 | `REQ-INST-08` | `journal-recovery.ts`, `commit.flow.ts` | `journal-recovery.test.ts` |
-| `REQ-INST-09` | `update.flow.ts` | `lifecycle-ops.test.ts` |
+| `REQ-INST-09` | `addon-update.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-10` | `uninstall.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-11` | `rollback.flow.ts` | `lifecycle-ops.test.ts` |
 | `REQ-INST-12` | `adapters/outbound/filesystem/lock-file.ts`, `journal-recovery.ts`, `boot.flow.ts` | `lock-file.test.ts`, `journal-recovery.test.ts` |

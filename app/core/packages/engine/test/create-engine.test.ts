@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { okAsync } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
 import { createEngine, type EngineDeps } from "../src/create-engine.js";
-import { createRecorder } from "../src/adapters/outbound/recorder.js";
+import { createRecorder } from "../src/adapters/outbound/telemetry/recorder.js";
 import { createDeferredProviders } from "../src/bootstrap/deferred-providers.js";
 import { testPolicy } from "../src/domain/policy/policy-fixtures.js";
 import {

@@ -67,9 +67,9 @@ export const compositionRule: CompositionRule = {
   name: "composition-lazy-adapters",
   comment: "inject the adapter from a composition root (bootstrap/) instead of selecting it",
   from: [
-    `${SRC}application/addons/flows/`,
+    `${SRC}application/addons/flows/(?:install|prepare|commit)/`,
     `${SRC}application/diagnostics/`,
-    `${SRC}application/addons/(?:addon-admin|prepared-handles|unexpected-failure|prepare\\.flow|commit\\.flow|abort-prepared)\\.ts$`,
+    `${SRC}application/addons/(?:addon-admin|prepared-handles|unexpected-failure|abort-prepared)\\.ts$`,
     `${SRC}application/admin-reads/`,
   ],
   to: `${SRC}adapters/outbound/`,
@@ -117,10 +117,16 @@ export const describeAllowed = (allowed: readonly string[] | "all"): string =>
 
 /**
  * Flow directories migrated to the flow-first layout (REQ-GATE-12), relative to the project root.
- * Each one needs `flow.ts`, `flow.mmd` and a `README.md` whose traceability table links its tests;
- * every relative link must resolve. Flows not listed here keep their current structure.
+ * Each one needs a single `<name>.flow.ts`, a matching `<name>.flow.mmd` and a `README.md` whose
+ * traceability table links its tests; every relative link must resolve. Flows not listed here keep
+ * their current structure.
  */
 export const migratedFlows: readonly string[] = [
   "packages/engine/src/application/addons/flows/install",
+  "packages/engine/src/application/addons/flows/prepare",
+  "packages/engine/src/application/addons/flows/commit",
+  "packages/engine/src/application/addons/flows/addon-update",
+  "packages/engine/src/application/addons/flows/rollback",
+  "packages/engine/src/application/addons/flows/uninstall",
   "packages/engine/src/application/diagnostics/query",
 ];

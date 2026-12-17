@@ -1,4 +1,4 @@
-/** Authorization, dispatch and containment of one MCP request (REQ-MCP-02). Flow: `flow.mmd`. */
+/** Authorization, dispatch and containment of one MCP request (REQ-MCP-02). Flow: `mcp.flow.mmd`. */
 import type { HostQuery } from "@modular-cli/module-api";
 import type { CliError, HeadlessOutput, Result } from "@modular-cli/sdk";
 import { decodeGrants } from "./grants.ts";

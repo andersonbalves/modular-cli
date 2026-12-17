@@ -1,5 +1,5 @@
 /**
- * Replays the installation pilot over memory ports only (REQ-REPLAY-01). Flow: `flow.mmd`. The
+ * Replays the installation pilot over memory ports only (REQ-REPLAY-01). Flow: `replay.flow.mmd`. The
  * engine decisions are the built ones; every port is synthetic and none can reach a live adapter.
  */
 import { join, relative } from "node:path";
