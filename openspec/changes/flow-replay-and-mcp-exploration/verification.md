@@ -46,3 +46,15 @@ load was not established.
 The installation flow reached the lock, journal and staging adapters directly. Running it over
 memory ports needed a production change: the required `LifecycleStorePort`, built by the engine's
 composition root and covered by `composition-lazy-adapters`.
+
+## Re-run after the verification fixes
+
+Same day and environment. `pnpm run build` and `openspec validate flow-replay-and-mcp-exploration
+--strict` passed, and the experimental acceptance suite passed with 14 scenarios and 90 steps (the
+new one compares `self_describe` with `self describe self doctor --json`).
+
+`pnpm run check` failed twice with timing-sensitive tests, a different set each time: 2 tests in
+`test/gates/coverage.test.ts`, then 3 in `InstallProgressView.test.tsx` and
+`fetch-instrumentation.test.ts` (load average 25 on 4 CPUs). Those three files passed alone (21
+tests), and the third full run exited 0: 149 files passed, 3 skipped; 1166 tests passed, 10 skipped.
+The acceptance runners of `app/core/acceptance` were not run again.

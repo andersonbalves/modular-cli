@@ -33,7 +33,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | Invalid fixture or drift | replay tooling | 1 | first field path |
 | Denied query | AUTH/CAPABILITY_DENIED | host 3 | sanitized MCP tool error |
-| Invalid arguments | VALIDATION/SCHEMA_VALIDATION_FAILED | host 2 | sanitized protocol error |
+| Invalid arguments | VALIDATION/SCHEMA_VALIDATION_FAILED | host 2 | sanitized MCP tool error |
 
 CLI failures use the v1 JSON error envelope with the same code and no raw cause. Tooling reports use their own process status outside CLI stdout. MCP errors do not terminate the stdio session.
 
