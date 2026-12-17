@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { cp, lstat, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, platform, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
 /** A single run owns all of its children and temporary files. */
@@ -23,10 +23,13 @@ export class CaptureWorkspace {
 
   environment(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
     const root = this.root;
+    // Only the content-addressed dependency cache is shared; user configuration and credentials are not.
+    const store = platform() === "darwin" ? join(homedir(), "Library/pnpm/store") : platform() === "win32" ? join(process.env.LOCALAPPDATA ?? homedir(), "pnpm/store") : join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "pnpm/store");
     return {
       PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: join(root, "home"), USERPROFILE: join(root, "home"),
       XDG_CONFIG_HOME: join(root, "home", ".config"), XDG_CACHE_HOME: join(root, "cache"),
       NPM_CONFIG_USERCONFIG: join(root, "npmrc"), NPM_CONFIG_GLOBALCONFIG: join(root, "empty-global-npmrc"),
+      npm_config_store_dir: store, COREPACK_HOME: join(homedir(), ".cache/node/corepack"),
       npm_config_fetch_retries: "0", npm_config_audit: "false", npm_config_fund: "false",
       LANG: "C.UTF-8", LC_ALL: "C.UTF-8", NODE_ENV: "development", ...extra,
     };
@@ -37,19 +40,25 @@ export class CaptureWorkspace {
     return new Promise((resolvePromise, reject) => {
       const child = spawn(command, [...args], { cwd, env: this.environment(extraEnv), stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
       this.children.add(child);
-      let stdout = ""; let overflow = false; let timeout = false;
+      let stdout = ""; let stderr = ""; let overflow = false; let timeout = false;
       child.stdout.on("data", (chunk: Buffer) => {
         if (maxStdoutBytes !== null && Buffer.byteLength(stdout) + chunk.length > maxStdoutBytes) { overflow = true; this.kill(child); }
         else { stdout += chunk.toString("utf8"); if (maxStdoutBytes === null) stdout = stdout.slice(-8192); }
       });
-      child.stderr.resume();
+      child.stderr.on("data", (chunk: Buffer) => { stderr = (stderr + chunk.toString("utf8")).slice(-8192); });
       const timer = setTimeout(() => { timeout = true; this.kill(child); }, deadlineMs);
       child.once("error", (error) => { clearTimeout(timer); this.children.delete(child); reject(new Error(`${stage}: could not start ${command} (${error.message})`)); });
       child.once("close", (code) => {
         clearTimeout(timer); this.children.delete(child);
         if (code === 0 && !timeout && !overflow && !this.stopped) resolvePromise(stdout);
-        // Do not include subprocess output: it may contain credentials or paths from a tool.
-        else reject(new Error(`${stage}: ${timeout ? "deadline exceeded" : overflow ? "output limit exceeded" : this.stopped ? "interrupted" : `exit ${code ?? "signal"}`} (run task docs:verify for details)`));
+        else {
+          let detail = (stderr || stdout).slice(-1200).replace(/\x1b\[[0-9;]*m/g, "").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
+          for (const [key, value] of Object.entries(process.env)) {
+            if (/TOKEN|SECRET|PASSWORD|PRIVATE_KEY|CREDENTIAL/i.test(key) && value && value.length >= 4) detail = detail.split(value).join("[REDACTED]");
+          }
+          detail = detail.replace(/(?:npm_[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|Bearer\s+\S+)/gi, "[REDACTED]").split(this.root).join("[temporary workspace]");
+          reject(new Error(`${stage}: ${timeout ? "deadline exceeded" : overflow ? "output limit exceeded" : this.stopped ? "interrupted" : `exit ${code ?? "signal"}`}${detail.trim() ? `\n${detail.trim()}` : ""}\nReproduce with task docs:verify`));
+        }
       });
     });
   }
