@@ -1,6 +1,6 @@
 import { errAsync, okAsync, type CliError } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
-import { createRecorder } from "../../adapters/outbound/recorder.js";
+import { createRecorder } from "../../adapters/outbound/telemetry/recorder.js";
 import { engineErrors } from "../../domain/errors/engine-errors.js";
 import { parseOutbox } from "../../domain/telemetry/outbox-record.js";
 import type { AddonScope } from "../../domain/telemetry/span-record.js";

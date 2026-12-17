@@ -1,7 +1,11 @@
 import { readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import semver from "semver";
-import { takeLock, type FilesystemSafetyCheck, type LockMetadata } from "./filesystem/lock-file.js";
+import {
+  takeLock,
+  type FilesystemSafetyCheck,
+  type LockMetadata,
+} from "../filesystem/lock-file.js";
 import { readCurrentVersion } from "./versions-fs.js";
 
 /** Caller holds the self-update lock; leased or unreadable versions are retained. */

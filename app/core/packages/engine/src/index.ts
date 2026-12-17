@@ -15,7 +15,7 @@ export {
   configurePath,
   readProfileFile,
   writeProfileFile,
-} from "./adapters/outbound/path-integration.js";
+} from "./adapters/outbound/self/path-integration.js";
 export { renderProfileBlock, windowsPathCommand } from "./domain/self/profile-block.js";
 export { renderPosixShim, renderWindowsShim } from "./domain/self/shims.js";
 
@@ -61,11 +61,11 @@ export type {
 } from "./ports.js";
 export { createAddonHomeReader } from "./adapters/outbound/filesystem/addon-home-reader.js";
 export { createFsCliHome } from "./adapters/outbound/filesystem/fs-cli-home.js";
-export { createFsOutbox } from "./adapters/outbound/outbox-fs.js";
-export { createWorkerSpawner } from "./adapters/outbound/telemetry-worker-spawn.js";
+export { createFsOutbox } from "./adapters/outbound/telemetry/outbox-fs.js";
+export { createWorkerSpawner } from "./adapters/outbound/telemetry/telemetry-worker-spawn.js";
 export type { FlushResult } from "./application/telemetry/flush-telemetry.flow.js";
 export { createManifestImporter } from "./adapters/outbound/inspection/manifest-importer.js";
-export { createRecorder, type Recorder } from "./adapters/outbound/recorder.js";
+export { createRecorder, type Recorder } from "./adapters/outbound/telemetry/recorder.js";
 export {
   installSharedInstanceHooks,
   type SharedInstanceOptions,

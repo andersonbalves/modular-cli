@@ -87,14 +87,14 @@ export const evidenceConfig: EvidenceConfig = {
       ],
     },
     {
-      test: "packages/engine/src/adapters/outbound/versions-fs.test.ts",
+      test: "packages/engine/src/adapters/outbound/self/versions-fs.test.ts",
       reason: "self version store suite",
-      covers: ["packages/engine/src/adapters/outbound/self-retention.ts"],
+      covers: ["packages/engine/src/adapters/outbound/self/self-retention.ts"],
     },
     {
-      test: "packages/engine/src/adapters/outbound/recorder.test.ts",
+      test: "packages/engine/src/adapters/outbound/telemetry/recorder.test.ts",
       reason: "telemetry recorder suite",
-      covers: ["packages/engine/src/adapters/outbound/stderr-logger.ts"],
+      covers: ["packages/engine/src/adapters/outbound/telemetry/stderr-logger.ts"],
     },
     {
       test: "packages/engine/test/admin-reads.test.ts",
@@ -163,7 +163,7 @@ export const evidenceConfig: EvidenceConfig = {
       ],
     },
     {
-      test: "packages/engine/src/adapters/outbound/shims.test.ts",
+      test: "packages/engine/src/adapters/outbound/self/shims.test.ts",
       reason: "shim rendering suite",
       covers: ["packages/engine/src/domain/self/shims.ts"],
     },
@@ -210,7 +210,7 @@ export const evidenceConfig: EvidenceConfig = {
   ],
   exempt: {
     "packages/cli/src/bin.ts": "process entry point, exercised by cli/test/bin.integration.test.ts",
-    "packages/engine/src/adapters/outbound/telemetry-worker-entry.ts":
+    "packages/engine/src/adapters/outbound/telemetry/telemetry-worker-entry.ts":
       "detached worker entry point",
     "packages/engine/src/adapters/outbound/inspection/manifest-inspector-preload.ts":
       "child process preload entry point",

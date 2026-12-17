@@ -1,9 +1,9 @@
 import { readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { ResultAsync } from "@modular-cli/sdk";
-import { engineErrors } from "../../domain/errors/engine-errors.js";
-import type { OutboxPort } from "../../ports.js";
-import { writeFileAtomic } from "./filesystem/atomic-write.js";
+import { engineErrors } from "../../../domain/errors/engine-errors.js";
+import type { OutboxPort } from "../../../ports.js";
+import { writeFileAtomic } from "../filesystem/atomic-write.js";
 
 const OUTBOX_FILE = /\.jsonl$/;
 

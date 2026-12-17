@@ -1,7 +1,7 @@
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
-import { decideSampling } from "../../domain/telemetry/select-records.js";
-import { traceHeadersFor } from "../../domain/telemetry/propagation.js";
-import type { Policy } from "../../domain/policy/policy.js";
+import { decideSampling } from "../../../domain/telemetry/select-records.js";
+import { traceHeadersFor } from "../../../domain/telemetry/propagation.js";
+import type { Policy } from "../../../domain/policy/policy.js";
 import type { ClientSpan, Recorder } from "./recorder.js";
 
 /**

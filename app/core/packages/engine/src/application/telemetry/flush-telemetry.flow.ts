@@ -12,7 +12,7 @@ import {
   hasRecords,
   selectRecords,
 } from "../../domain/telemetry/select-records.js";
-import type { Recorder } from "../../adapters/outbound/recorder.js";
+import type { Recorder } from "../../adapters/outbound/telemetry/recorder.js";
 import type { ClockPort, OutboxPort, TelemetryWorkerPort } from "../../ports.js";
 
 export interface FlushTelemetryDeps {

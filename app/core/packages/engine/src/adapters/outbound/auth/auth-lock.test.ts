@@ -40,7 +40,7 @@ test("REQ-AUTH-06 serializes independent processes under the auth lock", async (
   const root = await mkdtemp(join(tmpdir(), "auth-lock-"));
   try {
     const moduleUrl = pathToFileURL(
-      resolve("packages/engine/dist/adapters/outbound/auth-lock.js"),
+      resolve("packages/engine/dist/adapters/outbound/auth/auth-lock.js"),
     ).href;
     const script = `import { withAuthLock } from ${JSON.stringify(moduleUrl)}; import { appendFile } from "node:fs/promises"; const [root, id] = process.argv.slice(1); await withAuthLock(root, {pid:process.pid,hostname:"test",startedAt:"now",command:"test"}, new AbortController().signal, async () => { await appendFile(root+"/events", id+" start\\n"); await new Promise(r => setTimeout(r, 100)); await appendFile(root+"/events", id+" end\\n"); });`;
     const run = (id: string) =>
@@ -82,8 +82,8 @@ test("REQ-AUTH-06 two processes refresh the same expired session only once", asy
       { mode: 0o600 },
     );
     const dist = resolve("packages/engine/dist");
-    const lockUrl = pathToFileURL(join(dist, "adapters/outbound/auth-lock.js")).href;
-    const storeUrl = pathToFileURL(join(dist, "adapters/outbound/token-store.js")).href;
+    const lockUrl = pathToFileURL(join(dist, "adapters/outbound/auth/auth-lock.js")).href;
+    const storeUrl = pathToFileURL(join(dist, "adapters/outbound/auth/token-store.js")).href;
     const flowUrl = pathToFileURL(join(dist, "application/auth/refresh/refresh.flow.js")).href;
     const script = `import {withAuthLock} from ${JSON.stringify(lockUrl)}; import {createTokenStore} from ${JSON.stringify(storeUrl)}; import {refreshFlow} from ${JSON.stringify(flowUrl)}; import {appendFile} from "node:fs/promises"; const root=process.argv[1]; const signal=new AbortController().signal; const metadata={pid:process.pid,hostname:"test",startedAt:"now",command:"test"}; const payload=Buffer.from(JSON.stringify({sub:"u",name:"User"})).toString("base64url"); const result=await refreshFlow({issuer:"https://id.example",clientId:"cli",tokenEndpoint:"https://id.example/token",now:()=>1000,store:createTokenStore(root),withAuthLock:fn=>withAuthLock(root,metadata,signal,fn),fetcher:async()=>{await appendFile(root+"/calls","call\\n"); await new Promise(r=>setTimeout(r,100)); return Response.json({access_token:"h."+payload+".s",refresh_token:"new",expires_in:60})}}, {kind:"expired"}, signal); if(result.isErr()) process.exit(1);`;
     const run = () =>

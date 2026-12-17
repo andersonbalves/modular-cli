@@ -2,8 +2,8 @@ import { spawn as nodeSpawn } from "node:child_process";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { cliError, err, ok, type CliError, type Result, ResultAsync } from "@modular-cli/sdk";
-import type { TelemetryWorkerPort } from "../../ports.js";
-import { takeLock, type FilesystemSafetyCheck } from "./filesystem/lock-file.js";
+import type { TelemetryWorkerPort } from "../../../ports.js";
+import { takeLock, type FilesystemSafetyCheck } from "../filesystem/lock-file.js";
 import { WORKER_LOCK } from "./telemetry-worker.js";
 
 export interface WorkerSpawnerOptions {

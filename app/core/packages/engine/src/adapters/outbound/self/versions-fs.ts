@@ -6,7 +6,7 @@ import {
   readPointer,
   stagePointerDir,
   switchPointer,
-} from "./filesystem/pointer-dir.js";
+} from "../filesystem/pointer-dir.js";
 
 const validVersion = (value: string): boolean => semver.valid(value) === value;
 

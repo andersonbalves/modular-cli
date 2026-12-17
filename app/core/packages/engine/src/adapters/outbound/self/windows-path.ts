@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { windowsPathCommand } from "../../domain/self/profile-block.js";
+import { windowsPathCommand } from "../../../domain/self/profile-block.js";
 
 const run = promisify(execFile);
 

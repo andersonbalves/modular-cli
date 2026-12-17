@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { metaRecord, recordsOf, toJsonl } from "../../domain/telemetry/outbox-record.js";
+import { metaRecord, recordsOf, toJsonl } from "../../../domain/telemetry/outbox-record.js";
 import { createWorkerSpawner } from "./telemetry-worker-spawn.js";
 import { runTelemetryWorker, WORKER_LOCK } from "./telemetry-worker.js";
 
@@ -14,9 +14,11 @@ const WORKER_ENTRY = join(
   "..",
   "..",
   "..",
+  "..",
   "dist",
   "adapters",
   "outbound",
+  "telemetry",
   "telemetry-worker-entry.js",
 );
 
@@ -55,7 +57,7 @@ describe("REQ-TEL-06 worker spawner", () => {
     const spawner = createWorkerSpawner({
       homeRoot: home.root,
       locksDir: home.locksDir,
-      entry: () => "/engine/dist/adapters/outbound/telemetry-worker-entry.js",
+      entry: () => "/engine/dist/adapters/outbound/telemetry/telemetry-worker-entry.js",
       nodePath: "/usr/bin/node",
       spawn: fake.impl,
     });
@@ -64,7 +66,7 @@ describe("REQ-TEL-06 worker spawner", () => {
       {
         command: "/usr/bin/node",
         args: [
-          "/engine/dist/adapters/outbound/telemetry-worker-entry.js",
+          "/engine/dist/adapters/outbound/telemetry/telemetry-worker-entry.js",
           home.root,
           "http://collector:4318",
         ],

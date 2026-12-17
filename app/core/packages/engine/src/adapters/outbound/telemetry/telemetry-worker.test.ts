@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { metaRecord, recordsOf, toJsonl } from "../../domain/telemetry/outbox-record.js";
-import type { RecordedData } from "../../domain/telemetry/span-record.js";
+import { metaRecord, recordsOf, toJsonl } from "../../../domain/telemetry/outbox-record.js";
+import type { RecordedData } from "../../../domain/telemetry/span-record.js";
 import { runTelemetryWorker, type TelemetryWorkerOptions } from "./telemetry-worker.js";
 
 const traceId = "a".repeat(32);

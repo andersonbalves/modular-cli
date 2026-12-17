@@ -18,7 +18,7 @@ Módulo embutido da `modular-cli` que gerencia a própria instalação: atualiza
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
 | `REQ-UPD-01..06` | `src/self-manager.handlers.ts` e `engine/.../flows/update/` | `self-update.flow.test.ts`, `update.registry.test.ts` (Verdaccio), acceptance `atualizacao.feature` |
-| `REQ-INSTL-05` | `engine/.../adapters/outbound/uninstall-cli.ts` | `uninstall-cli.test.ts`, acceptance `desinstalacao.feature` |
+| `REQ-INSTL-05` | `engine/.../adapters/outbound/self/uninstall-cli.ts` | `uninstall-cli.test.ts`, acceptance `desinstalacao.feature` |
 | `REQ-INSTL-01` | `cli/launcher-bootstrap.cjs`, `engine/.../flows/bootstrap/` | `cli/test/launcher.test.cjs`, acceptance `primeira-execucao.feature` |
 
 Guia para a pessoa usuária: [docs/INSTALACAO.md](../../../../../docs/INSTALACAO.md).

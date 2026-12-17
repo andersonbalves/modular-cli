@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { refreshFlow, type RefreshDependencies } from "./refresh.flow.js";
-import type { StoredTokens } from "../../../adapters/outbound/token-store.js";
+import type { StoredTokens } from "../../../adapters/outbound/auth/token-store.js";
 
 const tokens = {
   schemaVersion: 1 as const,

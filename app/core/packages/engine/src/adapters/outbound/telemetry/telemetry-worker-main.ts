@@ -1,5 +1,5 @@
 import { hostname } from "node:os";
-import { homePathsOf } from "../../domain/home/cli-home-layout.js";
+import { homePathsOf } from "../../../domain/home/cli-home-layout.js";
 import { runTelemetryWorker, type TelemetryWorkerResult } from "./telemetry-worker.js";
 
 /**

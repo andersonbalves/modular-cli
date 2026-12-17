@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { takeLock, type LockMetadata } from "./filesystem/lock-file.js";
+import { takeLock, type LockMetadata } from "../filesystem/lock-file.js";
 
 /** Wait for the auth lock; refresh must re-read tokens after acquiring it. */
 export const withAuthLock = async <T>(

@@ -1,6 +1,6 @@
 import { okAsync, type LoggerPort, type LogMetadata } from "@modular-cli/sdk";
-import { redactSecrets } from "../../domain/execution/addon-settings.js";
-import type { AddonScope, LogRecord } from "../../domain/telemetry/span-record.js";
+import { redactSecrets } from "../../../domain/execution/addon-settings.js";
+import type { AddonScope, LogRecord } from "../../../domain/telemetry/span-record.js";
 import type { Recorder } from "./recorder.js";
 
 export interface StderrLoggerOptions {

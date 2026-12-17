@@ -8,9 +8,9 @@ import {
   type TelemetryPort,
   type TelemetryValue,
 } from "@modular-cli/sdk";
-import { redactSecrets } from "../../domain/execution/addon-settings.js";
-import { newSpanId, newTraceId } from "../../domain/telemetry/ids.js";
-import { unitFromHex } from "../../domain/telemetry/select-records.js";
+import { redactSecrets } from "../../../domain/execution/addon-settings.js";
+import { newSpanId, newTraceId } from "../../../domain/telemetry/ids.js";
+import { unitFromHex } from "../../../domain/telemetry/select-records.js";
 import {
   auditAttributes,
   type AddonScope,
@@ -18,8 +18,8 @@ import {
   type RecordedData,
   type SpanEvent,
   type SpanRecord,
-} from "../../domain/telemetry/span-record.js";
-import type { ClockPort, IdsPort } from "../../ports.js";
+} from "../../../domain/telemetry/span-record.js";
+import type { ClockPort, IdsPort } from "../../../ports.js";
 
 interface OpenSpan {
   record: {

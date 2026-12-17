@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 import { cliError, err, ok, ResultAsync, type CliError, type Result } from "@modular-cli/sdk";
 import type { SessionInfo, SessionPort, SessionStatus } from "@modular-cli/module-api";
-import type { Policy } from "../../domain/policy/policy.js";
+import type { Policy } from "../../../domain/policy/policy.js";
 import { createHeadlessBrowser, createOpenBrowser } from "./auth-browser.js";
 import { withAuthLock } from "./auth-lock.js";
-import type { LockMetadata } from "./filesystem/lock-file.js";
+import type { LockMetadata } from "../filesystem/lock-file.js";
 import { createTokenStore, type StoredTokens } from "./token-store.js";
 
 export const createSessionPort = (
@@ -52,7 +52,7 @@ export const createSessionPort = (
     login: () =>
       run(async () => {
         const [{ loginFlow }, { listenForAuthCallback }] = await Promise.all([
-          import("../../application/auth/login/login.flow.js"),
+          import("../../../application/auth/login/login.flow.js"),
           import("./auth-loopback.js"),
         ]);
         const result = await loginFlow(

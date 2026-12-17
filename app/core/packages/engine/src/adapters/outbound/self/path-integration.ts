@@ -1,11 +1,11 @@
 import { lstat, readFile, realpath, stat } from "node:fs/promises";
 import { basename, posix, win32 } from "node:path";
-import { writeFileAtomic } from "./filesystem/atomic-write.js";
+import { writeFileAtomic } from "../filesystem/atomic-write.js";
 import {
   addProfileBlock,
   renderProfileBlock,
   windowsPathCommand,
-} from "../../domain/self/profile-block.js";
+} from "../../../domain/self/profile-block.js";
 
 type Shell = "bash" | "zsh" | "fish";
 export interface PathSetup {

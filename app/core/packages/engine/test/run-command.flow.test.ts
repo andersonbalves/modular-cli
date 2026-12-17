@@ -17,7 +17,7 @@ import {
   type RunCommandDeps,
   type RunOutcome,
 } from "../src/application/run-command/run-command.flow.js";
-import { createRecorder } from "../src/adapters/outbound/recorder.js";
+import { createRecorder } from "../src/adapters/outbound/telemetry/recorder.js";
 import { createDeferredProviders } from "../src/bootstrap/deferred-providers.js";
 import type { ManifestData } from "../src/domain/discovery/cache-entry.js";
 import { testPolicy } from "../src/domain/policy/policy-fixtures.js";

@@ -2,7 +2,7 @@ import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import { createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
 import { afterEach, describe, expect, test } from "vitest";
 import { ResultAsync } from "@modular-cli/sdk";
-import type { AddonScope } from "../../domain/telemetry/span-record.js";
+import type { AddonScope } from "../../../domain/telemetry/span-record.js";
 import { installFetchInstrumentation } from "./fetch-instrumentation.js";
 import { createRecorder } from "./recorder.js";
 

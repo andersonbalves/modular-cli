@@ -1,4 +1,4 @@
-import type { CallbackListener } from "../../application/auth/login/login.flow.js";
+import type { CallbackListener } from "../../../application/auth/login/login.flow.js";
 
 export const listenForAuthCallback = async (timeoutMs = 120_000): Promise<CallbackListener> => {
   const { createServer } = await import("node:http");

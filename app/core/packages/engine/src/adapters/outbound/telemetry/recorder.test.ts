@@ -1,7 +1,7 @@
 import { okAsync, errAsync, cliError } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
-import { isSpanId, isTraceId } from "../../domain/telemetry/ids.js";
-import type { AddonScope } from "../../domain/telemetry/span-record.js";
+import { isSpanId, isTraceId } from "../../../domain/telemetry/ids.js";
+import type { AddonScope } from "../../../domain/telemetry/span-record.js";
 import { createRecorder } from "./recorder.js";
 import { createStderrLogger } from "./stderr-logger.js";
 

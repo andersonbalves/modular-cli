@@ -1,6 +1,6 @@
 import { ResultAsync, type AuthPort, type CliError, type Result } from "@modular-cli/sdk";
-import type { Policy } from "../../domain/policy/policy.js";
-import type { LockMetadata } from "./filesystem/lock-file.js";
+import type { Policy } from "../../../domain/policy/policy.js";
+import type { LockMetadata } from "../filesystem/lock-file.js";
 
 export const createLazyAuthBroker = (
   options: Readonly<{
@@ -20,7 +20,7 @@ export const createLazyAuthBroker = (
           import("./auth-broker.js"),
           import("./token-store.js"),
           import("./auth-lock.js"),
-          import("../../application/auth/refresh/refresh.flow.js"),
+          import("../../../application/auth/refresh/refresh.flow.js"),
         ]);
       const store = createTokenStore(options.root);
       return createAuthBroker({

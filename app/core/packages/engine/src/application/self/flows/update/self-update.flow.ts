@@ -11,18 +11,18 @@ import {
   removeStagedPointerDir,
   switchPointer,
 } from "../../../../adapters/outbound/filesystem/pointer-dir.js";
-import { readSelfVersion } from "../../../../adapters/outbound/self-version-read.js";
-import { collectSelfVersions } from "../../../../adapters/outbound/self-retention.js";
+import { readSelfVersion } from "../../../../adapters/outbound/self/self-version-read.js";
+import { collectSelfVersions } from "../../../../adapters/outbound/self/self-retention.js";
 import {
   existingSelfVersion,
   prepareSelfVersion,
   recordPreviousVersion,
-} from "../../../../adapters/outbound/self-install-fs.js";
+} from "../../../../adapters/outbound/self/self-install-fs.js";
 import {
   commitVersion,
   readCurrentVersion,
   stageVersion,
-} from "../../../../adapters/outbound/versions-fs.js";
+} from "../../../../adapters/outbound/self/versions-fs.js";
 import { resolveTarget } from "../../../../domain/self/update-plan.js";
 
 export interface SelfUpdateDeps {

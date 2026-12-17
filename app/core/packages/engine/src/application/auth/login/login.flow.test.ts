@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { listenForAuthCallback } from "../../../adapters/outbound/auth-loopback.js";
+import { listenForAuthCallback } from "../../../adapters/outbound/auth/auth-loopback.js";
 import { loginFlow, type LoginDependencies } from "./login.flow.js";
 
 const setup = () => {

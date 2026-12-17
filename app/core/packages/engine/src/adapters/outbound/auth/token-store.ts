@@ -1,6 +1,6 @@
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { writeFileAtomic } from "./filesystem/atomic-write.js";
+import { writeFileAtomic } from "../filesystem/atomic-write.js";
 
 export interface StoredTokens {
   readonly schemaVersion: 1;

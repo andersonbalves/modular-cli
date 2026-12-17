@@ -24,7 +24,7 @@
 
 ## 5. Outbound adapters
 
-- [ ] 5.1 `git mv` into `auth/`, `telemetry/` and `self/`; update imports, the `./telemetry-worker` export, `vitest.coverage.ts`, `evidence.config.ts` and `boundaries.config.ts`; verify evidence counts match task 1.1 and `pnpm run build` plus the telemetry worker tests pass
+- [x] 5.1 `git mv` into `auth/`, `telemetry/` and `self/`; update imports, the `./telemetry-worker` export, `vitest.coverage.ts`, `evidence.config.ts` and `boundaries.config.ts`; verify evidence counts match task 1.1 and `pnpm run build` plus the telemetry worker tests pass
 
 ## 6. Documentation
 

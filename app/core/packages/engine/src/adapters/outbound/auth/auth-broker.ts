@@ -11,9 +11,9 @@ import {
   type Result,
   type SessionRequirement,
 } from "@modular-cli/sdk";
-import { authorizationForAudience } from "../../domain/auth/audience.js";
-import { isExpired } from "../../domain/auth/auth.js";
-import type { RefreshReason } from "../../application/auth/refresh/refresh.flow.js";
+import { authorizationForAudience } from "../../../domain/auth/audience.js";
+import { isExpired } from "../../../domain/auth/auth.js";
+import type { RefreshReason } from "../../../application/auth/refresh/refresh.flow.js";
 import type { StoredTokens } from "./token-store.js";
 
 export interface AuthBrokerDependencies {
