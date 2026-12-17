@@ -15,5 +15,5 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 REQ-REPLAY-01, REQ-REPLAY-02, REQ-MCP-01, REQ-MCP-02 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate flow-replay-and-mcp-exploration --strict.
-- [ ] 3.2 REQ-REPLAY-01, REQ-REPLAY-02, REQ-MCP-01, REQ-MCP-02 — Run the isolated replay and stdio suites, then both ordinary acceptance runners. Record the command lines and verify no experimental entry ships.
+- [x] 3.1 REQ-REPLAY-01, REQ-REPLAY-02, REQ-MCP-01, REQ-MCP-02 — Run pnpm run check and pnpm run build in app/core. Record commands, versions and results including openspec validate flow-replay-and-mcp-exploration --strict.
+- [x] 3.2 REQ-REPLAY-01, REQ-REPLAY-02, REQ-MCP-01, REQ-MCP-02 — Run the isolated replay and stdio suites, then both ordinary acceptance runners. Record the command lines and verify no experimental entry ships.
