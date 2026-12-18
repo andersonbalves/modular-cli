@@ -12,13 +12,13 @@ describe("D11 export surface snapshot", () => {
   });
   afterAll(() => emitted.dispose());
 
-  test("@modular-cli/tui-components declarations", async () => {
+  test("REQ-TUI-10 @modular-cli/tui-components declarations", async () => {
     await expect(declarationsOf(emitted.dir, "index.d.ts")).toMatchFileSnapshot(
       join(snapshots, "main.d.ts.txt"),
     );
   });
 
-  test("@modular-cli/tui-components runtime exports", async () => {
+  test("REQ-TUI-10 @modular-cli/tui-components runtime exports", async () => {
     const names = await runtimeExportNames(() => import("../src/index.js"));
     await expect(names.join("\n")).toMatchFileSnapshot(join(snapshots, "main.runtime.txt"));
   });
