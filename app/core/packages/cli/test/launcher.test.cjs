@@ -2,6 +2,10 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { validateLauncher } = require("../launcher.cjs");
 
+// The fake runtimes below link to the node running this test, so their metadata must name that
+// version: a mismatch makes version-guard re-execute itself through the same binary forever.
+const RUNTIME = process.versions.node;
+
 test("REQ-RT-01 rejects unsupported OS and CPU with the supported list", () => {
   const error = validateLauncher("26.15.0", "freebsd", "x64");
   assert.equal(error.code, "UNSUPPORTED_PLATFORM");
@@ -26,8 +30,8 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "modular launcher "));
   try {
     fs.mkdirSync(path.join(root, "versions", "0.2.0"), { recursive: true });
-    fs.mkdirSync(path.join(root, "runtime", "26.15.0", "bin"), { recursive: true });
-    fs.symlinkSync(process.execPath, path.join(root, "runtime", "26.15.0", "bin", "node"));
+    fs.mkdirSync(path.join(root, "runtime", RUNTIME, "bin"), { recursive: true });
+    fs.symlinkSync(process.execPath, path.join(root, "runtime", RUNTIME, "bin", "node"));
     fs.mkdirSync(path.join(root, "bin"), { recursive: true });
     fs.copyFileSync(
       path.join(__dirname, "..", "version-guard.cjs"),
@@ -43,7 +47,7 @@ test("REQ-INSTL-02 delegates to the active runtime with arguments, environment a
     );
     fs.writeFileSync(
       path.join(root, "versions", "0.2.0", "version.json"),
-      JSON.stringify({ nodeVersion: "26.15.0", entry }),
+      JSON.stringify({ nodeVersion: RUNTIME, entry }),
     );
     fs.writeFileSync(path.join(root, "versions", "current"), "0.2.0\n");
     const result = spawnSync(
@@ -89,7 +93,7 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
       JSON.stringify({
         name: "@modular-cli/cli",
         version: "0.1.0",
-        modularCli: { nodeVersion: "26.15.0" },
+        modularCli: { nodeVersion: RUNTIME },
       }),
     );
     fs.writeFileSync(
@@ -103,10 +107,7 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
       path.join(runtime, "package.json"),
       JSON.stringify({ name: "@modular-cli/runtime-linux-x64", version: "0.1.0" }),
     );
-    fs.writeFileSync(
-      path.join(runtime, "runtime.json"),
-      JSON.stringify({ nodeVersion: "26.15.0" }),
-    );
+    fs.writeFileSync(path.join(runtime, "runtime.json"), JSON.stringify({ nodeVersion: RUNTIME }));
     const engine = path.join(cli, "node_modules", "@modular-cli", "engine");
     fs.mkdirSync(engine, { recursive: true });
     fs.writeFileSync(
@@ -118,7 +119,7 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     ).href;
     fs.writeFileSync(path.join(engine, "index.mjs"), `export * from ${JSON.stringify(engineUrl)};`);
     const abandonedVersion = path.join(home, "versions", "0.1.0.tmp");
-    const abandonedRuntime = path.join(home, "runtime", "26.15.0.tmp");
+    const abandonedRuntime = path.join(home, "runtime", `${RUNTIME}.tmp`);
     const olderVersion = path.join(home, "versions", "0.0.9.tmp");
     const olderRuntime = path.join(home, "runtime", "25.0.0.tmp");
     fs.mkdirSync(abandonedVersion, { recursive: true });
@@ -138,7 +139,7 @@ test("REQ-INSTL-01 first run initializes a home and executes with the bundled ru
     assert.match(result.stderr, /fish/);
     assert.match(result.stderr, /fish_add_path/);
     assert.equal(fs.readFileSync(path.join(home, "versions", "current"), "utf8").trim(), "0.1.0");
-    assert.ok(fs.existsSync(path.join(home, "runtime", "26.15.0", "bin", "node")));
+    assert.ok(fs.existsSync(path.join(home, "runtime", RUNTIME, "bin", "node")));
     assert.ok(fs.existsSync(path.join(home, "versions", "0.1.0", "version.json")));
     assert.ok(fs.existsSync(path.join(home, "bin", "modular-cli")));
     assert.equal(fs.existsSync(abandonedVersion), false);
@@ -175,7 +176,7 @@ test(
         JSON.stringify({
           name: "@modular-cli/cli",
           version: "0.1.0",
-          modularCli: { nodeVersion: "26.15.0" },
+          modularCli: { nodeVersion: RUNTIME },
         }),
       );
       fs.writeFileSync(path.join(cli, "dist", "bin.js"), "process.stdout.write('recovered')");
@@ -189,7 +190,7 @@ test(
       );
       fs.writeFileSync(
         path.join(runtime, "runtime.json"),
-        JSON.stringify({ nodeVersion: "26.15.0" }),
+        JSON.stringify({ nodeVersion: RUNTIME }),
       );
       const engine = path.join(cli, "node_modules", "@modular-cli", "engine");
       fs.mkdirSync(engine, { recursive: true });
@@ -250,7 +251,7 @@ test(
     let guardPid;
     try {
       const versionDir = path.join(root, "versions", "0.2.0");
-      const runtimeDir = path.join(root, "runtime", "26.15.0", "bin");
+      const runtimeDir = path.join(root, "runtime", RUNTIME, "bin");
       fs.mkdirSync(runtimeDir, { recursive: true });
       fs.mkdirSync(path.join(root, "bin"), { recursive: true });
       fs.mkdirSync(path.join(versionDir, "node_modules", "@modular-cli"), { recursive: true });
@@ -272,7 +273,7 @@ test(
       );
       fs.writeFileSync(
         path.join(versionDir, "version.json"),
-        JSON.stringify({ nodeVersion: "26.15.0", entry }),
+        JSON.stringify({ nodeVersion: RUNTIME, entry }),
       );
       fs.writeFileSync(path.join(root, "versions", "current"), "0.2.0\n");
       launcher = spawn(process.execPath, [path.join(__dirname, "..", "launcher.cjs")], {
@@ -353,8 +354,8 @@ test("REQ-DIAG-01 a read-only query neither bootstraps a home nor leaves a lease
 
     const home = path.join(tmp, "home");
     fs.mkdirSync(path.join(home, "versions", "0.2.0"), { recursive: true });
-    fs.mkdirSync(path.join(home, "runtime", "26.15.0", "bin"), { recursive: true });
-    fs.symlinkSync(process.execPath, path.join(home, "runtime", "26.15.0", "bin", "node"));
+    fs.mkdirSync(path.join(home, "runtime", RUNTIME, "bin"), { recursive: true });
+    fs.symlinkSync(process.execPath, path.join(home, "runtime", RUNTIME, "bin", "node"));
     fs.mkdirSync(path.join(home, "bin"));
     fs.copyFileSync(
       path.join(__dirname, "..", "version-guard.cjs"),
@@ -364,7 +365,7 @@ test("REQ-DIAG-01 a read-only query neither bootstraps a home nor leaves a lease
     fs.writeFileSync(entry, print);
     fs.writeFileSync(
       path.join(home, "versions", "0.2.0", "version.json"),
-      JSON.stringify({ nodeVersion: "26.15.0", entry }),
+      JSON.stringify({ nodeVersion: RUNTIME, entry }),
     );
     fs.writeFileSync(path.join(home, "versions", "current"), "0.2.0\n");
     const installed = invoke(home, ["self", "commands"]);
