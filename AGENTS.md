@@ -45,4 +45,6 @@ systemd-run --user --wait --pipe --same-dir -E PATH="$PATH" -E HOME="$HOME" \
 
 ## Running the CLI
 
-`task cli -- <args>` builds `app/core` and runs the CLI with `MODULAR_CLI_HOME=.user/.modular-cli` (for example `task cli -- --help`). Package-level guides: `app/core/packages/{cli,engine,module-api}/AGENTS.md` and `app/core/acceptance/AGENTS.md`.
+`task cli -- <args>` builds `app/core` and runs the CLI with `MODULAR_CLI_HOME=.user/.modular-cli` (for example `task cli -- --help`).
+
+`task dev:watch -- <args>` rebuilds on change and reruns the command under the watch supervisor (`modular-cli --watch`, leading flag only; ADR 0017). Editing `app/api` shows up only while a development link is active: `task dev:link` before, `task dev:unlink` after. **Link rules:** a link is working-tree only and never committed (the pre-commit and pre-push hooks and CI refuse it); `task dev:unlink` must run before `task dev:sync-api`, `task verify:isolation` and any commit that touches a lockfile, and it refuses when a lockfile changed since linking. `MODULAR_CLI_WATCH_INTERVAL=<ms>` switches the supervisor to polling. Package-level guides: `app/core/packages/{cli,engine,module-api}/AGENTS.md` and `app/core/acceptance/AGENTS.md`.

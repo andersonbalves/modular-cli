@@ -14,7 +14,7 @@ As changes **01** a **07** estão arquivadas. Aplicar e arquivar uma change por 
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/archive/2026-12-16-flow-replay-and-mcp-exploration/proposal.md) | 05 | **Arquivada** |
 | 07 | [`add-visual-foundation`](../openspec/changes/archive/2026-12-18-add-visual-foundation/proposal.md) | 06 | **Arquivada** |
 | 08 | [`add-showcase-addon`](../openspec/changes/add-showcase-addon/proposal.md) | 07 | **Em implementação** |
-| 09 | [`add-watch-mode`](../openspec/changes/add-watch-mode/proposal.md) | 07 | Proposta |
+| 09 | [`add-watch-mode`](../openspec/changes/add-watch-mode/proposal.md) | 07 | **Em implementação** |
 
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
 

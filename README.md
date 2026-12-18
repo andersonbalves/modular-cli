@@ -31,6 +31,7 @@ task cli -- --json <addon> <comando>
 | :--- | :--- |
 | `MODULAR_CLI_HOME` | Diretório da CLI (padrão `~/.modular-cli`). |
 | `MODULAR_CLI_DEV_ADDONS` | Diretórios de addons em desenvolvimento, separados por vírgula (importados a cada execução; tratados como `community`). |
+| `MODULAR_CLI_WATCH_INTERVAL` | Milissegundos entre varreduras do `--watch`, para sistemas de arquivos que não emitem eventos (por exemplo, discos montados no WSL). |
 | `MODULAR_CLI_REBUILD_CACHE=1` | Reconstrói o cache de manifestos. |
 | `CI` | Qualquer valor diferente de vazio, `false` ou `0` desliga a TUI. |
 
@@ -41,6 +42,14 @@ A vitrine de componentes (`app/addons-examples/packages/showcase`) roda direto d
 MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- showcase catalog
 MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- showcase gallery   # galeria interativa
 ```
+
+Para reexecutar o comando a cada alteração, use `--watch` como primeiro argumento (não funciona em CI):
+
+```sh
+MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- --watch showcase catalog
+```
+
+Para trabalhar na própria CLI, `task dev:watch -- showcase gallery` recompila `app/core` e `app/addons-examples` e reinicia o comando a cada mudança. Para que edições em `app/api` apareçam, rode `task dev:link` antes e `task dev:unlink` depois: o link existe só na árvore de trabalho e nunca é commitado (hooks de commit e push e a CI o recusam); `task dev:link:status` mostra o estado.
 
 Com o Verdaccio no ar, `task examples:publish:dev` publica os exemplos e `task cli -- addon install @modular-cli/addon-showcase` os instala (a política de desenvolvimento os lista).
 
