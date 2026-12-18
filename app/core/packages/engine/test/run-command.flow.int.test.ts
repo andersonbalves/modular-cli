@@ -21,7 +21,7 @@ import { createRecorder } from "../src/adapters/outbound/telemetry/recorder.js";
 import { createDeferredProviders } from "../src/bootstrap/deferred-providers.js";
 import type { ManifestData } from "../src/domain/discovery/cache-entry.js";
 import { testPolicy } from "../src/domain/policy/policy-fixtures.js";
-import type { TuiPort, TuiRunRequest } from "../src/ports.js";
+import type { TuiPort, TuiRunRequest, UiHostPort, UiSession } from "../src/ports.js";
 import {
   memoryAddonHome,
   memoryHome,
@@ -80,6 +80,7 @@ const run = async (
     modules?: Record<string, unknown>;
     importAfterBoot?: Record<string, unknown>;
     tui?: TuiPort;
+    uiHost?: UiHostPort;
     policy?: unknown;
     builtin?: Record<string, ManifestData>;
     commandPath?: string[];
@@ -89,7 +90,7 @@ const run = async (
   const packageName = options.packageName ?? "@acme/skills";
   const raw = addonModule(
     id,
-    options.handler ?? (() => ok({ data: { hello: "world" }, message: "oi" })),
+    options.handler ?? (() => ok({ data: { hello: "world" } })),
     options.extra,
     options.command,
   );
@@ -134,6 +135,7 @@ const run = async (
       options.importAfterBoot === undefined ? importer : memoryImporter(options.importAfterBoot),
     home,
     recorder,
+    ...(options.uiHost === undefined ? {} : { uiHost: options.uiHost }),
     tui: options.tui ?? { run: async (request) => (tuiRequests.push(request), 0) },
     writeStderr: (text) => stderr.push(text),
     hostEnv: options.hostEnv ?? {},
@@ -165,7 +167,6 @@ describe("runCommand: success path", () => {
     expect(outcome).toMatchObject({ kind: "output", source: "skills", exitCode: 0 });
     expect(outcome.kind === "output" && outcome.result._unsafeUnwrap()).toEqual({
       data: { hello: "world" },
-      message: "oi",
     });
     const [span] = recorder.snapshot().spans;
     expect(span).toMatchObject({ name: "command skills run", status: "ok" });
@@ -616,5 +617,112 @@ describe("REQ-PROP-01/02 runCommand instruments outgoing fetch", () => {
     });
     await fetch(`http://${target.host}/after`);
     expect(recorder.snapshot().spans.filter((span) => span.kind === "client")).toEqual([]);
+  });
+});
+
+describe("REQ-PRES-03 invalid blocks", () => {
+  test("a handler returning an unknown block fails INTERNAL/INVALID_ADDON_OUTPUT with exit 1", async () => {
+    const { outcome } = await run({
+      handler: () => ok({ data: 1, blocks: [{ kind: "banner", text: "x" }] }),
+    });
+    const error = failureOf(outcome);
+    expect(error).toMatchObject({ category: "INTERNAL", code: "INVALID_ADDON_OUTPUT" });
+    expect(error.message).toContain("skills");
+    expect(outcome.exitCode).toBe(1);
+  });
+
+  test("valid blocks reach the outcome untouched", async () => {
+    const blocks = [{ kind: "status", level: "success", text: "feito" }];
+    const { outcome } = await run({ handler: () => ok({ data: 1, blocks }) });
+    expect(outcome.kind === "output" && outcome.result._unsafeUnwrap()).toEqual({
+      data: 1,
+      blocks,
+    });
+  });
+});
+
+describe("REQ-PRES-06 the ui port", () => {
+  const sessionSpy = () => {
+    const events: string[] = [];
+    const session: UiSession = {
+      ui: {
+        spinner: () => ({ update: () => {}, succeed: () => {}, fail: () => {}, stop: () => {} }),
+        progress: () => ({ advance: () => {}, set: () => {}, done: () => {}, fail: () => {} }),
+      },
+      writeStderr: (text) => events.push(`stderr:${text}`),
+      close: () => events.push("close"),
+    };
+    const requests: unknown[] = [];
+    const uiHost: UiHostPort = {
+      open: async (request) => (requests.push(request), events.push("open"), session),
+    };
+    return { uiHost, events, requests, session };
+  };
+
+  test("a headless handler receives ui, and the session is closed before the outcome", async () => {
+    const { uiHost, events, requests, session } = sessionSpy();
+    let seen: any;
+    await run({ uiHost, handler: (_i, context) => ((seen = context), ok({ data: null })) });
+    expect(seen.ui).toBe(session.ui);
+    expect(events).toEqual(["open", "close"]);
+    expect(requests).toEqual([{ verbose: false, json: false, signal: expect.any(AbortSignal) }]);
+  });
+
+  test("without a ui host the handler still has a silent ui", async () => {
+    let seen: any;
+    await run({ handler: (_i, context) => ((seen = context), ok({ data: null })) });
+    expect(() => seen.ui.progress({ total: 2 }).advance()).not.toThrow();
+  });
+
+  test("the logger writes through the session so logs and the active line never interleave", async () => {
+    const { uiHost, events } = sessionSpy();
+    const { stderr } = await run({
+      uiHost,
+      verbose: true,
+      handler: (_i, context) => (context.logger.info("oi"), ok({ data: null })),
+    });
+    expect(events).toContain("stderr:[info] skills: oi\n");
+    expect(stderr).toEqual([]);
+  });
+
+  test("a ui host that fails to open never changes the outcome (REQ-PRES-09)", async () => {
+    const { outcome } = await run({
+      uiHost: { open: () => Promise.reject(new Error("no stderr")) },
+    });
+    expect(outcome.exitCode).toBe(0);
+  });
+
+  test("a view does not receive ui and no session is opened", async () => {
+    const { uiHost, events } = sessionSpy();
+    const { tuiRequests } = await run({
+      uiHost,
+      command: { loadTui: async () => ({ View: () => null }), resolveMode: () => "tui" },
+    });
+    expect(tuiRequests[0]!.context).not.toHaveProperty("ui");
+    expect(events).toEqual([]);
+  });
+});
+
+describe("REQ-CMD-05 a view-only command", () => {
+  const viewOnly = { loadHeadless: undefined, loadTui: async () => ({ View: () => null }) };
+
+  test("opens in the TUI when a terminal is available", async () => {
+    const { outcome, tuiRequests } = await run({ command: viewOnly });
+    expect(outcome.kind).toBe("tui");
+    expect(tuiRequests).toHaveLength(1);
+  });
+
+  test.each([
+    ["CI", { isCi: true }],
+    ["--no-tui", { forceNoTui: true }],
+    ["--json", { jsonOutput: true }],
+    ["no TTY", { isTty: false }],
+  ])("fails VALIDATION/TUI_REQUIRED with exit 2 under %s", async (_label, env) => {
+    const { outcome, tuiRequests } = await run({ command: viewOnly, env });
+    const error = failureOf(outcome);
+    expect(error).toMatchObject({ category: "VALIDATION", code: "TUI_REQUIRED" });
+    expect(error.message).toContain("skills run");
+    expect(outcome.exitCode).toBe(2);
+    expect(tuiRequests).toEqual([]);
   });
 });

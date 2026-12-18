@@ -57,6 +57,9 @@ export type {
   ManifestImporterPort,
   PolicySourcePort,
   TuiPort,
+  UiHostPort,
+  UiSession,
+  UiSessionRequest,
   TuiRunRequest,
 } from "./ports.js";
 export { createAddonHomeReader } from "./adapters/outbound/filesystem/addon-home-reader.js";

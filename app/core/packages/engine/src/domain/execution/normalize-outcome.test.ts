@@ -4,8 +4,29 @@ import { normalizeReturned, normalizeThrown } from "./normalize-outcome.js";
 
 describe("REQ-EXEC-06 normalizeReturned", () => {
   test("a valid success passes through", () => {
-    const output = { data: { a: 1 }, message: "ok" };
+    const output = { data: { a: 1 } };
     expect(normalizeReturned(ok(output), "skills")).toEqual({ result: ok(output) });
+  });
+
+  test("valid blocks are kept as a clean copy (REQ-PRES-01)", () => {
+    const blocks = [{ kind: "status", level: "success", text: "ok" }];
+    const result = normalizeReturned(ok({ data: 1, blocks }), "skills").result;
+    expect(result._unsafeUnwrap()).toEqual({ data: 1, blocks });
+  });
+
+  test.each([
+    ["an unknown kind", [{ kind: "banner", text: "x" }]],
+    ["blocks that are not a list", "oops"],
+    [
+      "a table row with a key that is not a column",
+      [{ kind: "table", columns: [{ key: "a", header: "A" }], rows: [{ b: 1 }] }],
+    ],
+  ])("%s is INTERNAL/INVALID_ADDON_OUTPUT naming the addon (REQ-PRES-03)", (_label, blocks) => {
+    const normalized = normalizeReturned(ok({ data: 1, blocks }), "skills");
+    const error = normalized.result._unsafeUnwrapErr();
+    expect(error).toMatchObject({ category: "INTERNAL", code: "INVALID_ADDON_OUTPUT" });
+    expect(error.message).toContain("skills");
+    expect(normalized.audit).toBeUndefined();
   });
 
   test("a CliError failure passes through", () => {
@@ -29,7 +50,6 @@ describe("REQ-EXEC-06 normalizeReturned", () => {
     ["a plain object", { data: 1 }],
     ["ok without data", ok({})],
     ["ok(undefined)", ok(undefined)],
-    ["ok with a non-text message", ok({ data: 1, message: 3 })],
   ])("%s is a crash", (_name, value) => {
     const normalized = normalizeReturned(value, "skills");
     expect(normalized.result._unsafeUnwrapErr().code).toBe("UNEXPECTED_FAILURE");

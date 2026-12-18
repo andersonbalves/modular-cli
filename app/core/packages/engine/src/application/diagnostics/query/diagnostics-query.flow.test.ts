@@ -76,8 +76,8 @@ describe("host query flow", () => {
       expect(JSON.stringify(result)).not.toContain("secret-canary");
     }
     const report = (await run(home, { kind: "doctor" }))._unsafeUnwrap();
-    expect(report.message).toContain("O cache de manifestos é inválido.");
-    expect(report.message).toContain("Uma operação de addons foi interrompida.");
+    expect(JSON.stringify(report.blocks)).toContain("O cache de manifestos é inválido.");
+    expect(JSON.stringify(report.blocks)).toContain("Uma operação de addons foi interrompida.");
     expect(await photograph(home)).toEqual(before);
   });
 
@@ -109,7 +109,7 @@ describe("host query flow", () => {
       },
       { query: { kind: "doctor" }, cliVersion: "1.0.0" },
     );
-    const text = report._unsafeUnwrap().message;
+    const text = JSON.stringify(report._unsafeUnwrap().blocks);
     expect(text).toContain("default: global.acme.test");
     expect(text).toContain("@acme: scoped.acme.test");
   });

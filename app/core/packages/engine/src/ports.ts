@@ -106,6 +106,29 @@ export interface TuiPort {
   run(request: TuiRunRequest): Promise<number>;
 }
 
+/** What the host needs to open the progress surface of one headless command. */
+export interface UiSessionRequest {
+  readonly verbose: boolean;
+  /** `--json`: stdout carries one envelope, so progress stays off. */
+  readonly json: boolean;
+  /** Aborted by the first SIGINT: the active line is cleared before the outcome is reported (REQ-PRES-10). */
+  readonly signal: AbortSignal;
+}
+
+/** The progress surface of one headless command: `ui` for the handler and the stderr everything else shares. */
+export interface UiSession {
+  readonly ui: import("@modular-cli/sdk").UiPort;
+  /** The only way to write to stderr while the command runs, so logs and the active line never interleave. */
+  readonly writeStderr: (text: string) => void;
+  /** Closes handles left open, clears the line and restores the cursor. Never throws. */
+  close(): void;
+}
+
+/** Opens the `ui` session of a headless command. Implemented by the `cli` shell (REQ-PRES-06). */
+export interface UiHostPort {
+  open(request: UiSessionRequest): Promise<UiSession>;
+}
+
 /** A file of `outbox/`: JSONL of one execution's sanitized telemetry (ADR 0005). */
 export interface OutboxEntry {
   readonly name: string;

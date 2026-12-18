@@ -1,5 +1,6 @@
 import type { HostQueryPort } from "@modular-cli/module-api";
 import {
+  canOpenTui,
   err,
   exitCodeOfOutcome,
   resolveExecutionMode,
@@ -8,6 +9,7 @@ import {
   type CliError,
   type CommandInput,
   type ExecutionEnv,
+  type HeadlessContext,
   type HeadlessOutput,
   type Result,
 } from "@modular-cli/sdk";
@@ -31,7 +33,15 @@ import { createConfigPort } from "../../adapters/outbound/config-port.js";
 import { installFetchInstrumentation } from "../../adapters/outbound/telemetry/fetch-instrumentation.js";
 import type { Recorder } from "../../adapters/outbound/telemetry/recorder.js";
 import { createStderrLogger } from "../../adapters/outbound/telemetry/stderr-logger.js";
-import type { AdapterProviders, CliHomePort, ManifestImporterPort, TuiPort } from "../../ports.js";
+import { silentUi } from "../../domain/execution/silent-ui.js";
+import type {
+  AdapterProviders,
+  CliHomePort,
+  ManifestImporterPort,
+  TuiPort,
+  UiHostPort,
+  UiSession,
+} from "../../ports.js";
 import { buildModuleContext } from "../admin-reads/build-module-context.js";
 import { createPreparedHandleManager, type PreparedHandleManager } from "../addons/addon-admin.js";
 import type {
@@ -47,6 +57,8 @@ export interface RunCommandDeps {
   readonly home: CliHomePort;
   readonly recorder: Recorder;
   readonly tui: TuiPort;
+  /** Opens the `ui` of headless commands; absent means no progress is ever drawn (REQ-PRES-06). */
+  readonly uiHost?: UiHostPort;
   /** Writes text to stderr (the shell's `process.stderr.write`). */
   readonly writeStderr: (text: string) => void;
   /** The process environment, read once by the shell. */
@@ -144,6 +156,7 @@ const buildContext = (
   secretValues: readonly string[],
   ownerId: string,
   handleManager: PreparedHandleManager,
+  writeStderr: (text: string) => void,
 ): AddonContext => {
   const { source, boot } = input;
   const { recorder } = deps;
@@ -163,7 +176,7 @@ const buildContext = (
     logger: createStderrLogger({
       scope,
       verbose: input.verbose,
-      write: deps.writeStderr,
+      write: writeStderr,
       recorder,
       secretValues,
     }),
@@ -190,7 +203,7 @@ const buildContext = (
         ...(deps.lockMetadata === undefined ? {} : { lockMetadata: deps.lockMetadata }),
         providers: deps.providers,
         signal: input.signal,
-        writeStderr: deps.writeStderr,
+        writeStderr,
         ...(deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe }),
       })
     : base;
@@ -199,11 +212,11 @@ const buildContext = (
 const executeHeadless = async (
   command: CommandDefinition,
   input: CommandInput,
-  context: AddonContext,
+  context: HeadlessContext,
   source: string,
 ): Promise<NormalizedOutcome> => {
   try {
-    const module = await command.loadHeadless();
+    const module = await command.loadHeadless!();
     return normalizeReturned(await module.execute(input, context), source);
   } catch (thrown) {
     return normalizeThrown(thrown, source);
@@ -232,6 +245,22 @@ const executeTui = async (
     const normalized = normalizeThrown(thrown, scope.addonId);
     if (normalized.audit !== undefined) deps.recorder.audit(normalized.audit, scope, {});
     return outputOf(scope.addonId, normalized.result);
+  }
+};
+
+/** The `ui` of a headless run: the host's session, or a silent one that writes where the logger writes. */
+const openUiSession = async (deps: RunCommandDeps, input: RunCommandInput): Promise<UiSession> => {
+  const silent: UiSession = { ui: silentUi, writeStderr: deps.writeStderr, close: () => {} };
+  if (deps.uiHost === undefined) return silent;
+  try {
+    return await deps.uiHost.open({
+      verbose: input.verbose,
+      json: input.env.jsonOutput,
+      signal: input.signal,
+    });
+  } catch {
+    // Progress never changes a command's outcome (REQ-PRES-09).
+    return silent;
   }
 };
 
@@ -281,10 +310,24 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
       deps.recorder.audit("security.permission_above_ceiling", scope, { permission }, permission);
     }
 
+    const mode = resolveExecutionMode(command, input.commandInput, input.env);
+    // A view-only command has nothing to run without a terminal (REQ-CMD-05).
+    if (mode === "tui" && command.loadHeadless === undefined && !canOpenTui(input.env)) {
+      return failure(source.addonId, sdkErrors.tuiRequired(input.commandPath.join(" ")));
+    }
+
     const handleManager = deps.handleManager ?? createPreparedHandleManager();
     const ownerId = `${source.addonId}:${input.commandPath.join(".")}`;
-    const context = buildContext(deps, input, settings.value, secretValues, ownerId, handleManager);
-    const mode = resolveExecutionMode(command, input.commandInput, input.env);
+    const session = mode === "tui" ? undefined : await openUiSession(deps, input);
+    const context = buildContext(
+      deps,
+      input,
+      settings.value,
+      secretValues,
+      ownerId,
+      handleManager,
+      session?.writeStderr ?? deps.writeStderr,
+    );
     const span = deps.recorder.openCommandSpan(`command ${input.commandPath.join(" ")}`, scope, {
       command: input.commandPath.join(" "),
       mode,
@@ -296,7 +339,8 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
         const normalized = await executeHeadless(
           command,
           input.commandInput,
-          context,
+          // Only a headless handler receives `ui`; a view gets the plain context (REQ-PRES-06).
+          { ...context, ui: session?.ui ?? silentUi },
           source.addonId,
         );
         if (normalized.audit !== undefined) deps.recorder.audit(normalized.audit, scope, {});
@@ -306,6 +350,8 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
           input.signal.aborted ? err(sdkErrors.operationCancelled()) : normalized.result,
         );
       } finally {
+        // Handles left open are closed before the outcome reaches the terminal (REQ-PRES-08).
+        session?.close();
         await handleManager.cleanupOwner(ownerId);
       }
     });

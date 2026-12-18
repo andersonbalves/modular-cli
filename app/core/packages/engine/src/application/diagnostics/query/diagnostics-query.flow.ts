@@ -8,6 +8,7 @@ import {
   err,
   ok,
   ResultAsync,
+  type Block,
   type CliError,
   type HeadlessOutput,
   type JsonValue,
@@ -111,9 +112,9 @@ const takeSnapshot = async (
   };
 };
 
-const output = (data: unknown, message: string): HeadlessOutput => ({
+const output = (data: unknown, blocks: readonly Block[]): HeadlessOutput => ({
   data: data as JsonValue,
-  message,
+  blocks,
 });
 
 const project = (
