@@ -21,6 +21,20 @@ export default async function CommandPage({ params }: { params: Promise<{ path: 
         </p>
         {command.description && <p>{command.description}</p>}
         <p>Addon: {command.addon}</p>
+        <h2>Sintaxe</h2>
+        <pre>
+          {[
+            "modular-cli",
+            ...path,
+            ...command.args.map((arg) => {
+              const label = arg.name + (arg.variadic ? "..." : "");
+              return arg.required ? `<${label}>` : `[${label}]`;
+            }),
+            command.options.length ? "[opções]" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        </pre>
         <h2>Argumentos</h2>
         {command.args.length ? (
           <ul>
@@ -52,7 +66,9 @@ export default async function CommandPage({ params }: { params: Promise<{ path: 
         {command.examples.length > 0 && (
           <>
             <h2>Exemplos</h2>
-            <pre>{command.examples.join("\n")}</pre>
+            {command.examples.map((example) => (
+              <pre key={example}>{example}</pre>
+            ))}
           </>
         )}
       </DocsBody>

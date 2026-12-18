@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { apiIndex, commentText } from "../../../lib/api-reference";
 import { createSearchAPI } from "fumadocs-core/search/server";
 import { commandPages } from "../../../components/reference/command-index";
 import { source } from "../../../lib/source";
@@ -36,34 +35,20 @@ export const { staticGET: GET } = createSearchAPI("advanced", {
         ],
       },
     }));
-    const api = await Promise.all(
-      ["sdk", "sdk-testing", "tui-components"].map(async (name) => {
-        const data: unknown = JSON.parse(
-          await readFile(join(process.cwd(), "generated", `${name}.json`), "utf8"),
-        );
-        if (
-          !data ||
-          typeof data !== "object" ||
-          !("children" in data) ||
-          !Array.isArray(data.children)
-        )
-          throw new Error(`Referência pública inválida: ${name}`);
-        const names = data.children.flatMap((entry: unknown) =>
-          entry && typeof entry === "object" && "name" in entry && typeof entry.name === "string"
-            ? [entry.name]
-            : [],
-        );
-        if (names.length === 0) throw new Error(`Referência pública vazia: ${name}`);
-        return {
-          id: `/generated/reference/${name}/index.html`,
-          url: `/generated/reference/${name}/index.html`,
-          title: name,
-          structuredData: {
-            headings: [],
-            contents: names.map((symbol: string) => ({ heading: undefined, content: symbol })),
-          },
-        };
-      }),
+    const api = (await apiIndex()).flatMap((pkg) =>
+      pkg.exports.map((symbol) => ({
+        id: symbol.url,
+        url: symbol.url,
+        title: symbol.name,
+        description: commentText(symbol.comment?.summary),
+        structuredData: {
+          headings: [],
+          contents: (symbol.children ?? []).map((member) => ({
+            heading: undefined,
+            content: member.name,
+          })),
+        },
+      })),
     );
     return [...content, ...commands, ...api];
   },

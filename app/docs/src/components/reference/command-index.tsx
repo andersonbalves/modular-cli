@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import Link from "next/link";
-import type { CommandPage } from "../../domain/documentation/reference/map-reference";
+import {
+  groupCommandPages,
+  type CommandPage,
+} from "../../domain/documentation/reference/map-reference";
 
 async function file(name: string): Promise<string> {
   try {
@@ -21,31 +24,37 @@ export async function commandPages(): Promise<CommandPage[]> {
 export async function CommandIndex() {
   const pages = await commandPages();
   const help = await file("cli-help.txt");
-  const base = process.env.DOCS_BASE_PATH ?? "";
   return (
     <>
       <h2>Comandos</h2>
-      <ul>
-        {pages.map((page) => (
-          <li key={page.route}>
-            <Link href={`/docs/referencia/comandos/${page.route}`}>{page.title}</Link> —{" "}
-            {page.summary}
-          </li>
-        ))}
-      </ul>
+      {groupCommandPages(pages).map(([family, commands]) => (
+        <section key={family}>
+          <h3>
+            <code>{family}</code>
+          </h3>
+          <ul>
+            {commands?.map((page) => (
+              <li key={page.route}>
+                <Link href={`/docs/referencia/comandos/${page.route}`}>{page.title}</Link> —{" "}
+                {page.summary}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <h2>Opções globais</h2>
       <p>A ajuda abaixo é gerada pela CLI compilada.</p>
       <pre>{help}</pre>
       <h2>Contratos públicos</h2>
       <ul>
         <li>
-          <a href={`${base}/generated/reference/sdk/index.html`}>SDK</a>
+          <Link href="/docs/referencia/api/sdk">SDK</Link>
         </li>
         <li>
-          <a href={`${base}/generated/reference/sdk-testing/index.html`}>Helpers de teste do SDK</a>
+          <Link href="/docs/referencia/api/sdk-testing">Helpers de teste do SDK</Link>
         </li>
         <li>
-          <a href={`${base}/generated/reference/tui-components/index.html`}>Componentes TUI</a>
+          <Link href="/docs/referencia/api/tui-components">Componentes TUI</Link>
         </li>
       </ul>
     </>

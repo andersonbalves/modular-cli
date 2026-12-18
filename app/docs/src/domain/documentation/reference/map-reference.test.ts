@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapCommandReference } from "./map-reference";
+import { groupCommandPages, mapCommandReference } from "./map-reference";
 
 const command = {
   path: ["hello", "say"],
@@ -30,6 +30,24 @@ describe("REQ-DOC-03 public command reference", () => {
     expect(second[0]?.options[0]?.name).toBe("quiet");
     expect(second[0]?.args[0]?.name).toBe("name");
   });
+  it("groups nested routes without losing their flags", () => {
+    const pages = mapCommandReference(
+      source([
+        command,
+        {
+          ...command,
+          path: ["hello", "greeting", "send"],
+          options: [{ name: "quiet", type: "boolean" }],
+        },
+      ]),
+    )._unsafeUnwrap();
+    const grouped = groupCommandPages(pages);
+    expect(grouped).toEqual([["hello", pages]]);
+    expect(grouped[0]?.[1]?.find((page) => page.route === "hello/greeting/send")?.options).toEqual([
+      { name: "quiet", type: "boolean" },
+    ]);
+  });
+
   it("rejects duplicate routes and names", () => {
     expect(mapCommandReference(source([command, command])).isErr()).toBe(true);
     expect(

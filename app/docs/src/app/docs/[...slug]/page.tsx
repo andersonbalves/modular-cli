@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { CommandIndex } from "../../../components/reference/command-index";
 import { Terminal } from "../../../components/terminal/terminal";
 import { Mermaid } from "../../../components/mermaid/mermaid";
+import { ModuleNavigation } from "../../../components/module/module-navigation";
+import { Steps, Step } from "fumadocs-ui/components/steps";
+import { File, Files, Folder } from "fumadocs-ui/components/files";
 import { source } from "../../../lib/source";
 
 export function generateStaticParams() {
@@ -26,7 +29,20 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
       <DocsTitle>{page.data.title}</DocsTitle>
       {page.data.description && <DocsDescription>{page.data.description}</DocsDescription>}
       <DocsBody>
-        <Body components={{ ...defaultMdxComponents, Mermaid, Terminal, CommandIndex }} />
+        <Body
+          components={{
+            ...defaultMdxComponents,
+            Mermaid,
+            Terminal,
+            CommandIndex,
+            ModuleNavigation,
+            Steps,
+            Step,
+            File,
+            Files,
+            Folder,
+          }}
+        />
       </DocsBody>
     </DocsPage>
   );

@@ -7,8 +7,11 @@
    every gap between words. */
 @theme {
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
 }
 
 /* Catppuccin Latte and Mocha, shared by the terminal and diagram frames. */
@@ -248,4 +251,107 @@
   --term-color-13: #f5c2e7;
   --term-color-14: #94e2d5;
   --term-color-15: #a6adc8;
+}
+
+:root {
+  --docs-core: #174dbc;
+  --docs-sdk: #5146a0;
+  --docs-tui: #08666c;
+  --docs-skills: #2a661c;
+  --docs-devin: #984407;
+  --docs-architecture: #7132a3;
+}
+
+.dark {
+  --docs-core: #89b4fa;
+  --docs-sdk: #b4befe;
+  --docs-tui: #94e2d5;
+  --docs-skills: #a6e3a1;
+  --docs-devin: #fab387;
+  --docs-architecture: #cba6f7;
+}
+
+.docs-hero {
+  --docs-accent: var(--docs-core);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.docs-hero > * {
+  min-width: 0;
+}
+
+.docs-surface-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  fill: color-mix(in srgb, var(--docs-accent) 14%, transparent);
+}
+
+@media (min-width: 56rem) {
+  .docs-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+}
+
+.docs-module-navigation {
+  isolation: isolate;
+  position: relative;
+  margin-block: 1.5rem;
+  padding: 1.25rem 1rem;
+  border-inline-start: 0.25rem solid var(--docs-accent);
+  color: var(--color-fd-foreground);
+}
+
+.docs-module-navigation[data-module="skills"] .docs-surface-curve {
+  transform: scaleX(-1);
+}
+
+.docs-module-navigation[data-module="devin"] .docs-surface-curve {
+  transform: scaleY(-1);
+}
+
+.docs-ecosystem {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.docs-ecosystem svg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  fill-opacity: 0.2;
+}
+
+.docs-ecosystem a {
+  padding: 0.35rem 0.75rem;
+  background: var(--color-fd-background);
+  border-radius: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 56rem) {
+  .docs-ecosystem {
+    min-height: 12rem;
+    grid-template-columns: 1fr 1fr 1fr;
+    place-items: center;
+  }
+
+  .docs-ecosystem svg {
+    display: block;
+  }
 }
