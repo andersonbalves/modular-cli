@@ -13,7 +13,7 @@ As changes **01** a **07** estão arquivadas. Aplicar e arquivar uma change por 
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/archive/2026-12-16-addon-conformance-and-diagnostics/proposal.md) | 04 | **Arquivada** |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/archive/2026-12-16-flow-replay-and-mcp-exploration/proposal.md) | 05 | **Arquivada** |
 | 07 | [`add-visual-foundation`](../openspec/changes/archive/2026-12-18-add-visual-foundation/proposal.md) | 06 | **Arquivada** |
-| 08 | [`add-showcase-addon`](../openspec/changes/add-showcase-addon/proposal.md) | 07 | Proposta |
+| 08 | [`add-showcase-addon`](../openspec/changes/add-showcase-addon/proposal.md) | 07 | **Em implementação** |
 | 09 | [`add-watch-mode`](../openspec/changes/add-watch-mode/proposal.md) | 07 | Proposta |
 
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
@@ -82,7 +82,7 @@ flowchart LR
 
 ### 08 · Addon showcase
 
-- Um addon que mostra cada componente, bloco, spinner e barra de progresso como o host realmente os desenha, nos dois temas, com e sem cor e em várias larguras. Serve de implementação de referência e de fonte de demonstrações para a documentação.
+- Um addon que mostra cada componente, bloco, spinner e barra de progresso como o host realmente os desenha, nos dois temas, com e sem cor e em várias larguras. Serve de implementação de referência e de fonte de demonstrações para a documentação. Implementado em `app/addons-examples/packages/showcase` ([README](../app/addons-examples/packages/showcase/README.md)).
 
 ### 09 · Modo watch
 
