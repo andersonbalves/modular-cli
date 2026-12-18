@@ -73,14 +73,16 @@ describe("REQ-INST-07/09 UpdateProgressView", () => {
         />
       </ThemeProvider>,
     );
-    await tick();
-    app.stdin.write("\r");
-    await tick();
-    expect(commit).toHaveBeenCalledWith(prepared, {
-      interactive: true,
-      accepted: true,
-      grantEnv: [],
+    // Ink may not be listening yet under load, so the key is sent until the view reacts to it.
+    await vi.waitFor(() => {
+      if (commit.mock.calls.length === 0) app.stdin.write("\r");
+      expect(commit).toHaveBeenCalledWith(prepared, {
+        interactive: true,
+        accepted: true,
+        grantEnv: [],
+      });
     });
+    await tick();
     expect(onExit).toHaveBeenCalledWith(0);
     app.unmount();
 
