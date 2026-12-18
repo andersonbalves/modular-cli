@@ -28,7 +28,7 @@ Independent of the other two changes; the showcase gallery is the best way to tr
 - [x] 4.2 Add the check at the pre-commit stage (staged) and keep it at pre-push in each project hook configuration, and a root-level pre-push re-check of pushed commits [REQ-GATE-19, REQ-GATE-02]. Failing test first: a hook configuration test per project; verify by staging a `link:` override in a scratch clone and seeing the commit blocked.
 - [x] 4.3 Implement `dev:link`, `dev:unlink` and `dev:link:status` (marker-delimited overrides, saved files under `.user/`, hash check, refusal) as a script plus root Taskfile entries [REQ-DEV-11]. Failing tests first: a script test on a temporary copy (link, status, byte-equal unlink, refusal after a lockfile edit, idempotent link); verify `.user/dev-link.json` stays ignored by Git.
 - [x] 4.4 Pass the linked package roots as `guardedRoots` from `bin-dev.mjs` and assert one `react` instance [REQ-DEV-12]. Failing test first: an integration test that renders a linked component through the development entry and fails on a second `react` load; verify.
-- [ ] 4.5 Update REQ-DEV-02 text in the isolation check (`scripts/verify-isolation.sh`) so it runs unlinked and fails when links are active; verify `task verify:isolation` refuses with links active and passes after unlink.
+- [x] 4.5 Update REQ-DEV-02 text in the isolation check (`scripts/verify-isolation.sh`) so it runs unlinked and fails when links are active; verify `task verify:isolation` refuses with links active and passes after unlink.
 
 ## 5. Watch task and scaffold
 
