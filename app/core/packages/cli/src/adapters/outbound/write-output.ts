@@ -1,5 +1,10 @@
 import { toEnvelope, type CliError, type HeadlessOutput, type Result } from "@modular-cli/sdk";
-import { renderFailure, renderSuccess } from "../../domain/render-human.js";
+import {
+  PLAIN_PRESENTATION,
+  renderFailure,
+  renderSuccess,
+  type Presentation,
+} from "../../domain/render-human.js";
 
 export interface Writers {
   readonly stdout: (text: string) => void;
@@ -15,11 +20,12 @@ export const writeOutcome = (
   result: Result<HeadlessOutput, CliError>,
   source: string,
   json: boolean,
+  presentation: Presentation = PLAIN_PRESENTATION,
 ): void => {
   if (json) {
     writers.stdout(`${JSON.stringify(toEnvelope(result, source))}\n`);
     return;
   }
-  if (result.isOk()) writers.stdout(renderSuccess(result.value));
+  if (result.isOk()) writers.stdout(renderSuccess(result.value, presentation));
   else writers.stderr(renderFailure(result.error));
 };

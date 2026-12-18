@@ -19,6 +19,7 @@ import {
 } from "@modular-cli/engine";
 import type { CliRuntime } from "./create-cli.js";
 import type { PolicySourcePort } from "@modular-cli/engine";
+import { isCiValue } from "../domain/execution-env.js";
 import { createEmbeddedPolicySource } from "./embedded-policy.js";
 
 /** Everything `wire` needs from the process, read once by `bin.ts`. */
@@ -32,6 +33,11 @@ export interface ProcessFacts {
   readonly npmCommand?: { readonly node: string; readonly cli: string };
   readonly stdinIsTty: boolean;
   readonly stdoutIsTty: boolean;
+  /** `process.stdout.columns` and `getColorDepth()`, when stdout is a terminal (REQ-PRES-04). */
+  readonly stdoutColumns?: number;
+  readonly stdoutColorDepth?: number;
+  readonly stderrIsTty?: boolean;
+  readonly stderrColumns?: number;
   readonly stdout: (text: string) => void;
   readonly stderr: (text: string) => void;
 }
@@ -89,6 +95,29 @@ export const wire = async (
     tui: {
       run: async (request) => (await import("../tui/launch-tui.js")).launchAddonView(request),
     },
+    // Deferred: the progress adapter loads when the first headless command opens its session (REQ-PRES-06).
+    uiHost: {
+      open: async (request) =>
+        (await import("../adapters/outbound/ui/ui-adapter.js"))
+          .createUiHost({
+            write: facts.stderr,
+            facts: {
+              stderrIsTty: facts.stderrIsTty === true,
+              ci: isCiValue(facts.env["CI"]),
+              columns: facts.stderrColumns,
+            },
+            now: () => clock.now(),
+            timers: {
+              setInterval: (callback, ms) => {
+                const handle = setInterval(callback, ms);
+                handle.unref();
+                return handle;
+              },
+              clearInterval: (handle) => clearInterval(handle as NodeJS.Timeout),
+            },
+          })
+          .open(request),
+    },
     writeStderr: facts.stderr,
     hostEnv: facts.env,
     cwd: facts.cwd,
@@ -117,6 +146,8 @@ export const wire = async (
     writers: { stdout: facts.stdout, stderr: facts.stderr },
     stdinIsTty: facts.stdinIsTty,
     stdoutIsTty: facts.stdoutIsTty,
+    ...(facts.stdoutColumns === undefined ? {} : { stdoutColumns: facts.stdoutColumns }),
+    ...(facts.stdoutColorDepth === undefined ? {} : { stdoutColorDepth: facts.stdoutColorDepth }),
     env: facts.env,
     cwd: facts.cwd,
     platform: facts.platform,

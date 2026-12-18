@@ -87,6 +87,12 @@ export const runProcess = async (options: RunProcessOptions = {}): Promise<never
       })(),
       stdinIsTty: process.stdin.isTTY === true,
       stdoutIsTty: process.stdout.isTTY === true,
+      ...(process.stdout.columns === undefined ? {} : { stdoutColumns: process.stdout.columns }),
+      ...(process.stdout.isTTY === true && typeof process.stdout.getColorDepth === "function"
+        ? { stdoutColorDepth: process.stdout.getColorDepth() }
+        : {}),
+      stderrIsTty: process.stderr.isTTY === true,
+      ...(process.stderr.columns === undefined ? {} : { stderrColumns: process.stderr.columns }),
       stdout: writeOut,
       stderr: writeErr,
     },

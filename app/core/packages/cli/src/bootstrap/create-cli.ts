@@ -24,7 +24,8 @@ import { writeOutcome, type Writers } from "../adapters/outbound/write-output.js
 import type { GroupSelectorRequest } from "../domain/group-selector.js";
 import { hostQueryOf } from "../domain/host-query.js";
 import { computeExecutionEnv } from "../domain/execution-env.js";
-import { renderWarning } from "../domain/render-human.js";
+import { presentationOf } from "../domain/presentation-of.js";
+import { renderWarning, type Presentation } from "../domain/render-human.js";
 
 export type { GroupSelectorRequest };
 
@@ -35,6 +36,9 @@ export interface CliRuntime {
   readonly writers: Writers;
   readonly stdinIsTty: boolean;
   readonly stdoutIsTty: boolean;
+  /** `process.stdout.columns` and `getColorDepth()`: how human output is laid out and colored (REQ-PRES-04). */
+  readonly stdoutColumns?: number;
+  readonly stdoutColorDepth?: number;
   /** The process environment, read once by `bin.ts`. */
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly cwd: string;
@@ -42,6 +46,17 @@ export interface CliRuntime {
   /** Opens the root/group selector TUI. Absent when no TUI is available. */
   readonly openGroupSelector?: (request: GroupSelectorRequest) => Promise<number>;
 }
+
+const presentationFor = (runtime: CliRuntime, theme?: string): Presentation =>
+  presentationOf(
+    {
+      stdoutIsTty: runtime.stdoutIsTty,
+      noColor: runtime.env["NO_COLOR"],
+      colorDepth: runtime.stdoutColorDepth,
+      columns: runtime.stdoutColumns,
+    },
+    theme,
+  );
 
 const hostFailure = (writers: Writers, json: boolean, error: CliError): number => {
   writeOutcome(writers, err(error), "host", json);
@@ -70,7 +85,13 @@ export const createCli = (runtime: CliRuntime) => ({
           query: route.query,
           cliVersion: runtime.version,
         });
-        writeOutcome(runtime.writers, result, "host", flags.json);
+        writeOutcome(
+          runtime.writers,
+          result,
+          "host",
+          flags.json,
+          presentationFor(runtime, flags.theme),
+        );
         return exitCodeOfOutcome(result);
       }
       const env = computeExecutionEnv(
@@ -169,7 +190,13 @@ const runParsed = async (
         signal,
       });
       if (outcome.kind === "output") {
-        writeOutcome(runtime.writers, outcome.result, outcome.source, flags.json);
+        writeOutcome(
+          runtime.writers,
+          outcome.result,
+          outcome.source,
+          flags.json,
+          presentationFor(runtime, theme),
+        );
       }
       return outcome.exitCode;
     }

@@ -80,6 +80,15 @@ describe("wire", () => {
     expect(stderr).toHaveBeenCalledWith("err");
   });
 
+  test("hands the terminal facts that shape human output to the runtime (REQ-PRES-04)", async () => {
+    const runtime = await wire(facts({ stdoutColumns: 120, stdoutColorDepth: 24 }));
+    expect(runtime.stdoutColumns).toBe(120);
+    expect(runtime.stdoutColorDepth).toBe(24);
+    const bare = await wire(facts());
+    expect(bare.stdoutColumns).toBeUndefined();
+    expect(bare.stdoutColorDepth).toBeUndefined();
+  });
+
   test("builds a real engine with the command surface entry points", async () => {
     const runtime = await wire(facts());
     expect(typeof runtime.engine.boot).toBe("function");
