@@ -67,6 +67,13 @@ Given(
 );
 
 Given(
+  "o diretório {string} da CLI é um addon em desenvolvimento",
+  function (this: CliWorld, relative: string) {
+    this.env["MODULAR_CLI_DEV_ADDONS"] = join(this.cliHome, relative);
+  },
+);
+
+Given(
   "o arquivo {string} do diretório da CLI com permissão {string}",
   async function (this: CliWorld, relative: string, mode: string) {
     await chmod(join(this.cliHome, relative), parseInt(mode, 8));

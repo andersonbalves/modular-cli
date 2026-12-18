@@ -1,5 +1,6 @@
 import { When, Then } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createServer } from "node:http";
 import { ENTRY, REGISTRY, splitArguments } from "./support/harness.ts";
@@ -36,6 +37,29 @@ When(
     await running.stderrContains(text);
     running.child.kill("SIGINT");
     await new Promise((resolve) => setTimeout(resolve, 300));
+    running.child.kill("SIGINT");
+    this.result = await running.finished;
+  },
+);
+
+/** Watch mode: waits for the first run to finish, rewrites a CLI home file, waits for the new run, then Ctrl+C. */
+When(
+  "executo {string}, reescrevo {string} com {string} quando o stderr contiver {string} e envio SIGINT quando o stderr contiver {string}",
+  { timeout: 30_000 },
+  async function (
+    this: CliWorld,
+    line: string,
+    relative: string,
+    content: string,
+    ready: string,
+    done: string,
+  ) {
+    const running = this.startCli(splitArguments(line));
+    await running.stderrContains(ready);
+    await writeFile(join(this.cliHome, relative), content);
+    await running.stderrContains(done);
+    // The new run ends by itself right after its output; Ctrl+C while the supervisor waits leaves it (REQ-WATCH-06).
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     running.child.kill("SIGINT");
     this.result = await running.finished;
   },

@@ -119,6 +119,17 @@ pub fn definitions() -> Vec<Definition> {
             |w, a, doc| write(w, &a[0], doc.ok_or("o passo exige um texto")?),
         ),
         step(
+            "o diretório {string} da CLI é um addon em desenvolvimento",
+            |w, a, _| {
+                let directory = w.cli_home()?.join(&a[0]);
+                w.env.insert(
+                    "MODULAR_CLI_DEV_ADDONS".to_owned(),
+                    directory.to_string_lossy().into_owned(),
+                );
+                Ok(())
+            },
+        ),
+        step(
             "o arquivo {string} do diretório da CLI com permissão {string}",
             |w, a, _| {
                 let mode = u32::from_str_radix(&a[1], 8).map_err(|e| e.to_string())?;
