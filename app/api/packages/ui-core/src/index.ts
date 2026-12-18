@@ -33,3 +33,4 @@ export {
   type TableLines,
 } from "./domain/layout/table-lines.js";
 export { treeLines, type TreeLine, type TreeNode } from "./domain/layout/tree-lines.js";
+export { sanitize } from "./domain/text/sanitize.js";
