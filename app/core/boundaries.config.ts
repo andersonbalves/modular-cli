@@ -77,8 +77,9 @@ export const compositionRule: CompositionRule = {
 
 /** Packages by name; allowed lists keep the order of the ADRs, which is the order printed in failures. */
 const named: Record<string, readonly string[]> = {
-  "@modular-cli/sdk": [],
-  "@modular-cli/tui-components": ["sdk"],
+  "@modular-cli/sdk": ["ui-core"],
+  "@modular-cli/ui-core": [],
+  "@modular-cli/tui-components": ["sdk", "ui-core"],
   "@modular-cli/module-api": ["sdk"],
   "@modular-cli/engine": ["sdk", "module-api"],
 };
@@ -89,6 +90,7 @@ const ADDON_ALLOWED = ["sdk", "tui-components"] as const;
 export type PackageKind =
   | "sdk"
   | "tui-components"
+  | "ui-core"
   | "module-api"
   | "engine"
   | "cli"
@@ -129,4 +131,25 @@ export const migratedFlows: readonly string[] = [
   "packages/engine/src/application/addons/flows/rollback",
   "packages/engine/src/application/addons/flows/uninstall",
   "packages/engine/src/application/diagnostics/query",
+];
+
+/** Packages whose sources may import only themselves and that declare no runtime dependency (REQ-VIS-01). */
+export const PURE_PACKAGES: readonly string[] = ["@modular-cli/ui-core"];
+
+export type ColorScope = {
+  name: string;
+  /** Path regexp relative to the project root of the files that must take colors from semantic tokens. */
+  include: string;
+  /** Path regexp of the files inside the scope that define the palettes. */
+  exclude?: string;
+};
+
+/** Shared rendering code takes colors from semantic tokens only (REQ-VIS-04); test files are never checked. */
+export const colorLiteralScopes: readonly ColorScope[] = [
+  {
+    name: "ui-core",
+    include: "^packages/ui-core/src/",
+    exclude: "/domain/theme/palettes\\.ts$",
+  },
+  { name: "host renderer", include: "^packages/cli/src/.*/render-[^/]*\\.tsx?$" },
 ];

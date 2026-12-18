@@ -32,6 +32,7 @@
     "@modular-cli/sdk": "0.1.0-dev.20261218T033903392Z",
     "@modular-cli/self-manager": "workspace:*",
     "@modular-cli/tui-components": "0.1.0-dev.20261218T033903392Z",
+    "@modular-cli/ui-core": "0.1.0-dev.20261218T033903392Z",
     "commander": "^15.1.0",
     "ink": "^8.0.0",
     "react": "^19.3.1"
