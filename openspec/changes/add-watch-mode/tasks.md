@@ -5,14 +5,14 @@ Independent of the other two changes; the showcase gallery is the best way to tr
 ## 1. Spike and decisions
 
 - [ ] 1.1 Spike: with a small script, verify on Linux, macOS and Windows that a killed Ink child leaves raw mode on, that `SIGTERM` handling in the child restores the terminal, and that the supervisor's own restoration works; record the result in design.md D5 and the platforms the first release supports. Verify the notes name each platform and the observed behavior.
-- [ ] 1.2 Write ADR 0017 "Supervised restart over in-process reload; development links under a commit guard" and add it to `docs/adr/README.md`; add Supervisor and Development link to `GLOSSARY.md`. Verify the docs link check passes.
+- [x] 1.2 Write ADR 0017 "Supervised restart over in-process reload; development links under a commit guard" and add it to `docs/adr/README.md`; add Supervisor and Development link to `GLOSSARY.md`. Verify the docs link check passes.
 
 ## 2. Pure core (cli)
 
-- [ ] 2.1 Debounce and restart planning: events in, one restart decision out, first changed path kept [REQ-WATCH-03]. Failing tests first: `debounce.test.ts` and `debounce.pbt.test.ts` (a burst yields one restart; order independent of event spacing inside the window); verify.
-- [ ] 2.2 Signal and run state machine (`running`, `idle`, `stopping`) with the Ctrl+C rules and the double press window [REQ-WATCH-06, REQ-WATCH-04]. Failing tests first: `watch-state.test.ts` and `watch-state.pbt.test.ts` (never exits while a child runs; idle exits 0; every sequence ends in a defined state); verify.
-- [ ] 2.3 Watch plan from facts: roots from development directories and their package entries, extra roots, guards for CI and nothing to watch, argv minus `--watch` [REQ-WATCH-02, REQ-WATCH-05, REQ-CMD-11]. Failing tests first: `watch-plan.test.ts` (each guard scenario, entry resolution, `--watch` only when first); verify the guard failures use the new catalog codes.
-- [ ] 2.4 PT-BR status lines (restart, exit summary, waiting, polling warning) as pure functions [REQ-WATCH-01]. Failing test first: `watch-lines.test.ts`; verify.
+- [x] 2.1 Debounce and restart planning: events in, one restart decision out, first changed path kept [REQ-WATCH-03]. Failing tests first: `debounce.test.ts` and `debounce.pbt.test.ts` (a burst yields one restart; order independent of event spacing inside the window); verify.
+- [x] 2.2 Signal and run state machine (`running`, `idle`, `stopping`) with the Ctrl+C rules and the double press window [REQ-WATCH-06, REQ-WATCH-04]. Failing tests first: `watch-state.test.ts` and `watch-state.pbt.test.ts` (never exits while a child runs; idle exits 0; every sequence ends in a defined state); verify.
+- [x] 2.3 Watch plan from facts: roots from development directories and their package entries, extra roots, guards for CI and nothing to watch, argv minus `--watch` [REQ-WATCH-02, REQ-WATCH-05, REQ-CMD-11]. Failing tests first: `watch-plan.test.ts` (each guard scenario, entry resolution, `--watch` only when first); verify the guard failures use the new catalog codes.
+- [x] 2.4 PT-BR status lines (restart, exit summary, waiting, polling warning) as pure functions [REQ-WATCH-01]. Failing test first: `watch-lines.test.ts`; verify.
 
 ## 3. Shell (cli)
 
