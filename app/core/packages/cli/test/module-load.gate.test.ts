@@ -83,10 +83,18 @@ interface Run {
   readonly loaded: readonly string[];
 }
 
-const run = async (args: readonly string[]): Promise<Run> => {
+const run = async (
+  args: readonly string[],
+  extraEnv: Record<string, string> = {},
+): Promise<Run> => {
   const out = join(home, `loads-${Math.random().toString(16).slice(2)}.json`);
   const child = spawn(process.execPath, ["--import", recorder, bin, ...args], {
-    env: { PATH: process.env["PATH"] ?? "", MODULAR_CLI_HOME: home, RECORD_LOADS_TO: out },
+    env: {
+      PATH: process.env["PATH"] ?? "",
+      MODULAR_CLI_HOME: home,
+      RECORD_LOADS_TO: out,
+      ...extraEnv,
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = "";
@@ -142,6 +150,23 @@ describe("REQ-MCP-01 disabled prototype", () => {
       expect(mentions(result, "/experimental/")).toEqual([]);
     },
   );
+});
+
+describe("REQ-CMD-11 the supervisor loads no engine, react or ink", () => {
+  // CI makes the supervisor refuse before it starts a child, so every load recorded is its own.
+  test("--watch loads neither the engine nor the UI libraries, nor any addon", async () => {
+    const result = await run(["--watch", "gate-01", "run"], { CI: "true" });
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("--watch não pode ser usado em CI.");
+    expect(uiUrls(result)).toEqual([]);
+    expect(addonUrls(result)).toEqual([]);
+    expect(providedAdapterUrls(result)).toEqual([]);
+    expect(mentions(result, "/packages/engine/")).toEqual([]);
+    expect(mentions(result, "/node_modules/commander/")).toEqual([]);
+    expect(mentions(result, "/bootstrap/watch-main.js")).not.toEqual([]);
+    // The check above would pass trivially if engine files lived elsewhere: a normal run loads them.
+    expect(mentions(await run(["--version"]), "/packages/engine/")).not.toEqual([]);
+  });
 });
 
 describe("REQ-GATE-11 deferred providers", () => {

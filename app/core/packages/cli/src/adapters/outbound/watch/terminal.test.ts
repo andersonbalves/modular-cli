@@ -7,9 +7,9 @@ describe("REQ-WATCH-07 terminal restoration", () => {
     const out: string[] = [];
     createTerminal({
       stdinIsTty: true,
-      stdoutIsTty: true,
+      stderrIsTty: true,
       stdin: { setRawMode },
-      writeStdout: (t) => out.push(t),
+      writeStderr: (t) => out.push(t),
     }).restore();
     expect(out).toEqual([SHOW_CURSOR]);
     expect(setRawMode).toHaveBeenCalledWith(false);
@@ -20,9 +20,9 @@ describe("REQ-WATCH-07 terminal restoration", () => {
     const out: string[] = [];
     createTerminal({
       stdinIsTty: false,
-      stdoutIsTty: false,
+      stderrIsTty: false,
       stdin: { setRawMode },
-      writeStdout: (t) => out.push(t),
+      writeStderr: (t) => out.push(t),
     }).restore();
     expect(out).toEqual([]);
     expect(setRawMode).not.toHaveBeenCalled();
@@ -32,9 +32,9 @@ describe("REQ-WATCH-07 terminal restoration", () => {
     expect(() =>
       createTerminal({
         stdinIsTty: true,
-        stdoutIsTty: true,
+        stderrIsTty: true,
         stdin: {},
-        writeStdout: () => {},
+        writeStderr: () => {},
       }).restore(),
     ).not.toThrow();
   });

@@ -51,7 +51,11 @@ const BUILTIN_MANIFESTS = new URL("./builtin-manifests.json", import.meta.url);
  */
 export const wire = async (
   facts: ProcessFacts,
-  options: { readonly policySource?: PolicySourcePort } = {},
+  options: {
+    readonly policySource?: PolicySourcePort;
+    /** Linked package roots whose imports of shared packages use the Host's copies (REQ-DEV-12). Development entries only. */
+    readonly guardedRoots?: readonly string[];
+  } = {},
 ): Promise<CliRuntime> => {
   const root = resolveHomeRoot({
     envHome: facts.env["MODULAR_CLI_HOME"],
@@ -64,7 +68,7 @@ export const wire = async (
   // One instance of the shared packages for host and addons (design D6).
   installSharedInstanceHooks({
     hostParentUrl: import.meta.url,
-    guardedRoots: [paths.addonsDir, ...devDirectories],
+    guardedRoots: [paths.addonsDir, ...devDirectories, ...(options.guardedRoots ?? [])],
   });
 
   const clock = { now: () => Date.now() };
