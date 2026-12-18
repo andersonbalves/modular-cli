@@ -1,5 +1,5 @@
 import type { GrantedPermissions, TrustTier } from "../domain/manifest/permissions.js";
-import type { AddonContext } from "../domain/ports/addon-context.js";
+import type { HeadlessContext } from "../domain/ports/headless-context.js";
 import type { AuthSession } from "../domain/ports/auth-port.js";
 import type { PublicCliSettings } from "../domain/ports/config-port.js";
 import { createAuthFake, type HttpHandler, type RecordedRequest } from "./fakes/auth-fake.js";
@@ -11,6 +11,7 @@ import {
   type EventCapture,
   type SpanCapture,
 } from "./fakes/telemetry-fake.js";
+import { createUiFake, type UiEvent } from "./fakes/ui-fake.js";
 
 export interface TestContextOptions {
   /** Default `test-addon`. */
@@ -42,14 +43,16 @@ export interface TestCaptures {
   readonly events: readonly EventCapture[];
   readonly spans: readonly SpanCapture[];
   readonly requests: readonly RecordedRequest[];
+  /** Every `ui` call (spinner and progress), in call order. */
+  readonly ui: readonly UiEvent[];
 }
 
-export type TestContext = AddonContext & { readonly captures: TestCaptures };
+export type TestContext = HeadlessContext & { readonly captures: TestCaptures };
 
 const DEFAULT_USER = { userId: "test-user", userName: "Test User" } as const;
 
 /**
- * A deterministic `AddonContext` with every port faked (REQ-TKIT-02, 03). It reads no clock, random
+ * A deterministic `HeadlessContext` with every port faked, `ui` included (REQ-TKIT-02, 03). It reads no clock, random
  * source, environment, file system or network (REQ-TKIT-07).
  */
 export const createTestContext = (options: TestContextOptions = {}): TestContext => {
@@ -67,6 +70,7 @@ export const createTestContext = (options: TestContextOptions = {}): TestContext
   const events: EventCapture[] = [];
   const spans: SpanCapture[] = [];
   const requests: RecordedRequest[] = [];
+  const ui: UiEvent[] = [];
   const clock = options.clock ?? createCounterClock();
 
   return {
@@ -83,6 +87,7 @@ export const createTestContext = (options: TestContextOptions = {}): TestContext
     logger: createLoggerFake(logs),
     telemetry: createTelemetryFake(events, spans, clock).port,
     auth: createAuthFake({ granted: permissions.auth, session, http: options.http }, requests),
-    captures: { logs, events, spans, requests },
+    ui: createUiFake(ui),
+    captures: { logs, events, spans, requests, ui },
   };
 };

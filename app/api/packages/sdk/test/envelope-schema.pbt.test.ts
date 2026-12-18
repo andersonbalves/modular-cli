@@ -43,7 +43,10 @@ const errorArb: fc.Arbitrary<CliError> = fc
   );
 
 const outputArb: fc.Arbitrary<HeadlessOutput> = fc.record(
-  { data: fc.jsonValue() as fc.Arbitrary<HeadlessOutput["data"]>, message: fc.string() },
+  {
+    data: fc.jsonValue() as fc.Arbitrary<HeadlessOutput["data"]>,
+    blocks: fc.constant([{ kind: "text" as const, text: "apresentação" }]),
+  },
   { requiredKeys: ["data"] },
 );
 

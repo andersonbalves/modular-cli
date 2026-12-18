@@ -4,6 +4,7 @@ import type { CommandInput } from "../execution/execution-env.js";
 import type { HeadlessOutput } from "../execution/headless-output.js";
 import type { ModeResolver } from "../execution/resolve-mode.js";
 import type { AddonContext } from "../ports/addon-context.js";
+import type { HeadlessContext } from "../ports/headless-context.js";
 import { isNonEmptyString, isRecord, issue, type Checked, type Issue } from "./issue.js";
 
 export interface CommandArg {
@@ -29,7 +30,7 @@ export interface CommandOption {
 export interface HeadlessModule {
   execute(
     input: CommandInput,
-    context: AddonContext,
+    context: HeadlessContext,
   ): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
 }
 

@@ -197,9 +197,7 @@ const survivesEnvelope = (outcome: Result<HeadlessOutput, CliError>, source: str
     const written = toEnvelope(outcome, source);
     const read = JSON.parse(JSON.stringify(written)) as typeof written;
     if (outcome.isErr()) return !read.ok && read.error.code === outcome.error.code;
-    return (
-      read.ok && sameJson(outcome.value.data, read.data) && read.message === outcome.value.message
-    );
+    return read.ok && sameJson(outcome.value.data, read.data);
   } catch {
     return false;
   }

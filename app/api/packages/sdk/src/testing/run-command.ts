@@ -4,7 +4,7 @@ import { sdkErrors } from "../domain/errors/error-codes.js";
 import type { CommandDefinition } from "../domain/manifest/command-definition.js";
 import type { CommandInput } from "../domain/execution/execution-env.js";
 import type { HeadlessOutput } from "../domain/execution/headless-output.js";
-import type { AddonContext } from "../domain/ports/addon-context.js";
+import type { HeadlessContext } from "../domain/ports/headless-context.js";
 
 const isResult = (value: unknown): value is Result<HeadlessOutput, CliError> =>
   typeof value === "object" &&
@@ -20,7 +20,7 @@ const EMPTY_INPUT: CommandInput = { args: {}, options: {} };
  */
 export const runCommand = async (
   command: Pick<CommandDefinition, "loadHeadless">,
-  context: AddonContext,
+  context: HeadlessContext,
   input: CommandInput = EMPTY_INPUT,
 ): Promise<Result<HeadlessOutput, CliError>> => {
   try {

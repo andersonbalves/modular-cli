@@ -30,3 +30,4 @@ export type {
   SpanCapture,
   SpanEventCapture,
 } from "./testing/fakes/telemetry-fake.js";
+export { type UiEvent } from "./testing/fakes/ui-fake.js";

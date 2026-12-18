@@ -71,24 +71,18 @@ readonly options: Readonly<Record<string, string | number | boolean | undefined>
 }
 
 // domain/execution/headless-output.d.ts
+import type { Block } from "../presentation/block.js";
 export type JsonValue = string | number | boolean | null | readonly JsonValue[] | {
 readonly [key: string]: JsonValue;
 };
-export type TableCell = string | number | boolean | null;
-/** Human-output presentation of a headless result: the engine renders it as a table when not in `--json`. */
-export interface TablePresentation {
-readonly columns: readonly {
-readonly key: string;
-readonly header: string;
-}[];
-readonly rows: readonly Readonly<Record<string, TableCell>>[];
-}
-/** What a successful headless handler returns (REQ-ADDON-05). */
+/**
+* What a successful headless handler returns (REQ-ADDON-05). `data` is the machine contract and the
+* only part `--json` writes; `blocks` are presentation for human output and never enter the envelope
+* (REQ-PRES-02).
+*/
 export interface HeadlessOutput {
 readonly data: JsonValue;
-/** PT-BR text for human output. */
-readonly message?: string;
-readonly table?: TablePresentation;
+readonly blocks?: readonly Block[];
 }
 
 // domain/execution/resolve-mode.d.ts
@@ -118,6 +112,7 @@ import type { CommandInput } from "../execution/execution-env.js";
 import type { HeadlessOutput } from "../execution/headless-output.js";
 import type { ModeResolver } from "../execution/resolve-mode.js";
 import type { AddonContext } from "../ports/addon-context.js";
+import type { HeadlessContext } from "../ports/headless-context.js";
 import { type Checked, type Issue } from "./issue.js";
 export interface CommandArg {
 readonly name: string;
@@ -137,7 +132,7 @@ readonly required?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
-execute(input: CommandInput, context: AddonContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
+execute(input: CommandInput, context: HeadlessContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
 }
 export interface TuiViewProps {
 readonly input: CommandInput;
@@ -280,6 +275,14 @@ getCliSettings(): PublicCliSettings;
 getAddonSettings<T = Readonly<Record<string, unknown>>>(): T;
 }
 
+// domain/ports/headless-context.d.ts
+import type { AddonContext } from "./addon-context.js";
+import type { UiPort } from "./ui-port.js";
+/** What a headless handler receives: the addon context plus `ui`. Views get the plain `AddonContext` (REQ-PORT-01). */
+export interface HeadlessContext extends AddonContext {
+readonly ui: UiPort;
+}
+
 // domain/ports/logger-port.d.ts
 import type { ResultAsync } from "neverthrow";
 import type { CliError } from "../errors/cli-error.js";
@@ -313,6 +316,96 @@ trackImmediate(name: string, attributes?: TelemetryAttributes): ResultAsync<void
 span<T>(name: string, fn: (span: SpanHandle) => ResultAsync<T, CliError>, attributes?: TelemetryAttributes): ResultAsync<T, CliError>;
 }
 
+// domain/ports/ui-port.d.ts
+/** A spinner on stderr. Every method returns synchronously, never throws and has no failure value (REQ-PORT-10). */
+export interface SpinnerHandle {
+update(label: string): void;
+/** Ends the spinner as a success line, `text` replacing the label. */
+succeed(text?: string): void;
+/** Ends the spinner as a failure line, `text` replacing the label. */
+fail(text?: string): void;
+/** Ends the spinner and clears its line. */
+stop(): void;
+}
+/** A progress bar on stderr. Values are clamped, never an error (REQ-PRES-08, REQ-PRES-09). */
+export interface ProgressHandle {
+/** Moves forward by `n` steps (default 1); never decreases. */
+advance(n?: number): void;
+set(value: number, label?: string): void;
+done(): void;
+fail(): void;
+}
+export interface ProgressOptions {
+/** A positive integer; anything else makes the bar indeterminate. */
+readonly total: number;
+readonly label?: string;
+}
+/**
+* Progress for headless handlers, owned by the Host: it writes to stderr only, adapts to TTY, CI,
+* `--verbose` and `--json`, and never changes a command's outcome (REQ-PRES-06 to REQ-PRES-09).
+*/
+export interface UiPort {
+spinner(label: string): SpinnerHandle;
+progress(options: ProgressOptions): ProgressHandle;
+}
+
+// domain/presentation/block.d.ts
+/** The closed vocabulary of presentation blocks a headless handler may return (REQ-PRES-01). */
+export declare const BLOCK_KINDS: readonly ["status", "text", "table", "tree", "keyValue", "section", "list", "code"];
+export type BlockKind = (typeof BLOCK_KINDS)[number];
+export declare const STATUS_BLOCK_LEVELS: readonly ["success", "error", "warning", "info"];
+export type StatusBlockLevel = (typeof STATUS_BLOCK_LEVELS)[number];
+export declare const TEXT_TONES: readonly ["primary", "secondary", "muted"];
+export type TextTone = (typeof TEXT_TONES)[number];
+/** `section` nesting SHALL NOT exceed this many levels (REQ-PRES-01). */
+export declare const MAX_SECTION_DEPTH = 3;
+export type TableCell = string | number | boolean | null;
+export interface TableBlockColumn {
+readonly key: string;
+readonly header: string;
+/** Wanted width; defaults to the widest cell. */
+readonly width?: number;
+}
+export interface TreeBlockNode {
+readonly label: string;
+readonly children?: readonly TreeBlockNode[];
+}
+export interface KeyValueEntry {
+readonly key: string;
+readonly value: string;
+}
+export type Block = {
+readonly kind: "status";
+readonly level: StatusBlockLevel;
+readonly text: string;
+} | {
+readonly kind: "text";
+readonly text: string;
+readonly tone?: TextTone;
+} | {
+readonly kind: "table";
+readonly columns: readonly TableBlockColumn[];
+readonly rows: readonly Readonly<Record<string, TableCell>>[];
+} | {
+readonly kind: "tree";
+readonly nodes: readonly TreeBlockNode[];
+} | {
+readonly kind: "keyValue";
+readonly entries: readonly KeyValueEntry[];
+} | {
+readonly kind: "section";
+readonly title: string;
+readonly blocks: readonly Block[];
+} | {
+readonly kind: "list";
+readonly items: readonly string[];
+readonly ordered?: boolean;
+} | {
+readonly kind: "code";
+readonly text: string;
+readonly language?: string;
+};
+
 // testing.d.ts
 export { createTestContext, type TestCaptures, type TestContext, type TestContextOptions, } from "./testing/create-test-context.js";
 export { runCommand } from "./testing/run-command.js";
@@ -321,16 +414,18 @@ export { httpTransportFailure, type HttpHandler, type HttpTransportFailure, type
 export { FIXED_EPOCH, createCounterClock, type Clock } from "./testing/fakes/clock.js";
 export type { LogCapture, LogLevel } from "./testing/fakes/logger-fake.js";
 export type { EventCapture, SpanCapture, SpanEventCapture, } from "./testing/fakes/telemetry-fake.js";
+export { type UiEvent } from "./testing/fakes/ui-fake.js";
 
 // testing/create-test-context.d.ts
 import type { GrantedPermissions, TrustTier } from "../domain/manifest/permissions.js";
-import type { AddonContext } from "../domain/ports/addon-context.js";
+import type { HeadlessContext } from "../domain/ports/headless-context.js";
 import type { AuthSession } from "../domain/ports/auth-port.js";
 import type { PublicCliSettings } from "../domain/ports/config-port.js";
 import { type HttpHandler, type RecordedRequest } from "./fakes/auth-fake.js";
 import { type Clock } from "./fakes/clock.js";
 import { type LogCapture } from "./fakes/logger-fake.js";
 import { type EventCapture, type SpanCapture } from "./fakes/telemetry-fake.js";
+import { type UiEvent } from "./fakes/ui-fake.js";
 export interface TestContextOptions {
 /** Default `test-addon`. */
 readonly addonId?: string;
@@ -360,12 +455,14 @@ readonly logs: readonly LogCapture[];
 readonly events: readonly EventCapture[];
 readonly spans: readonly SpanCapture[];
 readonly requests: readonly RecordedRequest[];
+/** Every `ui` call (spinner and progress), in call order. */
+readonly ui: readonly UiEvent[];
 }
-export type TestContext = AddonContext & {
+export type TestContext = HeadlessContext & {
 readonly captures: TestCaptures;
 };
 /**
-* A deterministic `AddonContext` with every port faked (REQ-TKIT-02, 03). It reads no clock, random
+* A deterministic `HeadlessContext` with every port faked, `ui` included (REQ-TKIT-02, 03). It reads no clock, random
 * source, environment, file system or network (REQ-TKIT-07).
 */
 export declare const createTestContext: (options?: TestContextOptions) => TestContext;
@@ -447,18 +544,54 @@ readonly port: TelemetryPort;
 */
 export declare const createTelemetryFake: (events: EventCapture[], spans: SpanCapture[], clock: Clock) => TelemetryFake;
 
+// testing/fakes/ui-fake.d.ts
+import type { UiPort } from "../../domain/ports/ui-port.js";
+/** One `ui` call, in call order. Optional arguments the addon left out are left out here too. */
+export type UiEvent = {
+readonly type: "spinner.start";
+readonly label: string;
+} | {
+readonly type: "spinner.update";
+readonly label: string;
+} | {
+readonly type: "spinner.succeed";
+readonly text?: string;
+} | {
+readonly type: "spinner.fail";
+readonly text?: string;
+} | {
+readonly type: "spinner.stop";
+} | {
+readonly type: "progress.start";
+readonly total: number;
+readonly label?: string;
+} | {
+readonly type: "progress.advance";
+readonly by?: number;
+} | {
+readonly type: "progress.set";
+readonly value: number;
+readonly label?: string;
+} | {
+readonly type: "progress.done";
+} | {
+readonly type: "progress.fail";
+};
+/** A `UiPort` that records its calls and writes nothing (REQ-TKIT-02). */
+export declare const createUiFake: (events: UiEvent[]) => UiPort;
+
 // testing/run-command.d.ts
 import { type Result } from "neverthrow";
 import type { CliError } from "../domain/errors/cli-error.js";
 import type { CommandDefinition } from "../domain/manifest/command-definition.js";
 import type { CommandInput } from "../domain/execution/execution-env.js";
 import type { HeadlessOutput } from "../domain/execution/headless-output.js";
-import type { AddonContext } from "../domain/ports/addon-context.js";
+import type { HeadlessContext } from "../domain/ports/headless-context.js";
 /**
 * Runs a command's lazy `loadHeadless` and handler without the engine (REQ-TKIT-06). Mirrors the host
 * safety net: a throw or rejection becomes `INTERNAL/UNEXPECTED_FAILURE` with the thrown value as cause.
 */
-export declare const runCommand: (command: Pick<CommandDefinition, "loadHeadless">, context: AddonContext, input?: CommandInput) => Promise<Result<HeadlessOutput, CliError>>;
+export declare const runCommand: (command: Pick<CommandDefinition, "loadHeadless">, context: HeadlessContext, input?: CommandInput) => Promise<Result<HeadlessOutput, CliError>>;
 
 // testing/verify-addon.d.ts
 import type { CliErrorCategory } from "../domain/errors/categories.js";
