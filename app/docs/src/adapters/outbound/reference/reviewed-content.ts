@@ -15,13 +15,13 @@ const decisions = [
   "0010-two-acceptance-executors.md",
   "0011-flow-directories-and-lazy-composition.md",
   "0012-test-evidence-and-incremental-enforcement.md",
-  "0016-static-documentation-site.md",
-  "0017-reproducible-terminal-capture.md",
+  "0018-static-documentation-site.md",
+  "0019-reproducible-terminal-capture.md",
 ] as const;
 // Keep the published routes for decisions renumbered during the rebase.
 const publishedDecisionSlugs: Readonly<Record<string, string>> = {
-  "0016-static-documentation-site.md": "0013-static-documentation-site",
-  "0017-reproducible-terminal-capture.md": "0014-reproducible-terminal-capture",
+  "0018-static-documentation-site.md": "0013-static-documentation-site",
+  "0019-reproducible-terminal-capture.md": "0014-reproducible-terminal-capture",
 };
 
 function decisionSlug(filename: string): string {

@@ -14,7 +14,7 @@ CLI modular e extensível por addons, escrita em TypeScript sobre Node.js 26. A 
 | `app/api` | `@modular-cli/sdk` e `@modular-cli/tui-components`: o contrato público dos addons (publicados no registro local). |
 | `app/core` | A CLI: `cli` (binário), `engine` (implementação), `module-api` (contrato dos módulos), `modules/*` e `acceptance/` (Cucumber em PT-BR). |
 | `app/addons-examples` | Addons de exemplo. |
-| `app/docs` | Site de documentação estático em PT-BR (privado): guias, referência gerada, diagramas e exemplos de terminal capturados da CLI real ([ADR 0016](docs/adr/0016-static-documentation-site.md), [ADR 0017](docs/adr/0017-reproducible-terminal-capture.md)). |
+| `app/docs` | Site de documentação estático em PT-BR (privado): guias, referência gerada, diagramas e exemplos de terminal capturados da CLI real ([ADR 0018](docs/adr/0018-static-documentation-site.md), [ADR 0019](docs/adr/0019-reproducible-terminal-capture.md)). |
 | `server` | Verdaccio (registro npm local) e serviços de apoio. |
 
 ## Primeiros passos

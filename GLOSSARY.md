@@ -124,6 +124,6 @@ Development-only, never published (ADR 0014).
 
 | Term | Definition | Avoid |
 | :--- | :--- | :--- |
-| **Documentation scenario** | A versioned YAML entry in `app/docs/scenarios/` declaring an allowlisted CLI command, terminal size, synthetic input, ordered expectations, exit code and deadline (ADR 0017). It is not an acceptance case. | example test, fixture |
+| **Documentation scenario** | A versioned YAML entry in `app/docs/scenarios/` declaring an allowlisted CLI command, terminal size, synthetic input, ordered expectations, exit code and deadline (ADR 0019). It is not an acceptance case. | example test, fixture |
 | **Capture** | Running documentation scenarios against fresh isolated builds and validating their output; `static` collects headless streams, `replay` records an Ink session as asciicast. | snapshot, golden |
 | **Recording** | The generated `.ansi` or `.cast` output of a validated capture. Always regenerated, never tracked in Git. | transcript (for the generated file) |

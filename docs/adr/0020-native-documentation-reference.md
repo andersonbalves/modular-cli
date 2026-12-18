@@ -1,10 +1,10 @@
-# ADR 0018 — Native documentation reference
+# ADR 0020 — Native documentation reference
 
 - **Status** — proposed
 
 ## Context
 
-ADR 0016 established a static documentation site. The generated API reference currently opens a separate HTML site, outside the shared sidebar, theme and search.
+ADR 0018 established a static documentation site. The generated API reference currently opens a separate HTML site, outside the shared sidebar, theme and search.
 
 ## Decision
 

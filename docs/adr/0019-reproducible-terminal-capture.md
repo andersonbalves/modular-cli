@@ -1,4 +1,4 @@
-# ADR 0017 — Reproducible terminal capture
+# ADR 0019 — Reproducible terminal capture
 
 - **Status** — accepted
 - **Date** — 2026-12-17

@@ -16,7 +16,7 @@ As changes **01** a **07** estão arquivadas. Aplicar e arquivar uma change por 
 | 08 | [`add-showcase-addon`](../openspec/changes/add-showcase-addon/proposal.md) | 07 | **Em implementação** |
 | 09 | [`add-watch-mode`](../openspec/changes/add-watch-mode/proposal.md) | 07 | **Em implementação** |
 
-Em paralelo, [`add-documentation-site`](../openspec/changes/add-documentation-site/proposal.md) está **em implementação**: site estático em `app/docs` com exemplos de terminal capturados da CLI real ([ADR 0016](adr/0016-static-documentation-site.md), [ADR 0017](adr/0017-reproducible-terminal-capture.md)). Não altera contratos da CLI nem depende da 05 ou da 06.
+Em paralelo, [`add-documentation-site`](../openspec/changes/add-documentation-site/proposal.md) está **em implementação**: site estático em `app/docs` com exemplos de terminal capturados da CLI real ([ADR 0018](adr/0018-static-documentation-site.md), [ADR 0019](adr/0019-reproducible-terminal-capture.md)). Não altera contratos da CLI nem depende da 05 ou da 06.
 
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
 

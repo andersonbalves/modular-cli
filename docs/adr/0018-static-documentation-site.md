@@ -1,4 +1,4 @@
-# ADR 0016 — Static documentation site
+# ADR 0018 — Static documentation site
 
 - **Status** — accepted
 - **Date** — 2026-12-17

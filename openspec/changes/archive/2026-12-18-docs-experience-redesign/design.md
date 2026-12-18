@@ -2,7 +2,7 @@
 
 ## Context
 
-ADR 0016 defines a static, isolated site. The current home repeats four destinations and the installation link skips the Hello demos. CommandIndex links to separate TypeDoc sites. generate-reference.ts already writes reflection JSON alongside HTML. The Mermaid viewer currently chooses default or dark.
+ADR 0018 defines a static, isolated site. The current home repeats four destinations and the installation link skips the Hello demos. CommandIndex links to separate TypeDoc sites. generate-reference.ts already writes reflection JSON alongside HTML. The Mermaid viewer currently chooses default or dark.
 
 ## Goals / Non-Goals
 
@@ -41,4 +41,4 @@ Map shared tokens to Mermaid base theme variables and scoped SVG styles for node
 
 ## Migration Plan
 
-Record navigation, old public URLs and baseline screenshots first. Document the ADR 0016 follow-up. Generate native pages alongside the current output until coverage, links and search pass. Map legacy package indexes and published symbol paths to static compatibility pages with direct links under DOCS_BASE_PATH. Replace the HTML output check with native route checks before removing TypeDoc HTML generation. Validate the staged export before swapping it in. Restore the prior export if publication checks fail.
+Record navigation, old public URLs and baseline screenshots first. Document the ADR 0018 follow-up. Generate native pages alongside the current output until coverage, links and search pass. Map legacy package indexes and published symbol paths to static compatibility pages with direct links under DOCS_BASE_PATH. Replace the HTML output check with native route checks before removing TypeDoc HTML generation. Validate the staged export before swapping it in. Restore the prior export if publication checks fail.
