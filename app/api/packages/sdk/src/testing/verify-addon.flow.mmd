@@ -6,7 +6,8 @@ flowchart TD
   C -->|yes| D["P: Note the evidence each command still lacks"]
   D --> E["E: Instrument the loaders"]
   E --> G["E: Run each fixture on the fake context: headless, cancelled, view"]
-  G --> H{"D: Outcome, envelope and loader calls as required?"}
+  G --> G2["E: Capture direct terminal writes (stdout, stderr, console) while a handler runs"]
+  G2 --> H{"D: Outcome, envelope, blocks, terminal writes and loader calls as required?"}
   H -->|no| I["P: Record a finding (code and command path)"]
   H -->|yes| J["E: Restore the loaders"]
   I --> J

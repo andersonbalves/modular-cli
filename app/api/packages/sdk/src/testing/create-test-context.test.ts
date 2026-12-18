@@ -297,3 +297,29 @@ describe("REQ-TKIT-05 / REQ-PORT-04..06 captures", () => {
     expect(captures.spans[0]).toMatchObject({ startedAt: 110, endedAt: 120 });
   });
 });
+
+describe("REQ-TKIT-02 ui recorded", () => {
+  test("a progress of total 4 advanced twice and finished lists the start, two advances and the end", () => {
+    const context = createTestContext();
+    const progress = context.ui.progress({ total: 4, label: "baixando" });
+    progress.advance();
+    progress.advance();
+    progress.done();
+    expect(context.captures.ui).toEqual([
+      { type: "progress.start", total: 4, label: "baixando" },
+      { type: "progress.advance" },
+      { type: "progress.advance" },
+      { type: "progress.done" },
+    ]);
+  });
+
+  test("a spinner is recorded in call order and nothing is written", () => {
+    const context = createTestContext();
+    const spinner = context.ui.spinner("lendo");
+    spinner.succeed("lido");
+    expect(context.captures.ui.map((event) => event.type)).toEqual([
+      "spinner.start",
+      "spinner.succeed",
+    ]);
+  });
+});

@@ -40,6 +40,12 @@ describe("REQ-TKIT-01 main entry import graph (lazy-loading impact)", () => {
     expect(graph.external.filter((name) => !allowed.has(name))).toEqual([]);
   });
 
+  test("never reaches ui-core: only the testing entry renders blocks", () => {
+    expect(graph.external.some((name) => name.startsWith("@modular-cli/"))).toBe(false);
+    const testing = walk(join(distRoot, "testing.js"));
+    expect(testing.external).toContain("@modular-cli/ui-core");
+  });
+
   test("never reaches react, ink or a JSON file", () => {
     const everything = [...graph.files, ...graph.external];
     expect(everything.some((name) => /^(react|ink)(\/|$)/.test(name))).toBe(false);

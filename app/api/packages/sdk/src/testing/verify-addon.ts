@@ -27,6 +27,8 @@ import {
 } from "./create-test-context.js";
 import { instrumentLoaders, type LoaderCall } from "./instrument-loaders.js";
 import { sameJson } from "./json-equality.js";
+import { decodeBlocks } from "../domain/presentation/decode-blocks.js";
+import { captureTerminalWrites } from "./instrument-terminal.js";
 import { runCommand } from "./run-command.js";
 
 export type AddonCheckId =
@@ -34,6 +36,8 @@ export type AddonCheckId =
   | "api-version"
   | "lazy-loading"
   | "headless"
+  | "blocks"
+  | "terminal-writes"
   | "serialization"
   | "errors"
   | "cancellation"
@@ -46,7 +50,7 @@ export interface AddonFinding {
   readonly code: string;
   /** Command path, space separated. */
   readonly command?: string;
-  /** SDK validation text; only for the manifest checks. */
+  /** SDK validation text: the manifest checks, and the first issue of an invalid block. */
   readonly message?: string;
 }
 
@@ -95,11 +99,21 @@ const CHECK_ORDER: readonly AddonCheckId[] = [
   "api-version",
   "lazy-loading",
   "headless",
+  "blocks",
+  "terminal-writes",
   "serialization",
   "errors",
   "cancellation",
   "views",
 ];
+
+const HEADLESS_CHECKS = [
+  "headless",
+  "blocks",
+  "terminal-writes",
+  "serialization",
+  "errors",
+] as const satisfies readonly AddonCheckId[];
 
 const NO_TTY: ExecutionEnv = {
   isTty: false,
@@ -223,11 +237,26 @@ const runHeadless = async (run: Run, expected: ExpectedOutcome): Promise<void> =
   } catch {
     fail("headless", "MODE_RESOLUTION_FAILED");
   }
-  const outcome = await within(
-    runCommand(command, contextFor(manifest, fixture), input),
+  evidence.blocks.observed = true;
+  evidence["terminal-writes"].observed = true;
+  const captured = await within(
+    captureTerminalWrites(() => runCommand(command, contextFor(manifest, fixture), input)),
     run.timeoutMs,
   );
-  if (outcome === TIMED_OUT) return void fail("headless", "TIMED_OUT");
+  if (captured === TIMED_OUT) return void fail("headless", "TIMED_OUT");
+  const { value: outcome, writes } = captured;
+  // A direct write bypasses the host's presentation; it is a finding, never a reason to stop.
+  if (writes > 0) fail("terminal-writes", "TERMINAL_WRITE");
+  if (outcome.isOk() && outcome.value.blocks !== undefined) {
+    const decoded = decodeBlocks(outcome.value.blocks, manifest.id);
+    if (decoded.isErr()) {
+      evidence.blocks.findings.push({
+        code: "INVALID_BLOCKS",
+        command: key,
+        message: String(decoded.error.details?.["issue"] ?? decoded.error.message),
+      });
+    }
+  }
   if (outcome.isErr() && !isWellFormed(outcome.error)) {
     return void fail("errors", "INVALID_ERROR");
   }
@@ -294,12 +323,22 @@ const requireEvidence = (
     fixtures.some((fixture) => commandKey(fixture.command) === key && wanted(fixture));
   for (const command of manifest.commands) {
     const key = command.path.join(" ");
-    if (!has(key, (fixture) => fixture.expect !== undefined)) evidence.headless.incomplete = true;
+    if (
+      command.loadHeadless !== undefined &&
+      !has(key, (fixture) => fixture.expect !== undefined)
+    ) {
+      evidence.headless.incomplete = true;
+    }
     if (command.loadTui !== undefined && !has(key, (fixture) => fixture.renderView !== undefined)) {
       evidence.views.incomplete = true;
     }
   }
   evidence.views.applicable = manifest.commands.some((command) => command.loadTui !== undefined);
+  // An addon made only of views has nothing to run headless.
+  const headlessApplicable = manifest.commands.some(
+    (command) => command.loadHeadless !== undefined,
+  );
+  for (const check of HEADLESS_CHECKS) evidence[check].applicable = headlessApplicable;
   // Requests made through the session are what a cancelled run has to interrupt.
   evidence.cancellation.applicable =
     manifest.permissions?.auth === true || fixtures.some((fixture) => fixture.cancel === true);

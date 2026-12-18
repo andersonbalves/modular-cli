@@ -40,7 +40,7 @@ export const layerRules: LayerRule[] = [
 
 /** Packages by name; allowed lists keep the order of the ADRs, which is the order printed in failures. */
 const named: Record<string, readonly string[]> = {
-  "@modular-cli/sdk": [],
+  "@modular-cli/sdk": ["ui-core"],
   "@modular-cli/ui-core": [],
   "@modular-cli/tui-components": ["sdk", "ui-core"],
   "@modular-cli/module-api": ["sdk"],

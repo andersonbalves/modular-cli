@@ -64,6 +64,8 @@ describe("REQ-TKIT-08 verifyAddon: valid addon", () => {
       ["api-version", "passed"],
       ["lazy-loading", "passed"],
       ["headless", "passed"],
+      ["blocks", "passed"],
+      ["terminal-writes", "passed"],
       ["serialization", "passed"],
       ["errors", "passed"],
       ["cancellation", "not-applicable"],
@@ -327,5 +329,98 @@ describe("REQ-TKIT-08 verifyAddon: declared views and missing evidence", () => {
       fixtures: [...fixtures, { command: "demo nope", expect: { ok: true } }],
     });
     expect(codesOf(report, "headless")).toEqual(["UNKNOWN_COMMAND"]);
+  });
+});
+
+describe("REQ-TKIT-08 verifyAddon: presentation", () => {
+  const withHandler = (execute: HeadlessModule["execute"]): AddonManifest =>
+    manifest({ commands: [command({ loadHeadless: headless(execute) })] });
+  const run = (execute: HeadlessModule["execute"]) =>
+    verifyAddon({
+      manifest: withHandler(execute),
+      fixtures: [{ command: ["demo", "say"], expect: { ok: true } }],
+    });
+
+  test("valid blocks pass the blocks check", async () => {
+    const report = await run(() =>
+      ok({ data: 1, blocks: [{ kind: "status", level: "success", text: "feito" }] }),
+    );
+    expect(statusOf(report, "blocks")).toBe("passed");
+    expect(statusOf(report, "terminal-writes")).toBe("passed");
+  });
+
+  test("REQ-TKIT-08 a block outside the vocabulary fails, naming the first issue, and the run goes on", async () => {
+    const report = await run(() => ok({ data: 1, blocks: [{ kind: "chart" } as never] }));
+    expect(statusOf(report, "blocks")).toBe("failed");
+    const [finding] = report.checks.find((check) => check.id === "blocks")?.findings ?? [];
+    expect(finding).toEqual({
+      code: "INVALID_BLOCKS",
+      command: "demo say",
+      message: 'blocks[0].kind: "chart" não está no vocabulário',
+    });
+    expect(statusOf(report, "headless")).toBe("passed");
+    expect(statusOf(report, "serialization")).toBe("passed");
+  });
+
+  test("REQ-TKIT-08 a handler that writes to process.stdout fails the terminal check without aborting", async () => {
+    const calls: string[] = [];
+    const report = await verifyAddon({
+      manifest: manifest({
+        commands: [
+          command({
+            loadHeadless: headless(() => {
+              process.stdout.write("direto\n");
+              return ok({ data: 1 });
+            }),
+          }),
+        ],
+      }),
+      fixtures: [
+        { command: ["demo", "say"], expect: { ok: true } },
+        { command: ["demo", "say"], expect: { ok: true, data: 1 } },
+      ],
+    });
+    calls.push(statusOf(report, "terminal-writes") ?? "");
+    expect(calls).toEqual(["failed"]);
+    expect(codesOf(report, "terminal-writes")).toEqual(["TERMINAL_WRITE", "TERMINAL_WRITE"]);
+    expect(statusOf(report, "headless")).toBe("passed");
+    expect(report.passed).toBe(false);
+  });
+
+  test("REQ-TKIT-08 console.log in a handler fails the same check", async () => {
+    const report = await run(() => {
+      console.log("direto");
+      return ok({ data: 1 });
+    });
+    expect(codesOf(report, "terminal-writes")).toEqual(["TERMINAL_WRITE"]);
+  });
+
+  test("a handler that only uses ui and blocks passes the terminal check", async () => {
+    const report = await run((_input, context) => {
+      const progress = context.ui.progress({ total: 2 });
+      progress.advance();
+      progress.done();
+      return ok({ data: 1 });
+    });
+    expect(statusOf(report, "terminal-writes")).toBe("passed");
+  });
+
+  test("a view-only command needs no headless fixture", async () => {
+    const report = await verifyAddon({
+      manifest: manifest({
+        commands: [
+          {
+            path: ["demo", "browse"],
+            summary: "Navega",
+            loadTui: async () => ({ View: () => null }),
+          },
+        ],
+      }),
+      fixtures: [{ command: ["demo", "browse"], renderView: () => undefined }],
+    });
+    expect(statusOf(report, "headless")).toBe("not-applicable");
+    expect(statusOf(report, "terminal-writes")).toBe("not-applicable");
+    expect(statusOf(report, "views")).toBe("passed");
+    expect(report.passed).toBe(true);
   });
 });

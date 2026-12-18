@@ -247,7 +247,7 @@ const forbiddenImports: PackageCase[] = [
     name: "@modular-cli/sdk",
     file: "domain/errors.ts",
     specifier: "@modular-cli/tui-components",
-    allowed: "nothing",
+    allowed: "ui-core",
   },
   {
     title: "tui-components imports the module API",
@@ -321,14 +321,6 @@ const forbiddenImports: PackageCase[] = [
     specifier: "@modular-cli/ui-core",
     allowed: "sdk, tui-components",
   },
-  {
-    title: "sdk imports ui-core",
-    pkg: "sdk",
-    name: "@modular-cli/sdk",
-    file: "domain/errors.ts",
-    specifier: "@modular-cli/ui-core",
-    allowed: "nothing",
-  },
 ];
 
 // Allowed package directions.
@@ -362,6 +354,14 @@ const allowedImports: PackageCase[] = [
     pkg: "tui-components",
     name: "@modular-cli/tui-components",
     file: "domain/theme.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "",
+  },
+  {
+    title: "sdk imports ui-core (the testing entry renders blocks with it)",
+    pkg: "sdk",
+    name: "@modular-cli/sdk",
+    file: "testing/render-blocks.ts",
     specifier: "@modular-cli/ui-core",
     allowed: "",
   },

@@ -2,5 +2,6 @@ FIXED_EPOCH
 createCounterClock
 createTestContext
 httpTransportFailure
+renderBlocks
 runCommand
 verifyAddon
