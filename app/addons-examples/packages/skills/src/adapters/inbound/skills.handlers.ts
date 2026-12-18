@@ -9,18 +9,21 @@ export const listSkillHandler: HeadlessModule = {
         summary: s.summary,
         installed: s.installed,
       })),
-      table: {
-        columns: [
-          { key: "id", header: "Skill" },
-          { key: "summary", header: "Resumo" },
-          { key: "installed", header: "Instalada" },
-        ],
-        rows: BUILTIN_SKILLS.map((s) => ({
-          id: s.id,
-          summary: s.summary,
-          installed: s.installed ? "sim" : "não",
-        })),
-      },
+      blocks: [
+        {
+          kind: "table",
+          columns: [
+            { key: "id", header: "Skill" },
+            { key: "summary", header: "Resumo" },
+            { key: "installed", header: "Instalada" },
+          ],
+          rows: BUILTIN_SKILLS.map((s) => ({
+            id: s.id,
+            summary: s.summary,
+            installed: s.installed ? "sim" : "não",
+          })),
+        },
+      ],
     });
   },
 };
@@ -40,8 +43,8 @@ export const installSkillHandler: HeadlessModule = {
       );
     }
     return ok({
-      message: `Skill ${found.id} instalada.`,
       data: { id: found.id, installed: true },
+      blocks: [{ kind: "status", level: "success", text: `Skill ${found.id} instalada.` }],
     });
   },
 };

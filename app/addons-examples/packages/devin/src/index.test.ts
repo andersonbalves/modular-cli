@@ -27,7 +27,9 @@ describe("@modular-cli/addon-devin", () => {
 
     const out = (await runCommand(listCmd, context, { args: {}, options: {} }))._unsafeUnwrap();
     expect(context.captures.requests[0]?.url).toBe("https://devin.example/v1/sessions");
-    expect(out.table?.rows).toEqual([{ id: "sess-1", status: "running", title: "Fix tests" }]);
+    expect(out.blocks).toMatchObject([
+      { kind: "table", rows: [{ id: "sess-1", status: "running", title: "Fix tests" }] },
+    ]);
   });
 
   test("maps non-ok HTTP status and invalid JSON to DEVIN_API_ERROR", async () => {

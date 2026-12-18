@@ -9,7 +9,11 @@ const install = async (name?: string) =>
 describe("skills handlers", () => {
   test("lists the catalog with a readable installed column", async () => {
     const result = await listSkillHandler.execute({ args: {}, options: {} }, context);
-    expect(result._unsafeUnwrap().table?.rows.map((r) => r["installed"])).toEqual(["sim", "não"]);
+    const [table] = result._unsafeUnwrap().blocks ?? [];
+    expect(table?.kind === "table" ? table.rows.map((r) => r["installed"]) : []).toEqual([
+      "sim",
+      "não",
+    ]);
   });
 
   test("installs a known skill and rejects the rest", async () => {

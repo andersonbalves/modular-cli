@@ -1,8 +1,11 @@
-import { cliError, err, type HeadlessModule } from "@modular-cli/sdk";
+import { cliError, err, type HeadlessModule, type HeadlessOutput } from "@modular-cli/sdk";
 import { greet } from "../../domain/greeting.js";
 
 const greeted = (raw: unknown) =>
-  greet(raw).map(({ name, greeting }) => ({ data: { name, greeting }, message: greeting }));
+  greet(raw).map(({ name, greeting }): HeadlessOutput => ({
+    data: { name, greeting },
+    blocks: [{ kind: "status", level: "success", text: greeting }],
+  }));
 
 export const sayHandler: HeadlessModule = {
   execute(input) {
