@@ -17,7 +17,8 @@ Visão consolidada do `modular-cli` depois da change `engine-host`: quais pacote
 | Pacote | Onde | Papel |
 | :--- | :--- | :--- |
 | `@modular-cli/sdk` | `app/api` (publicado) | Contrato público dos addons: manifesto `apiVersion: 1`, portas, `CliError`, envelope `--json`, códigos de saída, `Result`. |
-| `@modular-cli/tui-components` | `app/api` (publicado) | Design system do terminal: Ink, temas, teclas reservadas, `mountTui`. |
+| `@modular-cli/tui-components` | `app/api` (publicado) | Design system do terminal: Ink, temas, teclas reservadas, `mountTui`, `ProgressBar`, `TaskList`. |
+| `@modular-cli/ui-core` | `app/api` (publicado) | Núcleo visual puro, sem React nem Ink: tokens e paletas, símbolos de status, `sanitize`, cálculo de tabela, árvore e progresso, e `renderBlocks`. Usado por `tui-components`, pelo `cli` e pela entrada de testes do SDK; addons e `engine` nunca o declaram (ADR 0016). |
 | `@modular-cli/module-api` | `app/core/packages/module-api` | Contrato privilegiado dos módulos: contexto do addon + portas de leitura administrativa (política, addons, configurações). |
 | `@modular-cli/engine` | `app/core/packages/engine` | Implementação: boot, política, descoberta, execução, _recorder_ de telemetria, CLI home. Nunca importado por addon ou módulo. |
 | `@modular-cli/cli` | `app/core/packages/cli` | Binário `modular-cli`: política embutida, manifestos dos módulos, Commander em PT-BR, saída humana/JSON, TUI do shell (seletor de grupos). Só liga as peças. |
@@ -68,13 +69,16 @@ flowchart TD
   I -->|"caminho sumiu ou import falha"| X["ADDON_LOAD_FAILED + invalida a entrada do cache"]
   I --> S["decodifica a seção do addon no config.yaml (schema do addon)"]
   S -->|"inválida"| V["VALIDATION/INVALID_ADDON_SETTINGS (exit 2)"]
-  S --> C["contexto: ConfigPort, LoggerPort, TelemetryPort, AuthPort, sinal de abort"]
+  S --> C["contexto: ConfigPort, LoggerPort, TelemetryPort, AuthPort, sinal de abort (+ ui no headless)"]
   C --> H["loadHeadless().execute() ou mountTui(view)"]
   H --> N["normaliza: Result, throw, rejeição, forma inválida"]
-  N --> O["saída: humana, envelope JSON ou código da view"]
+  N --> B["valida os blocos (INTERNAL/INVALID_ADDON_OUTPUT)"]
+  B --> O["saída: blocos renderizados, envelope JSON ou código da view"]
 ```
 
-- **Saída.** Sem `--json`: sucesso em stdout (mensagem, tabela ou dados), falha em stderr como `✖ [CATEGORIA] mensagem` + dica. Com `--json`: exatamente um envelope em stdout; avisos sempre em stderr; erro de uso é envelope `VALIDATION` com `source: host`.
+- **Saída.** O handler devolve `{ data, blocks? }`. Sem `--json`: sucesso em stdout com os blocos (`status`, `text`, `table`, `tree`, `keyValue`, `section`, `list`, `code`) desenhados pelo host com o tema, `NO_COLOR`, a largura do terminal e o texto sanitizado; sem blocos, `data` indentado. Falha em stderr como `✖ [CATEGORIA] mensagem` + dica. Bloco fora do vocabulário vira `INTERNAL/INVALID_ADDON_OUTPUT` (exit 1) antes de qualquer escrita. Com `--json`: exatamente um envelope em stdout; avisos sempre em stderr; erro de uso é envelope `VALIDATION` com `source: host`.
+- **Progresso.** O handler headless recebe `HeadlessContext`, que acrescenta `ui` (`spinner`, `progress`) ao `AddonContext`. O adapter, em `cli/src/adapters/outbound/ui`, é carregado só no primeiro uso, escreve apenas em stderr (animado no terminal, um marco por linha com `--verbose` fora dele, silencioso nos demais casos) e divide um coordenador de stderr com o logger para as linhas não se misturarem. Views não recebem `ui`.
+- **Comando só com view.** Sem `loadHeadless`, o comando abre a TUI no terminal; com `--json`, `--no-tui`, em CI ou sem TTY falha com `VALIDATION/TUI_REQUIRED` (exit 2). A ajuda o marca como `[interativo]`.
 - **Códigos de saída.** 0 em sucesso; o código da categoria na falha (`NOT_FOUND` 4 etc.); 2 em erro de uso; o código devolvido pela view no modo TUI; 130 no cancelamento.
 - **Cancelamento.** O primeiro `SIGINT` aborta o comando (`context.signal`) e a CLI espera ele terminar; um comando cancelado nunca imprime sucesso (`CANCELLED/OPERATION_CANCELLED`). O segundo `SIGINT` sai na hora com 130. _Lacuna conhecida:_ `AddonContext` do SDK ainda não declara `signal`; o host o anexa em tempo de execução e a tipagem pública chega numa change futura do SDK.
 - **Auditoria.** Leitura de variável de ambiente negada, uso negado de `auth`, permissão declarada acima do teto e violações do contrato do addon geram eventos `security.*`/`addon.*` no _recorder_ em memória (o envio chega com `observability`).
