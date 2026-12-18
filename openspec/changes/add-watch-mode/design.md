@@ -55,7 +55,19 @@ The roots are, for each development directory, its `package.json` and the direct
 
 ### D5. Child lifecycle and the terminal
 
-The child receives the terminal (inherited stdio). To stop it the supervisor sends `SIGTERM`, then `SIGKILL` after 2 seconds; on Windows it terminates the process tree. In watch mode the child installs a `SIGTERM` handler that follows the same path as the first `SIGINT` (abort the command, let Ink unmount, restore the terminal). Whatever the way the child ended, the supervisor then writes the cursor-show sequence and restores line mode of its own stdin when it is a TTY. Without this a killed TUI leaves raw mode on. The supervisor never reads stdin itself.
+The child receives the terminal (inherited stdio). To stop it the supervisor sends `SIGTERM`, then `SIGKILL` after 2 seconds; on Windows it terminates the process tree. In watch mode the child installs a `SIGTERM` handler that follows the same path as the first `SIGINT` (abort the command, let Ink unmount, restore the terminal). Whatever the way the child ended, the supervisor then writes the cursor-show sequence (to stderr) and puts the terminal's line discipline back when stdin is a TTY. Without this a killed TUI leaves raw mode on. The supervisor never reads stdin itself.
+
+**Spike outcome (task 1.1).** A pseudo-terminal harness (a Python `pty` driver, a Node supervisor and a Node child that enters raw mode and hides the cursor) was run on **Linux** (6.18, WSL2, Node 26); macOS and Windows were **not** verified (no such machine in this work), so the platform status below is partly open.
+
+| Case (Linux) | Raw mode left on | Cursor left hidden |
+|---|---|---|
+| Child `SIGKILL`ed, no restoration | yes | yes |
+| Child `SIGTERM`ed, no handler, no restoration | no (Node resets it on a fatal signal) | yes |
+| Child `SIGTERM`ed with the handler of this design | no | no |
+| Child `SIGKILL`ed, supervisor calls `setRawMode(false)` | **yes** (it does not undo the child's raw mode: libuv reverts only what its own handle set, and re-entering raw to prime it saves the child's raw state as "original") | no |
+| Child `SIGKILL`ed, supervisor restores with `stty` | no | no |
+
+Decision: the supervisor captures `stty -g` once, before the first child, and runs `stty <saved>` after every child (POSIX only), with `setRawMode(false)` as a fallback when `stty` cannot read the state. The child's `SIGTERM` handler remains the first line (a graceful stop leaves nothing to repair); the supervisor's restoration covers the forced stop after 2 seconds. **Platforms of the first release:** Linux verified. macOS uses the same `stty` mechanism and is expected to behave alike but is unverified. Windows has no `stty`: the child handler path and the process-tree termination apply, but a forced kill may leave the console mode changed; Windows is unverified and should be treated as unsupported for TUI restarts until checked on a Windows machine.
 
 Ctrl+C reaches both processes (same foreground group). The supervisor keeps a state: when the child is running it only records the interruption and waits for the child to end, then goes idle; when idle it exits 0; a second Ctrl+C within one second exits at once.
 

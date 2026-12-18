@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import { createFsWatcher } from "../adapters/outbound/watch/fs-watcher.js";
 import { createSpawner } from "../adapters/outbound/watch/spawner.js";
-import { createTerminal } from "../adapters/outbound/watch/terminal.js";
+import { createTerminal, type SttyPort } from "../adapters/outbound/watch/terminal.js";
 import { runSupervisor } from "../application/watch/watch.flow.js";
 import { exitCodeOf, err, toEnvelope } from "@modular-cli/sdk";
 import { isCiValue } from "../domain/execution-env.js";
@@ -48,6 +48,21 @@ const readPackageJson = (directory: string): unknown => {
   } catch {
     return undefined;
   }
+};
+
+/** `stty` on the terminal this process shares with its child (stdin inherited). */
+const systemStty: SttyPort = {
+  capture: () => {
+    const result = spawnSync("stty", ["-g"], {
+      stdio: ["inherit", "pipe", "ignore"],
+      encoding: "utf8",
+    });
+    const state = result.status === 0 ? result.stdout.trim() : "";
+    return state === "" ? undefined : state;
+  },
+  apply: (state) => {
+    spawnSync("stty", [state], { stdio: ["inherit", "ignore", "ignore"] });
+  },
 };
 
 /** `MODULAR_CLI_WATCH_INTERVAL`: a positive number of milliseconds selects polling (REQ-WATCH-09). */
@@ -104,6 +119,7 @@ export const runWatchMain = async (
       stderrIsTty: facts.stderrIsTty,
       stdin: facts.stdin,
       writeStderr: facts.writeStderr,
+      ...(facts.platform === "win32" ? {} : { stty: systemStty }),
     }),
     timers: realTimers,
     writeStderr: facts.writeStderr,
