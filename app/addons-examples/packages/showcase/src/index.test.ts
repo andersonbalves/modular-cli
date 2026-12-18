@@ -1,9 +1,9 @@
-import { validateManifest } from "@modular-cli/sdk";
+import { validateManifest, type CommandDefinition } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test } from "vitest";
 import manifest from "./index.js";
 
-const cmd = (name: string) =>
+const cmd = (name: string): CommandDefinition =>
   manifest.commands.find((c) => c.path.join(" ") === `showcase ${name}`)!;
 
 describe("@modular-cli/addon-showcase manifest", () => {

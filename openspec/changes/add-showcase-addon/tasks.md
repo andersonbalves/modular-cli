@@ -24,9 +24,11 @@ Prerequisite: `add-visual-foundation` is implemented and its api packages are pu
 
 ## 4. Gates, features and docs
 
-- [ ] 4.1 Write the PT-BR Gherkin features tagged `@REQ-SHOW-NN` in `app/core/acceptance` (catalog, blocks, errors, progress with redirected stderr, gallery in CI, gallery with `--simulate-tui`) and the traceability rows [REQ-SHOW-02, REQ-SHOW-07, REQ-SHOW-09]. Verify with `task core:acceptance`.
-- [ ] 4.2 Write the package `README.md` and `AGENTS.md` (what it shows, how to run it, why it cannot show `ctx.auth`), add it to the examples README and to `docs/ROADMAP.md` [REQ-SHOW-01]. Verify the documented commands run as written.
-- [ ] 4.3 Run `pnpm run check` in `app/addons-examples` and record the commands and results.
+- [x] 4.1 Write the PT-BR Gherkin features tagged `@REQ-SHOW-NN` in `app/core/acceptance` (catalog, blocks, errors, progress with redirected stderr, gallery in CI, gallery with `--simulate-tui`) and the traceability rows [REQ-SHOW-02, REQ-SHOW-07, REQ-SHOW-09]. Verify with `task core:acceptance`.
+  - Result: `pnpm --filter modular-cli-acceptance run test features/vitrine-de-componentes.feature` (the cucumber config also merges `features/**`) ran 138 scenarios, 138 passed, after `MODULAR_CLI_PUBLISH_CHECK=true task examples:publish:dev`. No step was added, so the Rust executor needs no change; `task core:acceptance:parity` was not run.
+- [x] 4.2 Write the package `README.md` and `AGENTS.md` (what it shows, how to run it, why it cannot show `ctx.auth`), add it to the examples README and to `docs/ROADMAP.md` [REQ-SHOW-01]. Verify the documented commands run as written.
+- [x] 4.3 Run `pnpm run check` in `app/addons-examples` and record the commands and results.
+  - Result: `systemd-run ... -p MemoryMax=10G taskset -c 0-3 pnpm run check` in `app/addons-examples` exited 0 (format, lint, typecheck, boundaries, project refs, evidence, tests with coverage); memory peak 531.7M.
 
 ## 5. Development wiring
 

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const flag = process.argv.indexOf("--root");
@@ -34,7 +34,9 @@ type Manifest = { name?: string; version?: string; private?: boolean };
 const packagesDir = join(root, "packages");
 const manifestPaths = readdirSync(packagesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => join(packagesDir, entry.name, "package.json"));
+  .map((entry) => join(packagesDir, entry.name, "package.json"))
+  // A stray directory such as the ignored `packages/node_modules/.vite` is not a package.
+  .filter((path) => existsSync(path));
 
 const stamp = new Date().toISOString().replace(/[-:.]/g, "");
 const originals = new Map<string, string>();
