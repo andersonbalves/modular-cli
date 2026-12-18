@@ -6,6 +6,7 @@ afterAll(() => clearScratch("purity"));
 
 const DOMAIN = "packages/sdk/src/domain";
 const STATE = "packages/tui-components/src";
+const UI_CORE = "packages/ui-core/src/domain";
 
 type Violation = { fixture: string; target: string; forbidden: string };
 
@@ -19,6 +20,11 @@ const violations: Violation[] = [
   { fixture: "purity-react.ts", target: `${DOMAIN}/ui.ts`, forbidden: "react" },
   { fixture: "purity-ink.ts", target: `${STATE}/menu.state.ts`, forbidden: "ink" },
   { fixture: "purity-react.ts", target: `${STATE}/menu.state.ts`, forbidden: "react" },
+  { fixture: "purity-node-fs.ts", target: `${UI_CORE}/files.ts`, forbidden: "node:fs" },
+  { fixture: "purity-process.ts", target: `${UI_CORE}/env.ts`, forbidden: "process" },
+  { fixture: "purity-date-now.ts", target: `${UI_CORE}/clock.ts`, forbidden: "Date.now" },
+  { fixture: "purity-react.ts", target: `${UI_CORE}/view.ts`, forbidden: "react" },
+  { fixture: "purity-ink.ts", target: `${UI_CORE}/view.tsx`, forbidden: "ink" },
 ];
 
 describe("quality gates: purity guards", () => {

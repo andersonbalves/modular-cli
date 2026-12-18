@@ -436,6 +436,93 @@ describe("quality gates: package boundaries", () => {
   });
 });
 
+describe("quality gates: ui-core stays pure", () => {
+  test.each(["node:path", "node:util", "path"])(
+    "REQ-VIS-01 ui-core importing %s fails naming the file and the module",
+    (specifier) => {
+      const result = runBoundaries(`ui-core-node-${specifier.replace(/\W/g, "-")}`, {
+        "packages/ui-core/package.json": manifest("@modular-cli/ui-core"),
+        [src("ui-core", "domain/paths.ts")]:
+          `import { sep } from "${specifier}";\nexport const s = sep;\n`,
+      });
+      expect(result.status).not.toBe(0);
+      expect(result.output).toContain("ui-core-pure");
+      expect(result.output).toContain("packages/ui-core/src/domain/paths.ts");
+    },
+  );
+
+  test("REQ-VIS-01 ui-core declaring any dependency fails", () => {
+    const result = runBoundaries("ui-core-deps", {
+      "packages/ui-core/package.json": JSON.stringify({
+        name: "@modular-cli/ui-core",
+        version: "0.1.0",
+        dependencies: { react: "19.3.1" },
+        peerDependencies: { ink: "^8.0.0" },
+      }),
+      [src("ui-core", "index.ts")]: EXPORT,
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.output).toContain("ui-core-pure");
+    expect(result.output).toContain("react");
+    expect(result.output).toContain("ink");
+  });
+
+  test("REQ-VIS-01 a ui-core with relative imports only passes", () => {
+    const result = runBoundaries("ui-core-ok", {
+      "packages/ui-core/package.json": manifest("@modular-cli/ui-core"),
+      [src("ui-core", "domain/a.ts")]: EXPORT,
+      [src("ui-core", "index.ts")]: `export { value } from "./domain/a.ts";\n`,
+    });
+    expect(result.output).not.toContain("error ");
+    expect(result.status).toBe(0);
+  });
+});
+
+describe("quality gates: literal colors outside the palette definitions", () => {
+  const run = (id: string, path: string, source: string) =>
+    runBoundaries(`color-${id}`, {
+      "packages/ui-core/package.json": manifest("@modular-cli/ui-core"),
+      "packages/cli/package.json": manifest("@modular-cli/cli"),
+      [path]: source,
+    });
+
+  test.each([
+    ["hex", `export const c = "#ff8800";\n`],
+    ["short hex", `export const c = '#f80';\n`],
+    ["rgb", "export const c = `rgb(255, 0, 0)`;\n"],
+    ["ansi sgr", `export const c = "\\u001b[31mred";\n`],
+    ["ink prop", `export const el = <Text color="red">x</Text>;\n`],
+  ])("REQ-VIS-04 a %s literal in ui-core fails naming the file", (id, source) => {
+    const result = run(id.replace(/\W/g, "-"), src("ui-core", "domain/status/paint.tsx"), source);
+    expect(result.status).not.toBe(0);
+    expect(result.output).toContain("color-literal");
+    expect(result.output).toContain("packages/ui-core/src/domain/status/paint.tsx");
+  });
+
+  test("REQ-VIS-04 a literal color in the Host renderer fails", () => {
+    const result = run(
+      "host",
+      src("cli", "domain/render-blocks.ts"),
+      `export const c = "#00ff00";\n`,
+    );
+    expect(result.status).not.toBe(0);
+    expect(result.output).toContain("color-literal");
+    expect(result.output).toContain("packages/cli/src/domain/render-blocks.ts");
+  });
+
+  test("REQ-VIS-04 the palette definitions may hold colors; tests and comments are ignored", () => {
+    const result = runBoundaries("color-allowed", {
+      "packages/ui-core/package.json": manifest("@modular-cli/ui-core"),
+      [src("ui-core", "domain/theme/palettes.ts")]: `export const dark = { color: "#112233" };\n`,
+      [src("ui-core", "domain/status/paint.test.ts")]: `export const c = "#ff0000";\n`,
+      [src("ui-core", "domain/status/doc.ts")]:
+        `// the old color was #ff0000\nexport const c = 1;\n`,
+    });
+    expect(result.output).not.toContain("error ");
+    expect(result.status).toBe(0);
+  });
+});
+
 describe("quality gates: clock reads that oxlint cannot express", () => {
   const root = (id: string) => join(projectRoot, "test/gates/.scratch", NS, id);
   const check = (id: string, fixture: string, target: string) => {
