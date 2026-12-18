@@ -107,4 +107,11 @@ describe("REQ-TKIT-07 determinism", () => {
     expect(await run()).toBe(first);
     expect(first).toContain("span-2");
   });
+
+  test("REQ-ADDON-05 a view-only command fails with TUI_REQUIRED naming the command", async () => {
+    const outcome = await runCommand({ path: ["skills", "browse"] }, createTestContext());
+    const error = outcome._unsafeUnwrapErr();
+    expect(`${error.category}/${error.code}`).toBe("VALIDATION/TUI_REQUIRED");
+    expect(error.details).toEqual({ command: "skills browse" });
+  });
 });

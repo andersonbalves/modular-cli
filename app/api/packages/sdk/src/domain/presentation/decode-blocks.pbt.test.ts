@@ -78,13 +78,31 @@ describe("REQ-PRES-03 decodeBlocks properties", () => {
   });
 
   test("decoding is idempotent: a decoded list decodes to itself", () => {
+    const text = fc.string({ maxLength: 8 });
+    const validBlock = fc.letrec((tie) => ({
+      block: fc.oneof(
+        { depthSize: "small" },
+        fc.record({ kind: fc.constant("status"), level: fc.constantFrom("success", "info"), text }),
+        fc.record({ kind: fc.constant("text"), text }),
+        fc.record({
+          kind: fc.constant("table"),
+          columns: fc.constant([{ key: "a", header: "A" }]),
+          rows: fc.array(fc.record({ a: fc.oneof(text, fc.integer(), fc.constant(null)) })),
+        }),
+        fc.record({ kind: fc.constant("list"), items: fc.array(text) }),
+        fc.record({
+          kind: fc.constant("section"),
+          title: text,
+          blocks: fc.array(tie("block"), { maxLength: 2 }),
+        }),
+      ),
+    })).block;
     fc.assert(
-      fc.property(fc.array(looseBlock, { maxLength: 6 }), (input) => {
+      fc.property(fc.array(validBlock, { maxLength: 5 }), (input) => {
         const first = decodeBlocks(input, "skills");
-        fc.pre(first.isOk());
-        expect(decodeBlocks(first._unsafeUnwrap(), "skills")._unsafeUnwrap()).toEqual(
-          first._unsafeUnwrap(),
-        );
+        if (first.isErr()) return; // only a section nested past the limit is invalid here
+        expect(decodeBlocks(first.value, "skills")._unsafeUnwrap()).toEqual(first.value);
+        expect(first.value).toEqual(input);
       }),
       { numRuns: 300 },
     );

@@ -1,6 +1,12 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { canOpenTui, tuiWhenFlag, tuiWhenInteractive, tuiWhenMissingArgs } from "./resolve-mode.js";
+import {
+  canOpenTui,
+  resolveExecutionMode,
+  tuiWhenFlag,
+  tuiWhenInteractive,
+  tuiWhenMissingArgs,
+} from "./resolve-mode.js";
 
 const envArb = fc.record({
   isTty: fc.boolean(),
@@ -32,6 +38,23 @@ describe("REQ-ADDON-06 execution mode helpers", () => {
           expect(tuiWhenInteractive(cmdInput, env)).toBe("headless");
         },
       ),
+    );
+  });
+
+  test("property: a view-only command is always tui; with a headless loader it is never tui when the TUI cannot open", () => {
+    const loader = () => Promise.resolve({ View: () => null, execute: () => null });
+    fc.assert(
+      fc.property(envArb, inputArb, (env, cmdInput) => {
+        expect(resolveExecutionMode({ loadTui: loader }, cmdInput, env)).toBe("tui");
+        const withHeadless = {
+          loadHeadless: loader,
+          loadTui: loader,
+          resolveMode: tuiWhenInteractive,
+        };
+        if (!canOpenTui(env)) {
+          expect(resolveExecutionMode(withHeadless, cmdInput, env)).toBe("headless");
+        }
+      }),
     );
   });
 });

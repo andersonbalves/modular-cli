@@ -57,8 +57,11 @@ export interface CommandDefinition {
   readonly args?: readonly CommandArg[];
   readonly options?: readonly CommandOption[];
   readonly resolveMode?: ModeResolver;
-  /** Stage 2 of lazy loading: imported only when the command runs headless. */
-  readonly loadHeadless: () => Promise<HeadlessModule>;
+  /**
+   * Stage 2 of lazy loading: imported only when the command runs headless. A command declares
+   * `loadHeadless`, `loadTui` or both (REQ-ADDON-09); one without `loadHeadless` is view-only.
+   */
+  readonly loadHeadless?: () => Promise<HeadlessModule>;
   readonly loadTui?: () => Promise<TuiModule>;
 }
 
@@ -185,13 +188,13 @@ export const checkCommand = (raw: unknown, index: number): Checked<CommandDefini
   const args = raw["args"] === undefined ? undefined : checkArgs(raw["args"], where);
   const options = raw["options"] === undefined ? undefined : checkOptions(raw["options"], where);
   issues.push(...(args?.issues ?? []), ...(options?.issues ?? []));
-  if (typeof raw["loadHeadless"] !== "function") {
-    issues.push(issue(`${where}.loadHeadless: deve ser uma função`));
-  }
-  for (const key of ["loadTui", "resolveMode"] as const) {
+  for (const key of ["loadHeadless", "loadTui", "resolveMode"] as const) {
     if (raw[key] !== undefined && typeof raw[key] !== "function") {
       issues.push(issue(`${where}.${key}: deve ser uma função`));
     }
+  }
+  if (raw["loadHeadless"] === undefined && raw["loadTui"] === undefined) {
+    issues.push(issue(`${where}: deve declarar loadHeadless, loadTui ou ambos`));
   }
   if (issues.length > 0) return { value: undefined, issues };
   return {
@@ -206,7 +209,9 @@ export const checkCommand = (raw: unknown, index: number): Checked<CommandDefini
       ...(typeof raw["resolveMode"] === "function"
         ? { resolveMode: raw["resolveMode"] as ModeResolver }
         : {}),
-      loadHeadless: raw["loadHeadless"] as CommandDefinition["loadHeadless"],
+      ...(typeof raw["loadHeadless"] === "function"
+        ? { loadHeadless: raw["loadHeadless"] as NonNullable<CommandDefinition["loadHeadless"]> }
+        : {}),
       ...(typeof raw["loadTui"] === "function"
         ? { loadTui: raw["loadTui"] as NonNullable<CommandDefinition["loadTui"]> }
         : {}),

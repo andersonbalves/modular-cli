@@ -264,11 +264,14 @@ export declare const tuiWhenFlag: (flag: string) => ModeResolver;
 /** Opens the TUI whenever it can open. */
 export declare const tuiWhenInteractive: ModeResolver;
 /**
-* The mode the host runs a command in. Without `resolveMode` or `loadTui` a command is headless, and
-* a resolver can never force the TUI where it cannot open.
+* The mode the host runs a command in. A command without `loadHeadless` is view-only and resolves to
+* `tui`, even where the TUI cannot open: the host then fails it with `TUI_REQUIRED` (REQ-CMD-05).
+* Otherwise, without `resolveMode` or `loadTui` a command is headless, and a resolver can never force
+* the TUI where it cannot open.
 */
 export declare const resolveExecutionMode: (command: {
 readonly resolveMode?: ModeResolver | undefined;
+readonly loadHeadless?: unknown;
 readonly loadTui?: unknown;
 }, input: CommandInput, env: ExecutionEnv) => ExecutionMode;
 
@@ -336,8 +339,11 @@ readonly examples?: readonly string[];
 readonly args?: readonly CommandArg[];
 readonly options?: readonly CommandOption[];
 readonly resolveMode?: ModeResolver;
-/** Stage 2 of lazy loading: imported only when the command runs headless. */
-readonly loadHeadless: () => Promise<HeadlessModule>;
+/**
+* Stage 2 of lazy loading: imported only when the command runs headless. A command declares
+* `loadHeadless`, `loadTui` or both (REQ-ADDON-09); one without `loadHeadless` is view-only.
+*/
+readonly loadHeadless?: () => Promise<HeadlessModule>;
 readonly loadTui?: () => Promise<TuiModule>;
 }
 /** Identity helper that keeps literal types and checks the shape at the definition site. */

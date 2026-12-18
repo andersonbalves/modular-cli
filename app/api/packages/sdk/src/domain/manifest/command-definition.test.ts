@@ -51,6 +51,23 @@ describe("REQ-ADDON-04 command definition", () => {
     ]);
   });
 
+  test("REQ-ADDON-09 a command with neither loader fails, naming the command path", () => {
+    expect(texts({ path: ["skills", "list"], summary: "Lista" })).toEqual([
+      "commands[skills list]: deve declarar loadHeadless, loadTui ou ambos",
+    ]);
+    expect(texts({ path: ["x"], summary: "x", loadHeadless: undefined })).toEqual([
+      "commands[x]: deve declarar loadHeadless, loadTui ou ambos",
+    ]);
+  });
+
+  test("REQ-ADDON-05 a view-only command is valid and keeps no headless loader", () => {
+    const loadTui = () => Promise.resolve({ View: () => null });
+    const checked = checkCommand({ path: ["skills", "browse"], summary: "Navega", loadTui }, 0);
+    expect(checked.issues).toEqual([]);
+    expect(checked.value).toEqual({ path: ["skills", "browse"], summary: "Navega", loadTui });
+    expect(checked.value).not.toHaveProperty("loadHeadless");
+  });
+
   test("rejects a non-object, an invalid path, bad args and bad options", () => {
     expect(texts(null)).toEqual(["commands[0]: deve ser um objeto"]);
     expect(texts({ ...command, path: [] })[0]).toContain("commands[0].path:");
