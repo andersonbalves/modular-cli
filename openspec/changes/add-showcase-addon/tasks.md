@@ -34,7 +34,7 @@ Prerequisite: `add-visual-foundation` is implemented and its api packages are pu
 
 - [x] 5.1 Add the showcase to the development policy catalog in `app/core/packages/cli/dev/bin-dev.mjs` and the `task cli` documentation, so `task cli -- showcase catalog` works from a clean checkout [REQ-SHOW-09]. Verify by running it and `task cli -- showcase gallery` in a terminal.
 - [ ] 5.2 Run `task check` at the repository root and `task verify:isolation`; record the commands and results.
-- [ ] 5.3 Update the `modular-cli-addon` skill to point to the showcase as the visual reference; verify the link resolves.
+- [x] 5.3 Update the `modular-cli-addon` skill to point to the showcase as the visual reference; verify the link resolves.
 
 ## Workflow follow-up
 

@@ -15,6 +15,8 @@ The contract is the exports of `@modular-cli/sdk` (`app/api/packages/sdk/src/ind
 
 Copy the shape of `app/addons-examples/packages/skills` (headless + TUI) or `packages/devin` (permissions, `auth.fetch`, config). Inside this repository, start from them rather than from `modular-cli init addon`, which generates a standalone project with its own toolchain.
 
+For the look of a command, `app/addons-examples/packages/showcase` is the visual reference ([README](../../../app/addons-examples/packages/showcase/README.md)): `showcase gallery` shows every `tui-components` component with its props, in both themes, with and without color, at several widths, and `showcase blocks` and `showcase progress` show every presentation block and `ui` behavior as the Host draws them. Check there before inventing a layout.
+
 ## Where this differs from the generic layout
 
 - A command that only reads input, decides and returns needs no `application/` folder. Once it orchestrates effects, add `application/<flow>/` with `<name>.flow.ts`, `<name>.flow.mmd` and a `README.md`.
@@ -49,7 +51,7 @@ packages/<id>/
     └── tui/
 ```
 
-Then add the package name to `expectedNames` in `test/manifests.test.ts`, list it in `app/addons-examples/AGENTS.md` and `README.md`, and run `pnpm install` (commit the updated lockfile) (needs `task registry:up`; if the SDK version is missing from the registry, `task dev:sync-api`, both from the repository root).
+Then add the package name to `expectedNames` in `test/manifests.gate.test.ts`, list it in `app/addons-examples/AGENTS.md` and `README.md`, and run `pnpm install` (commit the updated lockfile) (needs `task registry:up`; if the SDK version is missing from the registry, `task dev:sync-api`, both from the repository root).
 
 ## Checklist
 

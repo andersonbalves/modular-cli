@@ -4,6 +4,8 @@ Spec: [tui-components](../../../../openspec/specs/tui-components/spec.md). Expor
 
 `loadTui` resolves to a module exporting `View`, a function component receiving `{ input, context, onExit }`. The headless handler does not run in TUI mode: the view calls the same application/domain code itself. End the view with `onExit(code)`; on failure, show a `StatusAlert` and exit with `exitCodeOf(error)`.
 
+To see each component and its props before using it, run `showcase gallery` ([showcase README](../../../../app/addons-examples/packages/showcase/README.md)).
+
 The host mounts the view inside the theme provider, the keymap provider and an error boundary (REQ-TUI-06, 07).
 
 ## Components (REQ-TUI-05)
