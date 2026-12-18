@@ -43,3 +43,16 @@ export {
   type StatusKind,
   type StatusLevel,
 } from "./domain/status/status-kinds.js";
+export {
+  isDeterminate,
+  percentOf,
+  progressLine,
+  type ProgressLineState,
+} from "./domain/progress/progress-line.js";
+export {
+  initialProgress,
+  reduceProgress,
+  type ProgressEvent,
+  type ProgressState,
+  type ProgressStatus,
+} from "./domain/progress/progress-reducer.js";
