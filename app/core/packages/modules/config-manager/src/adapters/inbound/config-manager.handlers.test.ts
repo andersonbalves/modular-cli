@@ -9,7 +9,13 @@ import {
 import { ok, okAsync } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
-import manifest from "../../index.js";
+import {
+  showHandler,
+  getHandler,
+  setHandler,
+  addonConfigHandler,
+  resetHandler,
+} from "./config-manager.handlers.js";
 
 const AUDIT_NOTICE =
   "Eventos de auditoria de segurança continuam sendo enviados mesmo com a telemetria desativada.";
@@ -54,10 +60,16 @@ const makeFakeModuleContext = (
   return { mod, settings };
 };
 
-const cmd = (path: readonly string[]) =>
-  manifest.commands.find(
-    (c) => c.path.length === path.length && c.path.every((s, i) => s === path[i]),
-  )!;
+const handlers = {
+  "config show": showHandler,
+  "config get": getHandler,
+  "config set": setHandler,
+  "config addon": addonConfigHandler,
+  "config reset": resetHandler,
+};
+const cmd = (path: readonly string[]) => ({
+  loadHeadless: async () => handlers[path.join(" ") as keyof typeof handlers],
+});
 
 describe("REQ-CFG-01..05 config-manager handlers", () => {
   test("config show, get, set, addon and reset delegate to SettingsAdminPort", async () => {

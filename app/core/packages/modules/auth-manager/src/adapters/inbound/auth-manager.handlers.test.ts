@@ -1,7 +1,7 @@
 import { okAsync } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { expect, test, vi } from "vitest";
-import manifest from "../../index.js";
+import { loginHandler, logoutHandler, statusHandler } from "./auth-manager.handlers.js";
 
 test("REQ-AUTH-04/05 login, status and logout expose session details without tokens", async () => {
   const session = {
@@ -12,8 +12,14 @@ test("REQ-AUTH-04/05 login, status and logout expose session details without tok
     logout: vi.fn(() => okAsync(false)),
   };
   const context = { ...createTestContext({ addonId: "auth-manager" }), session };
-  const cmd = (path: string[]) =>
-    manifest.commands.find((c) => c.path.join(" ") === path.join(" "))!;
+  const handlers = {
+    login: loginHandler,
+    logout: logoutHandler,
+    "auth status": statusHandler,
+  };
+  const cmd = (path: readonly string[]) => ({
+    loadHeadless: async () => handlers[path.join(" ") as keyof typeof handlers],
+  });
   const login = (
     await runCommand(cmd(["login"]), context, { args: {}, options: {} })
   )._unsafeUnwrap();

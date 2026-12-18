@@ -10,7 +10,17 @@ import type {
 import { errAsync, ok, okAsync } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
-import manifest from "../../index.js";
+import {
+  installHandler,
+  updateHandler,
+  uninstallHandler,
+  rollbackHandler,
+  listHandler,
+  enableHandler,
+  disableHandler,
+  permissionsHandler,
+  initAddonHandler,
+} from "./addon-manager.handlers.js";
 
 const sampleInstalled: readonly InstalledAddonView[] = [
   {
@@ -106,10 +116,20 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
   return { mod, addons, scaffold };
 };
 
-const cmd = (path: readonly string[]) =>
-  manifest.commands.find(
-    (c) => c.path.length === path.length && c.path.every((s, i) => s === path[i]),
-  )!;
+const handlers = {
+  "addon install": installHandler,
+  "addon update": updateHandler,
+  "addon uninstall": uninstallHandler,
+  "addon rollback": rollbackHandler,
+  "addon list": listHandler,
+  "addon enable": enableHandler,
+  "addon disable": disableHandler,
+  "addon permissions": permissionsHandler,
+  "init addon": initAddonHandler,
+};
+const cmd = (path: readonly string[]) => ({
+  loadHeadless: async () => handlers[path.join(" ") as keyof typeof handlers],
+});
 
 describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
   test("addon install prepares and commits with preview in data", async () => {

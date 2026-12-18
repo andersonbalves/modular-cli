@@ -1,5 +1,6 @@
 import type { ModeResolver } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
+import * as handlers from "./adapters/inbound/config-manager.handlers.js";
 import manifest from "./index.js";
 
 const interactive = {
@@ -40,5 +41,16 @@ describe("config-manager manifest", () => {
       reset?.resolveMode?.({ args: {}, options }, interactive);
     expect(mode({ yes: true })).toBe("headless");
     expect(mode({})).toBe("tui");
+  });
+
+  test.each([
+    ["config show", handlers.showHandler],
+    ["config get", handlers.getHandler],
+    ["config set", handlers.setHandler],
+    ["config addon", handlers.addonConfigHandler],
+    ["config reset", handlers.resetHandler],
+  ])("wires %s to its handler", async (path, handler) => {
+    const command = manifest.commands.find((c) => c.path.join(" ") === path);
+    expect(await command?.loadHeadless()).toBe(handler);
   });
 });

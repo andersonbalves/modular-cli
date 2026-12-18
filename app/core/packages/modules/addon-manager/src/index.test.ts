@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import * as handlers from "./adapters/inbound/addon-manager.handlers.js";
 import manifest from "./index.js";
 
 const commands: readonly {
@@ -32,5 +33,20 @@ describe("addon-manager manifest", () => {
       }
     }
     expect(commands.filter((c) => c.loadTui !== undefined)).toHaveLength(3);
+  });
+
+  test.each([
+    ["addon install", handlers.installHandler],
+    ["addon update", handlers.updateHandler],
+    ["addon uninstall", handlers.uninstallHandler],
+    ["addon rollback", handlers.rollbackHandler],
+    ["addon list", handlers.listHandler],
+    ["addon enable", handlers.enableHandler],
+    ["addon disable", handlers.disableHandler],
+    ["addon permissions", handlers.permissionsHandler],
+    ["init addon", handlers.initAddonHandler],
+  ])("wires %s to its handler", async (path, handler) => {
+    const command = manifest.commands.find((c) => c.path.join(" ") === path);
+    expect(await command?.loadHeadless()).toBe(handler);
   });
 });
