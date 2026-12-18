@@ -7,7 +7,7 @@ Prerequisite: `add-visual-foundation` is implemented and its api packages are pu
 - [x] 1.1 Create `packages/showcase` (`@modular-cli/addon-showcase`, same layout, tsconfig and dev dependencies as `skills`) and register it in the workspace, `evidence.config.ts` and the publishing script [REQ-SHOW-01, REQ-SHOW-09]. Failing test first: `manifests.gate.test.ts` lists the new package; verify `pnpm install` and `pnpm run build`.
 - [x] 1.2 Write the pure `catalog` module (entries for every `tui-components` component, every block kind and every `ui` method, with summaries and props in PT-BR) [REQ-SHOW-03]. Failing test first: `catalog.test.ts` (unique ids, every entry has summary and where-to-see); verify.
 - [x] 1.3 Write the completeness guard: classify every `tui-components` export as shown, foundation or excluded with a reason; compare `BLOCK_KINDS` and the `UiPort` methods [REQ-SHOW-03]. Failing tests first: `completeness.contract.test.ts` with fixtures for a new export, a stale exclusion and a new block kind; verify it fails on each and passes on the tree.
-- [ ] 1.4 Write the manifest with the six commands, `showcase gallery` view-only and the others headless [REQ-SHOW-01, REQ-SHOW-02]. Failing tests first: `index.test.ts` and `conformance.contract.test.tsx` (`verifyAddon` passes); verify.
+- [x] 1.4 Write the manifest with the six commands, `showcase gallery` view-only and the others headless [REQ-SHOW-01, REQ-SHOW-02]. Failing tests first: `index.test.ts` and `conformance.contract.test.tsx` (`verifyAddon` passes); verify.
 
 ## 2. Headless demonstrations
 
