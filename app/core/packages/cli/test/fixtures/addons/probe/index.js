@@ -27,7 +27,7 @@ export default {
     command("ok", "Succeeds", async () => ({
       isOk: () => true,
       isErr: () => false,
-      value: { data: { hello: "mundo" }, message: "Olá, mundo." },
+      value: { data: { hello: "mundo" }, blocks: [{ kind: "text", text: "Olá, mundo." }] },
     })),
     // Honors the abort signal but "succeeds" late: the host must still report cancellation.
     command("honors", "Waits for the abort signal", async (_input, context) => {
@@ -36,7 +36,7 @@ export default {
       return {
         isOk: () => true,
         isErr: () => false,
-        value: { data: "late success", message: "SUCESSO TARDIO" },
+        value: { data: "late success", blocks: [{ kind: "text", text: "SUCESSO TARDIO" }] },
       };
     }),
     // Ignores the signal for a long time: only a second SIGINT gets out.
@@ -45,6 +45,33 @@ export default {
       await new Promise((resolve) => setTimeout(resolve, 20_000));
       return { isOk: () => true, isErr: () => false, value: { data: null } };
     }),
+    // Blocks outside the vocabulary: the host must refuse to write them (REQ-PRES-03).
+    command("bad-blocks", "Returns an unknown block", async () => ({
+      isOk: () => true,
+      isErr: () => false,
+      value: { data: { n: 1 }, blocks: [{ kind: "banner", text: "x" }] },
+    })),
+    // Reports work through `ui`, and leaves the second handle open on purpose (REQ-PRES-08).
+    command("work", "Reports progress", async (_input, context) => {
+      const progress = context.ui.progress({ total: 10, label: "copiando" });
+      for (let step = 0; step < 10; step += 1) progress.advance();
+      progress.done();
+      context.ui.spinner("sobrando");
+      return {
+        isOk: () => true,
+        isErr: () => false,
+        value: {
+          data: { done: true },
+          blocks: [{ kind: "status", level: "success", text: "pronto" }],
+        },
+      };
+    }),
+    // Only a view can run it (REQ-CMD-05).
+    {
+      path: ["probe", "view"],
+      summary: "Interactive only",
+      loadTui: async () => ({ View: () => null }),
+    },
     command("throws", "Throws", async () => {
       throw new Error("segredo interno");
     }),
