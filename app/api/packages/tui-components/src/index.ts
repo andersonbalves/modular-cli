@@ -65,6 +65,8 @@ export {
   type StatusAlertProps,
   type TextProps,
 } from "./tui/data-display/data-display.js";
+export { ProgressBar, type ProgressBarProps } from "./tui/progress/ProgressBar.js";
+export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/TaskList.js";
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";

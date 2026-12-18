@@ -64,3 +64,11 @@ export {
   styledLineLength,
 } from "./domain/render/render-blocks.js";
 export type { Paint, RenderBlock, Segment, StyledLine } from "./domain/render/render-types.js";
+export {
+  TASK_STATUSES,
+  TASK_STATUS_KINDS,
+  taskLine,
+  taskSymbol,
+  type TaskStatus,
+  type TaskStatusKind,
+} from "./domain/status/task-status.js";

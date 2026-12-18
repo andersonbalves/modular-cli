@@ -46,6 +46,8 @@ export { KeymapProvider, useKeybindings, type KeyHandlers, type KeymapProviderPr
 export { useCancelableAction, type CancelableAction, } from "./tui/providers/use-cancelable-action.js";
 export { Divider, KeyHintBar, Panel, Row, Stack, type KeyHint, type PanelProps, type StackProps, } from "./tui/layout/layout.js";
 export { Badge, DataTable, Spinner, StatusAlert, Text, TreeView, type BadgeProps, type DataTableProps, type Kind, type StatusAlertProps, type TextProps, } from "./tui/data-display/data-display.js";
+export { ProgressBar, type ProgressBarProps } from "./tui/progress/ProgressBar.js";
+export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/TaskList.js";
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
@@ -175,6 +177,39 @@ readonly label: string;
 export declare const KeyHintBar: ({ hints }: {
 readonly hints: readonly KeyHint[];
 }) => import("react").JSX.Element;
+
+// tui/progress/ProgressBar.d.ts
+export interface ProgressBarProps {
+/** Clamped to `[0, total]`. */
+readonly value?: number;
+/** A positive integer. Without it the bar is indeterminate and animates. */
+readonly total?: number;
+readonly label?: string;
+/** Width in columns. Default: the terminal width. */
+readonly width?: number;
+}
+/**
+* A label, a bar and the percentage, from the same pure `progressLine` the Host uses for headless
+* progress, so both read alike (REQ-TUI-08, REQ-VIS-03). The percentage stays without color.
+*/
+export declare const ProgressBar: ({ value, total, label, width }: ProgressBarProps) => import("react").JSX.Element;
+
+// tui/progress/TaskList.d.ts
+import { type TaskStatus } from "@modular-cli/ui-core";
+export interface TaskItem {
+readonly text: string;
+readonly status: TaskStatus;
+}
+export interface TaskListProps {
+readonly items: readonly TaskItem[];
+/** Width in columns. Default: the terminal width. */
+readonly width?: number;
+}
+/**
+* Tasks with a status each: a distinct symbol per status, the running one animated like `Spinner`, and
+* no line wider than the terminal (REQ-TUI-09). The text of each line is `taskLine`, shared with the Host.
+*/
+export declare const TaskList: ({ items, width }: TaskListProps) => import("react").JSX.Element;
 
 // tui/providers/KeymapProvider.d.ts
 import { type CliError } from "@modular-cli/sdk";

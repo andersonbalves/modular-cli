@@ -35,6 +35,8 @@ describe("D11 export surface snapshot", () => {
       "Badge",
       "StatusAlert",
       "Spinner",
+      "ProgressBar",
+      "TaskList",
       "DataTable",
       "TreeView",
       "SelectList",
