@@ -20,7 +20,7 @@ Independent of the other two changes; the showcase gallery is the best way to tr
 - [x] 3.2 The supervisor flow wiring pure core and adapters, and the child-side `SIGTERM` handler used under watch [REQ-WATCH-01, REQ-WATCH-03, REQ-WATCH-04, REQ-WATCH-08]. Failing tests first: `supervisor.int.test.ts` with fakes (restart, failure keeps watching, JSON stdout untouched) and `supervisor.process.int.test.ts` with a temporary development Addon rewritten between runs; verify the new run sees the changed summary.
 - [x] 3.3 Hook into `runProcess` before the boot with `extraRoots` and `guardedRoots` options accepted only from development entries; `bin.ts` stays unchanged [REQ-CMD-11, REQ-DEV-12]. Failing tests first: `run-process.test.ts` (leading flag only, option absent from `bin.ts`, the policy-mention test of ADR 0009 still passes) and a module-load gate case (the supervisor loads no engine, react or ink); verify.
 - [x] 3.4 Write `watch.flow.mmd` from design D3 (unique name, REQ-GATE-17) with its README traceability table; PT-BR Gherkin tagged `@REQ-WATCH-NN` for the guards and one restart via a temporary Addon; verify with `task core:acceptance` and `pnpm run evidence`.
-- [ ] 3.5 Run the core gates (`pnpm run check`) and record the commands and results.
+- [x] 3.5 Run the core gates (`pnpm run check`) and record the commands and results.
 
 ## 4. Link tasks and commit guard (all projects)
 

@@ -66,7 +66,10 @@ const start = (args: readonly string[], env: Record<string, string> = {}) => {
     while (!predicate() && Date.now() < end) await new Promise((r) => setTimeout(r, 50));
     if (!predicate()) throw new Error(`timeout. stdout=${out.stdout} stderr=${out.stderr}`);
   };
-  return { child, out, exited, until };
+  /** The supervisor is idle once the n-th run has reported its end; Ctrl+C before that is only recorded. */
+  const idle = (runs: number): Promise<void> =>
+    until(() => out.stderr.split("Aguardando alterações").length - 1 >= runs);
+  return { child, out, exited, until, idle };
 };
 
 describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () => {
@@ -77,6 +80,7 @@ describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () =>
 
     await writeFile(join(addon, "dist", "index.js"), addonSource("dois"));
     await run.until(() => run.out.stdout.includes("palavra: dois"));
+    await run.idle(2);
     expect(run.out.stderr).toContain("Reiniciando o comando");
 
     run.child.kill("SIGINT");
@@ -88,6 +92,7 @@ describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () =>
     await run.until(() => run.out.stdout.includes("Says um"));
     await writeFile(join(addon, "dist", "index.js"), addonSource("dois"));
     await run.until(() => run.out.stdout.includes("Says dois"));
+    await run.idle(2);
     run.child.kill("SIGINT");
     await run.exited;
   }, 30_000);
@@ -98,6 +103,7 @@ describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () =>
     await run.until(() => run.out.stderr.includes("Aguardando alterações"));
     await writeFile(join(addon, "dist", "index.js"), addonSource("dois"));
     await run.until(() => run.out.stdout.includes('"dois"'));
+    await run.idle(2);
     const lines = run.out.stdout.trim().split("\n");
     expect(lines).toHaveLength(2);
     for (const line of lines) expect(JSON.parse(line)).toMatchObject({ ok: true });
@@ -112,6 +118,7 @@ describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () =>
     await run.until(() => /código [1-9]/u.test(run.out.stderr));
     await writeFile(join(addon, "dist", "index.js"), addonSource("tres"));
     await run.until(() => run.out.stdout.includes("palavra: tres"));
+    await run.idle(3);
     run.child.kill("SIGINT");
     await expect(run.exited).resolves.toBe(0);
   }, 30_000);
@@ -121,6 +128,7 @@ describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () =>
     await run.until(() => run.out.stdout.includes("palavra: um"));
     await writeFile(join(addon, "dist", "index.js"), addonSource("poll"));
     await run.until(() => run.out.stdout.includes("palavra: poll"));
+    await run.idle(2);
     run.child.kill("SIGINT");
     await run.exited;
   }, 30_000);
