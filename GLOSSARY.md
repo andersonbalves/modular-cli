@@ -60,6 +60,15 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Headless mode** | Non-interactive execution (`--json`, `--no-tui`, no TTY) for scripts and CI. | batch mode |
 | **TUI mode** | Interactive execution rendered with Ink. | interactive UI |
 
+## Presentation
+
+| Term | Definition | Avoid |
+| :--- | :--- | :--- |
+| **Block** | One element of the closed presentation vocabulary (`status`, `text`, `table`, `tree`, `keyValue`, `section`, `list`, `code`) that a headless handler returns in `blocks`. Presentation only: never part of the JSON envelope. | widget, component (for headless output), element |
+| **Presentation** | How the Host renders a headless result and its progress: blocks, theme, width, sanitization and the UI port. The Addon chooses what to show, the Host decides how. | formatting, output styling |
+| **UI port** | `UiPort`, offered as `ctx.ui` to headless handlers only: `spinner` and `progress`, written to stderr by the Host, never failing a command. | progress API, logger |
+| **UI core** | `@modular-cli/ui-core`: the pure, framework-free source of tokens, status symbols, `sanitize`, spinner frames and layout functions shared by `tui-components` and the Host. Addons never depend on it. | theme package, shared UI |
+
 ## Observability
 
 | Term | Definition | Avoid |
