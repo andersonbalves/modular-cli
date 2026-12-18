@@ -38,8 +38,8 @@ Independent of the other two changes; the showcase gallery is the best way to tr
 
 ## 6. Integration
 
-- [ ] 6.1 Run `task check` and `task verify:isolation` (unlinked) at the repository root; record the commands and results.
-- [ ] 6.2 By hand: `task dev:link`, `task dev:watch -- showcase gallery` (when the showcase exists, otherwise `hello`), edit a `tui-components` file and observe the restart, then `task dev:unlink` and confirm `git status` is clean.
+- [x] 6.1 Run `task check` and `task verify:isolation` (unlinked) at the repository root; record the commands and results.
+- [x] 6.2 By hand: `task dev:link`, `task dev:watch -- showcase gallery` (when the showcase exists, otherwise `hello`), edit a `tui-components` file and observe the restart, then `task dev:unlink` and confirm `git status` is clean.
 
 ## Workflow follow-up
 
