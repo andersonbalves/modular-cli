@@ -17,7 +17,7 @@ Prerequisite: `add-visual-foundation` is implemented and its api packages are pu
 
 ## 3. Gallery
 
-- [ ] 3.1 Write the pure gallery state and reducer (selection, focus, theme, color, width, help) [REQ-SHOW-04, REQ-SHOW-05]. Failing tests first: `gallery.state.test.ts` and `gallery.state.pbt.test.ts` (selection in bounds; controls never change while focus is in the preview; esc semantics); verify.
+- [x] 3.1 Write the pure gallery state and reducer (selection, focus, theme, color, width, help) [REQ-SHOW-04, REQ-SHOW-05]. Failing tests first: `gallery.state.test.ts` and `gallery.state.pbt.test.ts` (selection in bounds; controls never change while focus is in the preview; esc semantics); verify.
 - [ ] 3.2 Write one demo per `component` entry in `src/tui/demos` with fixed sample data, each with its twin test, covering layout, data display, inputs and the animated components [REQ-SHOW-06, REQ-SHOW-08]. Failing tests first: each demo renders with `ink-testing-library` and, for interactive ones, reacts to its own keys; verify.
 - [ ] 3.3 Write `GalleryView` (list, preview under `ThemeProvider` and `TerminalProvider`, props panel, key hint bar with the active values, help) and the foundation page [REQ-SHOW-04, REQ-SHOW-05, REQ-SHOW-06]. Failing tests first: `GalleryView.test.tsx` for navigation, theme, color, width bound at 40, controls not leaking outside the preview, exit with `esc`, and a reserved-key test; verify.
 - [ ] 3.4 Add the error-boundary test: a demo that throws shows the `showcase` error panel and exits 1 [REQ-SHOW-04]. Failing test first: the throwing demo fixture; verify.

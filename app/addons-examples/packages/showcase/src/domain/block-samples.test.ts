@@ -22,7 +22,7 @@ describe("BLOCK_SAMPLES", () => {
 
   test("REQ-SHOW-07 every sample is a valid block", () => {
     for (const kind of BLOCK_KINDS) {
-      expect(decodeBlocks(BLOCK_SAMPLES[kind]).isOk(), kind).toBe(true);
+      expect(decodeBlocks(BLOCK_SAMPLES[kind], "showcase").isOk(), kind).toBe(true);
     }
   });
 });
