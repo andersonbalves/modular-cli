@@ -1,10 +1,10 @@
-# Spec Delta
+# watch-mode Specification
 
 ## Purpose
 
 Lets an Addon author or a CLI contributor run a command and have it rerun automatically when the code it loads changes, without hot reload and without changing what the command prints.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: REQ-WATCH-01 Supervised run
 `modular-cli --watch <command...>` SHALL run the command in a child process started from the same entry and with the same arguments minus `--watch`, passing the terminal through unchanged. The command's stdout, stderr and exit behavior SHALL be those of a normal run, and the supervisor SHALL write its own messages in PT-BR to stderr only.
@@ -43,8 +43,8 @@ After a change the supervisor SHALL wait until no further change arrives for 300
 When the command finishes, with any exit code, or fails to load, the supervisor SHALL print the exit code and `Aguardando alterações...` and keep watching. The next change SHALL start a new run.
 
 #### Scenario: Broken build
-- **WHEN** the Addon's build output is invalid and the command fails with `ADDON_LOAD_FAILED`
-- **THEN** the failure is shown as in a normal run and the supervisor keeps watching, and fixing the build restarts the command
+- **WHEN** the Addon's build output is invalid and the run fails
+- **THEN** the failure is shown as in a normal run (the `ADDON_SKIPPED` warning naming `ADDON_LOAD_FAILED`, then the command's own error, for example `INVALID_USAGE` for an unknown command) and the supervisor keeps watching, and fixing the build restarts the command
 
 #### Scenario: Command completes
 - **WHEN** a headless command finishes with exit code 0
