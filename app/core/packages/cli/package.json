@@ -29,9 +29,9 @@
     "@modular-cli/config-manager": "workspace:*",
     "@modular-cli/engine": "workspace:*",
     "@modular-cli/module-api": "workspace:*",
-    "@modular-cli/sdk": "0.1.0-dev.20261216T232424903Z",
+    "@modular-cli/sdk": "0.1.0-dev.20261218T033903392Z",
     "@modular-cli/self-manager": "workspace:*",
-    "@modular-cli/tui-components": "0.1.0-dev.20261216T232424903Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261218T033903392Z",
     "commander": "^15.1.0",
     "ink": "^8.0.0",
     "react": "^19.3.1"
