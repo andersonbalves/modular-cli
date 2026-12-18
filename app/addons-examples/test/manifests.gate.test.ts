@@ -6,6 +6,7 @@ const projectRoot = join(import.meta.dirname, "..");
 const expectedNames = [
   "@modular-cli/addon-devin",
   "@modular-cli/addon-hello",
+  "@modular-cli/addon-showcase",
   "@modular-cli/addon-skills",
 ];
 

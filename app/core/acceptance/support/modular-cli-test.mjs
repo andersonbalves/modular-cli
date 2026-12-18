@@ -36,6 +36,15 @@ const fixturePolicy = {
       installScripts: [],
     },
     {
+      packageName: "@modular-cli/addon-showcase",
+      label: "Showcase",
+      category: "development",
+      summary: "Vitrine de componentes, blocos e ui",
+      builtin: false,
+      ceiling: { auth: false, env: [] },
+      installScripts: [],
+    },
+    {
       packageName: "@modular-cli/addon-devin",
       label: "Devin",
       category: "development",

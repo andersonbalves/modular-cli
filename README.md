@@ -34,6 +34,16 @@ task cli -- --json <addon> <comando>
 | `MODULAR_CLI_REBUILD_CACHE=1` | Reconstrói o cache de manifestos. |
 | `CI` | Qualquer valor diferente de vazio, `false` ou `0` desliga a TUI. |
 
+A vitrine de componentes (`app/addons-examples/packages/showcase`) roda direto do repositório, sem instalar nada:
+
+```sh
+(cd app/addons-examples && pnpm run build)
+MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- showcase catalog
+MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- showcase gallery   # galeria interativa
+```
+
+Com o Verdaccio no ar, `task examples:publish:dev` publica os exemplos e `task cli -- addon install @modular-cli/addon-showcase` os instala (a política de desenvolvimento os lista).
+
 Flags globais, aceitas antes ou depois do comando: `--json`, `--no-tui`, `--simulate-tui`, `--theme <nome>`, `--verbose`, `--debug-telemetry`.
 
 ## Verificações

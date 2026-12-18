@@ -1,8 +1,10 @@
 # addons-examples
 
-Addons de exemplo (`@modular-cli/addon-skills`, `@modular-cli/addon-devin`, `@modular-cli/addon-hello`) que dependem apenas do SDK público.
+Addons de exemplo (`@modular-cli/addon-skills`, `@modular-cli/addon-devin`, `@modular-cli/addon-hello`, `@modular-cli/addon-showcase`) que dependem apenas do SDK público.
 
 Consome o SDK somente pelo registry local (veja `task dev:sync-api`).
+
+`@modular-cli/addon-showcase` é a vitrine de componentes, blocos e `ui`: veja [`packages/showcase/README.md`](packages/showcase/README.md).
 
 ## Comandos
 
