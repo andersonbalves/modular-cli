@@ -22,7 +22,7 @@ Funcionalidade: Vitrine de componentes
     E o stdout contém "showcase blocks --kind table"
     E o stdout contém "showcase progress"
 
-  @REQ-SHOW-02
+  @REQ-SHOW-02 @REQ-SHOW-03
   Cenário: O catálogo com --json é um único envelope com todas as entradas
     Quando executo "showcase catalog --json"
     Então o código de saída é 0
@@ -87,7 +87,7 @@ Funcionalidade: Vitrine de componentes
     Então o código de saída é 2
     E o stderr contém "requer um terminal interativo"
 
-  @REQ-SHOW-04
+  @REQ-SHOW-04 @REQ-SHOW-06
   Cenário: A galeria desenha a lista e a prévia com --simulate-tui
     Quando executo "showcase gallery --simulate-tui"
     Então o código de saída é 0
