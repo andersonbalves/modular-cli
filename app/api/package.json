@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",
+    "watch": "pnpm --filter \"./packages/**\" --parallel exec tsc -p tsconfig.json --watch --preserveWatchOutput",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
