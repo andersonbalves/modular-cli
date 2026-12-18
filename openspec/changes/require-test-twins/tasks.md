@@ -50,3 +50,5 @@ Every twin task follows the same definition of done: the test is beside its sour
 | `cd app/core && pnpm run build && pnpm --filter modular-cli-acceptance run test` | exit 0, 297 s | — | 114 scenarios, 883 steps passed | not measured before |
 
 `openspec validate require-test-twins --strict` passes; `node scripts/traceability.ts` reports 0 blocking.
+
+Verification follow-up (2026-12-17): `app/api` enforces `["packages/"]`; the naming rule reaches every directory and dynamic imports, re-exports and `@fast-check/*`; handler twins import their own file. `pnpm run check` exit 0 in the three projects: api 516, core 1439 (10 skipped), addons-examples 130 tests. The acceptance suite was not run again.
