@@ -23,6 +23,6 @@
 
 ## 4. Diagrams and publication
 
-- [ ] 4.1 [REQ-DX-08] Apply shared tokens to fenced and imported diagrams. Check both themes, controls, downloads, source fallback and sanitization.
-- [ ] 4.2 [REQ-DX-01, REQ-DX-09] Review desktop and mobile in both themes, keyboard focus return, reduced motion, 200% zoom, contrast and overflow. Record screenshots and resolve regressions.
-- [ ] 4.3 [REQ-DX-05, REQ-DX-06, REQ-DX-07, REQ-DX-09] Run task docs:check and task docs:build. Preview root and prefixed exports with external requests blocked. Verify search, links, replay and preservation of the last export on invalid input. Record commands and results.
+- [x] 4.1 [REQ-DX-08] Apply shared tokens to fenced and imported diagrams. Check both themes, controls, downloads, source fallback and sanitization.
+- [x] 4.2 [REQ-DX-01, REQ-DX-09] Review desktop and mobile in both themes, keyboard focus return, reduced motion, 200% zoom, contrast and overflow. Record screenshots and resolve regressions.
+- [x] 4.3 [REQ-DX-05, REQ-DX-06, REQ-DX-07, REQ-DX-09] Run task docs:check and task docs:build. Preview root and prefixed exports with external requests blocked. Verify search, links, replay and preservation of the last export on invalid input. Record commands and results.
