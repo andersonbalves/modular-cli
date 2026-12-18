@@ -1,5 +1,5 @@
 import type { InstalledAddonView, PolicyView } from "@modular-cli/module-api";
-import type { JsonValue, TablePresentation } from "@modular-cli/sdk";
+import type { Block, JsonValue } from "@modular-cli/sdk";
 
 export interface AddonListRow {
   readonly packageName: string;
@@ -20,6 +20,10 @@ const formatPermissions = (effective: {
   if (effective.env.length > 0) parts.push(`env:${effective.env.join(",")}`);
   return parts.length > 0 ? parts.join(" ") : "nenhuma";
 };
+
+/** The same wording for one permission set; `auth` is absent for grants, which only carry variables. */
+export const describePermissions = (auth: boolean | undefined, env: readonly string[]): string =>
+  formatPermissions({ auth: auth === true, env });
 
 /**
  * Combines modules, built-in catalog addons and installed addons into a unified list for `addon list`
@@ -75,7 +79,10 @@ export const buildAddonListEntries = (
   return rows;
 };
 
-export const toAddonListTable = (rows: readonly AddonListRow[]): TablePresentation => ({
+export const toAddonListTable = (
+  rows: readonly AddonListRow[],
+): Extract<Block, { kind: "table" }> => ({
+  kind: "table",
   columns: [
     { key: "packageName", header: "Pacote" },
     { key: "version", header: "Versão" },

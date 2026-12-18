@@ -49,4 +49,38 @@ describe("REQ-SCAF-01..02 planAddonScaffold", () => {
     })._unsafeUnwrapErr();
     expect(err.code).toBe("INVALID_ADDON_ID");
   });
+
+  describe("REQ-SCAF-04 generated code follows the visual identity", () => {
+    const plan = () =>
+      planAddonScaffold({
+        id: "my-tool",
+        packageName: "@acme/addon-my-tool",
+        description: "My tool addon",
+        commandPrefix: "mytool",
+        hostSdkVersion: "0.1.3",
+      })._unsafeUnwrap();
+    const fileOf = (path: string) => plan().find((f) => f.path === path)?.content ?? "";
+
+    test("the generated handler returns blocks, uses ui and never writes to the terminal", () => {
+      const handler = fileOf("src/adapters/inbound/hello.headless.ts");
+      expect(handler).toContain("blocks:");
+      expect(handler).toContain("context.ui.spinner");
+      expect(handler).not.toMatch(/console\.|process\.std(?:out|err)/u);
+      expect(handler).not.toContain("message: greeting.message,\n  });");
+    });
+
+    test("the generated test checks blocks, ui and conformance", () => {
+      const test = fileOf("src/index.test.ts");
+      expect(test).toContain("renderBlocks");
+      expect(test).toContain("verifyAddon");
+      expect(test).toContain('status("terminal-writes")');
+    });
+
+    test("the generated lint forbids console and direct terminal writes", () => {
+      const pkg = JSON.parse(fileOf("package.json")) as { scripts: Record<string, string> };
+      expect(pkg.scripts["lint"]).toContain("check-terminal-writes.mjs");
+      expect(JSON.parse(fileOf(".oxlintrc.json")).rules["no-console"]).toBe("error");
+      expect(fileOf("scripts/check-terminal-writes.mjs")).toContain("process");
+    });
+  });
 });

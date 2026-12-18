@@ -1,4 +1,5 @@
 import {
+  decodeBlocks,
   err,
   isCliError,
   ok,
@@ -34,9 +35,16 @@ const isHeadlessOutput = (value: unknown): value is HeadlessOutput =>
   typeof value === "object" &&
   value !== null &&
   "data" in value &&
-  (value as { data: unknown }).data !== undefined &&
-  ((value as { message?: unknown }).message === undefined ||
-    typeof (value as { message?: unknown }).message === "string");
+  (value as { data: unknown }).data !== undefined;
+
+/** A valid output with its `blocks` replaced by the decoded copy; a bad vocabulary is a failure (REQ-PRES-03). */
+const withDecodedBlocks = (output: HeadlessOutput, source: string): NormalizedOutcome => {
+  if (output.blocks === undefined) return { result: ok(output) };
+  const decoded = decodeBlocks(output.blocks, source);
+  return decoded.isOk()
+    ? { result: ok({ data: output.data, blocks: decoded.value }) }
+    : { result: err(decoded.error) };
+};
 
 const crash = (source: string, cause: unknown): NormalizedOutcome => ({
   result: err(sdkErrors.unexpectedFailure(source, cause)),
@@ -50,7 +58,9 @@ const crash = (source: string, cause: unknown): NormalizedOutcome => ({
 export const normalizeReturned = (value: unknown, source: string): NormalizedOutcome => {
   if (!isResultLike(value)) return crash(source, value);
   if (value.isOk()) {
-    return isHeadlessOutput(value.value) ? { result: ok(value.value) } : crash(source, value.value);
+    return isHeadlessOutput(value.value)
+      ? withDecodedBlocks(value.value, source)
+      : crash(source, value.value);
   }
   return isCliError(value.error) ? { result: err(value.error) } : crash(source, value.error);
 };

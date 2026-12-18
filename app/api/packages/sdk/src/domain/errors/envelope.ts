@@ -50,13 +50,8 @@ const redactDetails = (
  */
 export const toEnvelope = (outcome: Result<HeadlessOutput, CliError>, source: string): Envelope => {
   if (outcome.isOk()) {
-    const { data, message } = outcome.value;
-    return {
-      schemaVersion: ENVELOPE_SCHEMA_VERSION,
-      ok: true,
-      data,
-      ...(message === undefined ? {} : { message }),
-    };
+    // Only `data` is the machine contract: presentation blocks never enter the envelope (REQ-PRES-02).
+    return { schemaVersion: ENVELOPE_SCHEMA_VERSION, ok: true, data: outcome.value.data };
   }
   const error = outcome.error;
   const details = redactDetails(error.details);

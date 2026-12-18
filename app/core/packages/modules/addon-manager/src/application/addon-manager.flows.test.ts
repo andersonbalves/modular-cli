@@ -1,5 +1,6 @@
 import type { ModuleContext } from "@modular-cli/module-api";
-import { okAsync } from "@modular-cli/sdk";
+import { cliError, errAsync, okAsync, type HeadlessOutput } from "@modular-cli/sdk";
+import { createTestContext, renderBlocks } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
 import {
   parseCsvOption,
@@ -36,13 +37,17 @@ const setup = () => {
     list: vi.fn(() => okAndValue([view])),
   };
   const writeProject = vi.fn(() => okAsync(undefined));
+  const base = createTestContext({ addonId: "addon-manager" });
   const context = {
     addons,
+    ui: base.ui,
     scaffold: { writeProject },
     policy: { modules: [], catalog: [], communityCeiling: none },
-  } as unknown as ModuleContext;
-  return { addons, context, writeProject };
+  } as unknown as ModuleContext & typeof base;
+  return { addons, context, writeProject, ui: base.captures.ui };
 };
+const textOf = (output: HeadlessOutput): string =>
+  renderBlocks(output.blocks ?? [], { width: 500 });
 const okAndValue = <T>(value: T) => ({ isErr: () => false as const, value });
 
 describe("REQ-INST/ADM addon manager flows", () => {
@@ -60,8 +65,28 @@ describe("REQ-INST/ADM addon manager flows", () => {
       trust: true,
       grantEnv: ["A"],
     });
-    expect(output.message).toBe("Addon p@1 instalado (community).");
+    expect(textOf(output)).toContain("Addon p@1 instalado (community).");
     expect((await runInstallFlow(context, { spec: "" })).isErr()).toBe(true);
+  });
+
+  test("REQ-PRES-06 install and update show a spinner and close it with the outcome", async () => {
+    const ok = setup();
+    await runInstallFlow(ok.context, { spec: "p" });
+    expect(ok.ui.map((event) => event.type)).toEqual(["spinner.start", "spinner.stop"]);
+
+    const failing = setup();
+    failing.addons.prepareInstall.mockReturnValue(
+      errAsync(cliError.network("REGISTRY_DOWN", "fora")) as never,
+    );
+    await runInstallFlow(failing.context, { spec: "p" });
+    expect(failing.ui.map((event) => event.type)).toEqual(["spinner.start", "spinner.fail"]);
+
+    const updating = setup();
+    await runUpdateFlow(updating.context, {});
+    expect(updating.ui.map((event) => event.type)).toEqual(["spinner.start", "spinner.stop"]);
+    updating.addons.prepareUpdate.mockReturnValue(errAsync(cliError.network("X", "x")));
+    await runUpdateFlow(updating.context, {});
+    expect(updating.ui.at(-1)?.type).toBe("spinner.fail");
   });
 
   test("an update with nothing new commits nothing", async () => {
@@ -71,7 +96,7 @@ describe("REQ-INST/ADM addon manager flows", () => {
     expect(addons.commit).not.toHaveBeenCalled();
     addons.prepareUpdate.mockReturnValue(okAsync({ previews: [] }));
     const updated = (await runUpdateFlow(context, { packageName: "p" }))._unsafeUnwrap();
-    expect(updated.message).toBe("1 addon(s) atualizado(s).");
+    expect(textOf(updated)).toContain("1 addon(s) atualizado(s).");
   });
 
   test("delegates the remaining operations", async () => {
@@ -80,7 +105,7 @@ describe("REQ-INST/ADM addon manager flows", () => {
     expect(addons.uninstall).toHaveBeenCalledWith("p");
     expect((await runRollbackFlow(context))._unsafeUnwrap().data).toEqual({ generation: 3 });
     const disabled = (await runSetEnabledFlow(context, "p", false))._unsafeUnwrap();
-    expect(disabled.message).toBe("Addon p desabilitado.");
+    expect(textOf(disabled)).toContain("Addon p desabilitado.");
     expect((await runListFlow(context))._unsafeUnwrap().data).toMatchObject([{ packageName: "p" }]);
   });
 

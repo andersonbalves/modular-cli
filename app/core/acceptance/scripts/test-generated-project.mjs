@@ -88,6 +88,21 @@ try {
     String(runJson.data?.message ?? "").includes("Olá, dev!"),
     `unexpected output: ${runOut}`,
   );
+
+  // 4. The human output is the rendered block, and nothing else reaches stdout (REQ-SCAF-04)
+  const humanOut = run(process.execPath, [entry, "meuaddon", "hello", "dev"], {
+    env: {
+      ...process.env,
+      MODULAR_CLI_HOME: home,
+      MODULAR_CLI_DEV_ADDONS: projectDir,
+      NO_COLOR: "1",
+    },
+  });
+  assert.equal(
+    humanOut,
+    "✔ Sucesso: Olá, dev! (meu-addon)\n",
+    `unexpected human output: ${humanOut}`,
+  );
   console.log("generated-project test: ok");
 } finally {
   rmSync(root, { recursive: true, force: true });

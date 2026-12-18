@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isReservedKey, RESERVED_KEYS } from "./reserved-keys.js";
+import { isReservedKey, RESERVED_KEYS } from "@modular-cli/ui-core";
 import { chordOf, resolveBindings } from "./resolve-bindings.js";
 
 describe("REQ-TUI-04 reserved keys", () => {

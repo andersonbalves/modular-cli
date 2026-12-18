@@ -11,12 +11,14 @@ The host mounts the view inside the theme provider, the keymap provider and an e
 | Kind | Exports |
 |---|---|
 | Layout | `Stack`, `Row`, `Panel`, `Divider`, `KeyHintBar` |
-| Data | `Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView` |
+| Data | `Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView`, `ProgressBar`, `TaskList` |
 | Input | `SelectList`, `MultiSelectList`, `TextInput` |
 
 `TextInput` props: `initialValue`, `placeholder`, `onChange(value)`, `onSubmit(value)` (enter), `isFocused`. It stays mounted and keeps its value until you unmount it. For the other props, read the component source.
 
 A validation failure in a form may stay on screen for a retry; leaving then exits with that error's code.
+
+`ProgressBar` (`value`, `total?`; indeterminate without `total`) and `TaskList` (`items`, each with a `pending`, `running`, `done`, `failed` or `skipped` status) draw the same text as the headless progress line and status symbols, so a command looks alike in both modes (REQ-TUI-08, 09).
 
 Color comes from semantic tokens (`<Text tone="status.error">`), never literal colors (REQ-TUI-02, 03); meaning must survive `NO_COLOR`.
 

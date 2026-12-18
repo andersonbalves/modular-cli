@@ -14,7 +14,7 @@ export default {
         execute: () => ({
           isOk: () => true,
           isErr: () => false,
-          value: { data: { ok: true }, message: "pong" },
+          value: { data: { ok: true }, blocks: [{ kind: "text", text: "pong" }] },
         }),
       }),
     },

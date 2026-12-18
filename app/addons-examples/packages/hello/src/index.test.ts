@@ -29,9 +29,11 @@ describe("@modular-cli/addon-hello", () => {
   test("REQ-HELLO-01 hello say greets the given name, or the world", async () => {
     expect((await run("hello say", { name: "Ana" }))._unsafeUnwrap()).toEqual({
       data: { name: "Ana", greeting: "Olá, Ana!" },
-      message: "Olá, Ana!",
+      blocks: [{ kind: "status", level: "success", text: "Olá, Ana!" }],
     });
-    expect((await run("hello say", {}))._unsafeUnwrap().message).toBe("Olá, mundo!");
+    expect((await run("hello say", {}))._unsafeUnwrap().blocks).toEqual([
+      { kind: "status", level: "success", text: "Olá, mundo!" },
+    ]);
   });
 
   test("REQ-HELLO-02 hello say rejects a blank name", async () => {
@@ -39,7 +41,9 @@ describe("@modular-cli/addon-hello", () => {
   });
 
   test("REQ-HELLO-03 hello ask works headless with a name", async () => {
-    expect((await run("hello ask", { name: "Ana" }))._unsafeUnwrap().message).toBe("Olá, Ana!");
+    expect((await run("hello ask", { name: "Ana" }))._unsafeUnwrap().blocks).toEqual([
+      { kind: "status", level: "success", text: "Olá, Ana!" },
+    ]);
   });
 
   test("REQ-HELLO-04 hello ask without a name fails headless", async () => {

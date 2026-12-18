@@ -17,8 +17,8 @@
     "build": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@modular-cli/sdk": "0.1.0-dev.20261216T232424903Z",
-    "@modular-cli/tui-components": "0.1.0-dev.20261216T232424903Z",
+    "@modular-cli/sdk": "0.1.0-dev.20261218T044302487Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261218T044302487Z",
     "@types/react": "^19.3.3",
     "ink": "^8.0.0",
     "ink-testing-library": "^4.0.0",

@@ -16,7 +16,7 @@ export default {
         execute: (input) =>
           ok({
             data: { nome: input.args.nome ?? "mundo", alto: input.options.alto === true },
-            message: `Olá, ${input.args.nome ?? "mundo"}!`,
+            blocks: [{ kind: "text", text: `Olá, ${input.args.nome ?? "mundo"}!` }],
           }),
       }),
     },
@@ -27,18 +27,63 @@ export default {
         execute: () =>
           ok({
             data: [{ id: 1, nome: "alfa" }],
-            table: {
-              columns: [
-                { key: "id", header: "ID" },
-                { key: "nome", header: "Nome" },
-              ],
-              rows: [
-                { id: 1, nome: "alfa" },
-                { id: 2, nome: "beta" },
-              ],
-            },
+            blocks: [
+              {
+                kind: "table",
+                columns: [
+                  { key: "id", header: "ID" },
+                  { key: "nome", header: "Nome" },
+                ],
+                rows: [
+                  { id: 1, nome: "alfa" },
+                  { id: 2, nome: "beta" },
+                ],
+              },
+            ],
           }),
       }),
+    },
+    {
+      path: ["valid", "blocos"],
+      summary: "Devolve um bloco de cada tipo útil",
+      loadHeadless: async () => ({
+        execute: () =>
+          ok({
+            data: { blocos: true },
+            blocks: [
+              { kind: "status", level: "error", text: "algo falhou" },
+              { kind: "text", text: "\u001b[2J\u001b]0;titulo\u0007texto limpo" },
+              { kind: "keyValue", entries: [{ key: "chave", value: "valor" }] },
+            ],
+          }),
+      }),
+    },
+    {
+      path: ["valid", "invalido"],
+      summary: "Devolve um bloco fora do vocabulário",
+      loadHeadless: async () => ({
+        execute: () => ok({ data: { n: 1 }, blocks: [{ kind: "banner", text: "x" }] }),
+      }),
+    },
+    {
+      path: ["valid", "progresso"],
+      summary: "Reporta o andamento pelo ui",
+      loadHeadless: async () => ({
+        execute: (_input, context) => {
+          const progress = context.ui.progress({ total: 10, label: "processando" });
+          for (let step = 0; step < 10; step += 1) progress.advance();
+          progress.done();
+          return ok({
+            data: { passos: 10 },
+            blocks: [{ kind: "status", level: "success", text: "concluído" }],
+          });
+        },
+      }),
+    },
+    {
+      path: ["valid", "painel"],
+      summary: "Só abre em terminal interativo",
+      loadTui: async () => ({ View: () => null }),
     },
     {
       path: ["valid", "falha"],
@@ -64,7 +109,10 @@ export default {
               once: true,
             });
           });
-          return ok({ data: "sucesso tardio", message: "SUCESSO TARDIO" });
+          return ok({
+            data: "sucesso tardio",
+            blocks: [{ kind: "text", text: "SUCESSO TARDIO" }],
+          });
         },
       }),
     },

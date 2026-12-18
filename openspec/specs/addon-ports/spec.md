@@ -7,11 +7,15 @@ Defines the services the host hands to an addon through its context (configurati
 ## Requirements
 
 ### Requirement: REQ-PORT-01 Addon context
-The SDK SHALL define `AddonContext` with `addonId`, the computed `trustTier` (`builtin`, `official` or `community`), `permissions` (granted, not declared), and the ports `config`, `logger`, `telemetry` and `auth`. It SHALL NOT expose the installed-addon list, trust policy, install policy, file system or process access.
+The SDK SHALL define `AddonContext` with `addonId`, the computed `trustTier` (`builtin`, `official` or `community`), `permissions` (granted, not declared), and the ports `config`, `logger`, `telemetry` and `auth`, and `HeadlessContext` as `AddonContext` plus the `ui` port. It SHALL NOT expose the installed-addon list, trust policy, install policy, file system or process access.
 
 #### Scenario: Public surface excludes privileged data
 - **WHEN** the export surface of the SDK is inspected
 - **THEN** it contains no installed-addon list, trusted-registry list or install-policy type
+
+#### Scenario: Headless context extends the addon context
+- **WHEN** the types of `AddonContext` and `HeadlessContext` are compared
+- **THEN** `HeadlessContext` has every member of `AddonContext` plus `ui`
 
 ### Requirement: REQ-PORT-02 Environment access is allowlisted
 `config.getEnv(key)` SHALL return a value only when `key` is in the granted `env` permissions; any other key SHALL return `undefined`, even if the variable is set.
@@ -88,3 +92,10 @@ Without the `auth` grant, every `AuthPort` method SHALL resolve to `AUTH/CAPABIL
 #### Scenario: Transport failure
 - **WHEN** the host is unreachable
 - **THEN** `fetch` resolves to `Err` `NETWORK/REQUEST_FAILED` with the host in `details.host`
+
+### Requirement: REQ-PORT-10 UI port
+`UiPort` SHALL offer `spinner(label)` returning a handle with `update(label)`, `succeed(text?)`, `fail(text?)` and `stop()`, and `progress({ total, label? })` returning a handle with `advance(n?)`, `set(value, label?)`, `done()` and `fail()`. Every method SHALL return synchronously, SHALL NOT throw and SHALL return no `Result`.
+
+#### Scenario: Synchronous and infallible
+- **WHEN** an addon calls any `ui` method with valid or invalid arguments
+- **THEN** the call returns without throwing and without a failure value

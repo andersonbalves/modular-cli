@@ -18,7 +18,8 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@modular-cli/sdk": "workspace:^"
+    "@modular-cli/sdk": "workspace:^",
+    "@modular-cli/ui-core": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

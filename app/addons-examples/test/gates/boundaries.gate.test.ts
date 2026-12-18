@@ -366,6 +366,18 @@ describe("quality gates: package boundaries", () => {
     expect(result.output).toContain("@modular-cli/module-api");
   });
 
+  test("REQ-VIS-02 an addon declaring ui-core fails: tui-components is its only UI dependency", () => {
+    const result = runBoundaries("pkg-manifest-ui-core", {
+      "packages/addon-skills/package.json": manifest("@modular-cli/addon-skills", [
+        "@modular-cli/ui-core",
+      ]),
+      "packages/addon-skills/src/index.ts": "export {};\n",
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.output).toContain("packages/addon-skills/package.json");
+    expect(result.output).toContain("@modular-cli/ui-core");
+  });
+
   test("REQ-GATE-06 a forbidden peer or dev dependency declared in package.json also fails", () => {
     const result = runBoundaries("pkg-manifest-dev", {
       "packages/sdk/package.json": JSON.stringify({

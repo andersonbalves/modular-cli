@@ -1,4 +1,4 @@
-import type { AddonContext } from "@modular-cli/sdk";
+import type { AddonContext, HeadlessContext } from "@modular-cli/sdk";
 import type { AddonAdminPort } from "./addon-admin-port.js";
 import type { HostQueryPort } from "./host-query-port.js";
 import type { PolicyView } from "./policy-view.js";
@@ -20,3 +20,6 @@ export interface ModuleContext extends AddonContext {
   /** Read-only host facts for the `self` queries. */
   readonly queries: HostQueryPort;
 }
+
+/** What a module's headless handler receives: the module context plus `ui` (REQ-PRES-06). */
+export type ModuleHeadlessContext = ModuleContext & HeadlessContext;

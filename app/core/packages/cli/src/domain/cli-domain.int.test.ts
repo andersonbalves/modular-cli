@@ -1,7 +1,7 @@
 import { cliError } from "@modular-cli/sdk";
 import { describe, expect, test } from "vitest";
 import { computeExecutionEnv, isCiValue } from "./execution-env.js";
-import { renderFailure, renderSuccess } from "./render-human.js";
+import { PLAIN_PRESENTATION, renderFailure, renderSuccess } from "./render-human.js";
 
 const flags = {
   json: false,
@@ -56,30 +56,16 @@ describe("REQ-CMD-05 execution env", () => {
 });
 
 describe("REQ-CMD-06 human output", () => {
-  test("message only", () => {
-    expect(renderSuccess({ data: { a: 1 }, message: "Feito." })).toBe("Feito.\n");
-  });
-
-  test("message and table", () => {
-    const text = renderSuccess({
-      data: null,
-      message: "2 itens",
-      table: {
-        columns: [
-          { key: "id", header: "ID" },
-          { key: "name", header: "Nome" },
-        ],
-        rows: [
-          { id: 1, name: "alfa" },
-          { id: 22, name: null },
-        ],
-      },
-    });
-    expect(text).toBe("2 itens\n\nID  Nome\n--  ----\n1   alfa\n22\n");
-  });
-
-  test("without message or table the data is indented JSON", () => {
-    expect(renderSuccess({ data: { a: [1] } })).toBe('{\n  "a": [\n    1\n  ]\n}\n');
+  test("blocks render in order and data is the fallback", () => {
+    expect(
+      renderSuccess(
+        { data: { a: 1 }, blocks: [{ kind: "status", level: "info", text: "Feito." }] },
+        PLAIN_PRESENTATION,
+      ),
+    ).toBe("ℹ Info: Feito.\n");
+    expect(renderSuccess({ data: { a: [1] } }, PLAIN_PRESENTATION)).toBe(
+      '{\n  "a": [\n    1\n  ]\n}\n',
+    );
   });
 
   test("failure shows category, message and hint", () => {

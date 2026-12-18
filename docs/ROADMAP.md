@@ -2,7 +2,7 @@
 
 ## Próxima entrega
 
-As changes **01** a **06** estão arquivadas. Aplicar e arquivar uma change por vez. Registrar a primeira medição da 02 antes de reorganizar o engine na 03.
+As changes **01** a **07** estão arquivadas. Aplicar e arquivar uma change por vez.
 
 | Ordem | Change | Depende de | Estado |
 | --- | --- | --- | --- |
@@ -12,6 +12,9 @@ As changes **01** a **06** estão arquivadas. Aplicar e arquivar uma change por 
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/archive/2026-12-16-strengthen-testing-and-traceability/proposal.md) | 03 | **Arquivada** |
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/archive/2026-12-16-addon-conformance-and-diagnostics/proposal.md) | 04 | **Arquivada** |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/archive/2026-12-16-flow-replay-and-mcp-exploration/proposal.md) | 05 | **Arquivada** |
+| 07 | [`add-visual-foundation`](../openspec/changes/archive/2026-12-18-add-visual-foundation/proposal.md) | 06 | **Arquivada** |
+| 08 | [`add-showcase-addon`](../openspec/changes/add-showcase-addon/proposal.md) | 07 | Proposta |
+| 09 | [`add-watch-mode`](../openspec/changes/add-watch-mode/proposal.md) | 07 | Proposta |
 
 Cada pasta contém a proposta, os deltas em `specs/`, o desenho técnico em `design.md` e a lista de execução em `tasks.md`. Ao iniciar, marque a change como **em implementação**. Ao arquivar, atualize o link para a pasta datada em [archive](../openspec/changes/archive/) e marque **arquivada**.
 
@@ -22,6 +25,9 @@ flowchart LR
   C --> D["04 Testes"]
   D --> E["05 Conformidade e diagnóstico"]
   E --> F["06 Replay e MCP"]
+  F --> G["07 Identidade visual"]
+  G --> H["08 Showcase"]
+  G --> I["09 Modo watch"]
 ```
 
 ## Onda 1 — Confiabilidade e desempenho
@@ -65,6 +71,26 @@ flowchart LR
 - Reproduzir uma instalação sintética em memória e avaliar consultas MCP selecionadas a partir do catálogo da 05.
 - **Conclusão** — replay identifica divergências sem efeitos reais e o protótipo recusa operações fora do escopo, preservando permissões e consentimento do host.
 - **Resultado** — [replay sintético](../app/core/experimental/replay/README.md) da instalação e [protótipo MCP](../app/core/experimental/mcp/README.md) com duas consultas, ambos fora dos pacotes publicados ([ADR 0014](adr/0014-synthetic-replay-boundaries-and-opt-in-mcp-exposure.md)).
+
+## Onda 4 — Identidade visual
+
+### 07 · Fundação visual
+
+- Criar `@modular-cli/ui-core`, um núcleo visual puro (tokens, símbolos, `sanitize`, tabela, árvore, progresso e `renderBlocks`) compartilhado pela TUI e pelo host.
+- Trocar `message` e `table` por um vocabulário fechado de blocos, desenhado pelo host com tema, `NO_COLOR` e largura; dar ao handler headless a porta `ui` (spinner e progresso em stderr); permitir comandos só com view, que falham com `TUI_REQUIRED` fora do terminal.
+- **Conclusão** — módulos, exemplos e projeto gerado usando blocos e `ui`; paridade textual entre os componentes Ink e o renderizador do host; `--help` e `--version` continuam sem carregar `react` ou `ink` ([ADR 0016](adr/0016-host-owned-headless-presentation.md)).
+
+### 08 · Addon showcase
+
+- Um addon que mostra cada componente, bloco, spinner e barra de progresso como o host realmente os desenha, nos dois temas, com e sem cor e em várias larguras. Serve de implementação de referência e de fonte de demonstrações para a documentação.
+
+### 09 · Modo watch
+
+- Reexecutar o comando quando o código que ele carrega muda, para autores de addon na CLI instalada e para quem trabalha no código da CLI, incluindo os pacotes de `app/api` sem publicar a cada alteração.
+
+### Depois
+
+- Wrappers de agentes de código via ACP, só em modo TUI, sobre os componentes desta onda: [ideia registrada](ACP_WRAPPERS.md), sem change aberta.
 
 ## Pendências de validação
 

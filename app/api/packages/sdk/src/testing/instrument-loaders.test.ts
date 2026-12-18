@@ -15,7 +15,7 @@ describe("REQ-TKIT loader instrumentation", () => {
   test("records each call and whether it was deferred, then restores", () => {
     const command = make();
     const { calls, restore } = instrumentLoaders([command]);
-    void command.loadHeadless();
+    void command.loadHeadless?.();
     void command.loadTui?.();
     expect(calls).toEqual([
       { command: "a b", loader: "loadHeadless", deferred: true },

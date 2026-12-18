@@ -9,7 +9,7 @@ import {
 import { render } from "ink";
 import { createElement, type ComponentType } from "react";
 import type { KeyConflict } from "../../domain/keymap/resolve-bindings.js";
-import { colorEnabledFor } from "../../domain/theme/resolve-tokens.js";
+import { colorEnabledFor } from "@modular-cli/ui-core";
 import { AddonErrorBoundary } from "../boundary/AddonErrorBoundary.js";
 import { KeymapProvider } from "../providers/KeymapProvider.js";
 import { ThemeProvider } from "../providers/ThemeProvider.js";

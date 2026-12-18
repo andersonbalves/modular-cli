@@ -14,7 +14,7 @@ export type {
   InstallationStatus,
   UpdateRequest,
 } from "./domain/installation-port.js";
-export type { ModuleContext } from "./domain/module-context.js";
+export type { ModuleContext, ModuleHeadlessContext } from "./domain/module-context.js";
 export type { HostQuery, HostQueryPort } from "./domain/host-query-port.js";
 export type { SessionPort, SessionInfo, SessionStatus } from "./domain/session-port.js";
 export type {

@@ -45,36 +45,46 @@ export default defineAddon({
 });
 ```
 
-`src/greet.headless.ts`: o handler devolve `Result`/`ResultAsync`; falhas esperadas são valores (`CliError`), nunca exceções.
+`src/greet.headless.ts`: o handler devolve `Result`/`ResultAsync` de `{ data, blocks? }`; falhas esperadas são valores (`CliError`), nunca exceções. `data` é o contrato para scripts (`--json`); `blocks` é a apresentação humana, desenhada pela CLI com o tema, `NO_COLOR` e a largura do terminal. O handler recebe um `HeadlessContext`, o `AddonContext` mais `ui`, para mostrar spinner ou progresso em stderr enquanto espera.
 
 ```ts
-import type { AddonContext, CommandInput } from "@modular-cli/sdk";
+import type { CommandInput, HeadlessContext, HeadlessOutput } from "@modular-cli/sdk";
 
 interface User {
   readonly name: string;
 }
 
 /** Looks the user up through the authenticated broker, inside a span that joins the command trace. */
-export const execute = (input: CommandInput, context: AddonContext) =>
-  context.telemetry.span("hello.lookup", (span) =>
+export const execute = (input: CommandInput, context: HeadlessContext) => {
+  const waiting = context.ui.spinner("Consultando o usuário…");
+  return context.telemetry.span("hello.lookup", (span) =>
     context.auth
       .fetch("https://api.example.com/users/me")
       .map(async (response) => (await response.json()) as User)
-      .map((user) => {
+      .map((user): HeadlessOutput => {
+        waiting.stop();
         span.setAttribute("user", user.name);
+        const greeting = `Olá, ${String(input.args["name"])}! Eu sou ${user.name}.`;
         return {
-          data: { greeting: `Olá, ${String(input.args["name"])}! Eu sou ${user.name}.` },
-          message: "Cumprimento enviado.",
+          data: { greeting },
+          blocks: [{ kind: "status", level: "success", text: greeting }],
         };
+      })
+      .mapErr((error) => {
+        waiting.fail();
+        return error;
       }),
   );
+};
 ```
+
+Os blocos são `status`, `text`, `table`, `tree`, `keyValue`, `section`, `list` e `code` (`BLOCK_KINDS`). A CLI remove sequências de controle de todo texto, e um bloco fora do vocabulário falha com `INTERNAL/INVALID_ADDON_OUTPUT`. Um comando só com `loadTui` é interativo: fora de um terminal falha com `VALIDATION/TUI_REQUIRED`.
 
 A tela interativa fica em `src/greet.tui.tsx` e usa o `@modular-cli/tui-components` (veja o README desse pacote).
 
 ## Testando sem a CLI
 
-`createTestContext` entrega um `AddonContext` com todas as portas falsas e capturas em ordem de chamada (logs, eventos, spans e requisições). `runCommand` executa o `loadHeadless` e o handler como a CLI faria, inclusive a rede de segurança: um handler que lança vira `INTERNAL/UNEXPECTED_FAILURE`.
+`createTestContext` entrega um `HeadlessContext` com todas as portas falsas e capturas em ordem de chamada (logs, eventos, spans, requisições e eventos de `ui`). `renderBlocks(blocks, { width })` devolve o texto que a CLI escreveria, sem cor, para snapshots. `runCommand` executa o `loadHeadless` e o handler como a CLI faria, inclusive a rede de segurança: um handler que lança vira `INTERNAL/UNEXPECTED_FAILURE`.
 
 `test/addon.test.tsx`
 
@@ -215,7 +225,7 @@ Sucesso é código de saída 0. O catálogo dos códigos do SDK está em `ERROR_
 Com `--json`, a saída padrão é exatamente um documento. `toEnvelope(resultado, fonte)` e `exitCodeOfOutcome(resultado)` são funções puras; `cause`, pilhas e `recoverable` nunca são serializados, e `details` só mantém textos, números e booleanos.
 
 ```json
-{ "schemaVersion": 1, "ok": true, "data": {}, "message": "Pronto." }
+{ "schemaVersion": 1, "ok": true, "data": {} }
 { "schemaVersion": 1, "ok": false, "error": { "category": "NOT_FOUND", "code": "SKILL_NOT_FOUND", "message": "…", "source": "skills" } }
 ```
 

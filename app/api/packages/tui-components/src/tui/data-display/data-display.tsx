@@ -1,12 +1,18 @@
 import { Box, Text as InkText } from "ink";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  SPINNER_FRAMES,
+  SPINNER_INTERVAL_MS,
+  STATUS_KINDS,
+  renderBlockLines,
   tableLines,
+  treeLines,
+  type StatusLevel,
   type TableCellValue,
   type TableColumn,
-} from "../../domain/layout/table-lines.js";
-import { treeLines, type TreeNode } from "../../domain/layout/tree-lines.js";
-import type { ThemeToken } from "../../domain/theme/tokens.js";
+  type ThemeToken,
+  type TreeNode,
+} from "@modular-cli/ui-core";
 import { useTerminalColumns } from "../providers/TerminalProvider.js";
 import { useTokenStyle } from "../providers/ThemeProvider.js";
 
@@ -26,17 +32,9 @@ export const Text = ({ tone = "text.primary", bold, children }: TextProps) => {
   );
 };
 
-export type Kind = "success" | "error" | "warning" | "info";
+export type Kind = StatusLevel;
 
-const KIND: Record<
-  Kind,
-  { readonly token: ThemeToken; readonly symbol: string; readonly label: string }
-> = {
-  success: { token: "status.success", symbol: "✔", label: "Sucesso" },
-  error: { token: "status.error", symbol: "✖", label: "Erro" },
-  warning: { token: "status.warning", symbol: "▲", label: "Aviso" },
-  info: { token: "status.info", symbol: "ℹ", label: "Info" },
-};
+const KIND = STATUS_KINDS;
 
 export interface BadgeProps {
   readonly kind?: Kind | "neutral";
@@ -55,6 +53,28 @@ export interface StatusAlertProps {
 /** A status line. The symbol and the label carry the meaning, so it reads the same without color (REQ-TUI-03). */
 export const StatusAlert = ({ kind, children }: StatusAlertProps) => {
   const { token, symbol, label } = KIND[kind];
+  const columns = useTerminalColumns();
+  // A text wraps and hangs under its first word exactly as the Host's `status` block does (REQ-VIS-03).
+  if (typeof children === "string") {
+    const lines = renderBlockLines([{ kind: "status", level: kind, text: children }], columns);
+    return (
+      <Box flexDirection="column">
+        {lines.map((line, index) => (
+          <Box key={index}>
+            {line.map((part, position) => (
+              <Text
+                key={position}
+                {...(part.token === undefined ? {} : { tone: part.token })}
+                {...(part.bold === undefined ? {} : { bold: part.bold })}
+              >
+                {part.text}
+              </Text>
+            ))}
+          </Box>
+        ))}
+      </Box>
+    );
+  }
   return (
     <Box gap={1}>
       <Text tone={token} bold>
@@ -65,17 +85,18 @@ export const StatusAlert = ({ kind, children }: StatusAlertProps) => {
   );
 };
 
-const FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
-
 export const Spinner = ({ label }: { readonly label?: string }) => {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setFrame((current) => (current + 1) % FRAMES.length), 80);
+    const timer = setInterval(
+      () => setFrame((current) => (current + 1) % SPINNER_FRAMES.length),
+      SPINNER_INTERVAL_MS,
+    );
     return () => clearInterval(timer);
   }, []);
   return (
     <Box gap={1}>
-      <Text tone="accent">{FRAMES[frame]}</Text>
+      <Text tone="accent">{SPINNER_FRAMES[frame]}</Text>
       {label === undefined ? null : <Text>{label}</Text>}
     </Box>
   );

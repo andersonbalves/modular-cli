@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { DEFAULT_THEME } from "../../domain/theme/palettes.js";
-import { resolveToken } from "../../domain/theme/resolve-tokens.js";
-import type { ThemeToken, TokenStyle } from "../../domain/theme/tokens.js";
+import { DEFAULT_THEME } from "@modular-cli/ui-core";
+import { resolveToken } from "@modular-cli/ui-core";
+import type { ThemeToken, TokenStyle } from "@modular-cli/ui-core";
 
 export interface ThemeValue {
   readonly theme: string;

@@ -61,18 +61,38 @@ describe("REQ-ADDON-06 execution mode helpers", () => {
 
   test("resolveExecutionMode: headless without resolveMode or loadTui, and never forced", () => {
     const loadTui = () => Promise.resolve({ View: () => null });
-    expect(resolveExecutionMode({ loadTui }, input(), interactive)).toBe("headless");
-    expect(resolveExecutionMode({ resolveMode: tuiWhenInteractive }, input(), interactive)).toBe(
-      "headless",
-    );
+    const loadHeadless = () => Promise.resolve({ execute: () => null as never });
+    expect(resolveExecutionMode({ loadHeadless, loadTui }, input(), interactive)).toBe("headless");
     expect(
-      resolveExecutionMode({ resolveMode: tuiWhenInteractive, loadTui }, input(), interactive),
+      resolveExecutionMode({ loadHeadless, resolveMode: tuiWhenInteractive }, input(), interactive),
+    ).toBe("headless");
+    expect(
+      resolveExecutionMode(
+        { loadHeadless, resolveMode: tuiWhenInteractive, loadTui },
+        input(),
+        interactive,
+      ),
     ).toBe("tui");
     expect(
-      resolveExecutionMode({ resolveMode: () => "tui", loadTui }, input(), {
+      resolveExecutionMode({ loadHeadless, resolveMode: () => "tui", loadTui }, input(), {
         ...interactive,
         isCi: true,
       }),
     ).toBe("headless");
+  });
+
+  test("REQ-ADDON-06 a view-only command resolves to tui, even where the TUI cannot open", () => {
+    const loadTui = () => Promise.resolve({ View: () => null });
+    expect(resolveExecutionMode({ loadTui }, input(), interactive)).toBe("tui");
+    expect(resolveExecutionMode({ loadTui }, input(), { ...interactive, isCi: true })).toBe("tui");
+    expect(resolveExecutionMode({ loadTui }, input(), { ...interactive, jsonOutput: true })).toBe(
+      "tui",
+    );
+    expect(
+      resolveExecutionMode({ loadTui, resolveMode: () => "headless" }, input(), {
+        ...interactive,
+        forceNoTui: true,
+      }),
+    ).toBe("tui");
   });
 });

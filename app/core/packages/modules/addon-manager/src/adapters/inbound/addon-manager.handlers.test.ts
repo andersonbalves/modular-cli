@@ -2,13 +2,14 @@ import type {
   AddonAdminPort,
   InstalledAddonView,
   ModuleContext,
+  ModuleHeadlessContext,
   PolicyView,
   PreparedOperation,
   ScaffoldPort,
   SettingsAdminPort,
 } from "@modular-cli/module-api";
-import { errAsync, ok, okAsync } from "@modular-cli/sdk";
-import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
+import { errAsync, ok, okAsync, type HeadlessOutput } from "@modular-cli/sdk";
+import { createTestContext, renderBlocks, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
 import {
   installHandler,
@@ -102,7 +103,7 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
     writeProject: vi.fn(() => okAsync(undefined)),
   };
 
-  const mod: ModuleContext = {
+  const mod: ModuleHeadlessContext = {
     ...context,
     moduleId: "addon-manager",
     session: {} as ModuleContext["session"],
@@ -131,6 +132,9 @@ const cmd = (path: readonly string[]) => ({
   loadHeadless: async () => handlers[path.join(" ") as keyof typeof handlers],
 });
 
+const textOf = (output: HeadlessOutput): string =>
+  renderBlocks(output.blocks ?? [], { width: 500 });
+
 describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
   test("addon install prepares and commits with preview in data", async () => {
     const { mod, addons } = makeFakeModuleContext();
@@ -139,7 +143,7 @@ describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
       options: {},
     });
     const out = res._unsafeUnwrap();
-    expect(out.message).toContain("@modular-cli/addon-skills@1.0.0");
+    expect(textOf(out)).toContain("@modular-cli/addon-skills@1.0.0");
     expect(addons.prepareInstall).toHaveBeenCalledOnce();
     expect(addons.commit).toHaveBeenCalledOnce();
   });
@@ -150,7 +154,7 @@ describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
       args: {},
       options: {},
     });
-    expect(res._unsafeUnwrap().message).toContain("Nenhuma atualização");
+    expect(textOf(res._unsafeUnwrap())).toContain("Nenhuma atualização");
   });
 
   test("addon uninstall, rollback, enable, disable and permissions delegate to module-api", async () => {
@@ -204,7 +208,7 @@ describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
     const out = (
       await runCommand(cmd(["addon", "list"]), mod, { args: {}, options: {} })
     )._unsafeUnwrap();
-    expect(out.table).toBeDefined();
+    expect(out.blocks?.some((block) => block.kind === "table")).toBe(true);
     expect(Array.isArray(out.data)).toBe(true);
     const rows = out.data as readonly Record<string, unknown>[];
     expect(rows.some((r) => r["packageName"] === "@modular-cli/addon-manager")).toBe(true);

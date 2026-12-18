@@ -1,8 +1,11 @@
-import { okAsync } from "@modular-cli/sdk";
-import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
+import { okAsync, type HeadlessOutput } from "@modular-cli/sdk";
+import { createTestContext, renderBlocks, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, it, test, vi } from "vitest";
 import { commandsHandler, describeHandler, doctorHandler } from "./self-manager.handlers.js";
 import manifest from "./index.js";
+
+const textOf = (output: HeadlessOutput): string =>
+  renderBlocks(output.blocks ?? [], { width: 500 });
 
 test("self commands forward options and report installation results", async () => {
   const installation = {
@@ -23,22 +26,25 @@ test("self commands forward options and report installation results", async () =
   const command = (name: string) =>
     manifest.commands.find((item) => item.path.join(" ") === `self ${name}`)!;
   expect(
-    (
-      await runCommand(command("update"), context, { args: {}, options: { channel: "dev" } })
-    )._unsafeUnwrap().message,
+    textOf(
+      (
+        await runCommand(command("update"), context, { args: {}, options: { channel: "dev" } })
+      )._unsafeUnwrap(),
+    ),
   ).toContain("0.2.0");
   expect(installation.update).toHaveBeenCalledWith({ channel: "dev" });
   expect(
-    (await runCommand(command("rollback"), context, { args: {}, options: {} }))._unsafeUnwrap()
-      .message,
+    textOf(
+      (await runCommand(command("rollback"), context, { args: {}, options: {} }))._unsafeUnwrap(),
+    ),
   ).toContain("0.1.0");
   const status = (
     await runCommand(command("status"), context, { args: {}, options: {} })
   )._unsafeUnwrap();
   expect(status.data).toMatchObject({ activeVersion: "0.2.0" });
-  expect(status.message).toContain("0.1.0");
-  expect(status.message).toContain("latest");
-  expect(status.message).toContain("PATH");
+  expect(textOf(status)).toContain("0.1.0");
+  expect(textOf(status)).toContain("latest");
+  expect(textOf(status)).toContain("PATH");
   (
     await runCommand(command("uninstall"), context, {
       args: {},

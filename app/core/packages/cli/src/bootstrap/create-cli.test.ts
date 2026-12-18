@@ -64,6 +64,8 @@ const harness = (
     outcome?: (path: readonly string[]) => RunOutcome;
     warnings?: BootResult["warnings"];
     tty?: boolean;
+    columns?: number;
+    colorDepth?: number;
     env?: Record<string, string>;
     withSelector?: boolean;
     selectorCode?: number;
@@ -84,7 +86,10 @@ const harness = (
       return (
         query.kind === "describe"
           ? errAsync(cliError.notFound("COMMAND_NOT_FOUND", "Comando não encontrado."))
-          : okAsync({ data: { checks: [] }, message: "Saudável." })
+          : okAsync({
+              data: { checks: [] },
+              blocks: [{ kind: "status", level: "success", text: "Saudável." }],
+            })
       ) as never;
     },
     flushTelemetry: async (_boot, flushOptions) => {
@@ -104,7 +109,10 @@ const harness = (
         options.outcome?.(input.commandPath) ?? {
           kind: "output",
           source: "skills",
-          result: ok({ data: { n: 1 }, message: "Feito." }),
+          result: ok({
+            data: { n: 1 },
+            blocks: [{ kind: "status", level: "success", text: "Feito." }],
+          }),
           exitCode: 0,
         }
       );
@@ -121,6 +129,8 @@ const harness = (
     },
     stdinIsTty: options.tty ?? false,
     stdoutIsTty: options.tty ?? false,
+    ...(options.columns === undefined ? {} : { stdoutColumns: options.columns }),
+    stdoutColorDepth: options.colorDepth ?? 1,
     env: options.env ?? {},
     cwd: "/work",
     platform: "linux",
@@ -142,7 +152,7 @@ describe("REQ-CMD-06 human output", () => {
   test("success writes the message to stdout, exit 0", async () => {
     const h = harness();
     expect(await h.cli.run(["skills", "list"], signal)).toBe(0);
-    expect(h.out.join("")).toBe("Feito.\n");
+    expect(h.out.join("")).toBe("✔ Sucesso: Feito.\n");
     expect(h.errs).toEqual([]);
   });
 
@@ -159,6 +169,34 @@ describe("REQ-CMD-06 human output", () => {
   });
 });
 
+describe("REQ-PRES-04 color and width of human output", () => {
+  const ESC = String.fromCharCode(27);
+
+  test("a color terminal gets themed output, `NO_COLOR` and a pipe get none", async () => {
+    const colored = harness({ tty: true, colorDepth: 8 });
+    await colored.cli.run(["skills", "list"], signal);
+    expect(colored.out.join("")).toContain(ESC);
+
+    const noColor = harness({ tty: true, colorDepth: 8, env: { NO_COLOR: "1" } });
+    await noColor.cli.run(["skills", "list"], signal);
+    expect(noColor.out.join("")).toBe("✔ Sucesso: Feito.\n");
+
+    const piped = harness({ colorDepth: 8 });
+    await piped.cli.run(["skills", "list"], signal);
+    expect(piped.out.join("")).not.toContain(ESC);
+  });
+
+  test("the theme flag reaches host queries and the width of the terminal bounds every line", async () => {
+    const h = harness({ tty: true, colorDepth: 8, columns: 20 });
+    await h.cli.run(["--theme", "light", "self", "doctor"], signal);
+    for (const line of h.out.join("").split("\n")) {
+      expect(line.replaceAll(new RegExp(`${ESC}\\[[0-9;]*m`, "gu"), "").length).toBeLessThanOrEqual(
+        20,
+      );
+    }
+  });
+});
+
 describe("REQ-CMD-07 JSON", () => {
   test("one success envelope and nothing else on stdout; global flag after the path", async () => {
     const h = harness();
@@ -168,7 +206,6 @@ describe("REQ-CMD-07 JSON", () => {
       schemaVersion: 1,
       ok: true,
       data: { n: 1 },
-      message: "Feito.",
     });
   });
 
@@ -290,7 +327,7 @@ describe("REQ-CMD-04 root and groups", () => {
     const code = await h.selector[0]!.runPath(["skills", "list"]);
     expect(code).toBe(0);
     expect(h.runs.map((run) => run.path)).toEqual([["skills", "list"]]);
-    expect(h.out.join("")).toBe("Feito.\n");
+    expect(h.out.join("")).toBe("✔ Sucesso: Feito.\n");
   });
 });
 
@@ -409,7 +446,7 @@ describe("REQ-DIAG-01 REQ-DIAG-02 host queries", () => {
       },
     });
     expect(await h.cli.run(["self", "doctor"], signal)).toBe(0);
-    expect(h.out.join("")).toBe("Saudável.\n");
+    expect(h.out.join("")).toBe("✔ Sucesso: Saudável.\n");
     expect(h.queries).toEqual([{ kind: "doctor" }]);
     expect(h.timeline).toEqual(["query", "stdout"]);
   });

@@ -55,7 +55,7 @@ A command definition SHALL declare a non-empty `path` of lowercase kebab-case se
 - **THEN** validation fails with `VALIDATION/INVALID_MANIFEST` naming the command path and the argument
 
 ### Requirement: REQ-ADDON-05 Lazy command loaders
-Every command SHALL provide `loadHeadless` returning a module with an `execute` handler, and MAY provide `loadTui` returning a module with a `View`. Declaring a manifest SHALL NOT import handler or view code; the handler SHALL return a `Result` or `ResultAsync` of `HeadlessOutput` or `CliError`.
+A command SHALL provide `loadHeadless` returning a module with an `execute` handler, `loadTui` returning a module with a `View`, or both. Declaring a manifest SHALL NOT import handler or view code. A handler SHALL return a `Result` or `ResultAsync` of `HeadlessOutput` (`data` plus optional presentation `blocks`) or `CliError`.
 
 #### Scenario: Manifest import loads no handler code
 - **WHEN** an addon's manifest module is imported and validated
@@ -63,10 +63,14 @@ Every command SHALL provide `loadHeadless` returning a module with an `execute` 
 
 #### Scenario: Handler output
 - **WHEN** a headless handler succeeds
-- **THEN** it returns `Ok` with `data` and optionally a PT-BR `message` and a `table` presentation for human output
+- **THEN** it returns `Ok` with `data` and optionally `blocks` for human output
+
+#### Scenario: View-only command
+- **WHEN** a command declares `loadTui` and no `loadHeadless`
+- **THEN** the manifest is valid
 
 ### Requirement: REQ-ADDON-06 Execution mode resolution
-A command MAY declare `resolveMode(input, env)` returning `headless` or `tui`. The SDK SHALL export the pure helpers `canOpenTui`, `tuiWhenMissingArgs`, `tuiWhenFlag` and `tuiWhenInteractive`. Without `resolveMode` or `loadTui`, a command SHALL run headless.
+A command MAY declare `resolveMode(input, env)` returning `headless` or `tui`. The SDK SHALL export the pure helpers `canOpenTui`, `tuiWhenMissingArgs`, `tuiWhenFlag` and `tuiWhenInteractive`. Without `resolveMode` or `loadTui`, a command SHALL run headless; a command without `loadHeadless` SHALL resolve to `tui`.
 
 #### Scenario: TUI is never chosen when it cannot open
 - **WHEN** any helper is evaluated with `jsonOutput`, `forceNoTui`, non-TTY or CI set (property test over all inputs)
@@ -79,6 +83,10 @@ A command MAY declare `resolveMode(input, env)` returning `headless` or `tui`. T
 #### Scenario: Simulated TUI
 - **WHEN** a helper is evaluated with `simulateTui` set and no condition that forbids TUI
 - **THEN** it returns `tui`
+
+#### Scenario: View-only command resolves to TUI
+- **WHEN** the mode of a command without `loadHeadless` is resolved
+- **THEN** the result is `tui`, even in an environment where the TUI cannot open
 
 ### Requirement: REQ-ADDON-07 Command namespace rules
 The SDK SHALL export the reserved roots (`config`, `addon`, `self`, `login`, `logout`, `auth`, `help`, `version`) and governed groups (`install`, `list`, `init`, `uninstall`, `update`). A command's first segment SHALL be a governed group or equal the manifest's `commandPrefix`; reserved roots SHALL be rejected for addons.
@@ -105,3 +113,10 @@ A manifest MAY declare `permissions.auth` (boolean) and `permissions.env` (list 
 #### Scenario: Trust tier in manifest is ignored
 - **WHEN** a manifest contains a `trustTier` field
 - **THEN** the decoded manifest does not contain it
+
+### Requirement: REQ-ADDON-09 A command has a loader
+A command definition SHALL provide at least one of `loadHeadless` and `loadTui`. A command with neither SHALL fail manifest validation with `VALIDATION/INVALID_MANIFEST` naming the command path.
+
+#### Scenario: No loader
+- **WHEN** a manifest declares a command with neither loader
+- **THEN** validation fails with `VALIDATION/INVALID_MANIFEST` naming the command path

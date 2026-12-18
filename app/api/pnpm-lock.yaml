@@ -205,6 +205,9 @@ importers:
 
   packages/sdk:
     dependencies:
+      '@modular-cli/ui-core':
+        specifier: workspace:^
+        version: link:../ui-core
       '@standard-schema/spec':
         specifier: 1.1.0
         version: 1.1.0
@@ -224,6 +227,9 @@ importers:
       '@modular-cli/sdk':
         specifier: workspace:^
         version: link:../sdk
+      '@modular-cli/ui-core':
+        specifier: workspace:^
+        version: link:../ui-core
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -240,6 +246,12 @@ importers:
       react:
         specifier: 19.3.1
         version: 19.3.1
+
+  packages/ui-core:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
 
 packages:
 

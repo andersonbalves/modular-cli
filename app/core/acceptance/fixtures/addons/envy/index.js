@@ -19,7 +19,7 @@ export default {
               segredo: context.config.getEnv("SEGREDO_DO_TESTE") ?? null,
               outra: context.config.getEnv("OUTRA_VARIAVEL") ?? null,
             },
-            message: "lido",
+            blocks: [{ kind: "text", text: "lido" }],
           }),
       }),
     },

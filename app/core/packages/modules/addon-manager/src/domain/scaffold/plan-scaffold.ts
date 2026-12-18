@@ -90,7 +90,7 @@ export const planAddonScaffold = (
     scripts: {
       build: "tsc -p tsconfig.json",
       typecheck: "tsc -p tsconfig.json --noEmit",
-      lint: "oxlint src",
+      lint: "oxlint src && node scripts/check-terminal-writes.mjs",
       test: "vitest run",
     },
     peerDependencies: {
@@ -144,12 +144,15 @@ export const buildGreeting = (name: string | undefined): GreetingResult => {
   const headlessFile = `import { ok, type HeadlessModule } from "@modular-cli/sdk";
 import { buildGreeting } from "../../domain/greeting.js";
 
-export const execute: HeadlessModule["execute"] = (input) => {
+// The Host renders \`blocks\` and owns the terminal: report waits through \`ui\`, never with \`console\`.
+export const execute: HeadlessModule["execute"] = (input, context) => {
+  const spinner = context.ui.spinner("Preparando a saudação…");
   const name = typeof input.args["name"] === "string" ? input.args["name"] : undefined;
   const greeting = buildGreeting(name);
+  spinner.stop();
   return ok({
     data: { target: greeting.target, message: greeting.message },
-    message: greeting.message,
+    blocks: [{ kind: "status", level: "success", text: greeting.message }],
   });
 };
 `;
@@ -201,7 +204,12 @@ export default defineAddon({
 });
 `;
 
-  const testFile = `import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
+  const testFile = `import {
+  createTestContext,
+  renderBlocks,
+  runCommand,
+  verifyAddon,
+} from "@modular-cli/sdk/testing";
 import { describe, expect, test } from "vitest";
 import manifest from "./index.js";
 
@@ -214,7 +222,28 @@ describe("${input.id} addon", () => {
       options: {},
     });
     expect(result.isOk()).toBe(true);
-    expect(result._unsafeUnwrap().message).toContain("Olá, dev!");
+    expect(renderBlocks(result._unsafeUnwrap().blocks ?? [])).toContain("Olá, dev!");
+    expect(context.captures.ui.map((event) => event.type)).toEqual([
+      "spinner.start",
+      "spinner.stop",
+    ]);
+  });
+
+  test("conforms to the visual identity: valid blocks and no direct terminal writes", async () => {
+    const report = await verifyAddon({
+      manifest,
+      fixtures: [
+        {
+          command: ["${input.commandPrefix}", "hello"],
+          input: { args: { name: "dev" }, options: {} },
+          expect: { ok: true },
+        },
+      ],
+    });
+    const status = (id: string) => report.checks.find((check) => check.id === id)?.status;
+    expect(status("headless")).toBe("passed");
+    expect(status("blocks")).toBe("passed");
+    expect(status("terminal-writes")).toBe("passed");
   });
 });
 `;
@@ -239,12 +268,53 @@ MODULAR_CLI_DEV_ADDONS=$(pwd) modular-cli ${input.commandPrefix} hello
 \`\`\`
 `;
 
+  const oxlintrc = {
+    $schema: "./node_modules/oxlint/configuration_schema.json",
+    rules: { "no-console": "error" },
+    overrides: [
+      {
+        files: ["src/tui/**", "src/**/*.test.ts", "src/**/*.test.tsx"],
+        rules: { "no-console": "off" },
+      },
+    ],
+  };
+
+  const terminalWritesScript = `import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// Headless code never writes to the terminal: return blocks and use \`context.ui\` (REQ-SCAF-04).
+const FORBIDDEN = /\\bprocess\\s*\\.\\s*(?:stdout|stderr)\\b|\\bconsole\\s*\\./u;
+const SKIPPED = /(?:^|\\/)tui\\/|\\.test\\.tsx?$/u;
+
+const sources = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? sources(path) : /\\.tsx?$/u.test(path) ? [path] : [];
+  });
+
+const offenders = sources("src")
+  .filter((file) => !SKIPPED.test(file.replaceAll("\\\\", "/")))
+  .flatMap((file) =>
+    readFileSync(file, "utf8")
+      .split("\\n")
+      .flatMap((line, index) =>
+        FORBIDDEN.test(line) ? [file + ":" + (index + 1) + " writes to the terminal directly"] : [],
+      ),
+  );
+
+if (offenders.length > 0) {
+  console.error(offenders.join("\\n"));
+  process.exit(1);
+}
+`;
+
   const agentsFile = `# ${input.packageName} (agent guide)
 
 Addon built for \`modular-cli\` following Flow-First FCIS.
 
 - \`src/domain/\`: pure functions and models (zero I/O).
 - \`src/adapters/inbound/\`: lazy-loaded headless command handlers.
+- Headless handlers return \`blocks\` and report waits through \`context.ui\`; \`pnpm run lint\` rejects \`console\` and \`process.stdout\`.
 - \`src/tui/\`: Ink TUI views using \`@modular-cli/tui-components\`.
 - \`src/index.ts\`: \`defineAddon\` manifest (stage 1; keep lightweight).
 `;
@@ -253,6 +323,8 @@ Addon built for \`modular-cli\` following Flow-First FCIS.
     { path: ".gitignore", content: "node_modules/\ndist/\n" },
     { path: "package.json", content: `${JSON.stringify(pkgJson, null, 2)}\n` },
     { path: "tsconfig.json", content: `${JSON.stringify(tsconfig, null, 2)}\n` },
+    { path: ".oxlintrc.json", content: `${JSON.stringify(oxlintrc, null, 2)}\n` },
+    { path: "scripts/check-terminal-writes.mjs", content: terminalWritesScript },
     { path: "src/domain/greeting.ts", content: domainFile },
     { path: "src/adapters/inbound/hello.headless.ts", content: headlessFile },
     { path: "src/tui/HelloView.tsx", content: tuiFile },

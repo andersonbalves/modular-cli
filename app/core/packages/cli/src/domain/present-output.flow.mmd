@@ -1,0 +1,13 @@
+flowchart TD
+    A["E: run headless handler (HeadlessContext)"] --> B{"D: handler outcome"}
+    B -->|Err| FE["P: render failure (existing format)"]
+    B -->|Ok| C["P: validate blocks (shape, depth, kinds)"]
+    C -->|invalid| F["F: INTERNAL/INVALID_ADDON_OUTPUT"]
+    C -->|valid| D{"D: --json?"}
+    D -->|yes| J["P: toEnvelope(data)"]
+    D -->|no| S["P: sanitize strings"]
+    S --> R["P: render blocks (theme, width, color)"]
+    J --> W["E: write stdout"]
+    R --> W
+    FE --> WE["E: write stderr"]
+    F --> WE

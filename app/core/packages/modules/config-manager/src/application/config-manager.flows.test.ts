@@ -1,5 +1,6 @@
 import { MASKED_SECRET, type ModuleContext } from "@modular-cli/module-api";
-import { okAsync } from "@modular-cli/sdk";
+import { okAsync, type Block, type HeadlessOutput } from "@modular-cli/sdk";
+import { renderBlocks } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
 import {
   AUDIT_EVENTS_NOTICE,
@@ -29,17 +30,25 @@ const setup = (telemetry: boolean) => {
   return { context, settings };
 };
 
+const textOf = (output: HeadlessOutput): string =>
+  renderBlocks(output.blocks ?? [], { width: 500 });
+const tableOf = (output: HeadlessOutput) =>
+  output.blocks?.find(
+    (block): block is Extract<Block, { kind: "table" }> => block.kind === "table",
+  );
+
 describe("REQ-CFG configuration flows", () => {
   test("REQ-TEL-04 warns about audit events only when telemetry is off", async () => {
     const off = (await runShowFlow(setup(false).context))._unsafeUnwrap();
-    expect(off.message).toContain(AUDIT_EVENTS_NOTICE);
+    expect(textOf(off)).toContain(AUDIT_EVENTS_NOTICE);
     const on = (await runShowFlow(setup(true).context))._unsafeUnwrap();
-    expect(on.message).toBe("Arquivo de configuração: /c.yaml");
+    expect(textOf(on)).toContain("Arquivo de configuração: /c.yaml");
+    expect(textOf(on)).not.toContain(AUDIT_EVENTS_NOTICE);
   });
 
   test("gets a setting with or without the cli prefix", async () => {
     const { context } = setup(true);
-    expect((await runGetFlow(context, "telemetry.enabled"))._unsafeUnwrap().message).toBe("true");
+    expect(textOf((await runGetFlow(context, "telemetry.enabled"))._unsafeUnwrap())).toBe("true");
     expect((await runGetFlow(context, "nope"))._unsafeUnwrapErr().code).toBe("UNKNOWN_SETTING");
   });
 
@@ -58,7 +67,7 @@ describe("REQ-CFG configuration flows", () => {
     const output = (
       await runAddonConfigFlow(setup(true).context, { addonId: "a" })
     )._unsafeUnwrap();
-    expect(output.table?.rows).toEqual([{ key: "k", value: "(não definido)", secret: "não" }]);
+    expect(tableOf(output)?.rows).toEqual([{ key: "k", value: "(não definido)", secret: "não" }]);
   });
 
   test("reports where the reset backup went", async () => {

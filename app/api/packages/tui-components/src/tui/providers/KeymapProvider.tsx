@@ -9,7 +9,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { isReservedKey } from "../../domain/keymap/reserved-keys.js";
+import { isReservedKey } from "@modular-cli/ui-core";
 import {
   chordOf,
   resolveBindings,

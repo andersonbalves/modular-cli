@@ -31,12 +31,22 @@ export {
   type FailureEnvelope,
   type SuccessEnvelope,
 } from "./domain/errors/envelope.js";
-export type {
-  HeadlessOutput,
-  JsonValue,
-  TableCell,
-  TablePresentation,
-} from "./domain/execution/headless-output.js";
+export type { HeadlessOutput, JsonValue } from "./domain/execution/headless-output.js";
+export { decodeBlocks } from "./domain/presentation/decode-blocks.js";
+export {
+  BLOCK_KINDS,
+  MAX_SECTION_DEPTH,
+  STATUS_BLOCK_LEVELS,
+  TEXT_TONES,
+  type Block,
+  type BlockKind,
+  type KeyValueEntry,
+  type StatusBlockLevel,
+  type TableBlockColumn,
+  type TableCell,
+  type TextTone,
+  type TreeBlockNode,
+} from "./domain/presentation/block.js";
 export {
   P,
   Result,
@@ -104,6 +114,13 @@ export {
 
 // Ports
 export type { AddonContext } from "./domain/ports/addon-context.js";
+export type { HeadlessContext } from "./domain/ports/headless-context.js";
+export type {
+  ProgressHandle,
+  ProgressOptions,
+  SpinnerHandle,
+  UiPort,
+} from "./domain/ports/ui-port.js";
 export type { AuthPort, AuthSession, SessionRequirement } from "./domain/ports/auth-port.js";
 export type { ConfigPort, PublicCliSettings } from "./domain/ports/config-port.js";
 export type { LogMetadata, LoggerPort } from "./domain/ports/logger-port.js";

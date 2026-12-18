@@ -12,7 +12,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { cruise, type IViolation } from "dependency-cruiser";
 import { parseSync } from "oxc-parser";
-import { allowedFor, describeAllowed, layerRules, type PackageInfo } from "../boundaries.config.ts";
+import {
+  allowedFor,
+  colorLiteralScopes,
+  describeAllowed,
+  layerRules,
+  PURE_PACKAGES,
+  type PackageInfo,
+} from "../boundaries.config.ts";
 
 const SCOPE = "@modular-cli/";
 const DEPENDENCY_FIELDS = [
@@ -63,6 +70,35 @@ const buildRuleSet = (workspace: Workspace) => ({
       from: { path: rule.from },
       to: { path: rule.to },
     })),
+    ...workspace
+      .filter((pkg) => PURE_PACKAGES.includes(pkg.name))
+      .map((pkg) => ({
+        name: "ui-core-pure",
+        comment: `${pkg.name} imports only its own files: no Node.js module, no npm package`,
+        severity: "error" as const,
+        from: { path: `^${escapeRegExp(pkg.dir)}/src/` },
+        to: {
+          dependencyTypes: [
+            "core",
+            "npm",
+            "npm-dev",
+            "npm-peer",
+            "npm-optional",
+            "npm-bundled",
+            "npm-no-pkg",
+            "npm-unknown",
+          ] as (
+            | "core"
+            | "npm"
+            | "npm-dev"
+            | "npm-peer"
+            | "npm-optional"
+            | "npm-bundled"
+            | "npm-no-pkg"
+            | "npm-unknown"
+          )[],
+        },
+      })),
     ...workspace.map((pkg) => ({
       name: "package-boundary",
       comment: `${pkg.name} may depend on: ${describeAllowed(allowedFor(pkg))}`,
@@ -72,6 +108,21 @@ const buildRuleSet = (workspace: Workspace) => ({
     })),
   ],
 });
+
+const RUNTIME_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"] as const;
+
+/** A pure package declares no runtime dependency at all, scoped or not (REQ-VIS-01). */
+const checkPureManifests = (workspace: Workspace): string[] =>
+  workspace
+    .filter((pkg) => PURE_PACKAGES.includes(pkg.name))
+    .flatMap((pkg) =>
+      RUNTIME_FIELDS.flatMap((field) =>
+        Object.keys(pkg.manifest[field] ?? {}).map(
+          (dependency) =>
+            `error ui-core-pure: ${pkg.manifestPath} → ${dependency} (${field}); ${pkg.name} declares no runtime dependency`,
+        ),
+      ),
+    );
 
 const checkManifests = (workspace: Workspace): string[] =>
   workspace.flatMap((pkg) => {
@@ -120,6 +171,40 @@ const checkPurity = (root: string): string[] =>
       return clockReads(parseSync(file, source).program).map(
         (offset) =>
           `error purity-new-date: ${file}:${position(source, offset)} → new Date() reads the clock; pass the instant in as an argument`,
+      );
+    });
+
+const COLOR_LITERALS: readonly RegExp[] = [
+  /["'`]#[0-9a-fA-F]{3,8}["'`]/u,
+  /\b(?:rgba?|hsla?)\(/u,
+  new RegExp(String.raw`(?:\\u001b|\\x1b|\\033|\u001b)\[[0-9;]*m`, "u"),
+  /\b(?:color|backgroundColor|borderColor)\s*=\s*["'{]/u,
+  /\bcolor\s*:\s*["'`]/u,
+];
+
+const withoutComments = (source: string): string =>
+  source
+    .replace(/\/\*[\s\S]*?\*\//gu, (block) => block.replace(/[^\n]/gu, " "))
+    .replace(/\/\/.*$/gmu, "");
+
+/** Literal colors outside the palette definitions in shared rendering code (REQ-VIS-04). */
+const checkColorLiterals = (root: string): string[] =>
+  findFiles(root, "packages")
+    .filter((file) => /\.tsx?$/u.test(file) && !/\.test\.tsx?$/u.test(file))
+    .flatMap((file) => {
+      const scope = colorLiteralScopes.find(
+        (candidate) =>
+          new RegExp(candidate.include, "u").test(file) &&
+          !(candidate.exclude && new RegExp(candidate.exclude, "u").test(file)),
+      );
+      if (!scope) return [];
+      const lines = withoutComments(readFileSync(join(root, file), "utf8")).split("\n");
+      return lines.flatMap((line, index) =>
+        COLOR_LITERALS.some((pattern) => pattern.test(line))
+          ? [
+              `error color-literal: ${file}:${index + 1} → literal color in ${scope.name}; resolve a semantic token from the palette instead`,
+            ]
+          : [],
       );
     });
 
@@ -202,7 +287,9 @@ const main = async (): Promise<number> => {
   if (typeof output === "string") throw new Error("dependency-cruiser returned a formatted report");
   const lines = [
     ...checkManifests(workspace),
+    ...checkPureManifests(workspace),
     ...checkPurity(root),
+    ...checkColorLiterals(root),
     ...checkFlowNaming(root),
     ...output.summary.violations
       .filter((violation) => violation.type === "dependency")

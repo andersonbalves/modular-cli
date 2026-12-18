@@ -37,6 +37,11 @@ export const ERROR_CATALOG = {
     message: "<issues>",
     hint: "Verifique os parâmetros informados ou execute com --help.",
   },
+  TUI_REQUIRED: {
+    category: "VALIDATION",
+    message: 'O comando "<command>" requer um terminal interativo.',
+    hint: "Execute em um terminal interativo, sem --no-tui, --json ou CI.",
+  },
   CAPABILITY_DENIED: {
     category: "AUTH",
     message: "O addon não tem permissão para usar a sessão do usuário.",
@@ -77,6 +82,11 @@ export const ERROR_CATALOG = {
   SCHEMA_VALIDATOR_CRASHED: {
     category: "INTERNAL",
     message: "Falha inesperada do validador.",
+  },
+  INVALID_ADDON_OUTPUT: {
+    category: "INTERNAL",
+    message: "O addon <addon> devolveu uma saída inválida.",
+    hint: "Reporte o problema ao autor do addon; execute com --verbose para ver o detalhe.",
   },
 } as const satisfies Record<string, ErrorCatalogEntry>;
 
@@ -141,6 +151,8 @@ export const sdkErrors = {
     build("COMMAND_OUTSIDE_NAMESPACE", { path, prefix }, { details: { path, prefix } }),
   schemaValidationFailed: (issues: readonly string[]): CliError =>
     build("SCHEMA_VALIDATION_FAILED", { issues: issues.join("; ") }),
+  tuiRequired: (command: string): CliError =>
+    build("TUI_REQUIRED", { command }, { details: { command } }),
   capabilityDenied: (): CliError => build("CAPABILITY_DENIED", {}),
   noSession: (): CliError => build("NO_SESSION", {}),
   insufficientScopes: (missing: readonly string[]): CliError =>
@@ -159,6 +171,8 @@ export const sdkErrors = {
   operationCancelled: (): CliError => build("OPERATION_CANCELLED", {}),
   unexpectedFailure: (source: string, cause?: unknown): CliError =>
     build("UNEXPECTED_FAILURE", { source }, cause === undefined ? {} : { cause }),
+  invalidAddonOutput: (addon: string, issue: string): CliError =>
+    build("INVALID_ADDON_OUTPUT", { addon }, { details: { addon, issue } }),
   asyncSchemaInSyncParse: (): CliError => build("ASYNC_SCHEMA_IN_SYNC_PARSE", {}),
   schemaValidatorCrashed: (cause?: unknown): CliError =>
     build("SCHEMA_VALIDATOR_CRASHED", {}, cause === undefined ? {} : { cause }),

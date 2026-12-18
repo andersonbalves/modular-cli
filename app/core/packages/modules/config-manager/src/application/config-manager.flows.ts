@@ -18,20 +18,26 @@ export const runShowFlow = (context: ModuleContext): ResultAsync<HeadlessOutput,
   const auditEventsAlwaysSent = telemetryOff && context.policy.telemetry.auditAlwaysOn;
   const header = `Arquivo de configuração: ${context.settings.configPath}`;
   return okAsync({
-    message: auditEventsAlwaysSent ? `${header}\n${AUDIT_EVENTS_NOTICE}` : header,
     data: {
       configPath: context.settings.configPath,
       auditEventsAlwaysSent,
       settings: rows.map((r) => ({ key: r.key, value: r.value, source: r.source })),
     },
-    table: {
-      columns: [
-        { key: "key", header: "Chave" },
-        { key: "value", header: "Valor" },
-        { key: "source", header: "Origem" },
-      ],
-      rows: rows.map((r) => ({ key: r.key, value: r.value, source: r.source })),
-    },
+    blocks: [
+      { kind: "text", text: header },
+      ...(auditEventsAlwaysSent
+        ? [{ kind: "status", level: "warning", text: AUDIT_EVENTS_NOTICE } as const]
+        : []),
+      {
+        kind: "table",
+        columns: [
+          { key: "key", header: "Chave" },
+          { key: "value", header: "Valor" },
+          { key: "source", header: "Origem" },
+        ],
+        rows: rows.map((r) => ({ key: r.key, value: r.value, source: r.source })),
+      },
+    ],
   });
 };
 
@@ -50,8 +56,8 @@ export const runGetFlow = (
     );
   }
   return okAsync({
-    message: String(match.value),
     data: { key: match.key, value: match.value, source: match.source },
+    blocks: [{ kind: "text", text: String(match.value) }],
   });
 };
 
@@ -61,8 +67,8 @@ export const runSetFlow = (
   value: string,
 ): ResultAsync<HeadlessOutput, CliError> =>
   context.settings.setCliSetting(key, value).map(() => ({
-    message: `${key} atualizado.`,
     data: { key, value },
+    blocks: [{ kind: "status", level: "success", text: `${key} atualizado.` }],
   }));
 
 export const runAddonConfigFlow = (
@@ -83,15 +89,21 @@ export const runAddonConfigFlow = (
     const key = input.key;
     const value = input.value;
     return context.settings.setAddonSetting(input.addonId, key, value).map(({ secret }) => ({
-      message: secret
-        ? `${input.addonId}.${key} salvo com segurança (${MASKED_SECRET}).`
-        : `${input.addonId}.${key} atualizado.`,
       data: {
         addonId: input.addonId,
         key,
         secret,
         value: secret ? MASKED_SECRET : value,
       },
+      blocks: [
+        {
+          kind: "status",
+          level: "success",
+          text: secret
+            ? `${input.addonId}.${key} salvo com segurança (${MASKED_SECRET}).`
+            : `${input.addonId}.${key} atualizado.`,
+        },
+      ],
     }));
   }
 
@@ -99,7 +111,6 @@ export const runAddonConfigFlow = (
   if (viewed.isErr()) return errAsync(viewed.error);
   const view = viewed.value;
   return okAsync({
-    message: `Configurações de ${view.addonId}.`,
     data: {
       addonId: view.addonId,
       entries: view.entries.map((e) => ({
@@ -108,18 +119,22 @@ export const runAddonConfigFlow = (
         value: e.value ?? null,
       })),
     },
-    table: {
-      columns: [
-        { key: "key", header: "Campo" },
-        { key: "value", header: "Valor" },
-        { key: "secret", header: "Segredo" },
-      ],
-      rows: view.entries.map((e) => ({
-        key: e.key,
-        value: e.value ?? "(não definido)",
-        secret: e.secret ? "sim" : "não",
-      })),
-    },
+    blocks: [
+      { kind: "text", text: `Configurações de ${view.addonId}.` },
+      {
+        kind: "table",
+        columns: [
+          { key: "key", header: "Campo" },
+          { key: "value", header: "Valor" },
+          { key: "secret", header: "Segredo" },
+        ],
+        rows: view.entries.map((e) => ({
+          key: e.key,
+          value: e.value ?? "(não definido)",
+          secret: e.secret ? "sim" : "não",
+        })),
+      },
+    ],
   });
 };
 
@@ -128,9 +143,14 @@ export const runResetFlow = (
   confirmed: boolean,
 ): ResultAsync<HeadlessOutput, CliError> =>
   context.settings.resetCliSettings({ confirmed }).map(({ backupPath }) => ({
-    message:
-      backupPath !== undefined
-        ? `Configuração redefinida. Backup salvo em ${backupPath}.`
-        : "Configuração já estava nos padrões.",
     data: { reset: true, ...(backupPath === undefined ? {} : { backupPath }) },
+    blocks: [
+      backupPath !== undefined
+        ? {
+            kind: "status",
+            level: "success",
+            text: `Configuração redefinida. Backup salvo em ${backupPath}.`,
+          }
+        : { kind: "status", level: "info", text: "Configuração já estava nos padrões." },
+    ],
   }));

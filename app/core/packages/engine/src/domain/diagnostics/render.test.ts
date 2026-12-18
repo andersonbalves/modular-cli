@@ -26,36 +26,87 @@ const partial: CatalogV1 = {
   diagnostics: [{ code: "ADDON_INVALID", packageName: "p" }, { code: "SNAPSHOT_CHANGED" }],
 };
 
-describe("REQ-DIAG rendering", () => {
-  test("health lines carry a mark and the next step", () => {
-    const text = renderHealth([
-      { check: "home", status: "ok", code: "A", message: "ok" },
-      { check: "state", status: "error", code: "B", message: "ruim", nextStep: "faça" },
+describe("REQ-DIAG rendering as blocks (REQ-PRES-01)", () => {
+  test("a finding is a status block with its next step as muted text", () => {
+    expect(
+      renderHealth([
+        { check: "home", status: "ok", code: "A", message: "ok" },
+        { check: "state", status: "error", code: "B", message: "ruim", nextStep: "faça" },
+        { check: "registry", status: "unavailable", code: "C", message: "?" },
+        { check: "config", status: "warning", code: "D", message: "atenção" },
+      ]),
+    ).toEqual([
+      { kind: "status", level: "success", text: "home: ok" },
+      { kind: "status", level: "error", text: "state: ruim" },
+      { kind: "text", text: "faça", tone: "muted" },
+      { kind: "status", level: "info", text: "registry: ?" },
+      { kind: "status", level: "warning", text: "config: atenção" },
     ]);
-    expect(text).toBe("✔ home: ok\n✖ state: ruim\n  faça");
   });
 
-  test("the catalog aligns paths and lists partial causes", () => {
-    expect(renderCatalog(catalog)).toBe("a run  Roda [a]\nbb     B [a]");
-    expect(renderCatalog(partial)).toContain(
-      "\nLista parcial:\n  ADDON_INVALID (p)\n  SNAPSHOT_CHANGED",
-    );
+  test("the catalog is one table and lists the causes of a partial list", () => {
+    expect(renderCatalog(catalog)).toEqual([
+      {
+        kind: "table",
+        columns: [
+          { key: "path", header: "Comando" },
+          { key: "summary", header: "Resumo" },
+          { key: "addon", header: "Addon" },
+        ],
+        rows: [
+          { path: "a run", summary: "Roda", addon: "a" },
+          { path: "bb", summary: "B", addon: "a" },
+        ],
+      },
+    ]);
+    expect(renderCatalog(partial)[1]).toEqual({
+      kind: "section",
+      title: "Lista parcial",
+      blocks: [{ kind: "list", items: ["ADDON_INVALID (p)", "SNAPSHOT_CHANGED"] }],
+    });
   });
 
   test("a command shows every declared part", () => {
-    expect(renderCommand(command, catalog).split("\n")).toEqual([
-      "a run: Roda",
-      "Longa",
-      "Origem: a [installed]",
-      "Argumentos:",
-      "  name... (obrigatório): o nome",
-      "Opções:",
-      "  --all (boolean) (obrigatória)",
-      "Requisitos: sessão sim; variáveis HOME",
-      "Saída: desconhecido",
-      "Efeitos: read-only",
-      "Exemplos:",
-      "  a run x",
+    expect(renderCommand(command, catalog)).toEqual([
+      { kind: "text", text: "a run: Roda" },
+      { kind: "text", text: "Longa", tone: "secondary" },
+      {
+        kind: "keyValue",
+        entries: [
+          { key: "Origem", value: "a [installed]" },
+          { key: "Requisitos", value: "sessão sim; variáveis HOME" },
+          { key: "Saída", value: "desconhecido" },
+          { key: "Efeitos", value: "read-only" },
+        ],
+      },
+      {
+        kind: "section",
+        title: "Argumentos",
+        blocks: [{ kind: "list", items: ["name... (obrigatório): o nome"] }],
+      },
+      {
+        kind: "section",
+        title: "Opções",
+        blocks: [{ kind: "list", items: ["--all (boolean) (obrigatória)"] }],
+      },
+      { kind: "section", title: "Exemplos", blocks: [{ kind: "list", items: ["a run x"] }] },
     ]);
+  });
+
+  test("a command without optional parts shows only the essentials", () => {
+    const { description: _description, examples: _examples, ...rest } = command;
+    const bare: CatalogCommand = {
+      ...rest,
+      arguments: [],
+      options: [],
+      requirements: { auth: false, env: [] },
+    };
+    const blocks = renderCommand(bare, partial);
+    expect(blocks.map((block) => block.kind)).toEqual(["text", "keyValue", "section"]);
+    expect(blocks[1]).toMatchObject({
+      entries: expect.arrayContaining([
+        { key: "Requisitos", value: "sessão não; variáveis nenhuma" },
+      ]),
+    });
   });
 });

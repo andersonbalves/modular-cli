@@ -7,7 +7,7 @@ description: Write or change an addon for modular-cli (the @modular-cli/sdk cont
 
 This is the product layer. First load `flow-first-fcis` (rules and workflow) and `flow-first-fcis-typescript` (TypeScript idiom); everything here is what is specific to this CLI.
 
-An addon is an npm package whose default export is a manifest. It depends on `@modular-cli/sdk` and `@modular-cli/tui-components` only, never on `engine` or `module-api`. It reaches the outside world through the `AddonContext` it receives.
+An addon is an npm package whose default export is a manifest. It depends on `@modular-cli/sdk` and `@modular-cli/tui-components` only, never on `engine` or `module-api`. It reaches the outside world through the context it receives: `HeadlessContext` (with `ui`) in a handler, `AddonContext` in a view. It never declares `@modular-cli/ui-core`.
 
 The contract is the exports of `@modular-cli/sdk` (`app/api/packages/sdk/src/index.ts`) and the specs in `openspec/specs/`. When this skill and they disagree, they win.
 
@@ -56,9 +56,10 @@ Then add the package name to `expectedNames` in `test/manifests.test.ts`, list i
 - [ ] Importing the manifest loads no handler, view, `ink` or `react`.
 - [ ] Every command path starts with `install`, `list`, `init`, `uninstall`, `update` or the addon's prefix.
 - [ ] Handlers return `Result` / `ResultAsync`; expected failures are `CliError`, never thrown.
+- [ ] Human output is `blocks` (no ANSI, no `console`, no `process.stdout`); waits use `context.ui`.
 - [ ] `ok`, `err`, `ResultAsync`, `match` are imported from `@modular-cli/sdk`.
 - [ ] Human text (summaries, messages, hints) is PT-BR; codes are `UPPER_SNAKE_CASE`.
 - [ ] `--json` output carries everything a script needs in `data`.
-- [ ] Every TUI command also works headless.
+- [ ] Every TUI command also works headless, or is deliberately view-only (fails with `TUI_REQUIRED` off a terminal).
 - [ ] `@modular-cli/*`, `react`, `ink` are `peerDependencies`.
 - [ ] No install scripts.

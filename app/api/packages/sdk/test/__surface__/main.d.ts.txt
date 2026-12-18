@@ -137,6 +137,11 @@ readonly category: "VALIDATION";
 readonly message: "<issues>";
 readonly hint: "Verifique os parâmetros informados ou execute com --help.";
 };
+readonly TUI_REQUIRED: {
+readonly category: "VALIDATION";
+readonly message: 'O comando "<command>" requer um terminal interativo.';
+readonly hint: "Execute em um terminal interativo, sem --no-tui, --json ou CI.";
+};
 readonly CAPABILITY_DENIED: {
 readonly category: "AUTH";
 readonly message: "O addon não tem permissão para usar a sessão do usuário.";
@@ -178,6 +183,11 @@ readonly SCHEMA_VALIDATOR_CRASHED: {
 readonly category: "INTERNAL";
 readonly message: "Falha inesperada do validador.";
 };
+readonly INVALID_ADDON_OUTPUT: {
+readonly category: "INTERNAL";
+readonly message: "O addon <addon> devolveu uma saída inválida.";
+readonly hint: "Reporte o problema ao autor do addon; execute com --verbose para ver o detalhe.";
+};
 };
 export type SdkErrorCode = keyof typeof ERROR_CATALOG;
 export declare const SDK_ERROR_CODES: readonly SdkErrorCode[];
@@ -188,6 +198,7 @@ readonly unsupportedApiVersion: (received: number | string, supported: readonly 
 readonly reservedCommandRoot: (path: string) => CliError;
 readonly commandOutsideNamespace: (path: string, prefix: string) => CliError;
 readonly schemaValidationFailed: (issues: readonly string[]) => CliError;
+readonly tuiRequired: (command: string) => CliError;
 readonly capabilityDenied: () => CliError;
 readonly noSession: () => CliError;
 readonly insufficientScopes: (missing: readonly string[]) => CliError;
@@ -195,6 +206,7 @@ readonly sessionExpired: () => CliError;
 readonly requestFailed: (host: string, cause?: unknown) => CliError;
 readonly operationCancelled: () => CliError;
 readonly unexpectedFailure: (source: string, cause?: unknown) => CliError;
+readonly invalidAddonOutput: (addon: string, issue: string) => CliError;
 readonly asyncSchemaInSyncParse: () => CliError;
 readonly schemaValidatorCrashed: (cause?: unknown) => CliError;
 };
@@ -226,24 +238,18 @@ readonly options: Readonly<Record<string, string | number | boolean | undefined>
 }
 
 // domain/execution/headless-output.d.ts
+import type { Block } from "../presentation/block.js";
 export type JsonValue = string | number | boolean | null | readonly JsonValue[] | {
 readonly [key: string]: JsonValue;
 };
-export type TableCell = string | number | boolean | null;
-/** Human-output presentation of a headless result: the engine renders it as a table when not in `--json`. */
-export interface TablePresentation {
-readonly columns: readonly {
-readonly key: string;
-readonly header: string;
-}[];
-readonly rows: readonly Readonly<Record<string, TableCell>>[];
-}
-/** What a successful headless handler returns (REQ-ADDON-05). */
+/**
+* What a successful headless handler returns (REQ-ADDON-05). `data` is the machine contract and the
+* only part `--json` writes; `blocks` are presentation for human output and never enter the envelope
+* (REQ-PRES-02).
+*/
 export interface HeadlessOutput {
 readonly data: JsonValue;
-/** PT-BR text for human output. */
-readonly message?: string;
-readonly table?: TablePresentation;
+readonly blocks?: readonly Block[];
 }
 
 // domain/execution/resolve-mode.d.ts
@@ -258,11 +264,14 @@ export declare const tuiWhenFlag: (flag: string) => ModeResolver;
 /** Opens the TUI whenever it can open. */
 export declare const tuiWhenInteractive: ModeResolver;
 /**
-* The mode the host runs a command in. Without `resolveMode` or `loadTui` a command is headless, and
-* a resolver can never force the TUI where it cannot open.
+* The mode the host runs a command in. A command without `loadHeadless` is view-only and resolves to
+* `tui`, even where the TUI cannot open: the host then fails it with `TUI_REQUIRED` (REQ-CMD-05).
+* Otherwise, without `resolveMode` or `loadTui` a command is headless, and a resolver can never force
+* the TUI where it cannot open.
 */
 export declare const resolveExecutionMode: (command: {
 readonly resolveMode?: ModeResolver | undefined;
+readonly loadHeadless?: unknown;
 readonly loadTui?: unknown;
 }, input: CommandInput, env: ExecutionEnv) => ExecutionMode;
 
@@ -288,6 +297,7 @@ import type { CommandInput } from "../execution/execution-env.js";
 import type { HeadlessOutput } from "../execution/headless-output.js";
 import type { ModeResolver } from "../execution/resolve-mode.js";
 import type { AddonContext } from "../ports/addon-context.js";
+import type { HeadlessContext } from "../ports/headless-context.js";
 import { type Checked, type Issue } from "./issue.js";
 export interface CommandArg {
 readonly name: string;
@@ -307,7 +317,7 @@ readonly required?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
-execute(input: CommandInput, context: AddonContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
+execute(input: CommandInput, context: HeadlessContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
 }
 export interface TuiViewProps {
 readonly input: CommandInput;
@@ -329,8 +339,11 @@ readonly examples?: readonly string[];
 readonly args?: readonly CommandArg[];
 readonly options?: readonly CommandOption[];
 readonly resolveMode?: ModeResolver;
-/** Stage 2 of lazy loading: imported only when the command runs headless. */
-readonly loadHeadless: () => Promise<HeadlessModule>;
+/**
+* Stage 2 of lazy loading: imported only when the command runs headless. A command declares
+* `loadHeadless`, `loadTui` or both (REQ-ADDON-09); one without `loadHeadless` is view-only.
+*/
+readonly loadHeadless?: () => Promise<HeadlessModule>;
 readonly loadTui?: () => Promise<TuiModule>;
 }
 /** Identity helper that keeps literal types and checks the shape at the definition site. */
@@ -498,6 +511,14 @@ getCliSettings(): PublicCliSettings;
 getAddonSettings<T = Readonly<Record<string, unknown>>>(): T;
 }
 
+// domain/ports/headless-context.d.ts
+import type { AddonContext } from "./addon-context.js";
+import type { UiPort } from "./ui-port.js";
+/** What a headless handler receives: the addon context plus `ui`. Views get the plain `AddonContext` (REQ-PORT-01). */
+export interface HeadlessContext extends AddonContext {
+readonly ui: UiPort;
+}
+
 // domain/ports/logger-port.d.ts
 import type { ResultAsync } from "neverthrow";
 import type { CliError } from "../errors/cli-error.js";
@@ -531,6 +552,107 @@ trackImmediate(name: string, attributes?: TelemetryAttributes): ResultAsync<void
 span<T>(name: string, fn: (span: SpanHandle) => ResultAsync<T, CliError>, attributes?: TelemetryAttributes): ResultAsync<T, CliError>;
 }
 
+// domain/ports/ui-port.d.ts
+/** A spinner on stderr. Every method returns synchronously, never throws and has no failure value (REQ-PORT-10). */
+export interface SpinnerHandle {
+update(label: string): void;
+/** Ends the spinner as a success line, `text` replacing the label. */
+succeed(text?: string): void;
+/** Ends the spinner as a failure line, `text` replacing the label. */
+fail(text?: string): void;
+/** Ends the spinner and clears its line. */
+stop(): void;
+}
+/** A progress bar on stderr. Values are clamped, never an error (REQ-PRES-08, REQ-PRES-09). */
+export interface ProgressHandle {
+/** Moves forward by `n` steps (default 1); never decreases. */
+advance(n?: number): void;
+set(value: number, label?: string): void;
+done(): void;
+fail(): void;
+}
+export interface ProgressOptions {
+/** A positive integer; anything else makes the bar indeterminate. */
+readonly total: number;
+readonly label?: string;
+}
+/**
+* Progress for headless handlers, owned by the Host: it writes to stderr only, adapts to TTY, CI,
+* `--verbose` and `--json`, and never changes a command's outcome (REQ-PRES-06 to REQ-PRES-09).
+*/
+export interface UiPort {
+spinner(label: string): SpinnerHandle;
+progress(options: ProgressOptions): ProgressHandle;
+}
+
+// domain/presentation/block.d.ts
+/** The closed vocabulary of presentation blocks a headless handler may return (REQ-PRES-01). */
+export declare const BLOCK_KINDS: readonly ["status", "text", "table", "tree", "keyValue", "section", "list", "code"];
+export type BlockKind = (typeof BLOCK_KINDS)[number];
+export declare const STATUS_BLOCK_LEVELS: readonly ["success", "error", "warning", "info"];
+export type StatusBlockLevel = (typeof STATUS_BLOCK_LEVELS)[number];
+export declare const TEXT_TONES: readonly ["primary", "secondary", "muted"];
+export type TextTone = (typeof TEXT_TONES)[number];
+/** `section` nesting SHALL NOT exceed this many levels (REQ-PRES-01). */
+export declare const MAX_SECTION_DEPTH = 3;
+export type TableCell = string | number | boolean | null;
+export interface TableBlockColumn {
+readonly key: string;
+readonly header: string;
+/** Wanted width; defaults to the widest cell. */
+readonly width?: number;
+}
+export interface TreeBlockNode {
+readonly label: string;
+readonly children?: readonly TreeBlockNode[];
+}
+export interface KeyValueEntry {
+readonly key: string;
+readonly value: string;
+}
+export type Block = {
+readonly kind: "status";
+readonly level: StatusBlockLevel;
+readonly text: string;
+} | {
+readonly kind: "text";
+readonly text: string;
+readonly tone?: TextTone;
+} | {
+readonly kind: "table";
+readonly columns: readonly TableBlockColumn[];
+readonly rows: readonly Readonly<Record<string, TableCell>>[];
+} | {
+readonly kind: "tree";
+readonly nodes: readonly TreeBlockNode[];
+} | {
+readonly kind: "keyValue";
+readonly entries: readonly KeyValueEntry[];
+} | {
+readonly kind: "section";
+readonly title: string;
+readonly blocks: readonly Block[];
+} | {
+readonly kind: "list";
+readonly items: readonly string[];
+readonly ordered?: boolean;
+} | {
+readonly kind: "code";
+readonly text: string;
+readonly language?: string;
+};
+
+// domain/presentation/decode-blocks.d.ts
+import { type Result } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+import { type Block } from "./block.js";
+/**
+* Validates what a headless handler returned as `blocks` against the closed vocabulary and returns a
+* clean copy (REQ-PRES-01, REQ-PRES-03). Total: any input, even a hostile one, ends in a `Result`; a
+* failure is `INTERNAL/INVALID_ADDON_OUTPUT` naming the addon, with the first issue in `details.issue`.
+*/
+export declare const decodeBlocks: (input: unknown, addonId: string) => Result<readonly Block[], CliError>;
+
 // index.d.ts
 export { ERROR_CATEGORIES, EXIT_CODES, EXIT_SUCCESS, type CliErrorCategory, } from "./domain/errors/categories.js";
 export { cliError, isCliError, isValidErrorCode, type CliError, type CliErrorOptions, type ErrorCode, type ErrorDetails, } from "./domain/errors/cli-error.js";
@@ -538,7 +660,9 @@ export { exitCodeOf, exitCodeOfCategory } from "./domain/errors/exit-codes.js";
 export { ERROR_CATALOG, SDK_ERROR_CODES, sdkErrors, type ErrorCatalogEntry, type SdkErrorCode, } from "./domain/errors/error-codes.js";
 export { decode, decodeSync, formatIssue } from "./domain/decoding/decode.js";
 export { ENVELOPE_SCHEMA_VERSION, exitCodeOfOutcome, toEnvelope, type Envelope, type FailureEnvelope, type SuccessEnvelope, } from "./domain/errors/envelope.js";
-export type { HeadlessOutput, JsonValue, TableCell, TablePresentation, } from "./domain/execution/headless-output.js";
+export type { HeadlessOutput, JsonValue } from "./domain/execution/headless-output.js";
+export { decodeBlocks } from "./domain/presentation/decode-blocks.js";
+export { BLOCK_KINDS, MAX_SECTION_DEPTH, STATUS_BLOCK_LEVELS, TEXT_TONES, type Block, type BlockKind, type KeyValueEntry, type StatusBlockLevel, type TableBlockColumn, type TableCell, type TextTone, type TreeBlockNode, } from "./domain/presentation/block.js";
 export { P, Result, ResultAsync, err, errAsync, fromPromise, fromThrowable, match, ok, okAsync, safeTry, } from "./domain/fp/index.js";
 export { API_VERSION, SUPPORTED_API_VERSIONS, isSupportedApiVersion, type ApiVersion, } from "./domain/manifest/api-version.js";
 export { defineCommand, type CommandArg, type CommandDefinition, type CommandOption, type CommandOptionType, type HeadlessModule, type TuiModule, type TuiView, type TuiViewProps, } from "./domain/manifest/command-definition.js";
@@ -549,6 +673,8 @@ export { ENV_NAME_PATTERN, isValidEnvName, type GrantedPermissions, type Permiss
 export type { CommandInput, ExecutionEnv, ExecutionMode, } from "./domain/execution/execution-env.js";
 export { canOpenTui, resolveExecutionMode, tuiWhenFlag, tuiWhenInteractive, tuiWhenMissingArgs, type ModeResolver, } from "./domain/execution/resolve-mode.js";
 export type { AddonContext } from "./domain/ports/addon-context.js";
+export type { HeadlessContext } from "./domain/ports/headless-context.js";
+export type { ProgressHandle, ProgressOptions, SpinnerHandle, UiPort, } from "./domain/ports/ui-port.js";
 export type { AuthPort, AuthSession, SessionRequirement } from "./domain/ports/auth-port.js";
 export type { ConfigPort, PublicCliSettings } from "./domain/ports/config-port.js";
 export type { LogMetadata, LoggerPort } from "./domain/ports/logger-port.js";

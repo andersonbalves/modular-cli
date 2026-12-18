@@ -1,7 +1,8 @@
 import type { AddonContext, CliError, Result, ResultAsync } from "@modular-cli/sdk";
 import { describe, expectTypeOf, test } from "vitest";
 import type { AddonAdminPort } from "./addon-admin-port.js";
-import type { ModuleContext } from "./module-context.js";
+import type { HeadlessContext } from "@modular-cli/sdk";
+import type { ModuleContext, ModuleHeadlessContext } from "./module-context.js";
 import type { PolicyView } from "./policy-view.js";
 import type { ScaffoldPort } from "./scaffold-port.js";
 import type { SettingsAdminPort } from "./settings-admin-port.js";
@@ -81,5 +82,11 @@ describe("REQ-MOD-01..05 contracts (type level)", () => {
     expectTypeOf<ReturnType<SettingsAdminPort["addonView"]>>().toExtend<
       Result<unknown, CliError>
     >();
+  });
+
+  test("ModuleHeadlessContext adds ui to the module context and stays a headless context", () => {
+    expectTypeOf<ModuleHeadlessContext>().toExtend<ModuleContext>();
+    expectTypeOf<ModuleHeadlessContext>().toExtend<HeadlessContext>();
+    expectTypeOf<ModuleContext>().not.toHaveProperty("ui");
   });
 });

@@ -30,3 +30,5 @@ export type {
   SpanCapture,
   SpanEventCapture,
 } from "./testing/fakes/telemetry-fake.js";
+export { type UiEvent } from "./testing/fakes/ui-fake.js";
+export { renderBlocks, type RenderBlocksOptions } from "./testing/render-blocks.js";

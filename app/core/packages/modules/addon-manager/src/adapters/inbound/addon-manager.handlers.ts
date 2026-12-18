@@ -1,4 +1,4 @@
-import type { ModuleContext } from "@modular-cli/module-api";
+import type { ModuleHeadlessContext } from "@modular-cli/module-api";
 import { cliError, errAsync, type HeadlessModule } from "@modular-cli/sdk";
 import {
   parseCsvOption,
@@ -12,7 +12,7 @@ import {
   runUpdateFlow,
 } from "../../application/addon-manager.flows.js";
 
-const asModule = (context: unknown): ModuleContext => context as ModuleContext;
+const asModule = (context: unknown): ModuleHeadlessContext => context as ModuleHeadlessContext;
 const str = (v: unknown): string | undefined =>
   typeof v === "string" && v.length > 0 ? v : undefined;
 

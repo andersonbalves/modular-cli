@@ -1,20 +1,28 @@
-import type { AddonContext, CommandInput } from "@modular-cli/sdk";
+import type { CommandInput, HeadlessContext, HeadlessOutput } from "@modular-cli/sdk";
 
 interface User {
   readonly name: string;
 }
 
 /** Looks the user up through the authenticated broker, inside a span that joins the command trace. */
-export const execute = (input: CommandInput, context: AddonContext) =>
-  context.telemetry.span("hello.lookup", (span) =>
+export const execute = (input: CommandInput, context: HeadlessContext) => {
+  const waiting = context.ui.spinner("Consultando o usuário…");
+  return context.telemetry.span("hello.lookup", (span) =>
     context.auth
       .fetch("https://api.example.com/users/me")
       .map(async (response) => (await response.json()) as User)
-      .map((user) => {
+      .map((user): HeadlessOutput => {
+        waiting.stop();
         span.setAttribute("user", user.name);
+        const greeting = `Olá, ${String(input.args["name"])}! Eu sou ${user.name}.`;
         return {
-          data: { greeting: `Olá, ${String(input.args["name"])}! Eu sou ${user.name}.` },
-          message: "Cumprimento enviado.",
+          data: { greeting },
+          blocks: [{ kind: "status", level: "success", text: greeting }],
         };
+      })
+      .mapErr((error) => {
+        waiting.fail();
+        return error;
       }),
   );
+};

@@ -10,7 +10,7 @@ describe("hello handlers", () => {
     const world = (await sayHandler.execute(input(), context))._unsafeUnwrap();
     expect(world.data).toMatchObject({ name: "mundo" });
     const ana = (await sayHandler.execute(input("Ana"), context))._unsafeUnwrap();
-    expect(ana.message).toContain("Ana");
+    expect(ana.blocks).toEqual([{ kind: "status", level: "success", text: "Olá, Ana!" }]);
   });
 
   test("ask requires the name in headless mode", async () => {

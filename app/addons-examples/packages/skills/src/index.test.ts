@@ -13,7 +13,7 @@ describe("@modular-cli/addon-skills", () => {
     const out = (
       await runCommand(cmd(["list", "skill"]), context, { args: {}, options: {} })
     )._unsafeUnwrap();
-    expect(out.table).toBeDefined();
+    expect(out.blocks?.[0]?.kind).toBe("table");
     expect(Array.isArray(out.data)).toBe(true);
   });
 
@@ -25,7 +25,9 @@ describe("@modular-cli/addon-skills", () => {
         options: {},
       })
     )._unsafeUnwrap();
-    expect(okOut.message).toContain("fcis-review");
+    expect(okOut.blocks).toEqual([
+      { kind: "status", level: "success", text: "Skill fcis-review instalada." },
+    ]);
 
     const errOut = await runCommand(cmd(["install", "skill"]), context, {
       args: { name: "missing" },

@@ -4,12 +4,20 @@ import { cliError } from "./cli-error.js";
 import { exitCodeOfOutcome, toEnvelope } from "./envelope.js";
 
 describe("REQ-ERR-08 JSON envelope", () => {
+  test("REQ-PRES-02 blocks never enter the envelope", () => {
+    const envelope = toEnvelope(
+      ok({ data: { n: 1 }, blocks: [{ kind: "text", text: "Pronto." }] }),
+      "skills",
+    );
+    expect(envelope).toEqual({ schemaVersion: 1, ok: true, data: { n: 1 } });
+    expect(JSON.stringify(envelope)).not.toContain("blocks");
+  });
+
   test("success envelope", () => {
-    expect(toEnvelope(ok({ data: { n: 1 }, message: "Pronto." }), "skills")).toEqual({
+    expect(toEnvelope(ok({ data: { n: 1 } }), "skills")).toEqual({
       schemaVersion: 1,
       ok: true,
       data: { n: 1 },
-      message: "Pronto.",
     });
     expect(toEnvelope(ok({ data: null }), "skills")).toEqual({
       schemaVersion: 1,

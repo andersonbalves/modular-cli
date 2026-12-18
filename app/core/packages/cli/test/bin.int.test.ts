@@ -65,7 +65,7 @@ describe("modular-cli process: output and exit codes", () => {
     expect(result.stdout.trim()).toMatch(/^\d+\.\d+\.\d+/);
   });
 
-  test("a headless command prints its message and exits 0", async () => {
+  test("a headless command prints its blocks and exits 0", async () => {
     const result = await start(["probe", "ok"]).finished;
     expect(result).toMatchObject({ code: 0, stdout: "Olá, mundo.\n" });
   });
@@ -77,7 +77,49 @@ describe("modular-cli process: output and exit codes", () => {
       schemaVersion: 1,
       ok: true,
       data: { hello: "mundo" },
-      message: "Olá, mundo.",
+    });
+  });
+
+  test("REQ-PRES-03 blocks outside the vocabulary are never written: INVALID_ADDON_OUTPUT, exit 1", async () => {
+    const human = await start(["probe", "bad-blocks"]).finished;
+    expect(human.code).toBe(1);
+    expect(human.stdout).toBe("");
+    expect(human.stderr).toContain("[INTERNAL]");
+    expect(human.stderr).toContain("probe");
+
+    const json = await start(["probe", "bad-blocks", "--json"]).finished;
+    expect(json.code).toBe(1);
+    expect(JSON.parse(json.stdout)).toMatchObject({
+      ok: false,
+      error: { category: "INTERNAL", code: "INVALID_ADDON_OUTPUT", source: "probe" },
+    });
+  });
+
+  test("REQ-PRES-07 progress stays off stdout and is silent when stderr is not a terminal", async () => {
+    const quiet = await start(["probe", "work"]).finished;
+    expect(quiet).toMatchObject({ code: 0, stdout: "✔ Sucesso: pronto\n", stderr: "" });
+  });
+
+  test("REQ-PRES-07 with --verbose each start, 10% step and end is one stderr line", async () => {
+    const verbose = await start(["probe", "work", "--verbose"]).finished;
+    expect(verbose.code).toBe(0);
+    expect(verbose.stdout).toBe("✔ Sucesso: pronto\n");
+    const lines = verbose.stderr.split("\n").filter((line) => line.startsWith("copiando"));
+    expect(lines).toHaveLength(12);
+    expect(lines[0]).toBe("copiando: iniciado");
+    expect(lines[10]).toBe("copiando: 100%");
+    expect(lines[11]).toBe("copiando: concluído");
+  });
+
+  test("REQ-CMD-05 a view-only command without a terminal is TUI_REQUIRED, exit 2", async () => {
+    const human = await start(["probe", "view"]).finished;
+    expect(human.code).toBe(2);
+    expect(human.stderr).toContain("[VALIDATION]");
+    const json = await start(["probe", "view", "--json"]).finished;
+    expect(json.code).toBe(2);
+    expect(JSON.parse(json.stdout)).toMatchObject({
+      ok: false,
+      error: { category: "VALIDATION", code: "TUI_REQUIRED" },
     });
   });
 

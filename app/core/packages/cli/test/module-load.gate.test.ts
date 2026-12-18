@@ -32,7 +32,12 @@ export default {
   commands: [{
     path: ["${id}", "run"], summary: "Runs",
     resolveMode: (_input, env) => (env.isTty && !env.isCi && !env.jsonOutput && !env.forceNoTui ? "tui" : "headless"),
-    loadHeadless: async () => ({ execute: () => ({ isOk: () => true, isErr: () => false, value: { data: { id: "${id}" }, message: "ok ${id}" } }) }),
+    loadHeadless: async () => ({ execute: (_input, context) => {
+      const progress = context.ui.progress({ total: 2, label: "gate" });
+      progress.advance(2);
+      progress.done();
+      return { isOk: () => true, isErr: () => false, value: { data: { id: "${id}" }, blocks: [{ kind: "status", level: "success", text: "ok ${id}" }] } };
+    } }),
     loadTui: async () => ({ View: (await import("./view.js")).View }),
   }],
 };
@@ -173,6 +178,16 @@ describe("REQ-CMD-10 module-load gate (cache warm, 20 installed addons)", () => 
     const addons = new Set(addonUrls(result).map((url) => /@gate\/(gate-\d+)/.exec(url)![1]));
     expect([...addons]).toEqual(["gate-07"]);
     expect(uiUrls(result)).toEqual([]);
+  });
+
+  test("REQ-PRES-06 a headless command with blocks and ui loads no react, ink or tui layer", async () => {
+    const result = await run(["gate-05", "run"]);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toBe("✔ Sucesso: ok gate-05\n");
+    expect(result.stderr).toBe("");
+    expect(uiUrls(result)).toEqual([]);
+    const addons = new Set(addonUrls(result).map((url) => /@gate\/(gate-\d+)/.exec(url)![1]));
+    expect([...addons]).toEqual(["gate-05"]);
   });
 
   test("a TUI command (--simulate-tui) loads the selected addon and the UI libraries", async () => {
