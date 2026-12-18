@@ -15,17 +15,41 @@ O launcher prepara a instalação em `~/.modular-cli`. Em um terminal interativo
 
 ## Atualizar e reverter
 
+Consulte a versão ativa e o estado da instalação.
+
 ```sh
 modular-cli self status
+```
+
+Atualize no canal atual.
+
+```sh
 modular-cli self update
+```
+
+Para atualizar pelo canal de desenvolvimento, selecione-o explicitamente.
+
+```sh
 modular-cli self update --channel dev
+```
+
+Para instalar uma versão específica, substitua `1.2.3` pela versão desejada.
+
+```sh
 modular-cli self update --version 1.2.3
+```
+
+Para voltar à versão anterior já instalada, execute o rollback.
+
+```sh
 modular-cli self rollback
 ```
 
 A atualização verifica a nova versão antes de torná-la ativa. Se falhar, a versão anterior continua disponível. `self rollback` exige uma versão anterior já instalada e não altera os Addons nem a configuração.
 
 ## Desinstalar
+
+A desinstalação remove a CLI. Confira se você ainda precisa da configuração ou dos Addons antes de usar `--purge`, que também remove os dados.
 
 ```sh
 modular-cli self uninstall --yes

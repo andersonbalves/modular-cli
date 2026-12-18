@@ -60,11 +60,21 @@ export async function captureScenario(
   const env = await scenarioEnvironment(workspace, scenario);
   const cwd = join(workspace.snapshot, "app/core");
   const entry = join(cwd, "packages/cli/dev/bin-dev.mjs");
+  return captureProcess(entry, cwd, env, scenario, workspace.signal);
+}
+
+export async function captureProcess(
+  entry: string,
+  cwd: string,
+  env: NodeJS.ProcessEnv,
+  scenario: Scenario,
+  signal: AbortSignal,
+): Promise<Recording> {
   const secrets = secretValues();
   const captured =
     scenario.mode === "static"
-      ? await captureStreams(entry, cwd, env, scenario, workspace.signal)
-      : await capturePty(entry, cwd, env, scenario, workspace.signal);
+      ? await captureStreams(entry, cwd, env, scenario, signal)
+      : await capturePty(entry, cwd, env, scenario, signal);
   const checked = validate(scenario, captured.observation, secrets);
   if (checked.isErr())
     throw new Error(`${scenario.id}: ${checked.error.reason}; run task docs:verify`);
@@ -250,13 +260,13 @@ async function capturePty(
   });
 }
 
-export function asciicast(recording: Recording): string {
+export function asciicast(recording: Recording, title?: string): string {
   const { scenario } = recording;
   const header = {
     version: 2,
     width: scenario.columns,
     height: scenario.rows,
-    title: `modular-cli ${scenario.argv.join(" ")}`,
+    title: title ?? `modular-cli ${scenario.argv.join(" ")}`,
     env: { TERM: "xterm-256color" },
   };
   return (

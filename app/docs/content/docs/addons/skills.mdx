@@ -1,12 +1,37 @@
 ---
-title: Exemplo Skills
+title: Addon Skills
 ---
 
 O Addon Skills demonstra comandos headless e uma TUI com os contratos públicos do SDK e dos componentes de terminal. O código está em `app/addons-examples/packages/skills`.
 
+<ModuleNavigation module="skills" />
+
+## Instalação
+
+Instale o Addon Skills seguindo o [guia de Addons e permissões](/docs/documentacao/addons/).
+
+## Exemplo
+
+Liste as skills disponíveis.
+
 ```sh
 modular-cli list skill
+```
+
+Para instalar uma skill da lista, substitua o nome no comando.
+
+```sh
 modular-cli install skill nome-da-skill
 ```
 
+## Configuração
+
+Revise a origem e as permissões no [guia de Addons e permissões](/docs/documentacao/addons/).
+
 A origem instalada e a política do Host determinam a confiança e as permissões efetivas do Addon.
+
+Veja também o [guia de configuração](/docs/documentacao/configuracao/).
+
+## Referência
+
+Consulte os comandos e os contratos públicos na [referência](/docs/referencia/).

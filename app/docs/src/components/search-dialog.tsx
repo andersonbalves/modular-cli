@@ -26,9 +26,7 @@ export function SearchDialog(props: SharedProps) {
       onSelect={(item) => {
         if (item.type === "action") return item.onSelect();
         props.onOpenChange(false);
-        // TypeDoc pages are plain HTML files, not routes of the application.
-        if (item.url.startsWith("/generated/")) window.location.assign(`${basePath}${item.url}`);
-        else router.push(item.url);
+        router.push(item.url);
       }}
     >
       <SearchDialogOverlay />

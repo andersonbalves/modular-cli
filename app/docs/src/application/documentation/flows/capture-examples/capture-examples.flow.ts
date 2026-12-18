@@ -1,3 +1,8 @@
+import {
+  captureSelection,
+  captureTuiPreviews,
+} from "../../../../adapters/outbound/reference/capture-tui-previews.ts";
+import { writeLegacyApi } from "../../../../adapters/outbound/reference/write-legacy-api.ts";
 import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -193,7 +198,10 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
       await generateReference(workspace);
+      await captureTuiPreviews(workspace.snapshot, join(docs, "generated"));
+      await captureSelection(workspace.snapshot, join(docs, "generated"), request.signal);
       await generateReviewedContent(workspace);
+      await writeLegacyApi(join(docs, "public/generated/reference"), request.basePath ?? "");
       if (request.developmentOutput) {
         const output = request.developmentOutput;
         const publicParent = join(request.repository, "app/docs/public/generated");

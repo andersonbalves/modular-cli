@@ -103,7 +103,6 @@ export async function generateReference(workspace: CaptureWorkspace): Promise<vo
       throw new Error(`reference: missing public declaration ${file}`);
     }
     const config = join(generated, `${name}.tsconfig.json`);
-    const output = join(docs, "public/generated/reference", name);
     await writeFile(
       config,
       JSON.stringify({
@@ -127,8 +126,6 @@ export async function generateReference(workspace: CaptureWorkspace): Promise<vo
         config,
         "--json",
         join(generated, `${name}.json`),
-        "--out",
-        output,
         "--name",
         name,
       ],
@@ -145,10 +142,5 @@ export async function generateReference(workspace: CaptureWorkspace): Promise<vo
       exported.children.length === 0
     )
       throw new Error(`reference: TypeDoc ${name} returned no public exports`);
-    try {
-      await readFile(join(output, "index.html"));
-    } catch {
-      throw new Error(`reference: TypeDoc ${name} produced no index`);
-    }
   }
 }

@@ -2,7 +2,10 @@
 title: Crie e publique seu primeiro Addon
 ---
 
-Este roteiro usa a CLI instalada e um registro npm de teste acessível. Para desenvolver neste repositório, execute `task setup` e confirme que o Verdaccio está em `http://localhost:48873/`. O SDK e os componentes TUI devem estar publicados nesse registro antes de instalar dependências.
+Este roteiro usa a [CLI instalada](/docs/documentacao/instalacao/) e um registro npm de teste acessível. Para desenvolver neste repositório, execute `task setup` e confirme que o Verdaccio está em `http://localhost:48873/`. O SDK e os componentes TUI devem estar publicados nesse registro antes de instalar dependências.
+
+<Steps>
+<Step>
 
 ## Criar e compilar
 
@@ -19,19 +22,47 @@ pnpm run test
 
 O scaffold usa o SDK público. O registro de desenvolvimento deste repositório publica versões com a tag `dev`; os comandos acima ajustam as dependências de desenvolvimento para essas versões. Em outro registro, use as versões publicadas compatíveis com o Host. Declare `@modular-cli/sdk` em `peerDependencies` com uma faixa compatível; se usar componentes Ink, declare também `@modular-cli/tui-components`, React e Ink como peers. Publique os arquivos compilados e não dependa de scripts de instalação.
 
+</Step>
+<Step>
+
 ## Conheça o Hello
 
 Volte à raiz do repositório. O diretório `app/addons-examples/packages/hello` contém `hello say` e a tela `hello ask`. O manifesto declara `apiVersion`, caminhos, argumentos e funções de carregamento adiadas. O código do comando só é carregado quando ele é executado.
+
+<Files>
+  <Folder name="hello" defaultOpen>
+    <File name="package.json" />
+    <Folder name="src" defaultOpen>
+      <File name="index.ts" />
+      <Folder name="adapters/inbound"><File name="handlers.ts" /></Folder>
+      <Folder name="tui"><File name="AskView.tsx" /></Folder>
+    </Folder>
+  </Folder>
+</Files>
 
 ```sh
 cd ..
 task setup
 pnpm --dir app/addons-examples run build
 MODULAR_CLI_DEV_ADDONS="$PWD/app/addons-examples/packages/hello" task cli -- hello say Ana
+```
+
+A execução de `hello say Ana` imprime uma saudação. Compare as duas modalidades.
+
+<Terminal id="hello-say" />
+
+Para abrir a sessão interativa, execute em um terminal com TTY.
+
+```sh
 MODULAR_CLI_DEV_ADDONS="$PWD/app/addons-examples/packages/hello" task cli -- hello ask
 ```
 
 Na segunda execução, digite o nome e pressione Enter; após a saudação, pressione `q`. Para execução sem TTY, informe o nome ou use `hello say`.
+
+<Terminal id="hello-ask" />
+
+</Step>
+<Step>
 
 ## Empacotar e publicar em registro de teste
 
@@ -40,11 +71,23 @@ Antes de publicar, confira o nome, a versão e o conteúdo com `npm pack --dry-r
 ```sh
 cd meu-addon
 npm pack --dry-run
+```
+
+Depois de conferir o pacote, publique no registro de teste.
+
+```sh
 npm publish --ignore-scripts --userconfig .npmrc --registry http://localhost:48873/
-cd ..
+```
+
+Instale a versão que você acabou de publicar.
+
+```sh
 modular-cli addon install @modular-cli/addon-meu-addon --registry http://localhost:48873/ --trust
 modular-cli addon list
 modular-cli meuaddon --help
 ```
 
-A instalação headless de um Addon comunitário exige `--trust` e, quando necessárias, concessões explícitas de variáveis com `--grant-env`. Veja também os exemplos [Skills](../skills/) e [Devin](../devin/).
+A instalação headless de um Addon comunitário exige `--trust` e, quando necessárias, concessões explícitas de variáveis com `--grant-env`. Para ajustar o ambiente e os Addons instalados, consulte o [guia de configuração](/docs/documentacao/configuracao/). Veja também os exemplos [Skills](../skills/) e [Devin](../devin/).
+
+</Step>
+</Steps>

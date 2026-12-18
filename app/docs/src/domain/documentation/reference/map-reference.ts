@@ -111,3 +111,7 @@ export function mapCommandReference(
   }
   return ok(pages.sort((a, b) => a.route.localeCompare(b.route, "en")));
 }
+
+export function groupCommandPages(pages: readonly CommandPage[]) {
+  return Object.entries(Object.groupBy(pages, (page) => page.route.split("/")[0]));
+}

@@ -8,9 +8,9 @@ import {
   type ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
 
-function currentTheme(): "dark" | "default" {
+function currentTheme(): boolean {
   // next-themes, used by the Fumadocs provider, marks the dark theme with a class on <html>.
-  return document.documentElement.classList.contains("dark") ? "dark" : "default";
+  return document.documentElement.classList.contains("dark");
 }
 
 function save(blob: Blob, name: string) {
@@ -28,9 +28,9 @@ export default function Viewer({ chart }: { chart: string }) {
   const controls = useRef<ReactZoomPanPinchRef>(null);
   const [svg, setSvg] = useState("");
   const [error, setError] = useState("");
-  const [theme, setTheme] = useState<"dark" | "default">("default");
+  const [dark, setDark] = useState(false);
   useEffect(() => {
-    const update = () => setTheme(currentTheme());
+    const update = () => setDark(currentTheme());
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -42,10 +42,26 @@ export default function Viewer({ chart }: { chart: string }) {
     setError("");
     void import("mermaid")
       .then(async ({ default: mermaid }) => {
+        if (!alive) return;
+        const tokens = getComputedStyle(document.documentElement);
+        const color = (token: string) => tokens.getPropertyValue(token).trim();
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
-          theme,
+          theme: "base",
+          themeVariables: {
+            darkMode: dark,
+            fontFamily: color("--font-sans"),
+            background: color("--term-bg"),
+            primaryColor: color("--term-chrome"),
+            primaryTextColor: color("--term-text"),
+            primaryBorderColor: color("--docs-core"),
+            lineColor: color("--term-text"),
+            clusterBkg: color("--term-bg"),
+            clusterBorder: color("--term-border"),
+            edgeLabelBackground: color("--term-bg"),
+          },
+          themeCSS: ".node rect { rx: 8px; ry: 8px; }",
           // Root-level since Mermaid 11.12.3; the flowchart option is ignored. HTML labels would
           // become foreignObject, which the sanitizer removes along with the label text.
           htmlLabels: false,
@@ -64,7 +80,7 @@ export default function Viewer({ chart }: { chart: string }) {
     return () => {
       alive = false;
     };
-  }, [chart, id, theme]);
+  }, [chart, id, dark]);
   async function downloadPng() {
     // Mermaid emits width="100%" without a height, so the browser would rasterize the SVG at its
     // default 300×150 box; size it from the viewBox instead.
