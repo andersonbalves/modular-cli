@@ -34,3 +34,12 @@ export {
 } from "./domain/layout/table-lines.js";
 export { treeLines, type TreeLine, type TreeNode } from "./domain/layout/tree-lines.js";
 export { sanitize } from "./domain/text/sanitize.js";
+export {
+  SPINNER_FRAMES,
+  SPINNER_INTERVAL_MS,
+  STATUS_KINDS,
+  STATUS_LEVELS,
+  statusLine,
+  type StatusKind,
+  type StatusLevel,
+} from "./domain/status/status-kinds.js";

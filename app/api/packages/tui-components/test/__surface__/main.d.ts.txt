@@ -76,9 +76,7 @@ export {};
 
 // tui/data-display/data-display.d.ts
 import { type ReactNode } from "react";
-import { type TableCellValue, type TableColumn } from "@modular-cli/ui-core";
-import { type TreeNode } from "@modular-cli/ui-core";
-import type { ThemeToken } from "@modular-cli/ui-core";
+import { type StatusLevel, type TableCellValue, type TableColumn, type ThemeToken, type TreeNode } from "@modular-cli/ui-core";
 export interface TextProps {
 readonly tone?: ThemeToken;
 readonly bold?: boolean;
@@ -86,7 +84,7 @@ readonly children?: ReactNode;
 }
 /** Text colored by a semantic token, never by a literal color. */
 export declare const Text: ({ tone, bold, children }: TextProps) => import("react").JSX.Element;
-export type Kind = "success" | "error" | "warning" | "info";
+export type Kind = StatusLevel;
 export interface BadgeProps {
 readonly kind?: Kind | "neutral";
 readonly children?: ReactNode;

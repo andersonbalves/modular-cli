@@ -1,8 +1,17 @@
 import { Box, Text as InkText } from "ink";
 import { useEffect, useState, type ReactNode } from "react";
-import { tableLines, type TableCellValue, type TableColumn } from "@modular-cli/ui-core";
-import { treeLines, type TreeNode } from "@modular-cli/ui-core";
-import type { ThemeToken } from "@modular-cli/ui-core";
+import {
+  SPINNER_FRAMES,
+  SPINNER_INTERVAL_MS,
+  STATUS_KINDS,
+  tableLines,
+  treeLines,
+  type StatusLevel,
+  type TableCellValue,
+  type TableColumn,
+  type ThemeToken,
+  type TreeNode,
+} from "@modular-cli/ui-core";
 import { useTerminalColumns } from "../providers/TerminalProvider.js";
 import { useTokenStyle } from "../providers/ThemeProvider.js";
 
@@ -22,17 +31,9 @@ export const Text = ({ tone = "text.primary", bold, children }: TextProps) => {
   );
 };
 
-export type Kind = "success" | "error" | "warning" | "info";
+export type Kind = StatusLevel;
 
-const KIND: Record<
-  Kind,
-  { readonly token: ThemeToken; readonly symbol: string; readonly label: string }
-> = {
-  success: { token: "status.success", symbol: "✔", label: "Sucesso" },
-  error: { token: "status.error", symbol: "✖", label: "Erro" },
-  warning: { token: "status.warning", symbol: "▲", label: "Aviso" },
-  info: { token: "status.info", symbol: "ℹ", label: "Info" },
-};
+const KIND = STATUS_KINDS;
 
 export interface BadgeProps {
   readonly kind?: Kind | "neutral";
@@ -61,17 +62,18 @@ export const StatusAlert = ({ kind, children }: StatusAlertProps) => {
   );
 };
 
-const FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
-
 export const Spinner = ({ label }: { readonly label?: string }) => {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setFrame((current) => (current + 1) % FRAMES.length), 80);
+    const timer = setInterval(
+      () => setFrame((current) => (current + 1) % SPINNER_FRAMES.length),
+      SPINNER_INTERVAL_MS,
+    );
     return () => clearInterval(timer);
   }, []);
   return (
     <Box gap={1}>
-      <Text tone="accent">{FRAMES[frame]}</Text>
+      <Text tone="accent">{SPINNER_FRAMES[frame]}</Text>
       {label === undefined ? null : <Text>{label}</Text>}
     </Box>
   );
