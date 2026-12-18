@@ -34,6 +34,46 @@ const setup = (): ProgramConfig & { out: ReturnType<typeof vi.fn> } => {
   return { version: "1.2.3", tree, write: { out, err: vi.fn() }, out };
 };
 
+const viewOnlyTree = [
+  {
+    segment: "demo",
+    children: [
+      {
+        segment: "dash",
+        children: [],
+        command: {
+          source: { addonId: "demo", trustTier: "builtin" },
+          data: { summary: "Painel", viewOnly: true, args: [], options: [] },
+        },
+      },
+    ],
+  },
+] as unknown as readonly CommandNode[];
+
+describe("REQ-CMD-03 interactive commands in help", () => {
+  test("a view-only command says it needs a terminal", async () => {
+    const out = vi.fn();
+    const config: ProgramConfig = {
+      version: "1",
+      tree: viewOnlyTree,
+      write: { out, err: vi.fn() },
+    };
+    await groupHelp(config, ["demo", "dash"]);
+    const detail = out.mock.calls.map((call) => call[0]).join("");
+    expect(detail).toContain("Painel [interativo]");
+    expect(detail).toContain("Requer um terminal interativo");
+    out.mockClear();
+    await groupHelp(config, ["demo"]);
+    expect(out.mock.calls.map((call) => call[0]).join("")).toContain("[interativo]");
+  });
+
+  test("a command with a handler is not marked", async () => {
+    const config = setup();
+    await groupHelp(config, ["demo", "add"]);
+    expect(config.out.mock.calls.map((call) => call[0]).join("")).not.toContain("interativo");
+  });
+});
+
 describe("REQ-CMD command program", () => {
   test("parses a command with its arguments and typed options", async () => {
     const parsed = await parseProgram(setup(), [

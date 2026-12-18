@@ -16,6 +16,8 @@ export interface CommandData {
   readonly summary: string;
   readonly description?: string;
   readonly examples?: readonly string[];
+  /** No headless handler: the command needs a terminal (REQ-CMD-05). */
+  readonly viewOnly?: true;
   readonly args: readonly {
     readonly name: string;
     readonly description?: string;
@@ -93,6 +95,8 @@ export const toManifestData = (manifest: AddonManifest, raw?: unknown): Manifest
     summary: command.summary,
     ...(command.description === undefined ? {} : { description: command.description }),
     ...(command.examples === undefined ? {} : { examples: [...command.examples] }),
+    // Only a view can run it, so help marks it interactive (REQ-CMD-03).
+    ...(command.loadHeadless === undefined ? { viewOnly: true as const } : {}),
     args: (command.args ?? []).map((arg) => ({ ...arg })),
     options: (command.options ?? []).map((option) => ({ ...option })),
   })),

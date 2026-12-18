@@ -42,6 +42,15 @@ describe("REQ-DISC-02/04 manifest cache entries", () => {
     expect(data.permissions).toEqual({ auth: true, env: ["HOME"] });
   });
 
+  test("REQ-CMD-03 a view-only command is flagged as interactive in the data", () => {
+    const viewOnly = {
+      ...manifest,
+      commands: [{ path: ["v"], summary: "s", loadTui: async () => ({}) }],
+    } as never;
+    expect(toManifestData(viewOnly).commands[0]).toMatchObject({ path: ["v"], viewOnly: true });
+    expect(toManifestData(manifest).commands[0]).not.toHaveProperty("viewOnly");
+  });
+
   test("an outcome becomes a valid or invalid entry", () => {
     expect(entryOfOutcome(keyOf(pkg), { manifest }).status).toBe("valid");
     const error = { code: "INVALID_MANIFEST" } as never;

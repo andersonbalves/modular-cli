@@ -42,6 +42,9 @@ const GLOBAL_OPTIONS: readonly [string, string][] = [
   ["--debug-telemetry", GLOBAL_OPTION_DESCRIPTIONS.debugTelemetry],
 ];
 
+/** Shown after the summary of a command only a view can run (REQ-CMD-03). */
+const INTERACTIVE_MARK = " [interativo]";
+
 const argumentSyntax = (arg: NonNullable<CommandData["args"]>[number]): string => {
   const name = `${arg.name}${arg.variadic === true ? "..." : ""}`;
   return arg.required === true ? `<${name}>` : `[${name}]`;
@@ -93,15 +96,21 @@ const addNode = (
 ): void => {
   const bound = node.command;
   const command = parent.command(node.segment, { hidden: false });
-  command.description(bound?.data.summary ?? `Comandos de ${path.join(" ")}`);
+  const summary =
+    bound === undefined
+      ? `Comandos de ${path.join(" ")}`
+      : `${bound.data.summary}${bound.data.viewOnly === true ? INTERACTIVE_MARK : ""}`;
+  command.description(summary);
   if (bound !== undefined) {
     if (bound.data.description !== undefined)
-      command.description(`${bound.data.summary}\n\n${bound.data.description}`);
+      command.description(`${summary}\n\n${bound.data.description}`);
     for (const arg of bound.data.args) command.argument(argumentSyntax(arg), arg.description ?? "");
     addOptions(command, bound.data);
     command.addHelpText("after", () => {
       const examples = bound.data.examples ?? [];
       const lines = [`\nOrigem: ${originLabel(bound.source)}`];
+      if (bound.data.viewOnly === true)
+        lines.push("Requer um terminal interativo (não funciona com --json, --no-tui ou em CI).");
       if (examples.length > 0)
         lines.push("", "Exemplos:", ...examples.map((example) => `  ${example}`));
       return `${lines.join("\n")}\n`;
