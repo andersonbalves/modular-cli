@@ -2,13 +2,13 @@
   "artifacts": {
     "sdk": {
       "name": "@modular-cli/sdk",
-      "version": "0.1.0-dev.20261216T232424903Z",
-      "integrity": "sha512-DkLC29zp9G4OUO7zcMu9M7oa4Kcs3IwxO4ZNOrFBBabjmW1Whg/GbB00JDfWTP+IMY90jnpzCTrAA7bfc5t+nA=="
+      "version": "0.1.0-dev.20261218T044302487Z",
+      "integrity": "sha512-zwtJKyLpwFAldcs8BbJblP6xX6LM4SxQNMzt9Nq8Xtyt+ZTvwN/x71N2GnmC6W32COoaX8cp7C4HP/hH9HDcfA=="
     },
     "tui-components": {
       "name": "@modular-cli/tui-components",
-      "version": "0.1.0-dev.20261216T232424903Z",
-      "integrity": "sha512-MFasLXSOKjEOmXVKQS5zRhExtm+DRHf8wZFQkUYga0Muu+6tDDUfiZJGc3OONurA/T7o1FJMCZI2l//wwkpO+A=="
+      "version": "0.1.0-dev.20261218T044302487Z",
+      "integrity": "sha512-4RTTwQSaxeTO1U2ptNgCUiH8YKkn4ntVayjnOvB1zheU7cTIwTjdDNRj3BsAQrpEGIY2Bs4Rhu7jiCJPdNgvug=="
     },
     "host-previous": {
       "name": "@modular-cli/cli",
