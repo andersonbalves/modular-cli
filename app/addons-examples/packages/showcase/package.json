@@ -1,0 +1,33 @@
+{
+  "name": "@modular-cli/addon-showcase",
+  "version": "0.1.0",
+  "description": "Example addon built only on the public SDK: a living reference of every component, block and ui behavior.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@modular-cli/sdk": "0.1.0-dev.20261218T044302487Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261218T044302487Z",
+    "@types/react": "^19.3.3",
+    "ink": "^8.0.0",
+    "ink-testing-library": "^4.0.0",
+    "react": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@modular-cli/sdk": ">=0.1.0-0 <0.2.0",
+    "@modular-cli/tui-components": ">=0.1.0-0 <0.2.0",
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
+  }
+}
