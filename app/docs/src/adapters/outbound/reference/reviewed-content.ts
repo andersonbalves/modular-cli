@@ -18,6 +18,16 @@ const decisions = [
   "0016-static-documentation-site.md",
   "0017-reproducible-terminal-capture.md",
 ] as const;
+// Keep the published routes for decisions renumbered during the rebase.
+const publishedDecisionSlugs: Readonly<Record<string, string>> = {
+  "0016-static-documentation-site.md": "0013-static-documentation-site",
+  "0017-reproducible-terminal-capture.md": "0014-reproducible-terminal-capture",
+};
+
+function decisionSlug(filename: string): string {
+  return publishedDecisionSlugs[filename] ?? filename.replace(/\.md$/, "");
+}
+
 const diagrams = [
   {
     id: "boot",
@@ -58,7 +68,7 @@ export async function generateReviewedContent(workspace: CaptureWorkspace): Prom
     if (!title) throw new Error(`reviewed content: ADR ${filename} has no title`);
     const body = text.replace(/^#\s+.+\r?\n/, "");
     await writeFile(
-      join(adrDir, filename),
+      join(adrDir, `${decisionSlug(filename)}.md`),
       `---\ntitle: ${JSON.stringify(title)}\n---\n\nDocumento original do repositório, em inglês.\n\n${body}`,
     );
   }
@@ -73,7 +83,7 @@ export async function generateReviewedContent(workspace: CaptureWorkspace): Prom
     join(adrDir, "meta.json"),
     JSON.stringify({
       title: "Decisões (ADRs)",
-      pages: decisions.map((name) => name.replace(/\.md$/, "")),
+      pages: decisions.map(decisionSlug),
     }) + "\n",
   );
   const glossary = await source(root, "GLOSSARY.md");

@@ -26,5 +26,6 @@ Cross-cutting decisions that apply to every project (api, core, addons). Decisio
 | [0017](0017-supervised-restart-and-development-links.md) | Supervised restart over in-process reload; development links under a commit guard | accepted |
 | [0016](0016-static-documentation-site.md) | Static documentation site | accepted |
 | [0017](0017-reproducible-terminal-capture.md) | Reproducible terminal capture | accepted |
+| [0018](0018-native-documentation-reference.md) | Native documentation reference | proposed |
 
 Format: short MADR (Context, Decision, Consequences, Alternatives considered). New decisions take the next number; superseded ones keep their file and change status to `superseded by NNNN`.

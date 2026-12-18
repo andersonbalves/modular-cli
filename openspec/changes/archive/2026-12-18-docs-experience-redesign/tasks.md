@@ -2,7 +2,7 @@
 
 ## 1. Baseline and visual system
 
-- [x] 1.1 [REQ-DX-01, REQ-DX-09] Record current URLs, export keys, search examples and desktop/mobile screenshots. Write the ADR 0013 follow-up covering navigation, fonts and native API rendering.
+- [x] 1.1 [REQ-DX-01, REQ-DX-09] Record current URLs, export keys, search examples and desktop/mobile screenshots. Write the ADR 0016 follow-up covering navigation, fonts and native API rendering.
 - [x] 1.2 [REQ-DX-01] Add licensed local fonts, theme tokens, responsive layouts and reusable curve compositions. Check contrast and label placement in both themes.
 - [x] 1.3 [REQ-DX-01, REQ-DX-02, REQ-DX-03, REQ-DX-07] Review home, Skills and DataTable prototypes together at 390 and 1360 px before rolling out shared components.
 

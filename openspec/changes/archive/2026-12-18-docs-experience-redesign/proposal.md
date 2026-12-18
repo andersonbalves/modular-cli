@@ -25,4 +25,4 @@ None. Existing REQ-DOC-01 through REQ-DOC-05 remain applicable.
 
 Risk level is rules. Main risks are misleading examples, broken deep links and incomplete type rendering. Work stays in the private app/docs project and its build inputs. Root orchestration may supply additional captures from built public packages. Existing Addons remain compatible. SDK and TUI exports, manifest apiVersion, CLI behavior, trust policy and distribution stay unchanged.
 
-Use GLOSSARY.md terms for Addon, Host and CLI home. Follow ADR 0013 and propose a follow-up ADR for the native reference renderer, local font delivery and revised navigation. Exclude runtime services, a browser Ink emulator, package redesign and changes to CLI acceptance flows.
+Use GLOSSARY.md terms for Addon, Host and CLI home. Follow ADR 0016 and propose a follow-up ADR for the native reference renderer, local font delivery and revised navigation. Exclude runtime services, a browser Ink emulator, package redesign and changes to CLI acceptance flows.
