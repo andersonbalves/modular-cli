@@ -84,15 +84,23 @@ const renderTable = (
   ];
 };
 
+/** A label on one line; the connectors that `treeLines` adds keep their spacing. */
 const cleanNodes = (nodes: readonly TreeNode[]): TreeNode[] =>
   nodes.map((node) => ({
-    label: clean(node.label),
+    label: clean(node.label).replace(/\s+/g, " "),
     ...(node.children === undefined ? {} : { children: cleanNodes(node.children) }),
   }));
 
+/** `text` cut to `width` code points with an ellipsis, leaving its spacing alone. */
+const cut = (text: string, width: number): string => {
+  const letters = [...text];
+  if (letters.length <= width) return text;
+  return width <= 0 ? "" : `${letters.slice(0, width - 1).join("")}…`;
+};
+
 const renderTree = (block: Extract<RenderBlock, { kind: "tree" }>, width: number): StyledLine[] =>
   treeLines(cleanNodes(block.nodes)).map((line) =>
-    plain(truncate(line.text, width), line.depth === 0 ? "text.primary" : "text.secondary"),
+    plain(cut(line.text, width), line.depth === 0 ? "text.primary" : "text.secondary"),
   );
 
 const renderKeyValue = (

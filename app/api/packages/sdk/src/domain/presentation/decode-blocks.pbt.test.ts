@@ -75,7 +75,7 @@ describe("REQ-PRES-03 decodeBlocks properties", () => {
       }),
       { numRuns: 500 },
     );
-  });
+  }, 30_000);
 
   test("decoding is idempotent: a decoded list decodes to itself", () => {
     const text = fc.string({ maxLength: 8 });

@@ -4,6 +4,7 @@ import {
   SPINNER_FRAMES,
   SPINNER_INTERVAL_MS,
   STATUS_KINDS,
+  renderBlockLines,
   tableLines,
   treeLines,
   type StatusLevel,
@@ -52,6 +53,28 @@ export interface StatusAlertProps {
 /** A status line. The symbol and the label carry the meaning, so it reads the same without color (REQ-TUI-03). */
 export const StatusAlert = ({ kind, children }: StatusAlertProps) => {
   const { token, symbol, label } = KIND[kind];
+  const columns = useTerminalColumns();
+  // A text wraps and hangs under its first word exactly as the Host's `status` block does (REQ-VIS-03).
+  if (typeof children === "string") {
+    const lines = renderBlockLines([{ kind: "status", level: kind, text: children }], columns);
+    return (
+      <Box flexDirection="column">
+        {lines.map((line, index) => (
+          <Box key={index}>
+            {line.map((part, position) => (
+              <Text
+                key={position}
+                {...(part.token === undefined ? {} : { tone: part.token })}
+                {...(part.bold === undefined ? {} : { bold: part.bold })}
+              >
+                {part.text}
+              </Text>
+            ))}
+          </Box>
+        ))}
+      </Box>
+    );
+  }
   return (
     <Box gap={1}>
       <Text tone={token} bold>

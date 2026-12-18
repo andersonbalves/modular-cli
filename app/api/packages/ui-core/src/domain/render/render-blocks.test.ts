@@ -54,7 +54,26 @@ describe("REQ-PRES-01 one case per kind", () => {
   test("tree: connectors and indentation", () => {
     expect(
       render([{ kind: "tree", nodes: [{ label: "raiz", children: [{ label: "folha" }] }] }]),
-    ).toEqual(["└─ raiz", " └─ folha"]);
+    ).toEqual(["└─ raiz", "   └─ folha"]);
+  });
+
+  test("tree: nested levels keep their full indentation and a long label is cut with an ellipsis", () => {
+    const lines = render(
+      [
+        {
+          kind: "tree",
+          nodes: [
+            {
+              label: "a",
+              children: [{ label: "b", children: [{ label: "uma folha bem comprida" }] }],
+            },
+            { label: "c" },
+          ],
+        },
+      ],
+      16,
+    );
+    expect(lines).toEqual(["├─ a", "│  └─ b", "│     └─ uma fo…", "└─ c"]);
   });
 
   test("keyValue: aligned keys", () => {
