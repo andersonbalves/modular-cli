@@ -41,13 +41,39 @@ tasks:
       - task: api:check
       - task: core:check
       - task: examples:check
+      - task: scripts:test
       - task: trace
+
+  scripts:test:
+    desc: Test the repository-level scripts (development links, pushed-link re-check)
+    cmds:
+      - node --test scripts/dev-link.test.ts scripts/check-pushed-links.test.ts scripts/verify-isolation.test.ts scripts/dev-watch.test.ts
 
   trace:
     desc: Test the traceability tool and check requirement evidence (options after --)
     cmds:
       - node --test scripts/traceability.test.ts
       - node scripts/traceability.ts {{.CLI_ARGS}}
+
+  dev:link:
+    desc: Link app/core and app/addons-examples to the local app/api packages (never committed; ADR 0017)
+    cmds:
+      - node scripts/dev-link.ts link
+
+  dev:unlink:
+    desc: Remove the development links and restore the lockfiles saved before linking
+    cmds:
+      - node scripts/dev-link.ts unlink
+
+  dev:link:status:
+    desc: Show the active development links
+    cmds:
+      - node scripts/dev-link.ts status
+
+  dev:watch:
+    desc: Rebuild on change and rerun a command under the watch supervisor (pass the command after --)
+    cmds:
+      - node scripts/dev-watch.ts --home "{{.CLI_HOME}}" {{.CLI_ARGS}}
 
   dev:sync-api:
     desc: Publish the api packages as a -dev prerelease and update core and examples to it

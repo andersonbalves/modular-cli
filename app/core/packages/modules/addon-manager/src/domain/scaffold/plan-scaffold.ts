@@ -89,6 +89,7 @@ export const planAddonScaffold = (
     files: ["dist"],
     scripts: {
       build: "tsc -p tsconfig.json",
+      dev: "tsc -p tsconfig.json --watch --preserveWatchOutput",
       typecheck: "tsc -p tsconfig.json --noEmit",
       lint: "oxlint src && node scripts/check-terminal-writes.mjs",
       test: "vitest run",
@@ -266,6 +267,22 @@ Para testar localmente na CLI:
 \`\`\`sh
 MODULAR_CLI_DEV_ADDONS=$(pwd) modular-cli ${input.commandPrefix} hello
 \`\`\`
+
+### Ciclo de desenvolvimento com dois terminais
+
+Em um terminal, recompile a cada alteração:
+
+\`\`\`sh
+pnpm run dev
+\`\`\`
+
+No outro, deixe a CLI reexecutar o comando sempre que o \`dist\` mudar:
+
+\`\`\`sh
+MODULAR_CLI_DEV_ADDONS=$(pwd) modular-cli --watch ${input.commandPrefix} hello
+\`\`\`
+
+Ctrl+C cancela a execução em andamento; com a CLI aguardando, encerra o modo de observação. Em sistemas de arquivos que não emitem eventos (por exemplo, discos montados no WSL), defina \`MODULAR_CLI_WATCH_INTERVAL=500\` para observar por varredura. O \`--watch\` não funciona em CI.
 `;
 
   const oxlintrc = {

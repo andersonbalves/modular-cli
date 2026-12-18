@@ -44,6 +44,32 @@ fn interrupt(world: &mut World, line: &str, marker: &str, twice: bool) -> Outcom
     Ok(())
 }
 
+/// Watch mode: waits for the first run to finish, rewrites a CLI home file, waits for the new run, then Ctrl+C.
+fn rewrite_and_interrupt(
+    world: &mut World,
+    line: &str,
+    relative: &str,
+    content: &str,
+    ready: &str,
+    done: &str,
+) -> Outcome {
+    let running = world.start_cli(&split_arguments(line))?;
+    let wait = |world: &World, marker: &str| {
+        running
+            .stderr_contains(marker, world.deadline())
+            .map_err(|failure| format!("node: sem o marcador {marker}: {}", failure.stderr))
+    };
+    wait(world, ready)?;
+    let target = world.cli_home()?.join(relative);
+    std::fs::write(&target, content).map_err(|error| format!("{}: {error}", target.display()))?;
+    wait(world, done)?;
+    // The new run ends by itself right after its output; Ctrl+C while the supervisor waits leaves it.
+    std::thread::sleep(Duration::from_millis(1000));
+    running.signal(libc::SIGINT);
+    world.result = Some(running.finished(world.deadline())?);
+    Ok(())
+}
+
 fn concurrently(world: &mut World, line: &str) -> Outcome {
     let args = split_arguments(&expand_home(world, line));
     let first = world.start_cli(&args)?;
@@ -193,6 +219,11 @@ pub fn definitions() -> Vec<Definition> {
             "executo {string} e envio SIGINT duas vezes quando o stderr contiver {string}",
             30,
             |w, a, _| interrupt(w, &a[0], &a[1], true),
+        ),
+        timed(
+            "executo {string}, reescrevo {string} com {string} quando o stderr contiver {string} e envio SIGINT quando o stderr contiver {string}",
+            30,
+            |w, a, _| rewrite_and_interrupt(w, &a[0], &a[1], &a[2], &a[3], &a[4]),
         ),
         timed(
             "executo {string} concorrentemente duas vezes",

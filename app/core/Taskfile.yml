@@ -24,6 +24,11 @@ tasks:
     cmds:
       - pnpm run build
 
+  watch:
+    desc: Rebuild every package on change (TypeScript watch mode)
+    cmds:
+      - pnpm run watch
+
   test:
     desc: Run unit and property tests
     cmds:

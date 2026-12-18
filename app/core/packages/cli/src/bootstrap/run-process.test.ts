@@ -4,10 +4,11 @@ import { npmCommandFor } from "./npm-command.js";
 import type { ProcessFacts } from "./wire.js";
 import { runProcess } from "./run-process.js";
 
-const { wireMock, runMock, createCliMock } = vi.hoisted(() => {
+const { wireMock, runMock, createCliMock, watchMock } = vi.hoisted(() => {
   const runMock = vi.fn(async (_argv: string[], _signal: AbortSignal) => 0);
   return {
     runMock,
+    watchMock: vi.fn(async (_facts: unknown, _options: unknown) => 0),
     wireMock: vi.fn(async (_facts: ProcessFacts, _options: unknown) => ({ runtime: true })),
     createCliMock: vi.fn(() => ({ run: runMock })),
   };
@@ -15,6 +16,7 @@ const { wireMock, runMock, createCliMock } = vi.hoisted(() => {
 
 vi.mock("./wire.js", () => ({ wire: wireMock }));
 vi.mock("./create-cli.js", () => ({ createCli: createCliMock }));
+vi.mock("./watch-main.js", () => ({ runWatchMain: watchMock }));
 
 const packageJson = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
@@ -56,7 +58,19 @@ afterEach(() => {
   vi.clearAllMocks();
   runMock.mockReset();
   runMock.mockImplementation(async () => 0);
+  watchMock.mockReset();
+  watchMock.mockImplementation(async () => 0);
 });
+
+const withArgv = async (args: string[], body: () => Promise<void>): Promise<void> => {
+  const argv = process.argv;
+  process.argv = ["node", "modular-cli", ...args];
+  try {
+    await body();
+  } finally {
+    process.argv = argv;
+  }
+};
 
 describe("runProcess", () => {
   test("wires the process facts with this package's version and the SDK line", async () => {
@@ -146,5 +160,81 @@ describe("runProcess", () => {
     expect(envelope.error.code).toBe("UNEXPECTED_FAILURE");
     expect(stdoutChunks.join("")).not.toContain("boom");
     expect(exitCodes.at(-1)).toBe(1);
+  });
+});
+
+describe("REQ-CMD-11 and REQ-WATCH-01 the watch hook", () => {
+  test("a leading --watch runs the supervisor before the boot and exits with its code", async () => {
+    watchMock.mockImplementation(async () => 2);
+    await withArgv(["--watch", "hello", "say"], () => runProcess().then(() => undefined));
+    expect(watchMock).toHaveBeenCalledTimes(1);
+    expect((watchMock.mock.calls[0] as [{ argv: string[] }, unknown])[0].argv).toEqual([
+      "--watch",
+      "hello",
+      "say",
+    ]);
+    expect(wireMock).not.toHaveBeenCalled();
+    expect(createCliMock).not.toHaveBeenCalled();
+    expect(exitCodes).toEqual([2]);
+  });
+
+  test("--watch anywhere else belongs to the command and no supervisor starts", async () => {
+    await withArgv(["tail", "logs", "--watch"], () => runProcess().then(() => undefined));
+    expect(watchMock).not.toHaveBeenCalled();
+    expect(runMock).toHaveBeenCalledWith(["tail", "logs", "--watch"], expect.any(AbortSignal));
+  });
+
+  test("the supervisor does not take the SIGINT of the command: only its own listener", async () => {
+    await withArgv(["--watch", "hello"], () => runProcess().then(() => undefined));
+    expect(handlers["SIGINT"]).toBeUndefined();
+  });
+
+  test("extra roots reach the supervisor only from a development entry", async () => {
+    await withArgv(["--watch", "x"], () =>
+      runProcess({ extraRoots: ["/r"] }).then(() => undefined),
+    );
+    expect(watchMock.mock.calls[0]?.[1]).toEqual({});
+    watchMock.mockClear();
+    await withArgv(["--watch", "x"], () =>
+      runProcess({ development: true, extraRoots: ["/r"] }).then(() => undefined),
+    );
+    expect(watchMock.mock.calls[0]?.[1]).toEqual({ extraRoots: ["/r"] });
+  });
+
+  test("guarded roots reach the wiring only from a development entry (REQ-DEV-12)", async () => {
+    await runProcess({ guardedRoots: ["/linked"] });
+    expect((wireMock.mock.calls[0] as [unknown, unknown])[1]).toEqual({});
+    wireMock.mockClear();
+    await runProcess({ development: true, guardedRoots: ["/linked"] });
+    expect((wireMock.mock.calls[0] as [unknown, unknown])[1]).toEqual({
+      guardedRoots: ["/linked"],
+    });
+  });
+
+  test("a child under watch ends the command on SIGTERM like the first SIGINT", async () => {
+    let received: AbortSignal | undefined;
+    runMock.mockImplementation(async (_argv, signal) => {
+      received = signal;
+      return 0;
+    });
+    process.env["MODULAR_CLI_WATCH_CHILD"] = "1";
+    try {
+      await runProcess();
+    } finally {
+      delete process.env["MODULAR_CLI_WATCH_CHILD"];
+    }
+    handlers["SIGTERM"]?.();
+    expect(received?.aborted).toBe(true);
+    expect(exitCodes).toEqual([0]);
+  });
+
+  test("outside the supervisor no SIGTERM handler is installed", async () => {
+    await runProcess();
+    expect(handlers["SIGTERM"]).toBeUndefined();
+  });
+
+  test("bin.ts knows nothing of the watch options", () => {
+    const source = readFileSync(new URL("../bin.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/watch|extraRoots|guardedRoots/i);
   });
 });

@@ -1,0 +1,16 @@
+flowchart TD
+    A["E: read argv, env, TTY and CI facts"] --> B{"D: guards"}
+    B -->|CI| F1["F: VALIDATION/WATCH_IN_CI"]
+    B -->|no roots| F2["F: VALIDATION/NOTHING_TO_WATCH"]
+    B -->|ok| C["P: plan(roots, child command, debounce)"]
+    C --> D["E: spawn child (same entry, args minus --watch, stdio inherited)"]
+    D --> E["E: wait for child exit or file event"]
+    E -->|file event| G["P: debounce state (first path, quiet window)"]
+    G -->|quiet| H["E: stop child, restore terminal, print restart line"]
+    H --> D
+    E -->|child exit| I["P: summary line (exit code)"]
+    I --> J["E: wait for file event or SIGINT"]
+    J -->|file event| G
+    J -->|SIGINT idle| Z["E: exit 0"]
+    E -->|SIGINT running| K["P: mark interrupted"]
+    K --> E

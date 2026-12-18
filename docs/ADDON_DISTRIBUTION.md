@@ -81,3 +81,11 @@ Diretórios locais não são aceitos por `addon install` (`VALIDATION/INVALID_IN
 ```bash
 MODULAR_CLI_DEV_ADDONS=./meu-addon modular-cli meuaddon hello
 ```
+
+Para reexecutar o comando a cada build, use `--watch` como primeiro argumento. Em um terminal, mantenha a compilação em andamento (`pnpm run dev` no projeto gerado por `init addon`); no outro:
+
+```bash
+MODULAR_CLI_DEV_ADDONS=./meu-addon modular-cli --watch meuaddon hello
+```
+
+A CLI observa o `package.json` e o diretório do ponto de entrada (normalmente `dist/`), reinicia o comando depois de 300 ms sem novas alterações e mantém a observação mesmo quando uma execução falha. Ctrl+C cancela a execução em andamento; com a CLI aguardando, encerra. `--watch` não funciona em CI. Em sistemas de arquivos sem eventos, `MODULAR_CLI_WATCH_INTERVAL=500` troca os eventos por varredura a cada 500 ms.

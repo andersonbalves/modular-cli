@@ -83,4 +83,34 @@ describe("REQ-SCAF-01..02 planAddonScaffold", () => {
       expect(fileOf("scripts/check-terminal-writes.mjs")).toContain("process");
     });
   });
+
+  describe("REQ-SCAF-05 watch loop for the generated project", () => {
+    const plan = () =>
+      planAddonScaffold({
+        id: "my-tool",
+        packageName: "@acme/addon-my-tool",
+        description: "My tool addon",
+        commandPrefix: "mytool",
+        hostSdkVersion: "0.1.3",
+      })._unsafeUnwrap();
+    const fileOf = (path: string) => plan().find((f) => f.path === path)?.content ?? "";
+
+    test("package.json has a dev script that runs the compiler in watch mode", () => {
+      const pkg = JSON.parse(fileOf("package.json")) as { scripts: Record<string, string> };
+      expect(pkg.scripts["dev"]).toBe("tsc -p tsconfig.json --watch --preserveWatchOutput");
+      expect(pkg.scripts["build"]).toBe("tsc -p tsconfig.json");
+    });
+
+    test("the README describes the two-terminal loop with the project's prefix", () => {
+      const readme = fileOf("README.md");
+      expect(readme).toContain("pnpm run dev");
+      expect(readme).toContain("MODULAR_CLI_DEV_ADDONS=$(pwd) modular-cli --watch mytool hello");
+      expect(readme).toMatch(/dois terminais/iu);
+      expect(readme).toContain("MODULAR_CLI_WATCH_INTERVAL");
+    });
+
+    test("the loop is not offered for CI", () => {
+      expect(fileOf("README.md")).toMatch(/CI/u);
+    });
+  });
 });

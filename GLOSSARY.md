@@ -59,6 +59,8 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Self-update** | Installation of a new CLI version into the CLI home, verified before the atomic switch of `versions/current`. Run with `self update`; reverted with `self rollback`. | upgrade |
 | **Headless mode** | Non-interactive execution (`--json`, `--no-tui`, no TTY) for scripts and CI. | batch mode |
 | **TUI mode** | Interactive execution rendered with Ink. | interactive UI |
+| **Supervisor** | The process started by a leading `--watch`: it runs the command in a child, watches the development Addon directories and restarts the child on change. It writes status lines to stderr only (ADR 0017). | watcher, reloader |
+| **Development link** | A `link:` override that points `app/core` or `app/addons-examples` at a local `app/api` package, created by `task dev:link`, recorded under `.user/` and never committed (ADR 0017). | symlink install |
 
 ## Presentation
 
