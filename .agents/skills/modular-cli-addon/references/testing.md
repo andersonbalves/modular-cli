@@ -15,8 +15,12 @@ const context = createTestContext({
 });
 const result = await runCommand(command, context, { args: { name: "x" }, options: {} });
 expect(result._unsafeUnwrapErr().code).toBe("SKILL_NOT_FOUND");
-expect(context.captures.requests[0]?.url).toBe("…"); // also logs, events, spans
+expect(context.captures.requests[0]?.url).toBe("…"); // also logs, events, spans, ui
+expect(context.captures.ui.map((e) => e.type)).toEqual(["spinner.start", "spinner.stop"]);
+expect(renderBlocks(result._unsafeUnwrap().blocks ?? [], { width: 60 })).toContain("✔ Sucesso");
 ```
+
+`createTestContext` returns a `HeadlessContext` whose fake `ui` records `spinner.*` and `progress.*` events in `captures.ui`. `renderBlocks(blocks, { width? })` from the testing entry returns the exact text the host writes, without color: use it for snapshots of human output.
 
 Defaults: tier `official`, signed in, cwd `/workspace`, no env, and `auth.fetch` without a handler fails with `NETWORK/REQUEST_FAILED`. Nothing touches the real network or environment.
 
@@ -43,7 +47,7 @@ expect(report.passed).toBe(true);
 // Views using useKeybindings or the theme: render them inside KeymapProvider and ThemeProvider.
 ```
 
-Checks: `manifest`, `api-version`, `lazy-loading`, `headless`, `serialization`, `errors` (needs one failing `expect`), `cancellation`, `views`. A command without an `expect` fixture is `missing`, which does not pass. Static view imports in the manifest module are not detected.
+Checks: `manifest`, `api-version`, `lazy-loading`, `headless`, `blocks` (every returned block decodes), `terminal-writes` (no `process.stdout.write` or `console` during a fixture), `serialization`, `errors` (needs one failing `expect`), `cancellation`, `views`. A command without an `expect` fixture is `missing`, which does not pass. Static view imports in the manifest module are not detected.
 
 ## Views (`ink-testing-library`)
 

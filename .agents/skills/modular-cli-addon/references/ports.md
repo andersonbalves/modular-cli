@@ -1,6 +1,6 @@
 # AddonContext ports
 
-Spec: [addon-ports](../../../../openspec/specs/addon-ports/spec.md), [addon-execution](../../../../openspec/specs/addon-execution/spec.md). `context` carries `addonId`, `trustTier`, `permissions` (granted), `config`, `logger`, `telemetry`, `auth` (REQ-PORT-01).
+Spec: [addon-ports](../../../../openspec/specs/addon-ports/spec.md), [addon-execution](../../../../openspec/specs/addon-execution/spec.md). `context` carries `addonId`, `trustTier`, `permissions` (granted), `config`, `logger`, `telemetry`, `auth` (REQ-PORT-01). A headless handler gets a `HeadlessContext`, which adds `ui` (spinner and progress on stderr, see [errors-and-output.md](errors-and-output.md#waiting-contextui-req-port-10-req-pres-06-to-09)); a TUI view gets the plain `AddonContext`.
 
 There is no port for the file system, subprocesses, the installed-addon list or the policy.
 

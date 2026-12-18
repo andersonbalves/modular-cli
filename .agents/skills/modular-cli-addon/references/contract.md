@@ -40,14 +40,15 @@ defineCommand({
 });
 ```
 
-- A `HeadlessModule` is `{ execute(input, context) }` returning `Result<HeadlessOutput, CliError>` or `ResultAsync`.
+- A `HeadlessModule` is `{ execute(input, context) }` returning `Result<HeadlessOutput, CliError>` or `ResultAsync`; `context` is a `HeadlessContext`.
+- Each command needs `loadHeadless`, `loadTui` or both. A command with only `loadTui` is interactive: it opens the view on a terminal, help marks it `[interativo]`, and under `--json`, `--no-tui`, CI or without a TTY it fails with `VALIDATION/TUI_REQUIRED` (exit 2). Prefer giving every command a headless path.
 - `input.args` values are `string | string[] | undefined`; `input.options` values are `string | number | boolean | undefined`. Both are untrusted: decode them in the handler, even when the arg is `required`.
 - Relative imports end in `.js`.
 - Paths are unique within the manifest; segments, arg and option names are lowercase kebab-case.
 
 ## Execution mode (REQ-ADDON-06)
 
-`resolveMode` picks `headless` or `tui`. Use the helpers: `tuiWhenFlag("interactive")`, `tuiWhenMissingArgs([...])`, `tuiWhenInteractive`. All return `headless` under `--json`, `--no-tui`, CI or without a TTY. Without both `resolveMode` and `loadTui`, the command is headless.
+`resolveMode` picks `headless` or `tui`. Use the helpers: `tuiWhenFlag("interactive")`, `tuiWhenMissingArgs([...])`, `tuiWhenInteractive`. All return `headless` under `--json`, `--no-tui`, CI or without a TTY. Without both `resolveMode` and `loadTui`, the command is headless; without `loadHeadless`, it always resolves to `tui`.
 
 The host owns the global flags `--json`, `--no-tui`, `--simulate-tui`, `--verbose`, `--debug-telemetry` and `--theme`; do not declare options with those names.
 
