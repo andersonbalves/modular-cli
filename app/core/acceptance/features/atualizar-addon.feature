@@ -12,4 +12,4 @@ Funcionalidade: Atualização de addons
     Quando executo "addon update --json"
     Então o código de saída é 0
     E o stdout é um único documento JSON
-    E o stdout contém "Nenhuma atualização disponível."
+    E o JSON tem "data.updated" igual a "[]"

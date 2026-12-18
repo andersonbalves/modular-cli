@@ -15,7 +15,7 @@ Funcionalidade: Saída JSON
     E o JSON tem "schemaVersion" igual a "1"
     E o JSON tem "ok" igual a "true"
     E o JSON tem "data.nome" igual a "\"Ana\""
-    E o JSON tem "message" igual a "\"Olá, Ana!\""
+    E o JSON não tem "message"
 
   @REQ-CMD-07 @REQ-ERR-08
   Cenário: Envelope de falha com a origem do addon
@@ -61,7 +61,7 @@ Funcionalidade: Saída JSON
     E o stdout não contém "    at "
 
   @REQ-CMD-06
-  Cenário: Saída humana com mensagem e tabela
+  Cenário: Saída humana com tabela
     Quando executo "valid tabela"
     Então o código de saída é 0
     E o stdout contém "ID"

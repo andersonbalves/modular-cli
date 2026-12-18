@@ -13,7 +13,11 @@ export default {
       summary: "Mostra a interface",
       resolveMode: tuiWhenInteractive,
       loadHeadless: async () => ({
-        execute: () => ok({ data: { modo: "headless" }, message: "modo headless" }),
+        execute: () =>
+          ok({
+            data: { modo: "headless" },
+            blocks: [{ kind: "text", text: "modo headless" }],
+          }),
       }),
       loadTui: async () => ({ View: (await import("./view.js")).View }),
     },

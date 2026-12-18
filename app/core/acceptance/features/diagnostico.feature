@@ -68,7 +68,8 @@ Funcionalidade: Diagnóstico somente leitura
     Quando executo "self describe doctor run"
     Então o código de saída é 0
     E o stdout contém "Examina o paciente"
-    E o stdout contém "Efeitos: desconhecido"
+    E o stdout contém "Efeitos"
+    E o stdout contém "desconhecido"
     E o diretório da CLI continua igual ao retrato
 
   @REQ-DIAG-02

@@ -20,7 +20,10 @@ Funcionalidade: Autenticação do usuário
     Quando executo "auth status --json"
     Então o código de saída é 0
     E o JSON tem "data.authenticated" igual a "false"
-    E o stdout contém "login"
+    Quando executo "auth status"
+    Então o código de saída é 0
+    E o stdout contém "Nenhuma sessão ativa"
+    E o stdout contém "modular-cli login"
 
   @REQ-AUTH-01
   Cenário: Estado incorreto é rejeitado

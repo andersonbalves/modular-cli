@@ -35,7 +35,7 @@ Funcionalidade: Opt-out de telemetria e eventos de auditoria
   Cenário: config show informa que a auditoria continua ativa
     Quando executo "config show"
     Então o código de saída é 0
-    E o stdout contém "Eventos de auditoria de segurança continuam sendo enviados mesmo com a telemetria desativada."
+    E o stdout contém "Eventos de auditoria de segurança continuam sendo enviados"
 
   @REQ-TEL-04
   Cenário: Com a telemetria ativada config show não menciona a auditoria

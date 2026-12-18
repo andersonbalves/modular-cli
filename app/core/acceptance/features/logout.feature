@@ -11,6 +11,6 @@ Funcionalidade: Encerramento da sessão
     E o arquivo "auth/tokens.json" do diretório da CLI não existe
     Quando executo "auth status --json"
     Então o JSON tem "data.authenticated" igual a "false"
-    Quando executo "logout --json"
+    Quando executo "logout"
     Então o código de saída é 0
     E o stdout contém "Não havia sessão"

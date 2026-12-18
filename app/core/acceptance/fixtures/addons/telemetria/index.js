@@ -18,7 +18,7 @@ export default {
           );
           return context.telemetry
             .span("trabalho", () => okAsync(1), { etapa: "um" })
-            .map(() => ({ data: { feito: true }, message: "feito" }));
+            .map(() => ({ data: { feito: true }, blocks: [{ kind: "text", text: "feito" }] }));
         },
       }),
     },
@@ -29,7 +29,10 @@ export default {
       loadHeadless: async () => ({
         execute: (input) =>
           ResultAsync.fromSafePromise(fetch(String(input.args.url)).then((r) => r.status)).map(
-            (status) => ({ data: { status }, message: `status ${status}` }),
+            (status) => ({
+              data: { status },
+              blocks: [{ kind: "text", text: `status ${status}` }],
+            }),
           ),
       }),
     },
