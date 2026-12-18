@@ -56,3 +56,11 @@ export {
   type ProgressState,
   type ProgressStatus,
 } from "./domain/progress/progress-reducer.js";
+export { hardWrap, wrapText } from "./domain/text/wrap-text.js";
+export {
+  DEFAULT_RENDER_WIDTH,
+  renderBlockLines,
+  renderBlocks,
+  styledLineLength,
+} from "./domain/render/render-blocks.js";
+export type { Paint, RenderBlock, Segment, StyledLine } from "./domain/render/render-types.js";
