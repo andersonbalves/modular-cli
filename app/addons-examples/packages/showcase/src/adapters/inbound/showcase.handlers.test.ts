@@ -20,7 +20,14 @@ const input = (options: Record<string, string | number | boolean | undefined> = 
 describe("showcase catalog", () => {
   test("REQ-SHOW-02 returns a table block and every entry as data", async () => {
     const out = (await catalogHandler.execute(input(), ctx()))._unsafeUnwrap();
-    expect(out.blocks?.[0]?.kind).toBe("table");
+    const table = out.blocks?.[0];
+    expect(table?.kind).toBe("table");
+    // The summaries stay in `data`: the table keeps every command readable at 80 columns.
+    expect(table?.kind === "table" ? table.columns.map(({ key }) => key) : []).toEqual([
+      "kind",
+      "title",
+      "where",
+    ]);
     const data = out.data as { id: string; kind: string; where: string }[];
     expect(data.map(({ id }) => id)).toEqual(CATALOG.map(({ id }) => id));
     expect(data.every(({ kind, where }) => kind !== "" && where.startsWith("showcase "))).toBe(

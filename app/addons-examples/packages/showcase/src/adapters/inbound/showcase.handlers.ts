@@ -42,15 +42,9 @@ export const catalogHandler: HeadlessModule = {
           columns: [
             { key: "kind", header: "Tipo" },
             { key: "title", header: "Nome" },
-            { key: "summary", header: "Resumo" },
             { key: "where", header: "Onde ver" },
           ],
-          rows: CATALOG.map(({ kind, title, summary, where }) => ({
-            kind,
-            title,
-            summary,
-            where,
-          })),
+          rows: CATALOG.map(({ kind, title, where }) => ({ kind, title, where })),
         },
       ],
     });
