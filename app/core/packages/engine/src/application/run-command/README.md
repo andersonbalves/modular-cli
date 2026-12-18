@@ -20,16 +20,16 @@ Runs one selected command: imports only that source's manifest module, builds th
 
 | Requirement | Flow path | Evidence |
 |---|---|---|
-| REQ-DISC-06 | E1 → P0 → F1 | `run-command.flow.test.ts` (path gone, import fails, entry invalidated) |
-| REQ-EXEC-01 | E3 | `run-command.flow.test.ts` (scoped identity), `admin-reads.test.ts` |
-| REQ-EXEC-02 | E5 → F3 | `load-settings.test.ts`, `config-port.test.ts`, `run-command.flow.test.ts` |
-| REQ-EXEC-03/04 | E3 | `recorder.test.ts`, `run-command.flow.test.ts` (command span) |
+| REQ-DISC-06 | E1 → P0 → F1 | `run-command.flow.int.test.ts` (path gone, import fails, entry invalidated) |
+| REQ-EXEC-01 | E3 | `run-command.flow.int.test.ts` (scoped identity), `admin-reads.int.test.ts` |
+| REQ-EXEC-02 | E5 → F3 | `load-settings.test.ts`, `config-port.test.ts`, `run-command.flow.int.test.ts` |
+| REQ-EXEC-03/04 | E3 | `recorder.test.ts`, `run-command.flow.int.test.ts` (command span) |
 | REQ-EXEC-05 | E3 | `auth-broker.test.ts`, `audience.test.ts` |
-| REQ-EXEC-06 | E3 → F2 → P2 | `normalize-outcome.test.ts`, `run-command.flow.test.ts` |
-| REQ-POL-05 | E3 | `recorder.test.ts`, `run-command.flow.test.ts` (one event per denied variable) |
-| REQ-MOD-01 | E3 | `run-command.flow.test.ts` (module vs addon vs impersonator) |
-| REQ-CMD-05 | P1 → D1 | `run-command.flow.test.ts` (mode) |
-| REQ-CMD-09 | D3 → F4 | `run-command.flow.test.ts` (abort) |
+| REQ-EXEC-06 | E3 → F2 → P2 | `normalize-outcome.test.ts`, `run-command.flow.int.test.ts` |
+| REQ-POL-05 | E3 | `recorder.test.ts`, `run-command.flow.int.test.ts` (one event per denied variable) |
+| REQ-MOD-01 | E3 | `run-command.flow.int.test.ts` (module vs addon vs impersonator) |
+| REQ-CMD-05 | P1 → D1 | `run-command.flow.int.test.ts` (mode) |
+| REQ-CMD-09 | D3 → F4 | `run-command.flow.int.test.ts` (abort) |
 
 ## Local decisions
 
@@ -37,4 +37,4 @@ Runs one selected command: imports only that source's manifest module, builds th
 - `ConfigField.secret` is not part of the validated SDK type either; the host reads the flag from the raw imported manifest when it builds the cache entry (`secretFlagsOf`).
 - A `loadHeadless`/`loadTui` failure is a crash of the addon (`UNEXPECTED_FAILURE`), not `ADDON_LOAD_FAILED`, which is reserved for the manifest module.
 - Audit events are recorded in memory by the recorder; the end-of-execution flow (`application/telemetry`) persists them.
-- For the duration of the command, `installFetchInstrumentation` subscribes to the `undici:request:*` channels: every global `fetch` (host, `auth.fetch`, addon) is a client span under the active span, and `traceparent` is added only for the policy's `propagationTargets` (REQ-PROP-01..03; evidence: `fetch-instrumentation.test.ts`, `run-command.flow.test.ts`). Addons using `node:http` directly are not instrumented.
+- For the duration of the command, `installFetchInstrumentation` subscribes to the `undici:request:*` channels: every global `fetch` (host, `auth.fetch`, addon) is a client span under the active span, and `traceparent` is added only for the policy's `propagationTargets` (REQ-PROP-01..03; evidence: `fetch-instrumentation.test.ts`, `run-command.flow.int.test.ts`). Addons using `node:http` directly are not instrumented.

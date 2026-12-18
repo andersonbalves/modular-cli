@@ -32,4 +32,4 @@ MODEL_SEED=<seed> MODEL_PATH=<path> MODEL_REPLAY_PATH=<replayPath> \
   pnpm exec vitest run packages/engine/test/model/conformance
 ```
 
-`replay.test.ts` faz isso automaticamente com duas falhas plantadas (`faulty.ts`) e os parâmetros de `replay-records.json`.
+`replay.pbt.test.ts` faz isso automaticamente com duas falhas plantadas (`faulty.ts`) e os parâmetros de `replay-records.json`.

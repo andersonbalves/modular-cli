@@ -12,6 +12,6 @@ sob os locks `addons` e `secrets` em ordem total em
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-INST-10` | `uninstall.flow.ts` | [lifecycle-ops.test.ts](../../lifecycle-ops.test.ts) |
-| `REQ-INST-08` | `journal-recovery.ts`, `uninstall.flow.ts` | [journal-recovery.test.ts](../../journal-recovery.test.ts), [lifecycle-ops.test.ts](../../lifecycle-ops.test.ts) |
+| `REQ-INST-10` | `uninstall.flow.ts` | [lifecycle-ops.int.test.ts](../../lifecycle-ops.int.test.ts) |
+| `REQ-INST-08` | `journal-recovery.ts`, `uninstall.flow.ts` | [journal-recovery.test.ts](../../journal-recovery.test.ts), [lifecycle-ops.int.test.ts](../../lifecycle-ops.int.test.ts) |
 | `REQ-INST-12` | `adapters/outbound/filesystem/lock-file.ts`, `journal-recovery.ts`, `uninstall.flow.ts` | [lock-file.test.ts](../../../../adapters/outbound/filesystem/lock-file.test.ts), [journal-recovery.test.ts](../../journal-recovery.test.ts) |

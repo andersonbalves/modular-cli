@@ -1,4 +1,3 @@
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
   CACHE_SCHEMA_VERSION,
@@ -96,45 +95,6 @@ describe("REQ-DISC-03 planCache", () => {
     expect(plan.drop).toEqual(["@acme/b"]);
     expect(planChangesCache(plan)).toBe(true);
     expect(planChangesCache({ keep: ["x"], rebuild: [], drop: [] })).toBe(false);
-  });
-
-  test("planning after applying a plan keeps everything (idempotence property)", () => {
-    const names = fc.constantFrom("@a/1", "@a/2", "@a/3", "@a/4");
-    const packages = fc
-      .uniqueArray(names, { maxLength: 4 })
-      .chain((list) =>
-        fc.tuple(
-          ...list.map((name) =>
-            fc.record({ version: fc.constantFrom("1", "2"), name: fc.constant(name) }),
-          ),
-        ),
-      );
-    fc.assert(
-      fc.property(
-        packages,
-        fc.option(packages, { nil: undefined }),
-        fc.constantFrom("1", "2"),
-        (installedSpec, cachedSpec, cliVersion) => {
-          const installed = installedSpec.map((s) => pkg(s.name, { version: s.version }));
-          const cached =
-            cachedSpec === undefined
-              ? undefined
-              : cacheOf("1", ...cachedSpec.map((s) => pkg(s.name, { version: s.version })));
-          const plan = planCache({ installed, cache: cached, cliVersion });
-          const built = Object.fromEntries(
-            plan.rebuild.map((name) => [
-              name,
-              valid(installed.find((p) => p.packageName === name)!),
-            ]),
-          );
-          const next = applyPlan(cached, plan, built, cliVersion);
-          const again = planCache({ installed, cache: next, cliVersion });
-          expect(again.rebuild).toEqual([]);
-          expect(again.drop).toEqual([]);
-          expect(again.keep).toHaveLength(installed.length);
-        },
-      ),
-    );
   });
 
   test("applyPlan ignores a kept name missing from the current cache", () => {
@@ -250,14 +210,6 @@ describe("REQ-DISC-02 cache content", () => {
     ]) {
       expect(decodeCache(text)).toEqual({ kind: "corrupt" });
     }
-  });
-
-  test("decode never throws on arbitrary text (property)", () => {
-    fc.assert(
-      fc.property(fc.oneof(fc.string(), fc.json()), (text) => {
-        expect(["corrupt", "ok"]).toContain(decodeCache(text).kind);
-      }),
-    );
   });
 
   test("an invalid entry round-trips", () => {

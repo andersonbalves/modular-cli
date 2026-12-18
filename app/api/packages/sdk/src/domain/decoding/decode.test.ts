@@ -1,5 +1,4 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { decode, decodeSync, formatIssue } from "./decode.js";
 
@@ -74,32 +73,5 @@ describe("REQ-ERR-07 boundary decoding", () => {
   test("a malformed validation result is a crash, not an exception", () => {
     const schema = schemaOf<number>(() => null as unknown as StandardSchemaV1.Result<number>);
     expect(decodeSync(schema, 1)._unsafeUnwrapErr().code).toBe("SCHEMA_VALIDATOR_CRASHED");
-  });
-
-  test("property: never throws for arbitrary inputs and validator behaviors", async () => {
-    const behavior = fc.oneof(
-      fc.constant(() => ({ value: 1 })),
-      fc.constant(() => {
-        throw new Error("x");
-      }),
-      fc.constant(async () => ({ value: 1 })),
-      fc.constant(async () => {
-        throw new Error("x");
-      }),
-      fc.array(fc.string()).map((messages) => () => ({
-        issues: messages.map((message) => ({ message })),
-      })),
-      fc.constant(() => undefined),
-      fc.constant(() => ({ issues: [{ message: "m", path: [Symbol("s"), 1, { key: 2 }] }] })),
-    );
-    await fc.assert(
-      fc.asyncProperty(behavior, fc.anything(), async (validate, input) => {
-        const schema = schemaOf<unknown>(validate as never);
-        const sync = decodeSync(schema, input);
-        const async = await decode(schema, input);
-        expect(typeof sync.isOk()).toBe("boolean");
-        expect(typeof async.isOk()).toBe("boolean");
-      }),
-    );
   });
 });
