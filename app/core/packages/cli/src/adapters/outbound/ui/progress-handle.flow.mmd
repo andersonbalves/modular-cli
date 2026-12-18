@@ -1,0 +1,10 @@
+flowchart TD
+    A["E: handler calls ui.progress / handle.advance"] --> B["P: reduce(state, event) clamp and monotonic"]
+    B --> C{"D: output mode (tty, ci, verbose)"}
+    C -->|animated| D["P: progressLine + frame"]
+    C -->|milestones| M["P: line at 10% steps"]
+    C -->|silent| N["no output"]
+    D --> E["E: coordinator writes stderr (throttled)"]
+    M --> E
+    E -->|write error| X["F: ignored, never changes the outcome"]
+    A -->|handler returns or cancels| Z["E: close handles, clear line, restore cursor"]

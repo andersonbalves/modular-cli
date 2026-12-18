@@ -10,6 +10,7 @@ Contrato privilegiado dos módulos: estende o `AddonContext` do SDK com portas d
 - `AddonAdminPort`: lista de addons com tier, origem, permissões efetivas e estado; operações de escrita declaradas (respondem `INTERNAL/NOT_IMPLEMENTED` até `addon-lifecycle`).
 - `SettingsAdminPort`: configurações da CLI e dos addons, com segredos mascarados (`MASKED_SECRET`).
 - `ModuleContext`: `AddonContext` + `moduleId`, `policy`, `addons`, `settings`.
+- `ModuleHeadlessContext`: `ModuleContext` + `ui` (spinner e progresso), o que um handler headless de módulo recebe.
 
 ## Comandos
 

@@ -13,6 +13,8 @@ Runs one selected command: imports only that source's manifest module, builds th
 | Manifest cannot be imported, or no longer declares the path | `INTERNAL/ADDON_LOAD_FAILED` (source = addon), the cache entry is invalidated, exit 1 |
 | Addon section fails its schema | `VALIDATION/INVALID_ADDON_SETTINGS`, exit 2 |
 | Handler throws, rejects, or returns a non-`Result` / non-`CliError` | `INTERNAL/UNEXPECTED_FAILURE` (redacted), audit event, exit 1 |
+| Handler returns blocks outside the vocabulary | `INTERNAL/INVALID_ADDON_OUTPUT` (source = addon), nothing written, exit 1 |
+| Command has only `loadTui` and the TUI cannot open (`--json`, `--no-tui`, CI, no TTY) | `VALIDATION/TUI_REQUIRED`, exit 2 |
 | Cancelled by the first SIGINT | `CANCELLED/OPERATION_CANCELLED`, exit 130, never a success |
 | Success | `RunOutcome` with the addon's `HeadlessOutput`, or the TUI exit code |
 
@@ -28,7 +30,9 @@ Runs one selected command: imports only that source's manifest module, builds th
 | REQ-EXEC-06 | E3 → F2 → P2 | `normalize-outcome.test.ts`, `run-command.flow.int.test.ts` |
 | REQ-POL-05 | E3 | `recorder.test.ts`, `run-command.flow.int.test.ts` (one event per denied variable) |
 | REQ-MOD-01 | E3 | `run-command.flow.int.test.ts` (module vs addon vs impersonator) |
-| REQ-CMD-05 | P1 → D1 | `run-command.flow.int.test.ts` (mode) |
+| REQ-CMD-05 | P1 → D1 | `run-command.flow.int.test.ts` (mode, view-only command is `TUI_REQUIRED`) |
+| REQ-PRES-03 | E3 → P2 | `run-command.flow.int.test.ts` (unknown block is `INVALID_ADDON_OUTPUT`) |
+| REQ-PRES-06, REQ-PORT-10 | E3 | `run-command.flow.int.test.ts` (handler gets `ui`, view does not, session closed before the outcome, a failing ui host never changes it) |
 | REQ-CMD-09 | D3 → F4 | `run-command.flow.int.test.ts` (abort) |
 
 ## Local decisions
