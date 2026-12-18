@@ -98,7 +98,11 @@ try {
       NO_COLOR: "1",
     },
   });
-  assert.equal(humanOut, "✔ Sucesso: Olá, dev! (meu-addon)\n", `unexpected human output: ${humanOut}`);
+  assert.equal(
+    humanOut,
+    "✔ Sucesso: Olá, dev! (meu-addon)\n",
+    `unexpected human output: ${humanOut}`,
+  );
   console.log("generated-project test: ok");
 } finally {
   rmSync(root, { recursive: true, force: true });

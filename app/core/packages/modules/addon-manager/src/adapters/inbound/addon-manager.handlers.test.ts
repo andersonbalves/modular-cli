@@ -2,6 +2,7 @@ import type {
   AddonAdminPort,
   InstalledAddonView,
   ModuleContext,
+  ModuleHeadlessContext,
   PolicyView,
   PreparedOperation,
   ScaffoldPort,
@@ -102,7 +103,7 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
     writeProject: vi.fn(() => okAsync(undefined)),
   };
 
-  const mod: ModuleContext = {
+  const mod: ModuleHeadlessContext = {
     ...context,
     moduleId: "addon-manager",
     session: {} as ModuleContext["session"],

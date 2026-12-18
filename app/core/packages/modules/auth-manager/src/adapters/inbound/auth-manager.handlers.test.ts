@@ -45,17 +45,19 @@ test("REQ-PRES-06 login shows a spinner while it waits and ends it with the outc
   const session = {
     login: () => okAsync({ userId: "u", userName: "User", scopes: [], expiresAt: 1 }),
   };
-  await runCommand(
-    { loadHeadless: async () => loginHandler },
-    { ...ok, session },
-    { args: {}, options: {} },
-  );
+  await runCommand({ loadHeadless: async () => loginHandler }, { ...ok, session } as never, {
+    args: {},
+    options: {},
+  });
   expect(ok.captures.ui.map((event) => event.type)).toEqual(["spinner.start", "spinner.succeed"]);
 
   const failing = createTestContext({ addonId: "auth-manager" });
   const denied = await runCommand(
     { loadHeadless: async () => loginHandler },
-    { ...failing, session: { login: () => errAsync(cliError.auth("AUTH_DENIED", "negado")) } },
+    {
+      ...failing,
+      session: { login: () => errAsync(cliError.auth("AUTH_DENIED", "negado")) },
+    } as never,
     { args: {}, options: {} },
   );
   expect(denied._unsafeUnwrapErr().code).toBe("AUTH_DENIED");

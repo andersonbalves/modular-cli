@@ -32,15 +32,15 @@ describe("REQ-DIAG rendering as blocks (REQ-PRES-01)", () => {
       renderHealth([
         { check: "home", status: "ok", code: "A", message: "ok" },
         { check: "state", status: "error", code: "B", message: "ruim", nextStep: "faça" },
-        { check: "net", status: "unavailable", code: "C", message: "?" },
-        { check: "cfg", status: "warning", code: "D", message: "atenção" },
+        { check: "registry", status: "unavailable", code: "C", message: "?" },
+        { check: "config", status: "warning", code: "D", message: "atenção" },
       ]),
     ).toEqual([
       { kind: "status", level: "success", text: "home: ok" },
       { kind: "status", level: "error", text: "state: ruim" },
       { kind: "text", text: "faça", tone: "muted" },
-      { kind: "status", level: "info", text: "net: ?" },
-      { kind: "status", level: "warning", text: "cfg: atenção" },
+      { kind: "status", level: "info", text: "registry: ?" },
+      { kind: "status", level: "warning", text: "config: atenção" },
     ]);
   });
 
@@ -94,10 +94,9 @@ describe("REQ-DIAG rendering as blocks (REQ-PRES-01)", () => {
   });
 
   test("a command without optional parts shows only the essentials", () => {
+    const { description: _description, examples: _examples, ...rest } = command;
     const bare: CatalogCommand = {
-      ...command,
-      description: undefined,
-      examples: undefined,
+      ...rest,
       arguments: [],
       options: [],
       requirements: { auth: false, env: [] },

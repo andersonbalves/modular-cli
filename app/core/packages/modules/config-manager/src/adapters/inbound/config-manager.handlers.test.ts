@@ -2,6 +2,7 @@ import {
   MASKED_SECRET,
   type AddonAdminPort,
   type ModuleContext,
+  type ModuleHeadlessContext,
   type PolicyView,
   type ScaffoldPort,
   type SettingsAdminPort,
@@ -53,7 +54,7 @@ const makeFakeModuleContext = (
     resetCliSettings: vi.fn(() => okAsync({ backupPath: "/tmp/home/config.yaml.bak.1" })),
   };
 
-  const mod: ModuleContext = {
+  const mod: ModuleHeadlessContext = {
     ...context,
     moduleId: "config-manager",
     session: {} as ModuleContext["session"],

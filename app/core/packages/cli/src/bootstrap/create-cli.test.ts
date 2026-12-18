@@ -190,7 +190,9 @@ describe("REQ-PRES-04 color and width of human output", () => {
     const h = harness({ tty: true, colorDepth: 8, columns: 20 });
     await h.cli.run(["--theme", "light", "self", "doctor"], signal);
     for (const line of h.out.join("").split("\n")) {
-      expect(line.replaceAll(/\u001b\[[0-9;]*m/gu, "").length).toBeLessThanOrEqual(20);
+      expect(line.replaceAll(new RegExp(`${ESC}\\[[0-9;]*m`, "gu"), "").length).toBeLessThanOrEqual(
+        20,
+      );
     }
   });
 });

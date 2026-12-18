@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { planAddonScaffold } from "./plan-scaffold.js";
+import { planAddonScaffold } from "../domain/scaffold/plan-scaffold.js";
 
 const roots: string[] = [];
 afterEach(() => {

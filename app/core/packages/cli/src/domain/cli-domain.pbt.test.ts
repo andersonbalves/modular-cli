@@ -5,7 +5,7 @@ import { renderSuccess } from "./render-human.js";
 
 const ESC = String.fromCharCode(27);
 const visibleLength = (line: string): number =>
-  [...line.replaceAll(/\u001b\[[0-9;]*m/gu, "")].length;
+  [...line.replaceAll(new RegExp(`${ESC}\\[[0-9;]*m`, "gu"), "")].length;
 
 describe("REQ-PRES-04 host rendering", () => {
   test("no rendered line is wider than the width, colored or not", () => {

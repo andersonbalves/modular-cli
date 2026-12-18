@@ -79,7 +79,9 @@ export const buildAddonListEntries = (
   return rows;
 };
 
-export const toAddonListTable = (rows: readonly AddonListRow[]): Block => ({
+export const toAddonListTable = (
+  rows: readonly AddonListRow[],
+): Extract<Block, { kind: "table" }> => ({
   kind: "table",
   columns: [
     { key: "packageName", header: "Pacote" },
