@@ -32,7 +32,7 @@ O restante da rastreabilidade aparece como `warning`. Os limites de cobertura n�
 | :--- | :--- |
 | `.test` | gêmeo unitário do arquivo de mesmo nome |
 | `.int.test` | integração: vários módulos, sistema de arquivos ou registry reais |
-| `.pbt.test` | propriedades; são os únicos que importam `fast-check` |
+| `.pbt.test` | propriedades; são os únicos testes que importam `fast-check` |
 | `.contract.test` | contrato público ou do runtime |
 | `.gate.test` | verificações do próprio projeto |
 

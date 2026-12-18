@@ -31,5 +31,5 @@ Test files SHALL declare their type by suffix: `.test` for the unit twin, `.int.
 - **THEN** the check fails asking for a type suffix or a rename
 
 #### Scenario: Property outside a property file
-- **WHEN** a test file without the `.pbt.test` suffix imports `fast-check`
+- **WHEN** a test file anywhere in the project without the `.pbt.test` suffix loads `fast-check` or `@fast-check/*`, statically, by re-export or dynamically
 - **THEN** the check fails naming the file

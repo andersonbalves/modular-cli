@@ -160,4 +160,26 @@ describe("REQ-GATE-18 test type in the filename", () => {
     expect(result.output).toContain(`error test-naming: ${twin} (imports fast-check`);
     expect(result.output).toContain("error test-naming: test/gates/tool.gate.test.ts");
   });
+
+  test.each([
+    ["a dynamic import", 'export const load = () => import("fast-check");\n'],
+    ["a re-export", 'export * from "fast-check";\n'],
+    ["a named re-export", 'export { test } from "@fast-check/vitest";\n'],
+    ["a @fast-check package", 'import { test } from "@fast-check/vitest";\n'],
+  ])("fast-check reached through %s fails too", (label, content) => {
+    const twin = `${SRC}/domain/rule.test.ts`;
+    const result = run(`indirect-${label.replaceAll(/\W+/g, "-")}`, {
+      ...source,
+      [twin]: content,
+    });
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(`error test-naming: ${twin} (imports fast-check`);
+  });
+
+  test("test files are checked in every directory of the project", () => {
+    const tool = "experimental/replay/compare.test.ts";
+    const result = run("anywhere", { ...source, [tool]: 'import fc from "fast-check";\n' });
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(`error test-naming: ${tool}`);
+  });
 });

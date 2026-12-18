@@ -4,7 +4,7 @@
  *   node scripts/evidence.ts [--root <dir>] [--list]
  *
  * Classifies every product source file as twin, exempt or missing: only `<name>.test.ts(x)` beside
- * it is evidence. Test files under `packages/` and `test/` declare their type by suffix. Findings
+ * it is evidence. Test files anywhere in the project declare their type by suffix. Findings
  * fail the run inside an enforced scope (missing evidence) or always (test names), per
  * `evidence.config.ts`.
  * Identical in every project. Tooling script (imperative shell): not product code.
@@ -75,13 +75,14 @@ const isBarrel = (body: readonly { type: string; source?: unknown }[]): boolean 
       (node.type === "ExportNamedDeclaration" && node.source != null),
   );
 
+/** Installed or built trees: nothing authored in this project lives there. */
+const SKIPPED = new Set(["node_modules", "dist", "target"]);
+
 const findFiles = (root: string, dir: string): string[] =>
   !existsSync(join(root, dir))
     ? []
     : readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-        if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) {
-          return [];
-        }
+        if (SKIPPED.has(entry.name) || entry.name.startsWith(".")) return [];
         const path = `${dir}/${entry.name}`;
         return entry.isDirectory() ? findFiles(root, path) : [path];
       });
@@ -126,14 +127,29 @@ export const namingProblems = (facts: TestFacts): string[] => {
   return problems;
 };
 
+const FAST_CHECK = /^(?:fast-check|@fast-check\/.+)$/;
+
+/** Every module a file loads: static imports, re-exports and literal dynamic imports. */
+const loadedModules = (path: string, source: string): string[] => {
+  const { module } = parseSync(path, source);
+  return [
+    ...module.staticImports.map((entry) => entry.moduleRequest.value),
+    ...module.staticExports.flatMap((statement) =>
+      statement.entries.flatMap((entry) => entry.moduleRequest?.value ?? []),
+    ),
+    ...module.dynamicImports.map(({ moduleRequest }) =>
+      source.slice(moduleRequest.start, moduleRequest.end).replace(/^["'`]|["'`]$/g, ""),
+    ),
+  ];
+};
+
 const testFacts = (root: string, path: string): TestFacts => {
   const stem = path.replace(TEST_FILE, "");
-  const { module } = parseSync(path, readFileSync(join(root, path), "utf8"));
   return {
     path,
     hasSource: isFile(join(root, `${stem}.ts`)) || isFile(join(root, `${stem}.tsx`)),
-    importsFastCheck: module.staticImports.some(
-      (entry) => entry.moduleRequest.value === "fast-check",
+    importsFastCheck: loadedModules(path, readFileSync(join(root, path), "utf8")).some((name) =>
+      FAST_CHECK.test(name),
     ),
   };
 };
@@ -184,7 +200,11 @@ export const inventory = (
       add("evidence-stale-baseline", path, `${path} (no longer missing: remove it)`);
     }
   }
-  for (const path of [...packaged, ...findFiles(root, "test")].filter((p) => TEST_FILE.test(p))) {
+  const others = readdirSync(root, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && e.name !== "packages")
+    .filter((e) => !SKIPPED.has(e.name) && !e.name.startsWith("."))
+    .flatMap((e) => findFiles(root, e.name));
+  for (const path of [...packaged, ...others].filter((p) => TEST_FILE.test(p))) {
     for (const problem of namingProblems(testFacts(root, path))) {
       add("test-naming", path, `${path} (${problem})`);
     }

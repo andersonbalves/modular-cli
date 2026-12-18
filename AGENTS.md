@@ -28,7 +28,7 @@ This project's naming convention overrides the generic `flow.mmd` (and `flow.ts`
 
 ### Test filenames
 
-Every source file with behavior under `packages/*/src` has a unit twin `<name>.test.ts(x)` beside it. Other suites declare their type: `.int.test`, `.pbt.test` (the only files importing `fast-check`), `.contract.test`, `.gate.test`; `.integration.test`, `.registry.test` and `.spec.test` are not used (ADR 0015, REQ-GATE-13/18, enforced by `pnpm run evidence`).
+Every source file with behavior under `packages/*/src` has a unit twin `<name>.test.ts(x)` beside it. Other suites declare their type: `.int.test`, `.pbt.test` (the only test files importing `fast-check`), `.contract.test`, `.gate.test`; `.integration.test`, `.registry.test` and `.spec.test` are not used (ADR 0015, REQ-GATE-13/18, enforced by `pnpm run evidence`).
 
 ## Running the CLI
 

@@ -12,7 +12,7 @@ ADR 0012 accepted a "grouped" mapping as evidence: a file was covered if a liste
 
 - **Every source file with behavior under `packages/*/src` has a unit twin** `<name>.test.ts(x)` beside it. Classification is twin, exempt or missing. Only barrels, declaration-only files (by analysis) and entry points or fixtures with a written reason are exempt; "covered elsewhere" is not a reason.
 - **A unit twin exercises the file's own exports** with its collaborators replaced at ports. For I/O adapters this means fakes or mocks; real file system or registry assertions live in `.int.test` suites.
-- **The test type is in the filename**: `.test` (unit twin), `.int.test`, `.pbt.test`, `.contract.test`, `.gate.test`. `.integration.test`, `.registry.test` and `.spec.test` are not used. `fast-check` is imported only by `.pbt.test` files. `.flow.test` and `.state.test` are ordinary twins of `*.flow.ts` and `*.state.ts`.
+- **The test type is in the filename**: `.test` (unit twin), `.int.test`, `.pbt.test`, `.contract.test`, `.gate.test`. `.integration.test`, `.registry.test` and `.spec.test` are not used. Among test files, only `.pbt.test` ones load `fast-check` or `@fast-check/*` (helpers and generators they share may import it too); the naming rule covers every directory of a project. `.flow.test` and `.state.test` are ordinary twins of `*.flow.ts` and `*.state.ts`.
 - **Debt is carried by `baseline`**, so a scope can be enforced for new behavior before all of its twins exist.
 
 Traceability, incremental enforcement, replay and mutation stay as ADR 0012 decided.

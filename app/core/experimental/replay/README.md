@@ -57,7 +57,7 @@ Apague `experimental/replay/`, `experimental/features/replay-sintetico.feature` 
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-REPLAY-01` | `replay.ts`, `compare.ts`, `sequence.ts` | [replay.test.ts](./replay.test.ts), [compare.test.ts](./compare.test.ts), [replay-sintetico.feature](../features/replay-sintetico.feature) |
-| `REQ-REPLAY-02` | `fixture.ts` | [fixture.test.ts](./fixture.test.ts), [replay.test.ts](./replay.test.ts), [replay-sintetico.feature](../features/replay-sintetico.feature) |
+| `REQ-REPLAY-01` | `replay.ts`, `compare.ts`, `sequence.ts` | [replay.test.ts](./replay.test.ts), [compare.test.ts](./compare.test.ts), [compare.pbt.test.ts](./compare.pbt.test.ts), [sequence.pbt.test.ts](./sequence.pbt.test.ts), [replay-sintetico.feature](../features/replay-sintetico.feature) |
+| `REQ-REPLAY-02` | `fixture.ts` | [fixture.test.ts](./fixture.test.ts), [fixture.pbt.test.ts](./fixture.pbt.test.ts), [replay.test.ts](./replay.test.ts), [replay-sintetico.feature](../features/replay-sintetico.feature) |
 
 Fluxo: [replay.flow.mmd](./replay.flow.mmd).
