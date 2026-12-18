@@ -6,7 +6,7 @@ When applying an OpenSpec change (`openspec-apply-change`, `opsx apply`), follow
 
 1. **Before starting**: fetch the remote and create a feature branch from the remote `main` (`git fetch origin && git switch -c <type>/<change-id> origin/main`). Never apply a change directly on `main`.
 2. **During apply**: make atomic commits whenever possible (one task, or one coherent group of tasks, per commit), following Conventional Commits as in the existing history.
-3. **After archiving the change**: commit every pending change (including the archive and the spec sync), push the branch and open a PR targeting `main` (`gh pr create --base main`).
+3. **After archiving the change**: commit every pending change (including the archive and the spec sync), push the branch and open a PR targeting `main` (`gh pr create --base main`). A branch created from `origin/main` tracks it, so push with the branch named on both sides: `git push -u origin <branch>:<branch>`.
 
 ## Agent skills
 
@@ -29,6 +29,19 @@ This project's naming convention overrides the generic `flow.mmd` (and `flow.ts`
 ### Test filenames
 
 Every source file with behavior under `packages/*/src` has a unit twin `<name>.test.ts(x)` beside it. Other suites declare their type: `.int.test`, `.pbt.test` (the only test files importing `fast-check`), `.contract.test`, `.gate.test`; `.integration.test`, `.registry.test` and `.spec.test` are not used (ADR 0015, REQ-GATE-13/18, enforced by `pnpm run evidence`).
+
+## Running heavy suites
+
+The full suites (`pnpm run check`, `test:coverage`, `task check`, `task verify:isolation`, the acceptance run) start many processes: nested vitest runs, built CLI binaries and launcher chains. Run each one inside a memory cap and on 4 CPUs, one at a time, in the background with its output in a log:
+
+```sh
+systemd-run --user --wait --pipe --same-dir -E PATH="$PATH" -E HOME="$HOME" \
+  -p MemoryMax=10G -p MemorySwapMax=0 taskset -c 0-3 pnpm run check > "$LOG" 2>&1
+```
+
+- The cap turns a runaway into an `oom-kill` of that command, and the summary prints `Memory peak`. Without it, a runaway exhausts RAM and swap and freezes the whole WSL VM, and the agent just looks hung. A full `pnpm run check` in `app/core` peaks around 1 GB; much more means something is spawning without bound.
+- 4 CPUs keeps a few tests that wait with a fixed `setTimeout` (`InstallProgressView`, the `manifest-inspector` timeout) stable; at full parallelism they flake.
+- To find a runaway, run one vitest project at a time (`pnpm exec vitest run --maxWorkers=2 --project <name>`) under the cap and take `ps -eo pid,ppid,rss,args` snapshots while it runs. A chain of identical commands whose parent PIDs link one to the next is the signature.
 
 ## Running the CLI
 
