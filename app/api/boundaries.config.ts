@@ -41,7 +41,8 @@ export const layerRules: LayerRule[] = [
 /** Packages by name; allowed lists keep the order of the ADRs, which is the order printed in failures. */
 const named: Record<string, readonly string[]> = {
   "@modular-cli/sdk": [],
-  "@modular-cli/tui-components": ["sdk"],
+  "@modular-cli/ui-core": [],
+  "@modular-cli/tui-components": ["sdk", "ui-core"],
   "@modular-cli/module-api": ["sdk"],
   "@modular-cli/engine": ["sdk", "module-api"],
 };
@@ -51,6 +52,7 @@ const ADDON_ALLOWED = ["sdk", "tui-components"] as const;
 
 export type PackageKind =
   | "sdk"
+  | "ui-core"
   | "tui-components"
   | "module-api"
   | "engine"

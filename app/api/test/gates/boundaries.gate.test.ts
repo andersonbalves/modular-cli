@@ -255,7 +255,7 @@ const forbiddenImports: PackageCase[] = [
     name: "@modular-cli/tui-components",
     file: "tui/theme.ts",
     specifier: "@modular-cli/module-api",
-    allowed: "sdk",
+    allowed: "sdk, ui-core",
   },
   {
     title: "module-api imports the engine",
@@ -289,6 +289,46 @@ const forbiddenImports: PackageCase[] = [
     specifier: "@modular-cli/tui-components",
     allowed: "sdk, module-api",
   },
+  {
+    title: "ui-core imports the sdk",
+    pkg: "ui-core",
+    name: "@modular-cli/ui-core",
+    file: "domain/status.ts",
+    specifier: "@modular-cli/sdk",
+    allowed: "nothing",
+  },
+  {
+    title: "engine imports ui-core",
+    pkg: "engine",
+    name: "@modular-cli/engine",
+    file: "application/boot.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "sdk, module-api",
+  },
+  {
+    title: "module imports ui-core",
+    pkg: "modules/addon-manager",
+    name: "@modular-cli/addon-manager",
+    file: "application/install.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "module-api, sdk, tui-components",
+  },
+  {
+    title: "addon imports ui-core",
+    pkg: "addon-skills",
+    name: "@modular-cli/addon-skills",
+    file: "application/run.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "sdk, tui-components",
+  },
+  {
+    title: "sdk imports ui-core",
+    pkg: "sdk",
+    name: "@modular-cli/sdk",
+    file: "domain/errors.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "nothing",
+  },
 ];
 
 // Allowed package directions.
@@ -315,6 +355,22 @@ const allowedImports: PackageCase[] = [
     name: "@modular-cli/engine",
     file: "application/boot.ts",
     specifier: "@modular-cli/module-api",
+    allowed: "",
+  },
+  {
+    title: "tui-components imports ui-core",
+    pkg: "tui-components",
+    name: "@modular-cli/tui-components",
+    file: "domain/theme.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "",
+  },
+  {
+    title: "cli imports ui-core",
+    pkg: "cli",
+    name: "@modular-cli/cli",
+    file: "bootstrap/wire.ts",
+    specifier: "@modular-cli/ui-core",
     allowed: "",
   },
   {

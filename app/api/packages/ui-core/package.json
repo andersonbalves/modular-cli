@@ -1,0 +1,23 @@
+{
+  "name": "@modular-cli/ui-core",
+  "version": "0.1.0",
+  "description": "Pure visual identity of modular-cli: tokens, status symbols, sanitization and layout functions shared by the TUI and the Host.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}
