@@ -1,0 +1,24 @@
+import type { TerminalPort } from "../../../domain/watch/watch-ports.js";
+
+/** ANSI "show cursor": a killed TUI may leave the cursor hidden. */
+export const SHOW_CURSOR = "\u001B[?25h";
+
+export interface TerminalFacts {
+  readonly stdinIsTty: boolean;
+  readonly stdoutIsTty: boolean;
+  readonly stdin: { readonly setRawMode?: (mode: boolean) => unknown };
+  readonly writeStdout: (text: string) => void;
+}
+
+/**
+ * Restores what a child that owned the terminal may have left on: a hidden cursor and raw mode.
+ * It never reads stdin (REQ-WATCH-07).
+ */
+export const createTerminal = (facts: TerminalFacts): TerminalPort => ({
+  restore: () => {
+    if (facts.stdoutIsTty) facts.writeStdout(SHOW_CURSOR);
+    if (facts.stdinIsTty && typeof facts.stdin.setRawMode === "function") {
+      facts.stdin.setRawMode(false);
+    }
+  },
+});
