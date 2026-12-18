@@ -6,8 +6,8 @@ import {
   type ScaffoldPort,
   type SettingsAdminPort,
 } from "@modular-cli/module-api";
-import { ok, okAsync } from "@modular-cli/sdk";
-import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
+import { ok, okAsync, type Block, type HeadlessOutput } from "@modular-cli/sdk";
+import { createTestContext, renderBlocks, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test, vi } from "vitest";
 import {
   showHandler,
@@ -16,6 +16,13 @@ import {
   addonConfigHandler,
   resetHandler,
 } from "./config-manager.handlers.js";
+
+const textOf = (output: HeadlessOutput): string =>
+  renderBlocks(output.blocks ?? [], { width: 500 });
+const tableOf = (output: HeadlessOutput) =>
+  output.blocks?.find(
+    (block): block is Extract<Block, { kind: "table" }> => block.kind === "table",
+  );
 
 const AUDIT_NOTICE =
   "Eventos de auditoria de segurança continuam sendo enviados mesmo com a telemetria desativada.";
@@ -78,13 +85,13 @@ describe("REQ-CFG-01..05 config-manager handlers", () => {
     const shown = (
       await runCommand(cmd(["config", "show"]), mod, { args: {}, options: {} })
     )._unsafeUnwrap();
-    expect(shown.table).toBeDefined();
-    expect(shown.message).toContain("/tmp/home/config.yaml");
+    expect(tableOf(shown)).toBeDefined();
+    expect(textOf(shown)).toContain("/tmp/home/config.yaml");
 
     const got = (
       await runCommand(cmd(["config", "get"]), mod, { args: { key: "cli.theme" }, options: {} })
     )._unsafeUnwrap();
-    expect(got.message).toBe("dark");
+    expect(textOf(got)).toBe("dark");
 
     const unknown = await runCommand(cmd(["config", "get"]), mod, {
       args: { key: "cli.missing" },
@@ -103,7 +110,7 @@ describe("REQ-CFG-01..05 config-manager handlers", () => {
     const addonViewed = (
       await runCommand(cmd(["config", "addon"]), mod, { args: { id: "devin" }, options: {} })
     )._unsafeUnwrap();
-    expect(addonViewed.table?.rows[1]?.["value"]).toBe(MASKED_SECRET);
+    expect(tableOf(addonViewed)?.rows[1]?.["value"]).toBe(MASKED_SECRET);
 
     const secretSet = (
       await runCommand(cmd(["config", "addon"]), mod, {
@@ -111,13 +118,13 @@ describe("REQ-CFG-01..05 config-manager handlers", () => {
         options: {},
       })
     )._unsafeUnwrap();
-    expect(secretSet.message).toContain(MASKED_SECRET);
-    expect(secretSet.message).not.toContain("xyz");
+    expect(textOf(secretSet)).toContain(MASKED_SECRET);
+    expect(textOf(secretSet)).not.toContain("xyz");
 
     const reset = (
       await runCommand(cmd(["config", "reset"]), mod, { args: {}, options: { yes: true } })
     )._unsafeUnwrap();
-    expect(reset.message).toContain("config.yaml.bak.1");
+    expect(textOf(reset)).toContain("config.yaml.bak.1");
     expect(settings.resetCliSettings).toHaveBeenCalledWith({ confirmed: true });
   });
 });
@@ -132,7 +139,7 @@ describe("REQ-TEL-04 config show discloses audit events", () => {
 
   test("telemetry disabled and auditAlwaysOn: the output says audit events are still sent", async () => {
     const shown = await show({ telemetryEnabled: false, auditAlwaysOn: true });
-    expect(shown.message).toContain(AUDIT_NOTICE);
+    expect(textOf(shown)).toContain(AUDIT_NOTICE);
     expect((shown.data as { auditEventsAlwaysSent: boolean }).auditEventsAlwaysSent).toBe(true);
   });
 
@@ -142,7 +149,7 @@ describe("REQ-TEL-04 config show discloses audit events", () => {
     [false, false],
   ])("telemetryEnabled=%s auditAlwaysOn=%s: no notice", async (telemetryEnabled, auditAlwaysOn) => {
     const shown = await show({ telemetryEnabled, auditAlwaysOn });
-    expect(shown.message).not.toContain("auditoria");
+    expect(textOf(shown)).not.toContain("auditoria");
     expect((shown.data as { auditEventsAlwaysSent: boolean }).auditEventsAlwaysSent).toBe(false);
   });
 });

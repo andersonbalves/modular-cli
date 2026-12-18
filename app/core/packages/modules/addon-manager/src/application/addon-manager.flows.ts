@@ -1,4 +1,4 @@
-import type { ModuleContext } from "@modular-cli/module-api";
+import type { ModuleContext, ModuleHeadlessContext } from "@modular-cli/module-api";
 import {
   cliError,
   errAsync,
@@ -8,7 +8,12 @@ import {
   type HeadlessOutput,
   type ResultAsync,
 } from "@modular-cli/sdk";
-import { buildAddonListEntries, toAddonListJson, toAddonListTable } from "../domain/list-view.js";
+import {
+  buildAddonListEntries,
+  describePermissions,
+  toAddonListJson,
+  toAddonListTable,
+} from "../domain/list-view.js";
 import { parseInstallSpec } from "../domain/install-spec.js";
 import { planAddonScaffold } from "../domain/scaffold/plan-scaffold.js";
 
@@ -21,7 +26,7 @@ const parseCsvOption = (raw: unknown): readonly string[] => {
 };
 
 export const runInstallFlow = (
-  context: ModuleContext,
+  context: ModuleHeadlessContext,
   input: {
     readonly spec: string;
     readonly registry?: string;
@@ -32,6 +37,8 @@ export const runInstallFlow = (
   const parsed = parseInstallSpec(input.spec);
   if (parsed.isErr()) return errAsync(parsed.error);
 
+  // The download and the commit are the waits worth showing (REQ-PRES-06).
+  const spinner = context.ui.spinner(`Instalando ${input.spec}…`);
   return context.addons
     .prepareInstall({
       spec: input.spec,
@@ -44,10 +51,17 @@ export const runInstallFlow = (
           ...(input.trust === undefined ? {} : { trust: input.trust }),
           ...(input.grantEnv === undefined ? {} : { grantEnv: input.grantEnv }),
         })
-        .map((installed) => {
+        .map((installed): HeadlessOutput => {
           const view = installed[0]!;
+          spinner.stop();
           return {
-            message: `Addon ${view.packageName}@${view.version} instalado (${view.trustTier}).`,
+            blocks: [
+              {
+                kind: "status",
+                level: "success",
+                text: `Addon ${view.packageName}@${view.version} instalado (${view.trustTier}).`,
+              },
+            ],
             data: {
               packageName: view.packageName,
               version: view.version,
@@ -74,26 +88,32 @@ export const runInstallFlow = (
             },
           };
         });
+    })
+    .mapErr((error) => {
+      spinner.fail();
+      return error;
     });
 };
 
 export const runUpdateFlow = (
-  context: ModuleContext,
+  context: ModuleHeadlessContext,
   input: {
     readonly packageName?: string;
     readonly registry?: string;
     readonly trust?: boolean;
     readonly grantEnv?: readonly string[];
   },
-): ResultAsync<HeadlessOutput, CliError> =>
-  context.addons
+): ResultAsync<HeadlessOutput, CliError> => {
+  const spinner = context.ui.spinner("Procurando atualizações…");
+  return context.addons
     .prepareUpdate(input.packageName, {
       ...(input.registry === undefined ? {} : { registry: input.registry }),
     })
     .andThen((prepared) => {
       if (prepared === null) {
+        spinner.stop();
         return okAsync<HeadlessOutput, CliError>({
-          message: "Nenhuma atualização disponível.",
+          blocks: [{ kind: "status", level: "info", text: "Nenhuma atualização disponível." }],
           data: { updated: [] },
         });
       }
@@ -102,44 +122,64 @@ export const runUpdateFlow = (
           ...(input.trust === undefined ? {} : { trust: input.trust }),
           ...(input.grantEnv === undefined ? {} : { grantEnv: input.grantEnv }),
         })
-        .map((updated) => ({
-          message: `${updated.length} addon(s) atualizado(s).`,
-          data: {
-            updated: updated.map((v) => ({
-              packageName: v.packageName,
-              version: v.version,
-              trustTier: v.trustTier,
-            })),
-            previews: prepared.previews.map((preview) => ({
-              packageName: preview.packageName,
-              version: preview.version,
-              trustTier: preview.trustTier,
-              origin: preview.origin,
-              declared: {
-                auth: preview.declared.auth ?? false,
-                env: [...(preview.declared.env ?? [])],
+        .map((updated): HeadlessOutput => {
+          spinner.stop();
+          return {
+            blocks: [
+              {
+                kind: "status",
+                level: "success",
+                text: `${updated.length} addon(s) atualizado(s).`,
               },
-              effective: {
-                auth: preview.effective.auth,
-                env: [...preview.effective.env],
-              },
-            })),
-          },
-        }));
+            ],
+            data: {
+              updated: updated.map((v) => ({
+                packageName: v.packageName,
+                version: v.version,
+                trustTier: v.trustTier,
+              })),
+              previews: prepared.previews.map((preview) => ({
+                packageName: preview.packageName,
+                version: preview.version,
+                trustTier: preview.trustTier,
+                origin: preview.origin,
+                declared: {
+                  auth: preview.declared.auth ?? false,
+                  env: [...(preview.declared.env ?? [])],
+                },
+                effective: {
+                  auth: preview.effective.auth,
+                  env: [...preview.effective.env],
+                },
+              })),
+            },
+          };
+        });
+    })
+    .mapErr((error) => {
+      spinner.fail();
+      return error;
     });
+};
 
 export const runUninstallFlow = (
   context: ModuleContext,
   packageName: string,
 ): ResultAsync<HeadlessOutput, CliError> =>
-  context.addons.uninstall(packageName).map(() => ({
-    message: `Addon ${packageName} removido.`,
+  context.addons.uninstall(packageName).map((): HeadlessOutput => ({
+    blocks: [{ kind: "status", level: "success", text: `Addon ${packageName} removido.` }],
     data: { packageName, removed: true },
   }));
 
 export const runRollbackFlow = (context: ModuleContext): ResultAsync<HeadlessOutput, CliError> =>
-  context.addons.rollback().map(({ generation }) => ({
-    message: `Addon home restaurado para a geração ${generation}.`,
+  context.addons.rollback().map(({ generation }): HeadlessOutput => ({
+    blocks: [
+      {
+        kind: "status",
+        level: "success",
+        text: `Addon home restaurado para a geração ${generation}.`,
+      },
+    ],
     data: { generation },
   }));
 
@@ -149,7 +189,10 @@ export const runListFlow = (context: ModuleContext): ResultAsync<HeadlessOutput,
   const rows = buildAddonListEntries(context.policy, listed.value);
   return okAsync({
     data: toAddonListJson(rows),
-    table: toAddonListTable(rows),
+    blocks:
+      rows.length === 0
+        ? [{ kind: "status", level: "info", text: "Nenhum addon instalado." }]
+        : [toAddonListTable(rows)],
   });
 };
 
@@ -158,8 +201,14 @@ export const runSetEnabledFlow = (
   packageName: string,
   enabled: boolean,
 ): ResultAsync<HeadlessOutput, CliError> =>
-  context.addons.setEnabled(packageName, enabled).map(() => ({
-    message: enabled ? `Addon ${packageName} habilitado.` : `Addon ${packageName} desabilitado.`,
+  context.addons.setEnabled(packageName, enabled).map((): HeadlessOutput => ({
+    blocks: [
+      {
+        kind: "status",
+        level: "success",
+        text: enabled ? `Addon ${packageName} habilitado.` : `Addon ${packageName} desabilitado.`,
+      },
+    ],
     data: { packageName, enabled },
   }));
 
@@ -188,13 +237,21 @@ export const runPermissionsFlow = (
 
   if (toGrant.length > 0 || toRevoke.size > 0) {
     const nextEnv = [...new Set([...currentGranted.filter((e) => !toRevoke.has(e)), ...toGrant])];
-    return context.addons.setGrants(input.packageName, { env: nextEnv }).map(() => ({
-      message: `Permissões de ${input.packageName} atualizadas.`,
-      data: {
-        packageName: input.packageName,
-        grantedEnv: nextEnv,
-      },
-    }));
+    return context.addons
+      .setGrants(input.packageName, { env: nextEnv })
+      .map((): HeadlessOutput => ({
+        blocks: [
+          {
+            kind: "status",
+            level: "success",
+            text: `Permissões de ${input.packageName} atualizadas.`,
+          },
+        ],
+        data: {
+          packageName: input.packageName,
+          grantedEnv: nextEnv,
+        },
+      }));
   }
 
   const ceiling =
@@ -206,7 +263,24 @@ export const runPermissionsFlow = (
         });
 
   return okAsync({
-    message: `Permissões de ${target.packageName} (${target.trustTier}).`,
+    blocks: [
+      { kind: "text", text: `Permissões de ${target.packageName} (${target.trustTier}).` },
+      {
+        kind: "keyValue",
+        entries: [
+          {
+            key: "Declaradas",
+            value: describePermissions(target.declared.auth ?? false, target.declared.env ?? []),
+          },
+          { key: "Limite", value: describePermissions(ceiling.auth, ceiling.env) },
+          { key: "Concedidas", value: describePermissions(undefined, currentGranted) },
+          {
+            key: "Efetivas",
+            value: describePermissions(target.effective.auth, target.effective.env),
+          },
+        ],
+      },
+    ],
     data: {
       packageName: target.packageName,
       trustTier: target.trustTier,
@@ -238,8 +312,11 @@ export const runInitAddonFlow = (
   });
   if (planned.isErr()) return errAsync(planned.error);
 
-  return context.scaffold.writeProject(input.directory, planned.value).map(() => ({
-    message: `Projeto de addon criado em ${input.directory}.`,
+  return context.scaffold.writeProject(input.directory, planned.value).map((): HeadlessOutput => ({
+    blocks: [
+      { kind: "status", level: "success", text: `Projeto de addon criado em ${input.directory}.` },
+      { kind: "list", items: planned.value.map((f) => f.path) },
+    ],
     data: {
       directory: input.directory,
       id: input.id,
