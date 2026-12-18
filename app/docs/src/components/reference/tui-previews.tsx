@@ -2,27 +2,13 @@ import { Replay } from "../terminal/terminal-replay";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cache } from "react";
-import { z } from "zod";
+import { decodeTuiPreviews } from "../../domain/documentation/reference/tui-previews";
 import { isSafe } from "../../domain/documentation/capture/validation";
-
-const previews = z
-  .array(
-    z.object({
-      symbol: z.string().min(1),
-      label: z.string().min(1),
-      frame: z
-        .string()
-        .min(1)
-        .refine((frame) => isSafe(frame, [])),
-      source: z.string().min(1),
-    }),
-  )
-  .min(1);
 
 const loadPreviews = cache(async () => {
   const file = join(process.cwd(), "generated", "tui-previews.json");
   try {
-    return previews.parse(JSON.parse(await readFile(file, "utf8")));
+    return decodeTuiPreviews(JSON.parse(await readFile(file, "utf8")));
   } catch (cause) {
     throw new Error(`Prévia Ink ausente ou inválida em ${file}`, { cause });
   }
@@ -62,7 +48,7 @@ export async function TuiPreviews({ symbol }: { symbol: string }) {
       {examples.map(({ label, frame, source }) => (
         <figure key={label}>
           <figcaption>{label}</figcaption>
-          <pre className="terminal-output">{frame}</pre>
+          <pre className="tui-preview-frame">{frame}</pre>
           <details>
             <summary>Código do exemplo</summary>
             <pre>{source}</pre>

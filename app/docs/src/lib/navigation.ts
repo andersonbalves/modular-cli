@@ -1,5 +1,5 @@
 export const sections = [
-  { href: "/docs/documentacao", title: "Documentação", description: "Instalação e uso da CLI" },
+  { href: "/docs/documentacao", title: "Usar a CLI", description: "Instalação e uso da CLI" },
   {
     href: "/docs/addons",
     title: "Desenvolvimento de Addons",

@@ -5,6 +5,8 @@ import { CommandIndex } from "../../../components/reference/command-index";
 import { Terminal } from "../../../components/terminal/terminal";
 import { Mermaid } from "../../../components/mermaid/mermaid";
 import { ModuleNavigation } from "../../../components/module/module-navigation";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Callout } from "fumadocs-ui/components/callout";
 import { Steps, Step } from "fumadocs-ui/components/steps";
 import { File, Files, Folder } from "fumadocs-ui/components/files";
 import { source } from "../../../lib/source";
@@ -36,6 +38,9 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
             Terminal,
             CommandIndex,
             ModuleNavigation,
+            Tab,
+            Tabs,
+            Callout,
             Steps,
             Step,
             File,
