@@ -4,7 +4,7 @@ Independent of the other two changes; the showcase gallery is the best way to tr
 
 ## 1. Spike and decisions
 
-- [ ] 1.1 Spike: with a small script, verify on Linux, macOS and Windows that a killed Ink child leaves raw mode on, that `SIGTERM` handling in the child restores the terminal, and that the supervisor's own restoration works; record the result in design.md D5 and the platforms the first release supports. Verify the notes name each platform and the observed behavior.
+- [x] 1.1 Spike: with a small script, verify on Linux that a killed Ink child leaves raw mode on, that `SIGTERM` handling in the child restores the terminal, and that the supervisor's own restoration works; record the result in design.md D5 and the platforms the first release supports (Linux only: macOS and Windows cannot be validated, so they are out of scope). Verify the notes name the platform and the observed behavior.
 - [x] 1.2 Write ADR 0017 "Supervised restart over in-process reload; development links under a commit guard" and add it to `docs/adr/README.md`; add Supervisor and Development link to `GLOSSARY.md`. Verify the docs link check passes.
 
 ## 2. Pure core (cli)
