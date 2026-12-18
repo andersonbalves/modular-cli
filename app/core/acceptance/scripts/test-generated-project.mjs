@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,6 +103,36 @@ try {
     "✔ Sucesso: Olá, dev! (meu-addon)\n",
     `unexpected human output: ${humanOut}`,
   );
+
+  // 5. The watch loop (REQ-SCAF-05): `dev` rebuilds on change and `--watch` reruns the command with the new output.
+  const { CI: _ci, ...envWithoutCi } = process.env;
+  const dev = spawn("pnpm", ["run", "dev"], { cwd: projectDir, stdio: "ignore", detached: true });
+  const watcher = spawn(
+    process.execPath,
+    [entry, "--watch", "meuaddon", "hello", "dev", "--json"],
+    {
+      env: { ...envWithoutCi, MODULAR_CLI_HOME: home, MODULAR_CLI_DEV_ADDONS: projectDir },
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  let watched = "";
+  watcher.stdout.on("data", (chunk) => (watched += chunk));
+  const until = async (text) => {
+    const deadline = Date.now() + 60_000;
+    while (!watched.includes(text) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert.ok(watched.includes(text), `the watch loop never printed ${text}; stdout: ${watched}`);
+  };
+  try {
+    await until("Olá, dev!");
+    const greeting = join(projectDir, "src", "domain", "greeting.ts");
+    writeFileSync(greeting, readFileSync(greeting, "utf8").replace("Olá,", "Oi,"));
+    await until("Oi, dev!");
+  } finally {
+    watcher.kill("SIGINT");
+    process.kill(-dev.pid, "SIGTERM");
+  }
   console.log("generated-project test: ok");
 } finally {
   rmSync(root, { recursive: true, force: true });

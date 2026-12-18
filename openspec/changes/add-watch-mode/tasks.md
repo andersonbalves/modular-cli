@@ -33,7 +33,7 @@ Independent of the other two changes; the showcase gallery is the best way to tr
 ## 5. Watch task and scaffold
 
 - [x] 5.1 `task dev:watch` (and per-project `watch` tasks): TypeScript watchers for `app/core` and `app/addons-examples`, for `app/api` only with active links, and the supervised development CLI with `MODULAR_CLI_HOME` set; clean shutdown of everything it started [REQ-DEV-13, REQ-DEV-08]. Failing test first: a script test with fake commands (links on and off, shutdown, message when `app/api` is not watched); verify by editing a component through the showcase gallery by hand and seeing it restart.
-- [ ] 5.2 Add the `dev` script and the two-terminal instructions to the scaffold output [REQ-SCAF-05]. Failing tests first: `plan-scaffold.test.ts` for the script and README text; verify with the generated-project acceptance script.
+- [x] 5.2 Add the `dev` script and the two-terminal instructions to the scaffold output [REQ-SCAF-05]. Failing tests first: `plan-scaffold.test.ts` for the script and README text; verify with the generated-project acceptance script.
 - [ ] 5.3 Update the `modular-cli-addon` skill, `AGENTS.md` (running the CLI, link rules), `README.md`, `docs/ROADMAP.md` and `docs/ADDON_DISTRIBUTION.md` with the watch loop, polling variable and link tasks; verify the documented commands run as written.
 
 ## 6. Integration
