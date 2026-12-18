@@ -2,7 +2,7 @@
 
 ## Próxima entrega
 
-As changes **01** a **06** estão arquivadas; a **07** está em implementação. Aplicar e arquivar uma change por vez.
+As changes **01** a **07** estão arquivadas. Aplicar e arquivar uma change por vez.
 
 | Ordem | Change | Depende de | Estado |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ As changes **01** a **06** estão arquivadas; a **07** está em implementação.
 | 04 | [`strengthen-testing-and-traceability`](../openspec/changes/archive/2026-12-16-strengthen-testing-and-traceability/proposal.md) | 03 | **Arquivada** |
 | 05 | [`addon-conformance-and-diagnostics`](../openspec/changes/archive/2026-12-16-addon-conformance-and-diagnostics/proposal.md) | 04 | **Arquivada** |
 | 06 | [`flow-replay-and-mcp-exploration`](../openspec/changes/archive/2026-12-16-flow-replay-and-mcp-exploration/proposal.md) | 05 | **Arquivada** |
-| 07 | [`add-visual-foundation`](../openspec/changes/add-visual-foundation/proposal.md) | 06 | **Em implementação** |
+| 07 | [`add-visual-foundation`](../openspec/changes/archive/2026-12-18-add-visual-foundation/proposal.md) | 06 | **Arquivada** |
 | 08 | [`add-showcase-addon`](../openspec/changes/add-showcase-addon/proposal.md) | 07 | Proposta |
 | 09 | [`add-watch-mode`](../openspec/changes/add-watch-mode/proposal.md) | 07 | Proposta |
 
