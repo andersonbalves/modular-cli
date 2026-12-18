@@ -14,6 +14,7 @@ describe("REQ-ERR-05 SDK-owned error codes", () => {
       RESERVED_COMMAND_ROOT: "VALIDATION",
       COMMAND_OUTSIDE_NAMESPACE: "VALIDATION",
       SCHEMA_VALIDATION_FAILED: "VALIDATION",
+      TUI_REQUIRED: "VALIDATION",
       CAPABILITY_DENIED: "AUTH",
       NO_SESSION: "AUTH",
       INSUFFICIENT_SCOPES: "AUTH",
@@ -23,6 +24,7 @@ describe("REQ-ERR-05 SDK-owned error codes", () => {
       UNEXPECTED_FAILURE: "INTERNAL",
       ASYNC_SCHEMA_IN_SYNC_PARSE: "INTERNAL",
       SCHEMA_VALIDATOR_CRASHED: "INTERNAL",
+      INVALID_ADDON_OUTPUT: "INTERNAL",
     });
     expect(SDK_ERROR_CODES.every(isValidErrorCode)).toBe(true);
   });
@@ -94,6 +96,18 @@ describe("REQ-ERR-06 PT-BR messages and hints (failure mapping table)", () => {
       1,
     ],
     [sdkErrors.schemaValidatorCrashed(), "Falha inesperada do validador.", undefined, 1],
+    [
+      sdkErrors.invalidAddonOutput("skills", "blocks[0].kind: desconhecido"),
+      "O addon skills devolveu uma saída inválida.",
+      "Reporte o problema ao autor do addon; execute com --verbose para ver o detalhe.",
+      1,
+    ],
+    [
+      sdkErrors.tuiRequired("skills browse"),
+      'O comando "skills browse" requer um terminal interativo.',
+      "Execute em um terminal interativo, sem --no-tui, --json ou CI.",
+      2,
+    ],
   ] as const;
 
   test.each(rows)("%#", (error, message, hint, exit) => {
@@ -113,6 +127,11 @@ describe("REQ-ERR-06 PT-BR messages and hints (failure mapping table)", () => {
     expect(sdkErrors.invalidManifest(["x"], "skills").details).toEqual({ addon: "skills" });
     expect(sdkErrors.commandOutsideNamespace("d", "p").details).toEqual({ path: "d", prefix: "p" });
     expect(sdkErrors.reservedCommandRoot("login").details).toEqual({ path: "login" });
+    expect(sdkErrors.invalidAddonOutput("skills", "blocks[0]: x").details).toEqual({
+      addon: "skills",
+      issue: "blocks[0]: x",
+    });
+    expect(sdkErrors.tuiRequired("skills browse").details).toEqual({ command: "skills browse" });
   });
 
   test("causes are kept on the record", () => {

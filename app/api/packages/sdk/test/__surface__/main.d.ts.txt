@@ -137,6 +137,11 @@ readonly category: "VALIDATION";
 readonly message: "<issues>";
 readonly hint: "Verifique os parâmetros informados ou execute com --help.";
 };
+readonly TUI_REQUIRED: {
+readonly category: "VALIDATION";
+readonly message: 'O comando "<command>" requer um terminal interativo.';
+readonly hint: "Execute em um terminal interativo, sem --no-tui, --json ou CI.";
+};
 readonly CAPABILITY_DENIED: {
 readonly category: "AUTH";
 readonly message: "O addon não tem permissão para usar a sessão do usuário.";
@@ -178,6 +183,11 @@ readonly SCHEMA_VALIDATOR_CRASHED: {
 readonly category: "INTERNAL";
 readonly message: "Falha inesperada do validador.";
 };
+readonly INVALID_ADDON_OUTPUT: {
+readonly category: "INTERNAL";
+readonly message: "O addon <addon> devolveu uma saída inválida.";
+readonly hint: "Reporte o problema ao autor do addon; execute com --verbose para ver o detalhe.";
+};
 };
 export type SdkErrorCode = keyof typeof ERROR_CATALOG;
 export declare const SDK_ERROR_CODES: readonly SdkErrorCode[];
@@ -188,6 +198,7 @@ readonly unsupportedApiVersion: (received: number | string, supported: readonly 
 readonly reservedCommandRoot: (path: string) => CliError;
 readonly commandOutsideNamespace: (path: string, prefix: string) => CliError;
 readonly schemaValidationFailed: (issues: readonly string[]) => CliError;
+readonly tuiRequired: (command: string) => CliError;
 readonly capabilityDenied: () => CliError;
 readonly noSession: () => CliError;
 readonly insufficientScopes: (missing: readonly string[]) => CliError;
@@ -195,6 +206,7 @@ readonly sessionExpired: () => CliError;
 readonly requestFailed: (host: string, cause?: unknown) => CliError;
 readonly operationCancelled: () => CliError;
 readonly unexpectedFailure: (source: string, cause?: unknown) => CliError;
+readonly invalidAddonOutput: (addon: string, issue: string) => CliError;
 readonly asyncSchemaInSyncParse: () => CliError;
 readonly schemaValidatorCrashed: (cause?: unknown) => CliError;
 };
@@ -624,6 +636,17 @@ readonly text: string;
 readonly language?: string;
 };
 
+// domain/presentation/decode-blocks.d.ts
+import { type Result } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+import { type Block } from "./block.js";
+/**
+* Validates what a headless handler returned as `blocks` against the closed vocabulary and returns a
+* clean copy (REQ-PRES-01, REQ-PRES-03). Total: any input, even a hostile one, ends in a `Result`; a
+* failure is `INTERNAL/INVALID_ADDON_OUTPUT` naming the addon, with the first issue in `details.issue`.
+*/
+export declare const decodeBlocks: (input: unknown, addonId: string) => Result<readonly Block[], CliError>;
+
 // index.d.ts
 export { ERROR_CATEGORIES, EXIT_CODES, EXIT_SUCCESS, type CliErrorCategory, } from "./domain/errors/categories.js";
 export { cliError, isCliError, isValidErrorCode, type CliError, type CliErrorOptions, type ErrorCode, type ErrorDetails, } from "./domain/errors/cli-error.js";
@@ -632,6 +655,7 @@ export { ERROR_CATALOG, SDK_ERROR_CODES, sdkErrors, type ErrorCatalogEntry, type
 export { decode, decodeSync, formatIssue } from "./domain/decoding/decode.js";
 export { ENVELOPE_SCHEMA_VERSION, exitCodeOfOutcome, toEnvelope, type Envelope, type FailureEnvelope, type SuccessEnvelope, } from "./domain/errors/envelope.js";
 export type { HeadlessOutput, JsonValue } from "./domain/execution/headless-output.js";
+export { decodeBlocks } from "./domain/presentation/decode-blocks.js";
 export { BLOCK_KINDS, MAX_SECTION_DEPTH, STATUS_BLOCK_LEVELS, TEXT_TONES, type Block, type BlockKind, type KeyValueEntry, type StatusBlockLevel, type TableBlockColumn, type TableCell, type TextTone, type TreeBlockNode, } from "./domain/presentation/block.js";
 export { P, Result, ResultAsync, err, errAsync, fromPromise, fromThrowable, match, ok, okAsync, safeTry, } from "./domain/fp/index.js";
 export { API_VERSION, SUPPORTED_API_VERSIONS, isSupportedApiVersion, type ApiVersion, } from "./domain/manifest/api-version.js";

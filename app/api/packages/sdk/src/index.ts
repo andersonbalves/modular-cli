@@ -32,6 +32,7 @@ export {
   type SuccessEnvelope,
 } from "./domain/errors/envelope.js";
 export type { HeadlessOutput, JsonValue } from "./domain/execution/headless-output.js";
+export { decodeBlocks } from "./domain/presentation/decode-blocks.js";
 export {
   BLOCK_KINDS,
   MAX_SECTION_DEPTH,
