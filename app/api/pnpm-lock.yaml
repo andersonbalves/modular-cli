@@ -224,6 +224,9 @@ importers:
       '@modular-cli/sdk':
         specifier: workspace:^
         version: link:../sdk
+      '@modular-cli/ui-core':
+        specifier: workspace:^
+        version: link:../ui-core
     devDependencies:
       '@types/node':
         specifier: ^26.6.12

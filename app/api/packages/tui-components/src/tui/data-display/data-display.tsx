@@ -1,12 +1,8 @@
 import { Box, Text as InkText } from "ink";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  tableLines,
-  type TableCellValue,
-  type TableColumn,
-} from "../../domain/layout/table-lines.js";
-import { treeLines, type TreeNode } from "../../domain/layout/tree-lines.js";
-import type { ThemeToken } from "../../domain/theme/tokens.js";
+import { tableLines, type TableCellValue, type TableColumn } from "@modular-cli/ui-core";
+import { treeLines, type TreeNode } from "@modular-cli/ui-core";
+import type { ThemeToken } from "@modular-cli/ui-core";
 import { useTerminalColumns } from "../providers/TerminalProvider.js";
 import { useTokenStyle } from "../providers/ThemeProvider.js";
 

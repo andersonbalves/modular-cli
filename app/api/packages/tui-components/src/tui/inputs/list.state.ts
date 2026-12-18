@@ -1,4 +1,4 @@
-import { viewportWindow } from "../../domain/layout/viewport-window.js";
+import { viewportWindow } from "@modular-cli/ui-core";
 
 /** Cursor and scroll position of a list longer than its viewport. */
 export interface ListState {

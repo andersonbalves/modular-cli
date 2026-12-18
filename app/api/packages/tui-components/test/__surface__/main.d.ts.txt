@@ -1,16 +1,5 @@
-// domain/keymap/reserved-keys.d.ts
-/** Global shortcuts the host owns; an addon can never rebind them (REQ-TUI-04). */
-export declare const RESERVED_KEYS: {
-readonly "ctrl+c": "cancel";
-readonly esc: "back";
-readonly "?": "help";
-};
-export type ReservedKey = keyof typeof RESERVED_KEYS;
-export type ReservedAction = (typeof RESERVED_KEYS)[ReservedKey];
-export declare const isReservedKey: (key: string) => key is ReservedKey;
-
 // domain/keymap/resolve-bindings.d.ts
-import { type ReservedAction } from "./reserved-keys.js";
+import { type ReservedAction } from "@modular-cli/ui-core";
 /** An addon asked for a key the host reserves. The registration is ignored and reported. */
 export interface KeyConflict {
 readonly addonId: string;
@@ -48,113 +37,9 @@ readonly meta?: boolean;
 */
 export declare const chordOf: (input: string, key: KeyFlags) => string | undefined;
 
-// domain/layout/column-widths.d.ts
-export declare const DEFAULT_COLUMN_GAP = 2;
-/**
-* Widths for a table in `totalWidth` columns: the wanted widths when they fit, otherwise the widest
-* columns shrink first (water-filling). The result plus the gaps never exceeds `totalWidth` (REQ-TUI-05).
-*/
-export declare const columnWidths: (wanted: readonly number[], totalWidth: number, gap?: number) => number[];
-/** A cell's text on one line, cut to `width` with an ellipsis. */
-export declare const truncate: (text: string, width: number) => string;
-export declare const padEnd: (text: string, width: number) => string;
-
-// domain/layout/table-lines.d.ts
-export type TableCellValue = string | number | boolean | null | undefined;
-export interface TableColumn {
-readonly key: string;
-readonly header: string;
-/** Wanted width; defaults to the widest cell. */
-readonly width?: number;
-}
-export interface TableLines {
-readonly header: string;
-readonly rule: string;
-readonly rows: readonly string[];
-}
-/** The table as plain lines, each at most `width` characters (REQ-TUI-05). Pure and deterministic. */
-export declare const tableLines: (columns: readonly TableColumn[], rows: readonly Readonly<Record<string, TableCellValue>>[], width: number, gap?: number) => TableLines;
-
-// domain/layout/tree-lines.d.ts
-export interface TreeNode {
-readonly label: string;
-readonly children?: readonly TreeNode[];
-}
-export interface TreeLine {
-readonly text: string;
-readonly depth: number;
-}
-/** The tree as indented lines with box-drawing connectors. */
-export declare const treeLines: (nodes: readonly TreeNode[]) => TreeLine[];
-
-// domain/layout/viewport-window.d.ts
-export interface Viewport {
-/** First visible index. */
-readonly start: number;
-/** One past the last visible index. */
-readonly end: number;
-}
-/**
-* The slice of a long list that is visible. Scrolls the least that keeps the cursor inside the window,
-* starting from the previous `start` (REQ-TUI-05).
-*/
-export declare const viewportWindow: (total: number, visible: number, cursor: number, previousStart?: number) => Viewport;
-
-// domain/theme/palettes.d.ts
-import type { ThemeToken, TokenStyle } from "./tokens.js";
-export type Palette = Readonly<Record<ThemeToken, TokenStyle & {
-readonly color: string;
-}>>;
-/** Built-in palettes by theme name. */
-export declare const PALETTES: {
-readonly dark: Readonly<Record<"accent" | "border" | "selection" | "status.error" | "status.info" | "status.success" | "status.warning" | "text.muted" | "text.primary" | "text.secondary", TokenStyle & {
-readonly color: string;
-}>>;
-readonly light: Readonly<Record<"accent" | "border" | "selection" | "status.error" | "status.info" | "status.success" | "status.warning" | "text.muted" | "text.primary" | "text.secondary", TokenStyle & {
-readonly color: string;
-}>>;
-};
-export type ThemeName = keyof typeof PALETTES;
-export declare const DEFAULT_THEME: ThemeName;
-export declare const THEME_NAMES: readonly ThemeName[];
-
-// domain/theme/resolve-tokens.d.ts
-import { type ThemeName } from "./palettes.js";
-import type { ThemeToken, TokenStyle } from "./tokens.js";
-export declare const isThemeName: (name: string) => name is ThemeName;
-/** An unknown theme name falls back to `dark` (REQ-TUI-02). */
-export declare const resolveThemeName: (name: string) => ThemeName;
-/**
-* The style of a token in a theme. With colors off the style is empty: status stays distinguishable by
-* text or symbol, never by color (REQ-TUI-03).
-*/
-export declare const resolveToken: (theme: string, token: ThemeToken, colorEnabled: boolean) => TokenStyle;
-/**
-* `NO_COLOR` (https://no-color.org): set and not empty. Pure: the caller reads the environment.
-*/
-export declare const colorEnabledFor: (noColor: string | undefined, colorDepth: number | undefined) => boolean;
-
-// domain/theme/tokens.d.ts
-/** Semantic color tokens: components never hard-code colors (REQ-TUI-02). */
-export declare const THEME_TOKENS: readonly ["text.primary", "text.secondary", "text.muted", "status.success", "status.error", "status.warning", "status.info", "accent", "border", "selection"];
-export type ThemeToken = (typeof THEME_TOKENS)[number];
-/** What a component applies to a piece of text. Empty when colors are off (REQ-TUI-03). */
-export interface TokenStyle {
-readonly color?: string;
-readonly bold?: boolean;
-readonly dimColor?: boolean;
-}
-
 // index.d.ts
-export { THEME_NAMES, DEFAULT_THEME, type ThemeName } from "./domain/theme/palettes.js";
-export { THEME_TOKENS, type ThemeToken, type TokenStyle } from "./domain/theme/tokens.js";
-export { colorEnabledFor, isThemeName, resolveThemeName, resolveToken, } from "./domain/theme/resolve-tokens.js";
-export { RESERVED_KEYS, isReservedKey, type ReservedAction, type ReservedKey, } from "./domain/keymap/reserved-keys.js";
+export { THEME_NAMES, DEFAULT_THEME, type ThemeName, THEME_TOKENS, type ThemeToken, type TokenStyle, colorEnabledFor, isThemeName, resolveThemeName, resolveToken, RESERVED_KEYS, isReservedKey, type ReservedAction, type ReservedKey, columnWidths, truncate, viewportWindow, type Viewport, type TableCellValue, type TableColumn, type TreeNode, } from "@modular-cli/ui-core";
 export { chordOf, resolveBindings, type KeyConflict } from "./domain/keymap/resolve-bindings.js";
-export { columnWidths, truncate } from "./domain/layout/column-widths.js";
-export { viewportWindow, type Viewport } from "./domain/layout/viewport-window.js";
-export type { TableCellValue, TableColumn } from "./domain/layout/table-lines.js";
-export type { TreeNode } from "./domain/layout/tree-lines.js";
 export { ThemeProvider, useTheme, useTokenStyle, type ThemeProviderProps, } from "./tui/providers/ThemeProvider.js";
 export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
 export { KeymapProvider, useKeybindings, type KeyHandlers, type KeymapProviderProps, } from "./tui/providers/KeymapProvider.js";
@@ -191,9 +76,9 @@ export {};
 
 // tui/data-display/data-display.d.ts
 import { type ReactNode } from "react";
-import { type TableCellValue, type TableColumn } from "../../domain/layout/table-lines.js";
-import { type TreeNode } from "../../domain/layout/tree-lines.js";
-import type { ThemeToken } from "../../domain/theme/tokens.js";
+import { type TableCellValue, type TableColumn } from "@modular-cli/ui-core";
+import { type TreeNode } from "@modular-cli/ui-core";
+import type { ThemeToken } from "@modular-cli/ui-core";
 export interface TextProps {
 readonly tone?: ThemeToken;
 readonly bold?: boolean;
@@ -340,7 +225,7 @@ export declare const useTerminalColumns: () => number;
 
 // tui/providers/ThemeProvider.d.ts
 import { type ReactNode } from "react";
-import type { ThemeToken, TokenStyle } from "../../domain/theme/tokens.js";
+import type { ThemeToken, TokenStyle } from "@modular-cli/ui-core";
 export interface ThemeValue {
 readonly theme: string;
 /** Decided once by the shell (NO_COLOR, color depth) and passed down as data. */

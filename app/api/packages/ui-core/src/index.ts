@@ -1,1 +1,35 @@
-export {};
+// Public entry of @modular-cli/ui-core: the pure visual identity (ADR 0016). No I/O, no UI framework.
+export {
+  THEME_NAMES,
+  DEFAULT_THEME,
+  PALETTES,
+  type Palette,
+  type ThemeName,
+} from "./domain/theme/palettes.js";
+export { THEME_TOKENS, type ThemeToken, type TokenStyle } from "./domain/theme/tokens.js";
+export {
+  colorEnabledFor,
+  isThemeName,
+  resolveThemeName,
+  resolveToken,
+} from "./domain/theme/resolve-tokens.js";
+export {
+  RESERVED_KEYS,
+  isReservedKey,
+  type ReservedAction,
+  type ReservedKey,
+} from "./domain/keymap/reserved-keys.js";
+export {
+  DEFAULT_COLUMN_GAP,
+  columnWidths,
+  padEnd,
+  truncate,
+} from "./domain/layout/column-widths.js";
+export { viewportWindow, type Viewport } from "./domain/layout/viewport-window.js";
+export {
+  tableLines,
+  type TableCellValue,
+  type TableColumn,
+  type TableLines,
+} from "./domain/layout/table-lines.js";
+export { treeLines, type TreeLine, type TreeNode } from "./domain/layout/tree-lines.js";

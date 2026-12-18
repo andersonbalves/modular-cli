@@ -1,4 +1,4 @@
-import { isReservedKey, RESERVED_KEYS, type ReservedAction } from "./reserved-keys.js";
+import { isReservedKey, RESERVED_KEYS, type ReservedAction } from "@modular-cli/ui-core";
 
 /** An addon asked for a key the host reserves. The registration is ignored and reported. */
 export interface KeyConflict {

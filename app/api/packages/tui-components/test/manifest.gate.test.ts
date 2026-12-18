@@ -26,7 +26,10 @@ describe("REQ-TUI-01 single React and Ink instance", () => {
     );
   });
 
-  test("the only runtime dependency is the sdk", () => {
-    expect(Object.keys(manifest.dependencies ?? {})).toEqual(["@modular-cli/sdk"]);
+  test("the only runtime dependencies are the sdk and ui-core", () => {
+    expect(Object.keys(manifest.dependencies ?? {})).toEqual([
+      "@modular-cli/sdk",
+      "@modular-cli/ui-core",
+    ]);
   });
 });

@@ -1,7 +1,7 @@
 import { Text } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, test } from "vitest";
-import { PALETTES } from "../../domain/theme/palettes.js";
+import { PALETTES } from "@modular-cli/ui-core";
 import { ThemeProvider, useTheme, useTokenStyle } from "./ThemeProvider.js";
 
 const Probe = () => {

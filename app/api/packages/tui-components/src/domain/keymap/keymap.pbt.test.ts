@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { isReservedKey } from "./reserved-keys.js";
+import { isReservedKey } from "@modular-cli/ui-core";
 import { resolveBindings } from "./resolve-bindings.js";
 
 describe("REQ-TUI-04 reserved keys", () => {

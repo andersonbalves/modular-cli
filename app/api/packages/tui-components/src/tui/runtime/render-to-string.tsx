@@ -1,6 +1,6 @@
 import { renderToString as inkRenderToString } from "ink";
 import type { ReactNode } from "react";
-import { colorEnabledFor } from "../../domain/theme/resolve-tokens.js";
+import { colorEnabledFor } from "@modular-cli/ui-core";
 import { TerminalProvider } from "../providers/TerminalProvider.js";
 import { ThemeProvider } from "../providers/ThemeProvider.js";
 
