@@ -1,5 +1,12 @@
 // Development-only policy: this entry is excluded from the published package.
+import { fileURLToPath } from "node:url";
 import { createEmbeddedPolicySource, embeddedPolicy, runProcess } from "../dist/index.js";
+import { linkedPackageRoots, watchRoots } from "./link-roots.mjs";
+
+// The repository root, where `task dev:link` keeps its state; the variable lets tests use a throwaway one.
+const repoRoot =
+  process.env["MODULAR_CLI_DEV_REPO_ROOT"] ??
+  fileURLToPath(new URL("../../../../../", import.meta.url));
 
 const developmentPolicy = {
   ...embeddedPolicy,
@@ -45,4 +52,8 @@ const developmentPolicy = {
 await runProcess({
   development: true,
   policySource: createEmbeddedPolicySource(developmentPolicy),
+  // Under `--watch`: rebuilds of the Host (and of the linked api packages) restart the command.
+  extraRoots: watchRoots(repoRoot),
+  // Linked packages must use the Host's react, ink and shared packages: one instance (REQ-DEV-12).
+  guardedRoots: linkedPackageRoots(repoRoot),
 });
