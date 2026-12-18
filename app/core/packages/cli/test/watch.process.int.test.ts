@@ -15,6 +15,16 @@ const addonSource = (word: string): string => `export default {
       isOk: () => true, isErr: () => false,
       value: { data: { word: "${word}" }, blocks: [{ kind: "text", text: "palavra: ${word}" }] },
     }) }),
+  }, {
+    path: ["watched", "hold"], summary: "Waits for cancellation",
+    loadHeadless: async () => ({ execute: async (_input, context) => {
+      context.logger.info("segurando");
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 20000);
+        context.signal.addEventListener("abort", () => (clearTimeout(timer), resolve(undefined)), { once: true });
+      });
+      return { isOk: () => true, isErr: () => false, value: { data: { word: "late" } } };
+    } }),
   }],
 };
 `;
@@ -40,12 +50,20 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  for (const child of children.splice(0)) child.kill("SIGKILL");
+  for (const child of children.splice(0)) {
+    try {
+      if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+    } catch {
+      // already gone
+    }
+  }
   await rm(root, { recursive: true, force: true });
 });
 
 const start = (args: readonly string[], env: Record<string, string> = {}) => {
+  // Own process group: `interrupt` signals the group, as Ctrl+C does for the foreground group of a terminal.
   const child = spawn(process.execPath, [bin, ...args], {
+    detached: true,
     env: {
       PATH: process.env["PATH"] ?? "",
       MODULAR_CLI_HOME: join(root, "home"),
@@ -69,7 +87,10 @@ const start = (args: readonly string[], env: Record<string, string> = {}) => {
   /** The supervisor is idle once the n-th run has reported its end; Ctrl+C before that is only recorded. */
   const idle = (runs: number): Promise<void> =>
     until(() => out.stderr.split("Aguardando alterações").length - 1 >= runs);
-  return { child, out, exited, until, idle };
+  const interrupt = (): void => {
+    if (child.pid !== undefined) process.kill(-child.pid, "SIGINT");
+  };
+  return { child, out, exited, until, idle, interrupt };
 };
 
 describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () => {
@@ -131,6 +152,35 @@ describe("REQ-WATCH-01, -03, -04, -06, -08 with a real development Addon", () =>
     await run.idle(2);
     run.child.kill("SIGINT");
     await run.exited;
+  }, 30_000);
+});
+
+describe("REQ-WATCH-06 Ctrl+C with a real child", () => {
+  test("Ctrl+C cancels the running command, the supervisor keeps waiting, and Ctrl+C then leaves with 0", async () => {
+    const run = start(["--watch", "watched", "hold", "--verbose"]);
+    await run.until(() => run.out.stderr.includes("segurando"));
+
+    run.interrupt();
+    await run.idle(1);
+    expect(run.out.stderr).toContain("código 130");
+    expect(run.child.exitCode).toBeNull();
+
+    // Past the one-second double-press window, so this is a plain Ctrl+C while waiting.
+    await new Promise((r) => setTimeout(r, 1_200));
+    run.interrupt();
+    await expect(run.exited).resolves.toBe(0);
+  }, 30_000);
+
+  test("a second Ctrl+C within one second ends the supervisor at once with 130", async () => {
+    const run = start(["--watch", "watched", "hold", "--verbose"]);
+    await run.until(() => run.out.stderr.includes("segurando"));
+
+    run.interrupt();
+    // Signals of one kind coalesce while pending, so the two presses need a gap; it stays well inside the window.
+    await new Promise((r) => setTimeout(r, 200));
+    run.interrupt();
+    await expect(run.exited).resolves.toBe(130);
+    expect(run.out.stderr).not.toContain("Reiniciando");
   }, 30_000);
 });
 

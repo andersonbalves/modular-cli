@@ -36,9 +36,36 @@ Funcionalidade: Modo de observação
     Quando executo "valid ok --watch"
     Então o stderr não contém "Observando"
 
-  @REQ-WATCH-01 @REQ-WATCH-03 @REQ-WATCH-04 @REQ-WATCH-06 @REQ-WATCH-08
+  @REQ-WATCH-01 @REQ-WATCH-02 @REQ-WATCH-03 @REQ-WATCH-04 @REQ-WATCH-06 @REQ-WATCH-08
   Cenário: Reescrever o build reinicia o comando com o código novo
     Dado o arquivo "dev/observado/package.json" do diretório da CLI com o conteúdo:
+      """
+      { "name": "@fixture/observado", "version": "1.0.0", "type": "module", "exports": { ".": "./dist/index.js" } }
+      """
+    E o arquivo "dev/observado/dist/index.js" do diretório da CLI com o conteúdo:
+      """
+      export default {
+        id: "observado", name: "Observado", version: "1.0.0", apiVersion: 1, description: "Addon observado",
+        commands: [{
+          path: ["observado", "dizer"], summary: "Diz a palavra um",
+          loadHeadless: async () => ({ execute: async (_input, context) => {
+            context.logger.info("palavra: um");
+            return { isOk: () => true, isErr: () => false, value: { data: { palavra: "um" } } };
+          } }),
+        }],
+      };
+      """
+    E o diretório "dev/observado" da CLI é um addon em desenvolvimento
+    Quando executo "--watch observado dizer --verbose", reescrevo "dev/observado/dist/index.js" com "export default { id: 'observado', name: 'Observado', version: '1.0.0', apiVersion: 1, description: 'Addon observado', commands: [{ path: ['observado', 'dizer'], summary: 'Diz a palavra dois', loadHeadless: async () => ({ execute: async (_i, c) => { c.logger.info('palavra: dois'); return { isOk: () => true, isErr: () => false, value: { data: { palavra: 'dois' } } }; } }) }] };" quando o stderr contiver "Aguardando alterações" e envio SIGINT quando o stderr contiver "palavra: dois"
+    Então o código de saída é 0
+    E o stderr contém "palavra: um"
+    E o stderr contém "Reiniciando o comando"
+    E o stderr contém "palavra: dois"
+
+  @REQ-WATCH-02 @REQ-WATCH-09
+  Cenário: A varredura detecta a alteração quando o sistema de arquivos não emite eventos
+    Dado a variável de ambiente "MODULAR_CLI_WATCH_INTERVAL" com o valor "200"
+    E o arquivo "dev/observado/package.json" do diretório da CLI com o conteúdo:
       """
       { "name": "@fixture/observado", "version": "1.0.0", "type": "module", "exports": { ".": "./dist/index.js" } }
       """

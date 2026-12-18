@@ -27,12 +27,12 @@
 | Requirement | Flow path | Evidence |
 |---|---|---|
 | REQ-WATCH-01 | D → E | `watch.flow.test.ts`, `watch-main.test.ts`, `spawner.test.ts`, `watch.process.int.test.ts` (JSON stdout), acceptance feature |
-| REQ-WATCH-02 | C | `watch-plan.test.ts`, `fs-watcher.test.ts`, `fs-watcher.int.test.ts` |
+| REQ-WATCH-02 | C | `watch-plan.test.ts`, `fs-watcher.test.ts`, `fs-watcher.int.test.ts`, acceptance feature |
 | REQ-WATCH-03 | G → H | `debounce.test.ts`, `debounce.pbt.test.ts`, `spawner.int.test.ts`, `watch.flow.test.ts` |
 | REQ-WATCH-04 | I → J | `watch-state.test.ts`, `watch.flow.test.ts`, `watch.process.int.test.ts` (broken build) |
 | REQ-WATCH-05 | B → F1, F2 | `watch-plan.test.ts`, `watch-main.test.ts`, `watch.process.int.test.ts`, acceptance feature |
-| REQ-WATCH-06 | J → Z, K | `watch-state.test.ts`, `watch-state.pbt.test.ts`, `watch.flow.test.ts` |
-| REQ-WATCH-07 | H | `terminal.test.ts`, `watch.flow.test.ts` (restore after every child) |
+| REQ-WATCH-06 | J → Z, K | `watch-state.test.ts`, `watch-state.pbt.test.ts`, `watch.flow.test.ts`, `watch.process.int.test.ts` (cancel, leave, double press, over a process group) |
+| REQ-WATCH-07 | H | `terminal.test.ts`, `watch.flow.test.ts` (restore after every child), `watch.terminal.int.test.ts` (pseudo-terminal, Linux, forced stop) |
 | REQ-WATCH-08 | D | `watch.process.int.test.ts` (changed help summary), acceptance feature |
-| REQ-WATCH-09 | E | `fs-watcher.test.ts`, `fs-watcher.int.test.ts`, `watch.process.int.test.ts` (polling) |
+| REQ-WATCH-09 | E | `fs-watcher.test.ts`, `fs-watcher.int.test.ts`, `watch.process.int.test.ts` (polling), acceptance feature |
 | REQ-CMD-11 | A | `watch-plan.test.ts`, `run-process.test.ts`, `module-load.gate.test.ts` |
