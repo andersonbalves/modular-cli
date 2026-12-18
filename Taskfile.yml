@@ -47,6 +47,7 @@ tasks:
     desc: Test the traceability tool and check requirement evidence (options after --)
     cmds:
       - node --test scripts/traceability.test.ts
+      - node --test scripts/check-pushed-links.test.ts
       - node scripts/traceability.ts {{.CLI_ARGS}}
 
   dev:sync-api:

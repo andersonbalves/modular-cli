@@ -24,6 +24,13 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-push]
+      - id: project-links-pushed
+        name: no development link in the pushed commit, in any project (REQ-GATE-19)
+        language: system
+        entry: node scripts/check-pushed-links.ts
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: commitlint
         name: conventional commit message (restricted scopes)
         language: node

@@ -36,10 +36,17 @@ repos:
         entry: pnpm run boundaries
         pass_filenames: false
         stages: [pre-push]
-      - id: check-project-refs
-        name: no cross-project references
+      - id: check-project-refs-staged
+        name: no development link in the staged content (REQ-GATE-19)
         language: system
-        entry: pnpm run check-project-refs
+        entry: pnpm run check-project-refs:staged
+        files: (?:^|/)(?:package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml)$
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: check-project-refs
+        name: no cross-project references in the pushed commit
+        language: system
+        entry: pnpm run check-project-refs:pushed
         pass_filenames: false
         stages: [pre-push]
       - id: evidence
