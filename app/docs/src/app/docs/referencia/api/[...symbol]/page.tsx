@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { TypeTable } from "fumadocs-ui/components/type-table";
+import { apiIndex } from "../../../../../lib/api-reference";
 import {
-  apiIndex,
   commentText,
-  formatType,
+  declarationText,
+  describeReflection,
   referencedExports,
-  signature,
-} from "../../../../../lib/api-reference";
+} from "../../../../../domain/documentation/reference/api-model";
 
 export async function generateStaticParams() {
   return (await apiIndex()).flatMap((pkg) => [
@@ -38,13 +38,7 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
             <p>
               <Link href={pkg.url}>{pkg.name}</Link>
             </p>
-            <pre>
-              {(
-                item.signatures?.map((node) => signature(node, item.name)) ?? [
-                  item.type ? `${item.name}: ${formatType(item.type)}` : item.name,
-                ]
-              ).join("\n")}
-            </pre>
+            <pre className="api-signature">{declarationText(item)}</pre>
             {pkg.name === "tui-components" && <TuiPreviews symbol={item.name} />}
             {!!related.length && (
               <section>
@@ -64,8 +58,10 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
                   item.children.map((member) => [
                     member.name,
                     {
-                      type: formatType(member.type),
-                      description: commentText(member.comment?.summary),
+                      type: describeReflection(member),
+                      description: commentText(
+                        member.comment?.summary ?? member.signatures?.[0]?.comment?.summary,
+                      ),
                       required: !member.flags?.isOptional,
                       default: member.defaultValue,
                       typeDescriptionLink:
@@ -77,7 +73,11 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
                 )}
               />
             )}
-            {[item, ...(item.signatures ?? [])].flatMap((node) =>
+            {[
+              item,
+              ...(item.signatures ?? []),
+              ...(item.children ?? []).flatMap((child) => [child, ...(child.signatures ?? [])]),
+            ].flatMap((node) =>
               (node.comment?.blockTags ?? []).map((tag, index) => (
                 <section key={`${node.id}-${index}`}>
                   <h2>{tag.tag === "@example" ? "Exemplo" : tag.tag}</h2>

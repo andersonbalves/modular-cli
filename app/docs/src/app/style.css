@@ -20,7 +20,7 @@
   --term-chrome: #e6e9ef;
   --term-border: #ccd0da;
   --term-text: #4c4f69;
-  --term-muted: #8c8fa1;
+  --term-muted: #5c6074;
   --term-prompt: #40a02b;
 }
 .dark {
@@ -28,7 +28,7 @@
   --term-chrome: #181825;
   --term-border: #313244;
   --term-text: #cdd6f4;
-  --term-muted: #7f849c;
+  --term-muted: #a6adc8;
   --term-prompt: #a6e3a1;
 }
 
@@ -354,4 +354,20 @@
   .docs-ecosystem svg {
     display: block;
   }
+}
+
+.tui-preview-frame,
+.api-signature {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--term-border);
+  border-radius: 0.5rem;
+  background: var(--term-bg);
+  color: var(--term-text);
+}
+
+.docs-hero > div > p a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }

@@ -23,7 +23,8 @@ export default function Home() {
             <CopyCommand command={installCommand} />
           </div>
           <p className="text-sm text-fd-muted-foreground">
-            Requer Node.js 18+ e acesso ao registro npm que distribui a CLI.
+            Requer Node.js 18+ e acesso ao registro npm que distribui a CLI.{" "}
+            <Link href="/docs/documentacao/instalacao">Ver instalação</Link>.
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
             <Link

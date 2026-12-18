@@ -1,4 +1,5 @@
-import { apiIndex, commentText } from "../../../lib/api-reference";
+import { commentText } from "../../../domain/documentation/reference/api-model";
+import { apiIndex } from "../../../lib/api-reference";
 import { createSearchAPI } from "fumadocs-core/search/server";
 import { commandPages } from "../../../components/reference/command-index";
 import { source } from "../../../lib/source";

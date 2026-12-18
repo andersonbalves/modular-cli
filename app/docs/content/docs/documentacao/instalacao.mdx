@@ -49,7 +49,9 @@ A atualização verifica a nova versão antes de torná-la ativa. Se falhar, a v
 
 ## Desinstalar
 
-A desinstalação remove a CLI. Confira se você ainda precisa da configuração ou dos Addons antes de usar `--purge`, que também remove os dados.
+<Callout type="warn" title="Remoção dos dados">
+A desinstalação padrão preserva seus dados. A opção `--purge` remove a configuração e os Addons. Confira se ainda precisa deles antes de usar essa opção.
+</Callout>
 
 ```sh
 modular-cli self uninstall --yes

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isSafe } from "../../../domain/documentation/capture/validation.ts";
+import { decodeTuiPreviews } from "../../../domain/documentation/reference/tui-previews.ts";
 
 type Tui = typeof import("../../../../../api/packages/tui-components/dist/index.js");
 type React = typeof import("react");
@@ -127,8 +127,6 @@ export async function captureTuiPreviews(root: string, output: string) {
       columns: 44,
       colorEnabled: false,
     });
-    if (!frame.trim() || !isSafe(frame, []))
-      throw new Error(`Prévia Ink inválida: ${symbol} / ${label}`);
     const expression = render
       .toString()
       .replace(
@@ -138,6 +136,7 @@ export async function captureTuiPreviews(root: string, output: string) {
       );
     return { symbol, label, frame, source: expression };
   });
+  decodeTuiPreviews(examples);
   await mkdir(output, { recursive: true });
   await writeFile(join(output, "tui-previews.json"), JSON.stringify(examples, null, 2) + "\n");
 }
