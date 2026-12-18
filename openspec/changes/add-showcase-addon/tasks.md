@@ -11,9 +11,9 @@ Prerequisite: `add-visual-foundation` is implemented and its api packages are pu
 
 ## 2. Headless demonstrations
 
-- [ ] 2.1 Implement `showcase catalog` (table block plus `data`) and `showcase blocks [--kind]` with fixed samples for each kind [REQ-SHOW-02, REQ-SHOW-07, REQ-SHOW-08]. Failing tests first: `showcase.handlers.test.ts` for each kind, the unknown-kind failure with the valid kinds, and equal output on two runs; verify.
-- [ ] 2.2 Implement `showcase progress` and `showcase spinner` with `--steps`, `--delay`, `--fail` through the fake `ui` [REQ-SHOW-07]. Failing tests first: recorded `ui` events for success, failure and `--delay 0`; verify.
-- [ ] 2.3 Implement `showcase errors --category` for every category with message and hint [REQ-SHOW-07]. Failing test first: a table-driven test of category, code and exit code; verify the unknown category failure.
+- [x] 2.1 Implement `showcase catalog` (table block plus `data`) and `showcase blocks [--kind]` with fixed samples for each kind [REQ-SHOW-02, REQ-SHOW-07, REQ-SHOW-08]. Failing tests first: `showcase.handlers.test.ts` for each kind, the unknown-kind failure with the valid kinds, and equal output on two runs; verify.
+- [x] 2.2 Implement `showcase progress` and `showcase spinner` with `--steps`, `--delay`, `--fail` through the fake `ui` [REQ-SHOW-07]. Failing tests first: recorded `ui` events for success, failure and `--delay 0`; verify.
+- [x] 2.3 Implement `showcase errors --category` for every category with message and hint [REQ-SHOW-07]. Failing test first: a table-driven test of category, code and exit code; verify the unknown category failure.
 
 ## 3. Gallery
 
