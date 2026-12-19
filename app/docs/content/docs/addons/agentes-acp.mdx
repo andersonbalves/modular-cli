@@ -1,0 +1,60 @@
+---
+title: Escrever um wrapper de agente ACP
+description: Rode um agente de código que fala ACP dentro da CLI, com o chat, as permissões e o diff desenhados pelos componentes do modular-cli.
+---
+
+Um **wrapper** é um Addon fino: ele inicia um agente que fala o [Agent Client Protocol](https://agentclientprotocol.com) (ACP) e entrega a conversa ao `AgentChatView`, do pacote `@modular-cli/agent-client`. O wrapper escolhe o executável e os argumentos; o resto (handshake, transcrição, permissões, `esc`, `ctrl+c`) é do pacote.
+
+## Quando usar
+
+Use quando o agente já existe como executável e conversa por stdio (`devin acp`, por exemplo). Se o agente só oferece um modo sem ACP, ele não cabe aqui.
+
+## Permissão para iniciar o agente
+
+O agente é um subprocesso, e subprocesso exige permissão. Declare o nome do executável no manifesto; o Host só inicia o que foi declarado e concedido:
+
+```json
+{ "permissions": { "spawn": ["meu-agente"] } }
+```
+
+O Addon nunca importa `node:child_process`: o `AgentChatView` usa a porta [`process`](/docs/addons/sdk/portas/process/) do contexto. Veja [Permissões](/docs/addons/permissoes/).
+
+## Exemplo
+
+<ExampleCode file="agent-wrapper.tsx" />
+
+`onDone` recebe `ok` depois de `/exit` e `err` `CANCELLED` depois de `ctrl+c`; o exemplo transforma isso no código de saída da CLI.
+
+## O que a tela faz
+
+| Tecla ou comando | Ação |
+| :--- | :--- |
+| `Enter` | envia o prompt; durante um turno, o texto fica no campo |
+| `Esc` | interrompe o turno (`session/cancel`, uma vez) e responde os pedidos de permissão como cancelados |
+| `Ctrl+C` | encerra o agente e sai com `CANCELLED` |
+| `Shift+Tab` | alterna os modos do agente |
+| `/exit`, `/sessions`, `/mode`, `/model` | comandos do cliente; os do agente também aparecem em `/` |
+
+Cada pedido de permissão aparece sozinho, na ordem em que chegou, com as opções do agente. Se o processo cair, a tela mostra `INTERNAL/AGENT_EXITED` com as últimas linhas de `stderr` e oferece reiniciar, que reabre a mesma sessão quando o agente suporta.
+
+## Extensões do agente
+
+Mensagens fora do protocolo chegam pelo objeto `extension`, que é opcional:
+
+```ts
+const extension: AgentExtension = {
+  onExtNotification: (method, params) => {
+    /* trate `_vendor/evento` aqui; o que não for tratado é ignorado */
+  },
+};
+```
+
+Sem `extension`, o cliente é ACP puro.
+
+## Privacidade e texto do agente
+
+O texto do agente é dado não confiável: o pacote tira sequências de controle de terminal antes de desenhar e ignora mensagens malformadas. Prompts, respostas, caminhos e argumentos nunca vão para logs ou telemetria; `onTurn` entrega só contagens, duração e o motivo de parada.
+
+## Props
+
+<ApiTypeTable package="agent-client" name="AgentChatViewProps" />

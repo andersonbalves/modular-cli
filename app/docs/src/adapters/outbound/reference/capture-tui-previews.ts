@@ -97,7 +97,10 @@ const fixtures: { symbol: string; label: string; render: Fixture; setup?: string
     symbol: "Markdown",
     label: "Título, lista e código",
     render: ({ Markdown }, h) =>
-      h(Markdown, { width: 40 }, "# Título\n\n- um\n- dois\n\n```ts\nconst a = 1;\n```"),
+      h(Markdown, {
+        width: 40,
+        children: "# Título\n\n- um\n- dois\n\n```ts\nconst a = 1;\n```",
+      }),
   },
   {
     symbol: "DiffView",

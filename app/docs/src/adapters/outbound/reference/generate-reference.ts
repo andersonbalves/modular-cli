@@ -94,6 +94,7 @@ export async function generateReference(workspace: CaptureWorkspace): Promise<vo
     ["sdk", "app/api/packages/sdk/dist/index.d.ts"],
     ["sdk-testing", "app/api/packages/sdk/dist/testing.d.ts"],
     ["tui-components", "app/api/packages/tui-components/dist/index.d.ts"],
+    ["agent-client", "app/api/packages/agent-client/dist/index.d.ts"],
   ] as const;
   for (const [name, file] of entries) {
     const entry = join(root, file);
