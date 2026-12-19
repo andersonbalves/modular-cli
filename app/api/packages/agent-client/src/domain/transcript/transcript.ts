@@ -76,6 +76,8 @@ export interface TranscriptState {
   readonly configOptions: readonly ConfigOption[];
   /** Entries created so far; makes ids unique and the reducer deterministic. */
   readonly seq: number;
+  /** Text this client sent that the agent may still echo as `user_message_chunk`. */
+  readonly echo?: string;
 }
 
 export type TranscriptEvent =
@@ -302,6 +304,30 @@ const applyUpdate = (state: TranscriptState, update: unknown): TranscriptState =
   }
 };
 
+/**
+ * Some agents (Devin) echo the prompt back as `user_message_chunk`; the client already shows it, so
+ * chunks matching the text just sent are consumed. Any other update ends the echo window, so a
+ * replayed history still builds its user entries.
+ */
+const withoutEcho = (state: TranscriptState, update: unknown): TranscriptState => {
+  const { echo, ...rest } = state;
+  if (echo === undefined) return applyUpdate(state, update);
+  const text =
+    isObj(update) && update["sessionUpdate"] === "user_message_chunk"
+      ? chunkText(update)
+      : undefined;
+  if (text !== undefined) {
+    // The last chunk may carry a line break the prompt did not have.
+    const left = echo.startsWith(text)
+      ? echo.slice(text.length)
+      : text.trimEnd() === echo.trimEnd()
+        ? ""
+        : undefined;
+    if (left !== undefined) return left.trim() === "" ? rest : { ...rest, echo: left };
+  }
+  return applyUpdate(rest, update);
+};
+
 /** Folds one event into the transcript. Updates for another session and unknown update kinds change nothing. */
 export const reduceTranscript = (
   state: TranscriptState,
@@ -325,11 +351,12 @@ export const reduceTranscript = (
       };
     case "update":
       return state.sessionId !== undefined && event.sessionId === state.sessionId
-        ? applyUpdate(state, event.update)
+        ? withoutEcho(state, event.update)
         : state;
     case "user":
       return {
         ...state,
+        echo: event.text,
         entries: [...state.entries, { kind: "user", id: `user-${state.seq}`, text: event.text }],
         seq: state.seq + 1,
       };

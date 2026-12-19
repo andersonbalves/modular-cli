@@ -182,6 +182,33 @@ describe("REQ-AGENT-04 transcript", () => {
     });
   });
 
+  test("the agent's echo of the text just sent is not added twice", () => {
+    const state = run([
+      { type: "user", text: "oi" },
+      update(chunk("user_message_chunk", "oi\n")),
+      update(chunk("agent_message_chunk", "olá")),
+    ]);
+    expect(state.entries.map((entry) => [entry.kind, "text" in entry ? entry.text : ""])).toEqual([
+      ["user", "oi"],
+      ["agent", "olá"],
+    ]);
+  });
+
+  test("an echo split in chunks is consumed; a different user chunk is kept", () => {
+    const split = run([
+      { type: "user", text: "olá mundo" },
+      update(chunk("user_message_chunk", "olá ")),
+      update(chunk("user_message_chunk", "mundo")),
+    ]);
+    expect(split.entries).toEqual([{ kind: "user", id: "user-0", text: "olá mundo" }]);
+    const other = run([
+      { type: "user", text: "oi" },
+      update(chunk("agent_message_chunk", "resposta")),
+      update(chunk("user_message_chunk", "oi")),
+    ]);
+    expect(other.entries.map((entry) => entry.kind)).toEqual(["user", "agent", "user"]);
+  });
+
   test("replayed user chunks build a user entry", () => {
     const state = run([
       update(chunk("user_message_chunk", "ol")),
