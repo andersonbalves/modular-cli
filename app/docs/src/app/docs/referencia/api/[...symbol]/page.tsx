@@ -1,3 +1,4 @@
+import { ComponentDemo } from "../../../../../components/reference/component-demo";
 import { TuiPreviews } from "../../../../../components/reference/tui-previews";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -39,7 +40,12 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
               <Link href={pkg.url}>{pkg.name}</Link>
             </p>
             <pre className="api-signature">{declarationText(item)}</pre>
-            {pkg.name === "tui-components" && <TuiPreviews symbol={item.name} />}
+            {pkg.name === "tui-components" && (
+              <>
+                <ComponentDemo symbol={item.name} />
+                <TuiPreviews symbol={item.name} />
+              </>
+            )}
             {!!related.length && (
               <section>
                 <h2>Tipos relacionados</h2>

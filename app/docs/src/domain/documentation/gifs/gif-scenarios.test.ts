@@ -3,6 +3,7 @@ import {
   GIF_COLUMNS,
   GIF_ROWS,
   deriveGifScenarios,
+  describeKeys,
   overviewScenario,
   parseCatalogComponents,
 } from "./gif-scenarios";
@@ -97,5 +98,17 @@ describe("overviewScenario", () => {
     expect(scenario.argv).toEqual(["showcase", "gallery"]);
     expect(scenario.input.map((i) => i.text)).toContain("t");
     expect(scenario.input.at(-1)?.text).toBe("\x1b");
+  });
+});
+
+describe("describeKeys", () => {
+  it("says which keys the recording presses, in words a reader can follow", () => {
+    expect(describeKeys("SelectList")).toBe("↓ ↓ Enter");
+    expect(describeKeys("MultiSelectList")).toBe("↓ Espaço ↓ Espaço Enter");
+    expect(describeKeys("TextInput")).toBe("digita “Ola mundo”");
+  });
+
+  it("describes a component with no keys of its own by how the gallery reaches it", () => {
+    expect(describeKeys("Stack")).toBe("sem teclas na prévia; só a navegação da galeria");
   });
 });

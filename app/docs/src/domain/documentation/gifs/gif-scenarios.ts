@@ -137,3 +137,19 @@ export function overviewScenario(componentCount: number): Scenario {
     [LIST_ANCHOR],
   );
 }
+
+const KEY_WORDS: Readonly<Record<string, string>> = {
+  [DOWN]: "↓",
+  [ENTER]: "Enter",
+  " ": "Espaço",
+};
+
+/** The keys a component's recording presses, as text for the page's alternative text. */
+export function describeKeys(component: string): string {
+  const keys = INTERACTIONS[component]?.keys;
+  if (!keys) return "sem teclas na prévia; só a navegação da galeria";
+  const typedText = keys.every((key) => key.text.length === 1 && /[A-Za-z ]/.test(key.text));
+  return typedText
+    ? `digita “${keys.map((key) => key.text).join("")}”`
+    : keys.map((key) => KEY_WORDS[key.text] ?? key.text).join(" ");
+}

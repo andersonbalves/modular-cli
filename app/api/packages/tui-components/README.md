@@ -2,6 +2,8 @@
 
 Design system de terminal (Ink) para addons e módulos: tema, atalhos, componentes, barreira de erro e montagem.
 
+![Galeria de componentes no terminal: a lista de componentes à esquerda, a prévia à direita e a troca de tema](../../../../docs/media/gallery.gif)
+
 **Dependências permitidas:** `@modular-cli/sdk` (verificado por `pnpm run boundaries`). `react` e `ink` são **peer dependencies**: a CLI usa uma única instância e ela renderiza todas as telas.
 
 ## Uma tela
