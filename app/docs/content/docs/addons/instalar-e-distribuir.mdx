@@ -1,0 +1,114 @@
+---
+title: Instalar e distribuir
+description: Publique seu Addon e entenda o que acontece quando alguém o instala.
+---
+
+Sua pessoa usuária instala o Addon com um comando e a CLI cuida do resto: valida o pacote, pede consentimento quando necessário e troca tudo de uma vez, para que uma falha nunca deixe a instalação pela metade. Este guia mostra o que você publica e o que a CLI faz.
+
+## 1. Prepare o pacote
+
+Publique o código já compilado e declare o que o Host fornece como `peerDependencies`:
+
+```json
+{
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "peerDependencies": {
+    "@modular-cli/sdk": "^0.1.0",
+    "@modular-cli/tui-components": "^0.1.0",
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
+  }
+}
+```
+
+A CLI instala a maior versão do seu Addon cujo `peerDependencies["@modular-cli/sdk"]` aceite o SDK dela. Se nenhuma aceitar, falha com `CONFLICT/NO_COMPATIBLE_VERSION`.
+
+<Callout type="warn" title="Hosts em versão -dev">
+Um SDK pré-lançamento não satisfaz `^0.1.0`. Contra uma CLI `-dev`, use a faixa `>=0.1.0-0 <0.2.0`.
+</Callout>
+
+- Os pares (`sdk`, `tui-components`, `react`, `ink`) **não** são instalados: o Host os fornece. Qualquer outra dependência vai em `dependencies`.
+- Não use scripts de instalação (`preinstall`, `install`, `postinstall`). A CLI roda o npm com `--ignore-scripts`.
+
+## 2. Confira e publique
+
+```sh
+npm pack --dry-run
+```
+
+Depois de conferir nome, versão e arquivos, publique no registro que você controla:
+
+```sh
+npm publish --ignore-scripts --userconfig .npmrc --registry http://localhost:48873/
+```
+
+## 3. Instale
+
+A CLI usa a configuração npm de quem instala (`~/.npmrc`); `--registry` vale só para aquela operação.
+
+```sh
+modular-cli addon install @acme/addon-x
+modular-cli addon install @acme/addon-x@^1.0.0
+modular-cli addon install ./acme-addon-x-1.0.0.tgz --trust
+modular-cli addon install @acme/addon-x --registry http://localhost:48873/
+```
+
+Aceita um nome de pacote (com faixa ou tag) ou um arquivo `.tgz`. Diretórios locais são recusados com `VALIDATION/INVALID_INSTALL_SPEC`; para desenvolvimento, use o [modo `--watch`](/docs/addons/watch/).
+
+## 4. O que a CLI faz
+
+```mermaid
+flowchart LR
+  A[addon install] --> B[Prepara generations/N.tmp]
+  B --> C[Valida o manifesto em um processo filho]
+  C --> D{Confiança}
+  D -->|community| E[Pede consentimento]
+  D -->|builtin ou official| F[Confirma]
+  E --> F
+  F --> G[Troca addons/current de forma atômica]
+```
+
+Cada instalação, atualização ou remoção prepara uma nova **geração** em `~/.modular-cli/addons/generations/<n>.tmp/`, valida o manifesto em um processo isolado e só então troca o ponteiro `addons/current`. Quem está executando um comando mantém a geração em uso até terminar; as antigas só são removidas quando ninguém mais as usa. Se a instalação é interrompida, o estado anterior continua ativo.
+
+## 5. Confiança e consentimento
+
+O nível nunca é gravado em disco: é recalculado a cada execução pela política da release e pelo host de origem.
+
+| Nível | Quando |
+| :--- | :--- |
+| `builtin` | módulos e Addons embutidos na release |
+| `official` | está no catálogo da política **e** vem de um registro confiável |
+| `community` | qualquer outro pacote, inclusive `.tgz` locais; nunca recebe `auth` |
+
+Antes de confirmar, um Addon `community` pede consentimento: em TUI, uma tela mostra confiança, origem e permissões declaradas e efetivas, com uma caixa para cada variável de ambiente. Sem terminal (`--json`, `--no-tui`, CI), informe a escolha nas flags:
+
+```sh
+modular-cli addon install @acme/addon-x --trust --grant-env VAR1,VAR2
+```
+
+Sem elas, a instalação falha com `AUTH/CONSENT_REQUIRED` (saída 3) e nada é confirmado. Uma permissão acrescentada em uma versão nova exige novo consentimento.
+
+## 6. Atualizar, reverter e remover
+
+```sh
+modular-cli addon update                  # atualiza todos os Addons de registro, em uma transação
+modular-cli addon update @acme/addon-x    # atualiza um Addon
+modular-cli addon rollback                # restaura a geração anterior e seu estado
+modular-cli addon uninstall @acme/addon-x # remove pacote, estado, cache e segredos; mantém config.yaml
+modular-cli addon list                    # módulos, embutidos e Addons, válidos ou não
+modular-cli addon disable @acme/addon-x   # desabilita sem remover
+modular-cli addon enable @acme/addon-x
+modular-cli addon permissions @acme/addon-x --grant-env VAR --revoke-env OUTRA
+```
+
+A lista de uma CLI recém-instalada mostra só os módulos embutidos:
+
+<Terminal id="addon-list" />
+
+<Callout type="info" title="Scripts de instalação">
+Só um Addon `official`, cujo item no catálogo liste `installScripts`, executa `npm rebuild` depois da confirmação. Se falhar, a instalação continua confirmada e a CLI sugere `modular-cli addon rollback`.
+</Callout>
+
+Voltar ao [início da trilha](/docs/addons/).

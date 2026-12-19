@@ -1,0 +1,76 @@
+---
+title: Telas interativas (TUI)
+description: Construa telas Ink com os componentes oficiais.
+---
+
+Uma tela é um módulo que exporta `View`, um componente React renderizado pelo Ink. O Host a monta dentro do tema, do mapa de teclas e de uma fronteira de erro. Nada disso precisa ser configurado no seu Addon.
+
+Para ver todos os componentes em ação, abra a galeria da [vitrine](/docs/addons/showcase/):
+
+```sh
+modular-cli showcase gallery
+```
+
+## Escreva a tela
+
+```tsx
+import { StatusAlert, Stack, Text, KeyHintBar, useKeybindings } from "@modular-cli/tui-components";
+
+export function View({ onExit }: { onExit: (code: number) => void }) {
+  useKeybindings({ q: () => onExit(0) });
+  return (
+    <Stack>
+      <Text tone="text.primary">Olá do meu Addon</Text>
+      <StatusAlert kind="success">Tudo certo</StatusAlert>
+      <KeyHintBar hints={[{ key: "q", label: "sair" }]} />
+    </Stack>
+  );
+}
+```
+
+A tela recebe `{ input, context, onExit }`. Encerre sempre com `onExit(código)`; em caso de falha, mostre um `StatusAlert` e saia com o código de saída do erro.
+
+Ligue a tela no manifesto, também com carregamento adiado:
+
+```ts
+defineCommand({
+  path: ["skills", "add"],
+  summary: "Adiciona uma skill",
+  resolveMode: tuiWhenMissingArgs(["name"]),
+  loadHeadless: async () => (await import("./adapters/inbound/skills.handlers.js")).addHandler,
+  loadTui: () => import("./tui/AddView.js"),
+});
+```
+
+## Quando a tela abre
+
+`resolveMode` escolhe entre headless e TUI. `tuiWhenMissingArgs([...])` abre a tela quando faltam argumentos, `tuiWhenFlag("interativo")` quando a flag é passada e `tuiWhenInteractive` sempre que há terminal. Com `--json`, `--no-tui`, em CI ou sem TTY, o comando sempre roda em modo headless.
+
+<Callout type="warn" title="Dê um caminho headless">
+Um comando só com `loadTui` falha com `VALIDATION/TUI_REQUIRED` (saída 2) fora de um terminal. Prefira oferecer também o caminho headless, para que scripts e CI usem o mesmo comando.
+</Callout>
+
+## Componentes
+
+| Tipo | Componentes |
+| :--- | :--- |
+| Layout | `Stack`, `Row`, `Panel`, `Divider`, `KeyHintBar` |
+| Dados | `Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView`, `ProgressBar`, `TaskList` |
+| Entrada | `SelectList`, `MultiSelectList`, `TextInput` |
+
+Cada um tem página própria na [referência dos componentes](/docs/referencia/api/tui-components) com suas propriedades. A cor vem de tokens semânticos (`<Text tone="status.error">`), nunca de cores literais, e o significado precisa sobreviver a `NO_COLOR`.
+
+## Teclas
+
+`ctrl+c`, `esc` e `?` são reservadas pelo Host.
+
+- `ctrl+c` encerra com código 130. Não o trate com `useInput`, para não alterar o código de saída.
+- `useKeybindings({ q: () => onExit(0), enter: confirmar })` registra atalhos; teclas reservadas são ignoradas.
+- Os atalhos continuam ativos com um campo de texto em foco. Ignore letras enquanto a pessoa digita.
+- Mostre as teclas disponíveis com `KeyHintBar`.
+
+Para trabalho demorado, `useCancelableAction("<id>")` devolve `{ run, signal }`; passe `signal` ao `fetch` para que `ctrl+c` cancele a chamada.
+
+Mantenha as transições de estado em uma função pura (`<tela>.state.ts`). `react` e `ink` pertencem ao Host: declare-os como `peerDependencies`.
+
+Próximo passo: [permissões e confiança](/docs/addons/permissoes/).

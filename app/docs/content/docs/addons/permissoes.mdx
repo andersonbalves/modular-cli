@@ -1,0 +1,63 @@
+---
+title: Permissões e confiança
+description: Peça só o que precisa e trate o que for negado.
+---
+
+O manifesto declara permissões como pedidos. O que o Addon recebe de fato está em `context.permissions` e depende do nível de confiança, que o Host calcula a cada execução. Depois que o Addon estiver instalado, quem o usa consulta as concessões assim (para um Addon que não está instalado, o comando falha com `NOT_FOUND`):
+
+```sh
+modular-cli addon permissions @acme/addon-exemplo
+```
+
+## Declare no manifesto
+
+```ts
+export default defineAddon({
+  id: "skills",
+  name: "Skills",
+  version: "0.1.0",
+  apiVersion: 1,
+  permissions: { auth: true, env: ["SKILLS_TOKEN"] },
+  configFields: [{ key: "baseUrl", description: "URL base", type: "string" }],
+  commands: [/* … */],
+});
+```
+
+## O que cada nível recebe
+
+| Permissão | `builtin` e `official` | `community` (inclui `.tgz` e diretórios de desenvolvimento) |
+| :--- | :--- | :--- |
+| `auth` | o declarado, limitado pelo teto do catálogo | nunca |
+| `env` | o declarado, limitado pelo teto do catálogo | o declarado que a pessoa concedeu com `--grant-env` |
+
+`official` exige uma entrada no catálogo da política e um registro confiável; qualquer outra origem é `community`. Tornar-se oficial, ou receber `auth`, é uma mudança na política da CLI.
+
+<Callout type="info" title="Durante o desenvolvimento">
+Um diretório em `MODULAR_CLI_DEV_ADDONS` é `community` e sem concessões: `auth` é sempre negado e `getEnv` devolve `undefined`. Cubra esses caminhos nos testes ou instale o pacote.
+</Callout>
+
+## Use as portas, não o ambiente
+
+```ts
+const token = context.config.getEnv("SKILLS_TOKEN"); // só variáveis concedidas
+const resposta = await context.auth.fetch(url);      // nunca expõe o token
+```
+
+`auth.fetch` devolve `Ok(Response)` para todo status HTTP: verifique `response.ok` e decodifique o corpo como `unknown`. As falhas de autenticação têm códigos estáveis:
+
+| Código | Quando |
+| :--- | :--- |
+| `AUTH/CAPABILITY_DENIED` | o Addon não tem a permissão `auth` |
+| `AUTH/NO_SESSION` | a pessoa não executou `modular-cli login` |
+| `AUTH/INSUFFICIENT_SCOPES` | a sessão não tem o escopo exigido |
+| `AUTH/SESSION_EXPIRED` | a sessão não pôde ser renovada |
+| `AUTH/HOST_NOT_ALLOWED` | o host não está nas audiências da política |
+| `NETWORK/REQUEST_FAILED` | falha de transporte |
+
+Escreva o comando para que uma permissão negada resulte em uma falha clara, nunca em uma exceção.
+
+## Novas versões e novo consentimento
+
+Uma permissão acrescentada em uma versão nova exige novo consentimento de quem atualiza. Adicione permissões de forma deliberada. O fluxo completo de consentimento está em [Instalar e distribuir](/docs/addons/instalar-e-distribuir/).
+
+Próximo passo: [testes](/docs/addons/testes/).

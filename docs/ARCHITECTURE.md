@@ -117,4 +117,4 @@ cd app/core && pnpm --filter modular-cli-acceptance run test   # aceitação (Ve
 
 ## 9. O que vem depois
 
-Consulte também o [guia de distribuição de addons](./ADDON_DISTRIBUTION.md).
+Consulte também o [guia de instalação e distribuição de addons](../app/docs/content/docs/addons/instalar-e-distribuir.mdx).

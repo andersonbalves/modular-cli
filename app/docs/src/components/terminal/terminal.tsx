@@ -5,10 +5,28 @@ import { isSafe } from "../../domain/documentation/capture/validation.ts";
 import { CopyCommand } from "./terminal-controls";
 import { Replay } from "./terminal-replay";
 
+type Example = Readonly<{
+  command: string;
+  mode: "static" | "replay";
+  /** Which stream holds the visible output; the default is stdout. */
+  stream?: "stderr";
+  /** Shown under the output when the documented exit status is not success. */
+  exitCode?: number;
+}>;
+
 const examples = {
   "hello-say": { command: "modular-cli hello say Ana", mode: "static" },
   "hello-ask": { command: "modular-cli hello ask", mode: "replay" },
-} as const;
+  "showcase-catalog": { command: "modular-cli showcase catalog", mode: "static" },
+  "showcase-catalog-json": { command: "modular-cli showcase catalog --json", mode: "static" },
+  "unknown-command": {
+    command: "modular-cli nope",
+    mode: "static",
+    stream: "stderr",
+    exitCode: 2,
+  },
+  "addon-list": { command: "modular-cli addon list", mode: "static" },
+} as const satisfies Record<string, Example>;
 type ExampleId = keyof typeof examples;
 
 async function asset(name: string): Promise<string> {
@@ -24,10 +42,10 @@ async function asset(name: string): Promise<string> {
 /** Read validated, freshly generated examples during static export. */
 export async function Terminal({ id }: { id: ExampleId }) {
   if (!(id in examples)) throw new Error(`Unknown terminal example: ${id}`);
-  const example = examples[id];
+  const example: Example = examples[id];
   const command = example.command;
   if (example.mode === "static") {
-    const output = await asset(`${id}.ansi`);
+    const output = await asset(example.stream === "stderr" ? `${id}.stderr.ansi` : `${id}.ansi`);
     if (!isSafe(output, [])) throw new Error(`Unsafe terminal capture: ${id}`);
     const html = await codeToHtml(output, {
       lang: "ansi",
@@ -43,6 +61,9 @@ export async function Terminal({ id }: { id: ExampleId }) {
             aria-label="Saída do comando"
             dangerouslySetInnerHTML={{ __html: html }}
           />
+          {example.exitCode ? (
+            <p className="terminal-exit">Código de saída: {example.exitCode}</p>
+          ) : null}
         </div>
       </figure>
     );

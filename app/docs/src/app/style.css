@@ -192,6 +192,11 @@
 .terminal-play:hover {
   background: var(--term-chrome);
 }
+.terminal-exit {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--term-muted);
+}
 .terminal-transcript {
   border-top: 1px solid var(--term-border);
   padding: 0.5rem 1rem;

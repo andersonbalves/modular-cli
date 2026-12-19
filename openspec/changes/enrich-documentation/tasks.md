@@ -22,13 +22,18 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 - [x] 3.1 Red: test that a named diagram with a missing source fails with its path; verify it fails first.
 - [x] 3.2 Green: add `docs/CLI_STRUCTURE.mmd` and the command execution, watch and self-update flow files to the diagram list; verify the test passes and each page renders with the diagram controls (existing viewer tests).
 
-## 4. Addon authoring track (REQ-DOC-08, REQ-DX-10, REQ-DX-12)
+## 4. Addon authoring track (REQ-DOC-08, REQ-DX-10, REQ-DX-12, REQ-DOC-10)
 
-- [ ] 4.1 Rewrite the Addon index as an ordered path with previous/next links and goal statements; verify with a navigation test that every guide is reachable and ordered.
-- [ ] 4.2 Write the install and distribute guide from `docs/INSTALACAO.md` and `docs/ADDON_DISTRIBUTION.md` (steps, copyable commands, expected output, policy and permissions, update, rollback, uninstall, registry diagram); verify every command runs as written against the local registry.
-- [ ] 4.3 Write the watch page (leading flag, CI refusal, `MODULAR_CLI_DEV_ADDONS`, `MODULAR_CLI_WATCH_INTERVAL`, development link rules); verify each stated rule matches `openspec/specs/watch-mode` and ADR 0017 by link.
-- [ ] 4.4 Write the Showcase page (catalog, blocks, gallery, how it follows the public exports); verify its commands run.
-- [ ] 4.5 Delete `docs/INSTALACAO.md` and `docs/ADDON_DISTRIBUTION.md` and fix links in `app/core/packages/modules/self-manager/README.md`, `app/core/packages/runtime/README.md` and `docs/ARCHITECTURE.md`; verify the link check passes (REQ-DOC-12).
+- [x] 4.1 Extend the `Terminal` component with the new capture ids, the stderr stream and the exit-code caption; verify with typecheck and a build that renders `<Terminal id="unknown-command" />`.
+- [x] 4.2 Rewrite the Addon index as an ordered path (who each guide is for, what the reader has at its end) and order `addons/meta.json`; verify each linked guide exists and the footer links follow the order.
+- [x] 4.3 Write the headless blocks guide (`blocos`: handlers, the block vocabulary, `--json` envelope, errors, `ui` port) from the skill references; verify every command shown runs against `showcase blocks` and the `hello` Addon.
+- [x] 4.4 Write the TUI guide (`tui`: views, components, keys, modes); verify the components and keys named exist in `tui-components` exports and the Showcase catalog.
+- [x] 4.5 Write the permissions and trust guide (`permissoes`: declaring, tiers, consent, grants); verify against `openspec/specs/addon-policy` and run `addon permissions` as written.
+- [x] 4.6 Write the testing guide (`testes`: `createTestContext`, `runCommand`, `renderBlocks`, `verifyAddon`, views); verify every identifier is a public export of `@modular-cli/sdk` or its testing entry.
+- [x] 4.7 Write the watch page (leading flag, CI refusal, `MODULAR_CLI_DEV_ADDONS`, `MODULAR_CLI_WATCH_INTERVAL`, development link rules); verify each rule against `openspec/specs/watch-mode` and ADR 0017.
+- [x] 4.8 Write the install and distribute guide from `docs/ADDON_DISTRIBUTION.md` (publish, peers, install sources, trust and consent, update, rollback, uninstall, generations diagram); verify every command runs as written against the local registry.
+- [x] 4.9 Write the Showcase page (catalog, blocks, gallery, how it follows the public exports) using the new real-output examples; verify its commands run.
+- [x] 4.10 Move what only `docs/INSTALACAO.md` said (requirements, platforms, `--ignore-scripts`, first-run layout, PATH, exit codes, variables) into `documentacao/instalacao.mdx`, delete `docs/INSTALACAO.md` and `docs/ADDON_DISTRIBUTION.md` and fix links in `app/core/packages/modules/self-manager/README.md`, `app/core/packages/runtime/README.md` and `docs/ARCHITECTURE.md`; verify the site build link check passes (REQ-DOC-12).
 
 ## 5. Architecture content (REQ-DOC-09)
 

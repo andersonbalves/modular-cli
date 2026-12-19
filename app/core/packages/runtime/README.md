@@ -8,4 +8,4 @@ Esta pasta não é um pacote npm publicado. Ela contém a ferramenta que gera, a
 
 Cada pacote gerado declara `os` e `cpu` e contém `runtime.json` com `nodeVersion`, `npmVersion` e o checksum da origem. O `@modular-cli/cli` lista os cinco pacotes como `optionalDependencies`, então o npm instala apenas o da plataforma atual.
 
-Decisões: [ADR 0003](../../../docs/adr/0003-bundled-node-runtime.md). Guia de instalação: [docs/INSTALACAO.md](../../../../docs/INSTALACAO.md).
+Decisões: [ADR 0003](../../../docs/adr/0003-bundled-node-runtime.md). Guia de instalação: [instalação e manutenção](../../../../app/docs/content/docs/documentacao/instalacao.mdx).

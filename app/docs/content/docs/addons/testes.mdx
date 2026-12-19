@@ -1,0 +1,82 @@
+---
+title: Testes
+description: Teste handlers, manifesto e telas sem rede nem terminal.
+---
+
+O kit de testes do SDK fornece um contexto falso e um executor de comandos. Nada toca a rede, o ambiente nem o terminal real. Comece pelo teste mais simples:
+
+```ts
+import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
+
+const context = createTestContext({ addonId: "skills" });
+const result = await runCommand(command, context, { args: { name: "x" }, options: {} });
+expect(result._unsafeUnwrapErr().code).toBe("SKILL_NOT_FOUND");
+```
+
+## Configure o contexto
+
+`createTestContext` aceita `trustTier`, `env`, `cwd`, `grantedPermissions`, `session` (`null` para quem não fez login), `scopes`, `http`, `cliSettings`, `addonSettings` e `clock`. Os padrões são nível `official`, sessão iniciada, `cwd` `/workspace` e nenhuma variável de ambiente.
+
+```ts
+const context = createTestContext({
+  addonId: "skills",
+  http: (request) => Response.json([]), // ou httpTransportFailure()
+});
+```
+
+Depois da execução, `context.captures` guarda o que o Addon fez: `requests`, `logs`, `events`, `spans` e `ui`. Por exemplo, `context.captures.ui.map((e) => e.type)` devolve `["spinner.start", "spinner.stop"]`.
+
+## Confira a saída humana
+
+`renderBlocks` devolve exatamente o texto que o Host escreveria, sem cor. Use-o em testes de snapshot.
+
+```ts
+import { renderBlocks } from "@modular-cli/sdk/testing";
+
+expect(renderBlocks(saida.blocks ?? [], { width: 60 })).toContain("✔ Sucesso");
+```
+
+## O que `runCommand` não cobre
+
+`runCommand` executa só o `loadHeadless`. Teste à parte:
+
+- o manifesto: `validateManifest(manifest).isOk()` e o que `resolveMode` devolve para cada `ExecutionEnv`;
+- `loadTui()`: precisa resolver para um módulo com `View`;
+- a tela, com `ink-testing-library`.
+
+```tsx
+const onExit = vi.fn();
+const app = render(
+  <ThemeProvider theme="dark" colorEnabled={false}>
+    <View input={{ args: {}, options: {} }} context={createTestContext()} onExit={onExit} />
+  </ThemeProvider>,
+);
+await new Promise((r) => setTimeout(r, 30)); // o Ink renderiza e lê a entrada de forma assíncrona
+expect(app.lastFrame()).toContain("Olá");
+app.stdin.write("q");
+await new Promise((r) => setTimeout(r, 30));
+expect(onExit).toHaveBeenCalledWith(0);
+app.unmount();
+```
+
+Se a tela usa `useKeybindings` ou `useCancelableAction`, renderize-a também dentro de `KeymapProvider` com o `addonId`.
+
+## Verifique a conformidade
+
+`verifyAddon` roda as checagens que o Host faz ao carregar um Addon: manifesto, versão da API, carregamento adiado, handler, blocos, escritas no terminal, serialização, erros, cancelamento e telas.
+
+```ts
+const report = await verifyAddon({
+  manifest,
+  supportedApiVersions: [1],
+  fixtures: [
+    { command: "skills list", expect: { ok: true } },
+    { command: "skills list", expect: { ok: false, category: "AUTH", code: "NO_SESSION" }, context: { session: null } },
+  ],
+});
+expect(report.passed).toBe(true);
+```
+
+Um comando sem fixture `expect` conta como `missing` e não passa. Se o Addon usa `auth`, inclua uma fixture com `cancel: true`; para cada comando com `loadTui`, uma com `renderView`.
+
+Próximo passo: [modo `--watch`](/docs/addons/watch/).
