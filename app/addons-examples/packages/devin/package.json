@@ -17,12 +17,12 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@modular-cli/agent-client": "0.1.0-dev.20261219T152357947Z"
+    "@modular-cli/agent-client": "0.1.0-dev.20261219T153359915Z"
   },
   "devDependencies": {
     "@agentclientprotocol/sdk": "1.9.0",
-    "@modular-cli/sdk": "0.1.0-dev.20261219T152357947Z",
-    "@modular-cli/tui-components": "0.1.0-dev.20261219T152357947Z",
+    "@modular-cli/sdk": "0.1.0-dev.20261219T153359915Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261219T153359915Z",
     "@types/react": "^19.3.3",
     "ink": "^8.0.0",
     "ink-testing-library": "^4.0.0",
