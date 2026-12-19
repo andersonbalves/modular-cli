@@ -43,7 +43,7 @@ export default defineAddon({
           import("./tui/DevinView.js"),
           import("./adapters/outbound/local-entries.js"),
         ]);
-        return { View: createView(listLocalEntries) };
+        return { View: createView(listLocalEntries), fullScreen: true };
       },
     }),
   ],

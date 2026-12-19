@@ -24,4 +24,10 @@ describe("REQ-DEVIN-01 manifest", () => {
     ]);
     expect(chat?.options?.find(({ name }) => name === "resume")?.valueOptional).toBe(true);
   });
+
+  test("REQ-DEVIN-02 the chat view runs full screen", async () => {
+    const module = await manifest.commands[0]?.loadTui?.();
+    expect(module?.fullScreen).toBe(true);
+    expect(typeof module?.View).toBe("function");
+  });
 });
