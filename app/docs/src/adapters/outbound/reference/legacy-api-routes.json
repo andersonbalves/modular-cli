@@ -48,7 +48,6 @@
   "sdk/interfaces/SessionRequirement.html": "sdk/SessionRequirement",
   "sdk/interfaces/SpanHandle.html": "sdk/SpanHandle",
   "sdk/interfaces/SuccessEnvelope.html": "sdk/SuccessEnvelope",
-  "sdk/interfaces/TablePresentation.html": "sdk/TablePresentation",
   "sdk/interfaces/TelemetryPort.html": "sdk/TelemetryPort",
   "sdk/interfaces/TuiModule.html": "sdk/TuiModule",
   "sdk/interfaces/TuiViewProps.html": "sdk/TuiViewProps",
