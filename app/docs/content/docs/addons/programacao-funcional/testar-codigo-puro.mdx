@@ -1,0 +1,23 @@
+---
+title: Teste o código puro
+description: Sem mocks para o núcleo; o contexto falso para o handler.
+---
+
+Separado o núcleo da casca, os testes ficam em duas camadas, cada uma simples.
+
+## Faça
+
+<ExampleCode file="fp/testar-codigo-puro.ts" />
+
+- **O núcleo**: chame a função com dados e confira o que volta. Não precisa de `createTestContext` nem de mocks.
+- **O handler**: use `createTestContext` e `runCommand`. O contexto falso grava o que o Addon fez (`captures.logs`, `captures.requests`, …) e nunca toca a rede, o ambiente ou o terminal. Veja o [kit de testes](/docs/addons/sdk/testes/).
+
+## Evite
+
+```ts
+// Evite: mockar o mundo para testar uma conta.
+vi.spyOn(process, "env", "get").mockReturnValue({ SKILLS_USER: "Ana" });
+vi.spyOn(console, "log").mockImplementation(() => {});
+```
+
+Se testar uma função exige mockar o ambiente, a função mistura decisão e efeito. Mova a decisão para o núcleo, e o mock some.

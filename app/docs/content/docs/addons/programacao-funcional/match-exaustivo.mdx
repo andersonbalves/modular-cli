@@ -1,0 +1,23 @@
+---
+title: Case de forma exaustiva
+description: match(...).exhaustive() faz o compilador apontar o caso esquecido.
+---
+
+Quando um valor tem alguns formatos possíveis (um tipo discriminado), trate **todos** com `match(...).exhaustive()`. O SDK reexporta `match` e `P` do `ts-pattern`.
+
+## Faça
+
+<ExampleCode file="fp/match-exaustivo.ts" />
+
+Se alguém acrescentar um estado ao tipo, a função deixa de compilar até tratá-lo. Use `.otherwise(...)` só quando um padrão genérico é realmente o que você quer.
+
+## Evite
+
+```ts
+// Evite: if em cadeia sem fechar os casos.
+if (estado.tipo === "instalada") return `instalada (${estado.versao})`;
+if (estado.tipo === "ausente") return "não instalada";
+return "?"; // um novo estado cai aqui, em silêncio
+```
+
+O último `return` esconde o caso novo. O mesmo vale para categorias de erro: ao decidir o que fazer com cada categoria, use `match` e deixe o compilador conferir as sete.

@@ -1,0 +1,23 @@
+---
+title: Decodifique na borda
+description: Valide a entrada uma vez, no começo, e confie nos tipos depois.
+---
+
+Argumentos, opções, respostas de rede e arquivos chegam como `unknown` ou em tipos amplos. **Decodifique uma vez**, no começo do handler, e passe adiante um tipo que já foi validado. O resto do código não precisa duvidar.
+
+## Faça
+
+<ExampleCode file="fp/decodificar-na-borda.ts" />
+
+`decodeSync` devolve um `Result`: se o dado não passa, o handler devolve o `Err` com `VALIDATION/SCHEMA_VALIDATION_FAILED`, uma linha por campo, e o código de saída é `2`. Para esquemas assíncronos, use `decode`. Detalhes em [Decodificação](/docs/addons/sdk/decodificacao/).
+
+## Evite
+
+```ts
+// Evite: asserção de tipo e validação espalhada.
+const nome = input.args["nome"] as string;
+if (!nome) return err(cliError.validation("NOME", "Informe o nome."));
+// … cada função abaixo volta a duvidar de `nome` …
+```
+
+`as string` cala o compilador sem verificar nada. Com um esquema, a validação e o tipo vêm da **mesma** declaração e não podem divergir.

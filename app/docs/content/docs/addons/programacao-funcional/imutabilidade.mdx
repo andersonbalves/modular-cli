@@ -1,0 +1,24 @@
+---
+title: Dados imutáveis
+description: readonly e cópias evitam efeitos que ninguém vê.
+---
+
+Os tipos do SDK são `readonly`: `CliError`, `HeadlessOutput`, os blocos. Faça o mesmo com os seus. Quando um dado não muda, ninguém precisa descobrir quem o mudou, e uma função que o recebe não pode surpreender quem a chamou.
+
+## Faça
+
+<ExampleCode file="fp/imutabilidade.ts" />
+
+Use `readonly` nos campos e `readonly T[]` nas listas, e devolva uma **cópia** com a mudança (`{ ...skill, tags: [...skill.tags, tag] }`). O compilador recusa a escrita acidental.
+
+## Evite
+
+```ts
+// Evite: alterar o argumento recebido.
+export const comTag = (skill: Skill, tag: string) => {
+  skill.tags.push(tag);
+  return skill;
+};
+```
+
+Quem passou `skill` vê o objeto mudar sem aviso. Em um handler, isso aparece como um resultado diferente a cada chamada com o mesmo estado inicial, difícil de reproduzir em um teste.
