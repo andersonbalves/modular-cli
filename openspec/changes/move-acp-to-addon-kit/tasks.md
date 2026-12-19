@@ -22,10 +22,11 @@
 
 ## 4. Docs, skill, ADR
 
-- [ ] 4.1 `app/docs`: remove `agent-client` from `apiPackages` and the reference generator; update `examples/components/agent-wrapper.tsx` to import the kit; rewrite `addons/agentes-acp.mdx` as "writing an ACP addon with `@modular-cli/acp-kit`"; adjust `addons/devin.mdx` and the `tui.mdx` section on full screen to show `ScrollView`; `task docs:check` green
-- [ ] 4.2 ADR 0024 (API supplies capabilities and generic components; protocols and layouts live in addons), mark ADR 0023's package decision superseded, update `docs/adr/README.md`, `GLOSSARY.md` ("Agent client" → the kit, add "Scroll view") and `docs/ACP_WRAPPERS.md`
-- [ ] 4.3 Skill `.agents/skills/modular-cli-addon`: SKILL.md and `references/ports.md` point to the kit for ACP and list `ScrollView` among the components (`references/tui.md`)
-- [ ] 4.4 Re-capture the Devin GIF (`task docs:gifs`) and check its frames still show the chat; `task docs:build` green
+- [x] 4.1 `app/docs`: remove `agent-client` from `apiPackages` and the reference generator; update `examples/components/agent-wrapper.tsx` to import the kit; rewrite `addons/agentes-acp.mdx` as "writing an ACP addon with `@modular-cli/acp-kit`"; adjust `addons/devin.mdx` and the `tui.mdx` section on full screen to show `ScrollView`; `task docs:check` green
+- [x] 4.2 ADR 0024 (API supplies capabilities and generic components; protocols and layouts live in addons), mark ADR 0023's package decision superseded, update `docs/adr/README.md`, `GLOSSARY.md` ("Agent client" → the kit, add "Scroll view") and `docs/ACP_WRAPPERS.md`
+- [x] 4.3 Skill `.agents/skills/modular-cli-addon`: SKILL.md and `references/ports.md` point to the kit for ACP and list `ScrollView` among the components (`references/tui.md`)
+- [x] 4.4 Re-capture the Devin GIF (`task docs:gifs`) and check its frames still show the chat; `task docs:build` green
+- [x] 4.5 REQ-SHOW-03: `ScrollView` is a new export, so the showcase gets its demo, catalog entry and test, and the docs get its component page, example, index row and GIF scenario (no static preview: it needs a parent with a height, like `ProgressBar` and `TaskList` have none); showcase tests and `task docs:check` green
 
 ## 5. Gates
 
