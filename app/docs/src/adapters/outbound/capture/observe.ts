@@ -221,7 +221,7 @@ async function capturePty(
         if (!next || !visible.includes(next.after)) return;
         // Ink renders before its input effects are necessarily subscribed. Wait briefly,
         // then confirm only after the typed text is visible, so chunk timing is irrelevant.
-        await new Promise<void>((resolve) => setTimeout(resolve, 100));
+        await new Promise<void>((resolve) => setTimeout(resolve, 100 + (next.pauseMs ?? 0)));
         if (failure || signal.aborted) return;
         if (next.text.endsWith("\r") && next.text.length > 1) {
           pendingConfirmation = next.text.slice(0, -1);

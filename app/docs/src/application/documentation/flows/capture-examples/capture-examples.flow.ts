@@ -3,9 +3,10 @@ import {
   captureTuiPreviews,
 } from "../../../../adapters/outbound/reference/capture-tui-previews.ts";
 import { writeLegacyApi } from "../../../../adapters/outbound/reference/write-legacy-api.ts";
-import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { promote, requireRegistry } from "../../../../adapters/outbound/capture/outputs.ts";
 import { CaptureWorkspace } from "../../../../adapters/outbound/capture/prepare.ts";
 import {
   asciicast,
@@ -13,6 +14,7 @@ import {
   type Recording,
 } from "../../../../adapters/outbound/capture/observe.ts";
 import { checkLinks } from "../../../../adapters/outbound/reference/check-links.ts";
+import { publishMedia } from "../../../../adapters/outbound/reference/publish-media.ts";
 import { generateReviewedContent } from "../../../../adapters/outbound/reference/reviewed-content.ts";
 import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
 import { plan, type Scenario } from "../../../../domain/documentation/capture/scenario.ts";
@@ -97,20 +99,6 @@ async function verifyRunnerRevision(
   }
 }
 
-async function requireRegistry(signal: AbortSignal): Promise<void> {
-  try {
-    const response = await fetch("http://localhost:48873/-/ping", {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]),
-    });
-    if (!response.ok) throw new Error("unavailable");
-  } catch {
-    if (signal.aborted) throw new Error("interrupted");
-    throw new Error(
-      "local registry unavailable at localhost:48873; start it with task registry:up",
-    );
-  }
-}
-
 async function writeCaptures(staging: string, recordings: readonly Recording[]): Promise<void> {
   await mkdir(staging);
   for (const recording of recordings) {
@@ -125,35 +113,6 @@ async function writeCaptures(staging: string, recordings: readonly Recording[]):
         recording.screens.join("\n\n"),
       );
     }
-  }
-}
-
-/** Replace only after all generation succeeds; retain the previous directory on failure. */
-async function promote(output: string, staging: string): Promise<void> {
-  const lock = `${output}.lock`;
-  try {
-    await mkdir(lock);
-  } catch {
-    throw new Error("capture output is busy; retry after the other run finishes");
-  }
-  const previous = `${staging}.previous`;
-  let movedPrevious = false;
-  try {
-    try {
-      await rename(output, previous);
-      movedPrevious = true;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
-    try {
-      await rename(staging, output);
-    } catch (error) {
-      if (movedPrevious) await rename(previous, output);
-      throw error;
-    }
-    if (movedPrevious) await rm(previous, { recursive: true, force: true });
-  } finally {
-    await rm(lock, { recursive: true, force: true });
   }
 }
 
@@ -214,6 +173,12 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       await captureTuiPreviews(workspace.snapshot, join(docs, "generated"));
       await captureSelection(workspace.snapshot, join(docs, "generated"), request.signal);
       await generateReviewedContent(workspace);
+      const catalogRecording = recordings.find(
+        (recording) => recording.scenario.id === "showcase-catalog-json",
+      );
+      if (!catalogRecording)
+        throw new Error("gif media: scenario showcase-catalog-json is missing");
+      await publishMedia(workspace.snapshot, catalogRecording.stdout);
       await writeLegacyApi(join(docs, "public/generated/reference"), request.basePath ?? "");
       if (request.developmentOutput) {
         const output = request.developmentOutput;
@@ -222,6 +187,8 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
         await mkdir(publicParent, { recursive: true });
         const generatedStaging = `${output}.staging-${process.pid}-${crypto.randomUUID()}`;
         const referenceStaging = `${reference}.staging-${process.pid}-${crypto.randomUUID()}`;
+        const media = join(publicParent, "media");
+        const mediaStaging = `${media}.staging-${process.pid}-${crypto.randomUUID()}`;
         const reviewed = join(request.repository, "app/docs/content/docs/arquitetura/gerado");
         const reviewedStaging = `${reviewed}.staging-${process.pid}-${crypto.randomUUID()}`;
         try {
@@ -235,6 +202,11 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
             errorOnExist: true,
             force: false,
           });
+          await cp(join(docs, "public/generated/media"), mediaStaging, {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+          });
           await cp(join(docs, "content/docs/arquitetura/gerado"), reviewedStaging, {
             recursive: true,
             errorOnExist: true,
@@ -242,11 +214,13 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
           });
           if (request.signal.aborted) throw new Error("interrupted");
           await promote(reference, referenceStaging);
+          await promote(media, mediaStaging);
           await promote(reviewed, reviewedStaging);
           await promote(output, generatedStaging);
         } finally {
           await rm(generatedStaging, { recursive: true, force: true });
           await rm(referenceStaging, { recursive: true, force: true });
+          await rm(mediaStaging, { recursive: true, force: true });
           await rm(reviewedStaging, { recursive: true, force: true });
         }
       }

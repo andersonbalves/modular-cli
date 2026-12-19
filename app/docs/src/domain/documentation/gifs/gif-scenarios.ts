@@ -1,10 +1,11 @@
 import { err, ok, type Result } from "neverthrow";
 import { z } from "zod";
 import type { Scenario } from "../capture/scenario.ts";
+import { gifFileName } from "./gif-size.ts";
 
-/** One size for every demo keeps the grid uniform; 100x28 is about 3:2 in the default font (REQ-GIF-03). */
+/** One size for every demo keeps the grid uniform; 100x24 is about 16:9 in the default font (REQ-GIF-03). */
 export const GIF_COLUMNS = 100;
-export const GIF_ROWS = 28;
+export const GIF_ROWS = 24;
 
 export type CatalogComponent = Readonly<{ id: string; title: string }>;
 export type GifScenario = Readonly<{ component: string; scenario: Scenario }>;
@@ -73,7 +74,7 @@ const INTERACTIONS: Readonly<
   TextInput: { keys: typed("Ola mundo"), expected: ["Você digitou 9 caracteres"] },
 };
 
-const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+const kebab = (name: string) => gifFileName(name).slice(0, -4);
 
 const scenarioOf = (
   id: string,

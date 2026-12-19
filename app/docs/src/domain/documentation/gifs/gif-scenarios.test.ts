@@ -7,7 +7,6 @@ import {
   parseCatalogComponents,
 } from "./gif-scenarios";
 
-const DOWN = "\x1b[B";
 const catalog = [
   { id: "Stack", kind: "component", title: "Stack" },
   { id: "SelectList", kind: "component", title: "SelectList" },

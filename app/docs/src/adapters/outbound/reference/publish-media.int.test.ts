@@ -1,0 +1,56 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { publishMedia } from "./publish-media.ts";
+
+let snapshot: string;
+beforeEach(async () => {
+  snapshot = await mkdtemp(join(tmpdir(), "media-"));
+});
+afterEach(() => rm(snapshot, { recursive: true, force: true }));
+
+const catalog = (...ids: string[]) =>
+  JSON.stringify({
+    ok: true,
+    data: [
+      ...ids.map((id) => ({ id, kind: "component", title: id })),
+      { id: "t", kind: "block", title: "t" },
+    ],
+  });
+const media = async (...names: string[]) => {
+  await mkdir(join(snapshot, "docs/media/components"), { recursive: true });
+  for (const name of names) await writeFile(join(snapshot, `docs/media/components/${name}`), name);
+  await writeFile(join(snapshot, "docs/media/gallery.gif"), "gallery");
+};
+const target = (name: string) => join(snapshot, "app/docs/public/generated/media", name);
+
+describe("publishMedia", () => {
+  it("copies docs/media into the static assets when the GIFs match the catalog", async () => {
+    await media("stack.gif", "select-list.gif");
+    await publishMedia(snapshot, catalog("Stack", "SelectList"));
+    expect(await readFile(target("components/stack.gif"), "utf8")).toBe("stack.gif");
+    expect(await readFile(target("gallery.gif"), "utf8")).toBe("gallery");
+  });
+
+  it("fails naming each missing GIF", async () => {
+    await media("stack.gif");
+    await expect(publishMedia(snapshot, catalog("Stack", "SelectList"))).rejects.toThrow(
+      /select-list\.gif/,
+    );
+  });
+
+  it("fails naming each orphan GIF", async () => {
+    await media("stack.gif", "gone.gif");
+    await expect(publishMedia(snapshot, catalog("Stack"))).rejects.toThrow(/gone\.gif/);
+  });
+
+  it("fails clearly when docs/media does not exist but components do", async () => {
+    await expect(publishMedia(snapshot, catalog("Stack"))).rejects.toThrow(/stack\.gif/);
+  });
+
+  it("fails when the catalog cannot be read", async () => {
+    await media();
+    await expect(publishMedia(snapshot, "not json")).rejects.toThrow(/catalog/);
+  });
+});

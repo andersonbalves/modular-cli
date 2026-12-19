@@ -51,7 +51,7 @@ tasks:
   scripts:test:
     desc: Test the repository-level scripts and check the contributor guide
     cmds:
-      - node --test scripts/dev-link.test.ts scripts/check-pushed-links.test.ts scripts/verify-isolation.test.ts scripts/dev-watch.test.ts scripts/check-contributing.test.ts
+      - node --test scripts/dev-link.test.ts scripts/check-pushed-links.test.ts scripts/verify-isolation.test.ts scripts/dev-watch.test.ts scripts/check-contributing.test.ts scripts/check-tools.test.ts
       - node scripts/check-contributing.ts
 
   docs:dev:
@@ -83,6 +83,11 @@ tasks:
     desc: Verify terminal examples against HEAD or an explicit revision
     cmds:
       - pnpm --dir app/docs run verify {{.CLI_ARGS}}
+
+  docs:gifs:
+    desc: Regenerate the component GIFs in docs/media (needs agg and the local registry)
+    cmds:
+      - pnpm --dir app/docs run gifs
 
   docs:capture:
     desc: Capture and validate terminal examples from the working tree

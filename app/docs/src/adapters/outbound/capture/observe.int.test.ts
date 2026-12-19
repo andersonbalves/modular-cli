@@ -1,9 +1,9 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { plan, type Scenario } from "../../../domain/documentation/capture/scenario.ts";
-import { scenarioEnvironment } from "./observe.ts";
+import { captureProcess, scenarioEnvironment } from "./observe.ts";
 import type { CaptureWorkspace } from "./prepare.ts";
 
 let root: string;
@@ -63,5 +63,45 @@ describe("scenarioEnvironment", () => {
       scenarios: [{ ...scenario(), env: { MODULAR_CLI_DEV_ADDONS: "/tmp/evil" } }],
     };
     expect(plan(withEnv).isErr()).toBe(true);
+  });
+});
+
+describe("captureProcess pauses", () => {
+  // A stand-in CLI: prints a prompt, reads one key, prints it and exits 0.
+  const FAKE = `process.stdout.write("pronto\\n"); process.stdin.setRawMode?.(true); process.stdin.once("data", (d) => { process.stdout.write("tecla:" + JSON.stringify(String(d)) + "\\n"); process.exit(0); });`;
+  const run = async (pauseMs: number) => {
+    const entry = join(root, "fake-cli.mjs");
+    await writeFile(entry, FAKE);
+    const base = scenario();
+    const replay: Scenario = {
+      ...base,
+      id: "pause-check",
+      mode: "replay",
+      argv: ["x"],
+      input: [{ after: "pronto", text: "q", pauseMs }],
+      expected: ["pronto", "tecla"],
+    };
+    const started = performance.now();
+    const recording = await captureProcess(
+      entry,
+      root,
+      { PATH: process.env.PATH, NODE_ENV: "test" },
+      replay,
+      new AbortController().signal,
+    );
+    return { recording, took: performance.now() - started };
+  };
+
+  it("waits the requested time before writing the key, and records that wait in the cast", async () => {
+    const { recording, took } = await run(700);
+    expect(took).toBeGreaterThanOrEqual(700);
+    const times = recording.events.map((event) => event[0]);
+    const key = recording.events.findIndex((event) => event[2].includes("tecla"));
+    expect(times[key]! - times[0]!).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it("does not add a wait when none is requested", async () => {
+    const { took } = await run(0);
+    expect(took).toBeLessThan(700);
   });
 });
