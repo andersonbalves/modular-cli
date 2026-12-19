@@ -19,7 +19,7 @@ Branch: `feat/add-devin-acp-addon` (PR #33, by the user's choice). Failing tests
 ## 4. Demo GIF
 
 - [x] 4.1 [REQ-GIF-07] `packages/devin/demo/devin`: scripted ACP agent (design D4), with a test that it answers `initialize`, `session/new` and `session/prompt`. Verify: test green.
-- [ ] 4.2 [REQ-GIF-07] Capture environment for `devin` scenarios (dev addon and `PATH`), the devin GIF scenario and job, and the completeness check for `docs/media/addons/devin.gif`. Tests in `app/docs`. Run `task docs:gifs`, look at the GIF and commit it. Verify: `task docs:build` green.
+- [x] 4.2 [REQ-GIF-07] Capture environment for `devin` scenarios (dev addon and `PATH`), the devin GIF scenario and job, and the completeness check for `docs/media/addons/devin.gif`. Tests in `app/docs`. Run `task docs:gifs`, look at the GIF and commit it. Verify: `task docs:build` green.
 
 ## 5. Documentation
 
