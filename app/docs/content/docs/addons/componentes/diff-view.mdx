@@ -1,0 +1,24 @@
+---
+title: DiffView
+description: Diferença entre dois textos em hunks com números de linha.
+---
+
+`DiffView` mostra a mudança de um texto antigo para um novo como hunks unificados, com número de linha, `+` e `-` além da cor e um número configurável de linhas de contexto. Sem texto antigo, o arquivo é novo. Um diff maior que o limite é cortado com uma linha que diz quantas linhas ficaram ocultas.
+
+## Quando usar
+
+Use para mostrar uma edição de arquivo que alguém vai aprovar ou revisar.
+
+## Exemplo
+
+<ExampleCode file="diff-view.tsx" />
+
+<ComponentDemo symbol="DiffView" />
+
+Para ver ao vivo: `modular-cli showcase demo DiffView`.
+
+## Props
+
+<ComponentProps component="DiffView" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `DiffView`](/docs/referencia/api/tui-components/DiffView/).

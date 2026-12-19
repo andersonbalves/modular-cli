@@ -1,0 +1,36 @@
+---
+title: PromptInput
+description: Campo de prompt multilinha com histórico e completion.
+---
+
+`PromptInput` é o campo de uma conversa: texto de várias linhas, histórico dos envios e uma lista de sugestões que abre quando a pessoa digita um gatilho como `@` ou `/`. Enquanto tem o foco, ele captura o texto, então `?` e `q` são digitados.
+
+## Quando usar
+
+Use para escrever mensagens longas ou comandos com sugestões. Para um valor curto de uma linha, use [`TextInput`](/docs/addons/componentes/text-input/).
+
+Cada gatilho (`CompletionTrigger`) diz o caractere que abre a lista e uma função que devolve os itens para o texto digitado depois dele. Uma resposta para uma consulta antiga é descartada, e a lista mostra `carregando…` enquanto a resposta não chega.
+
+## Exemplo
+
+<ExampleCode file="prompt-input.tsx" />
+
+## Teclas
+
+| Tecla | Ação |
+| :--- | :--- |
+| `Enter` | envia o texto (se não for só espaços); com a lista aberta, aceita o item |
+| `Ctrl+J`, `Alt+Enter` | inserem uma quebra de linha |
+| `↑`/`↓` | movem entre linhas; na primeira ou na última, percorrem o histórico |
+| `Tab` | aceita o item selecionado |
+| `Esc` | fecha só a lista de sugestões, sem apagar o texto |
+
+<ComponentDemo symbol="PromptInput" />
+
+Para ver ao vivo: `modular-cli showcase demo PromptInput`.
+
+## Props
+
+<ComponentProps component="PromptInput" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `PromptInput`](/docs/referencia/api/tui-components/PromptInput/).

@@ -6,7 +6,7 @@ const all = [...visualSymbols.map((symbol) => ({ ...table, symbol, label: "PadrÃ
 
 describe("TUI preview inventory", () => {
   it("requires every visual component and both table states", () => {
-    expect(decodeTuiPreviews(all)).toHaveLength(15);
+    expect(decodeTuiPreviews(all)).toHaveLength(19);
     expect(() => decodeTuiPreviews(all.slice(0, -1))).toThrow("DataTable");
     expect(() => decodeTuiPreviews(all.filter((item) => item.symbol !== "TextInput"))).toThrow(
       "TextInput",

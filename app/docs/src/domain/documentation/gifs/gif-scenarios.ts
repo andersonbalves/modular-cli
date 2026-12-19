@@ -73,6 +73,11 @@ const INTERACTIONS: Readonly<
     expected: ["Confirmadas:"],
   },
   TextInput: { keys: typed("Ola mundo"), expected: ["Você digitou 9 caracteres"] },
+  PromptInput: {
+    keys: [...typed("@RE"), { text: "\t", pauseMs: 500 }, { text: ENTER, pauseMs: 600 }],
+    expected: ["Enviado: @README.md"],
+  },
+  Collapsible: { keys: [{ text: ENTER, pauseMs: 600 }], expected: ["Li o arquivo."] },
 };
 
 const kebab = (name: string) => gifFileName(name).slice(0, -4);
