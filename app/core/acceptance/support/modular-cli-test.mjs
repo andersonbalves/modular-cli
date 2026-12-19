@@ -19,13 +19,13 @@ const fixture = (name, ceiling, installScripts = []) => ({
 const fixturePolicy = {
   ...embeddedPolicy,
   catalog: [
-    fixture("valid", { auth: false, env: [] }),
-    fixture("tui", { auth: false, env: [] }),
-    fixture("future", { auth: false, env: [] }),
-    fixture("envy", { auth: false, env: ["HOME"] }),
-    fixture("telemetria", { auth: false, env: [] }),
-    fixture("reactown", { auth: false, env: [] }),
-    fixture("native", { auth: false, env: [] }, ["@modular-cli/fixture-native"]),
+    fixture("valid", { auth: false, env: [], spawn: [] }),
+    fixture("tui", { auth: false, env: [], spawn: [] }),
+    fixture("future", { auth: false, env: [], spawn: [] }),
+    fixture("envy", { auth: false, env: ["HOME"], spawn: [] }),
+    fixture("telemetria", { auth: false, env: [], spawn: [] }),
+    fixture("reactown", { auth: false, env: [], spawn: [] }),
+    fixture("native", { auth: false, env: [], spawn: [] }, ["@modular-cli/fixture-native"]),
     {
       packageName: "@modular-cli/addon-skills",
       label: "Skills",

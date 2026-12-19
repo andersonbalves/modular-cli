@@ -1,0 +1,10 @@
+{
+  "name": "@modular-cli/fixture-spawner",
+  "version": "1.0.0",
+  "description": "Acceptance fixture addon (spawner)",
+  "type": "module",
+  "exports": "./index.js",
+  "peerDependencies": {
+    "@modular-cli/sdk": "^0.1.0"
+  }
+}

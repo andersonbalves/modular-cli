@@ -103,6 +103,9 @@ export const toManifestData = (manifest: AddonManifest, raw?: unknown): Manifest
   permissions: {
     ...(manifest.permissions?.auth === undefined ? {} : { auth: manifest.permissions.auth }),
     ...(manifest.permissions?.env === undefined ? {} : { env: [...manifest.permissions.env] }),
+    ...(manifest.permissions?.spawn === undefined
+      ? {}
+      : { spawn: [...manifest.permissions.spawn] }),
   },
   configFields: (manifest.configFields ?? []).map((field) => ({
     ...field,
