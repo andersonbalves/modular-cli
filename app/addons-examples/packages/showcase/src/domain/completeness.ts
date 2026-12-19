@@ -9,6 +9,7 @@ export const FOUNDATION_EXPORTS: readonly string[] = [
   "useTheme",
   "useTokenStyle",
   "useTerminalColumns",
+  "useScreen",
   "useKeybindings",
   "useBackHandler",
   "useCancelableAction",
