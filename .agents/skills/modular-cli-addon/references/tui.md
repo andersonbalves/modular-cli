@@ -25,6 +25,10 @@ A validation failure in a form may stay on screen for a retry; leaving then exit
 
 Color comes from semantic tokens (`<Text tone="status.error">`), never literal colors (REQ-TUI-02, 03); meaning must survive `NO_COLOR`.
 
+## Full screen (REQ-ADDON-10, REQ-TUI-16)
+
+A view is inline by default: it renders below the command and stays in the scrollback. `loadTui` returning `{ View, fullScreen: true }` mounts it on the alternate screen, restored on exit; use it for views that own the terminal, like a chat. `useScreen()` gives `{ fullScreen, rows, columns }`. Nothing scrolls by itself there: pin the footer in a `Box height={rows}` and scroll the content yourself (`AgentChatView` does it with `pgup`/`pgdown`). Outside an interactive terminal the request is ignored. In tests, `<TerminalProvider fullScreen rows={20}>` fixes the values.
+
 ## Keys (REQ-TUI-04)
 
 `ctrl+c`, `esc` and `?` are reserved by the keymap.

@@ -23,8 +23,8 @@ Branch: `feat/add-devin-acp-addon` (PR #33, by the user's choice). Failing tests
 
 ## 5. Documentation
 
-- [ ] 5.1 Guides: `--grant-spawn`/`--revoke-spawn` in `documentacao/addons.mdx`; `valueOptional` in `sdk/comandos.mdx`; `fullScreen` and `useScreen` in `sdk/telas.mdx` and `tui.mdx`; `useBackHandler` for `esc` in `tui.mdx`; full screen and keys in `agentes-acp.mdx`; the GIF, full screen and mentions on `addons/devin.mdx`; devin README. Verify: `task docs:check` green.
-- [ ] 5.2 ADR 0023 (full-screen decision), GLOSSARY **Full-screen view**, `modular-cli-addon` skill (`fullScreen`, `useScreen`). Verify: links resolve in `task docs:build`.
+- [x] 5.1 Guides: `--grant-spawn`/`--revoke-spawn` in `documentacao/addons.mdx`; `valueOptional` in `sdk/comandos.mdx`; `fullScreen` and `useScreen` in `sdk/telas.mdx` and `tui.mdx`; `useBackHandler` for `esc` in `tui.mdx`; full screen and keys in `agentes-acp.mdx`; the GIF, full screen and mentions on `addons/devin.mdx`; devin README. Verify: `task docs:check` green.
+- [x] 5.2 ADR 0023 (full-screen decision), GLOSSARY **Full-screen view**, `modular-cli-addon` skill (`fullScreen`, `useScreen`). Verify: links resolve in `task docs:build`.
 
 ## 6. Gates
 
