@@ -52,7 +52,7 @@ const argumentSyntax = (arg: NonNullable<CommandData["args"]>[number]): string =
 
 const addOptions = (command: Command, data: CommandData): void => {
   for (const option of data.options) {
-    const flags = `${option.short === undefined ? "" : `-${option.short}, `}--${option.name}${option.type === "boolean" ? "" : " <valor>"}`;
+    const flags = `${option.short === undefined ? "" : `-${option.short}, `}--${option.name}${option.type === "boolean" ? "" : option.valueOptional === true ? " [valor]" : " <valor>"}`;
     const created = new Option(flags, option.description ?? "");
     if (option.type === "number") {
       created.argParser((value: string) => {

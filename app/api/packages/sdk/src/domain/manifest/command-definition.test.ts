@@ -80,6 +80,19 @@ describe("REQ-ADDON-04 command definition", () => {
     ]);
   });
 
+  test("a string option may take its value optionally; other types may not", () => {
+    const resume = { name: "resume", type: "string", valueOptional: true };
+    const checked = checkCommand({ ...command, options: [resume] }, 0);
+    expect(checked.issues).toEqual([]);
+    expect(checked.value?.options?.[0]).toEqual(resume);
+    expect(
+      texts({ ...command, options: [{ name: "n", type: "number", valueOptional: true }] }),
+    ).toEqual(['commands[skills list].options[0].valueOptional: só vale para opções "string"']);
+    expect(
+      texts({ ...command, options: [{ name: "s", type: "string", valueOptional: "sim" }] }),
+    ).toEqual(["commands[skills list].options[0].valueOptional: deve ser booleano"]);
+  });
+
   test("reports each duplicated path once", () => {
     const other = { ...command, path: ["skills", "show"] };
     expect(checkDuplicatePaths([command, other])).toEqual([]);

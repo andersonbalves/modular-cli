@@ -30,6 +30,8 @@ export interface CommandData {
     readonly description?: string;
     readonly type: "string" | "number" | "boolean";
     readonly required?: boolean;
+    /** A `string` option given without a value is `true`. */
+    readonly valueOptional?: boolean;
   }[];
 }
 

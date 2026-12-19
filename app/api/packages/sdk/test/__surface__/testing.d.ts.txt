@@ -173,6 +173,13 @@ readonly type: CommandOptionType;
 * @defaultValue `false`
 */
 readonly required?: boolean;
+/**
+* For a `string` option: it may be given without a value (`--resume` or `--resume s1`). Without a
+* value the command receives `true`.
+*
+* @defaultValue `false`
+*/
+readonly valueOptional?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
