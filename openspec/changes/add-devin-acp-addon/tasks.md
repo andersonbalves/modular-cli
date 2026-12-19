@@ -76,8 +76,8 @@ Deferred (2026-12-19): REQ-DEVIN-06..08 were removed from the delta and moved to
 
 ## 10. Integration gates
 
-- [ ] 10.1 Run `pnpm run check` in `app/api`, `app/core` and `app/addons-examples`, one at a time under the memory cap from AGENTS.md, then `task verify:isolation` (after `task dev:unlink`). Record each command, its result and its memory peak in `test-evidence.md`. Verify: all green.
-- [ ] 10.2 Run `openspec validate add-devin-acp-addon` and reconcile the traceability: every requirement ID has a named test or feature tag in the flow READMEs. Verify: validation passes. The only expected strict warning is the pre-existing length of REQ-GATE-06.
+- [x] 10.1 Run `pnpm run check` in `app/api`, `app/core` and `app/addons-examples`, one at a time under the memory cap from AGENTS.md, then `task verify:isolation` (after `task dev:unlink`). Record each command, its result and its memory peak in `test-evidence.md`. Verify: all green.
+- [x] 10.2 Run `openspec validate add-devin-acp-addon` and reconcile the traceability: every requirement ID has a named test or feature tag in the flow READMEs. Verify: validation passes. The only expected strict warning is the pre-existing length of REQ-GATE-06.
 
 ## Workflow follow-up
 
