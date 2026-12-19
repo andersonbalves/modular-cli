@@ -11,6 +11,7 @@ import { createFsCliHome } from "../../adapters/outbound/filesystem/fs-cli-home.
 import { readCurrentGeneration } from "../../adapters/outbound/filesystem/generations-fs.js";
 import type { ManifestInspector } from "../../adapters/outbound/inspection/manifest-inspector.js";
 import type { NpmClient } from "../../adapters/outbound/registry/npm-client.js";
+import { abortPrepared } from "./abort-prepared.js";
 import { commitPrepared } from "./flows/commit/commit.flow.js";
 import { prepareInstall, type AddonLifecycleDeps } from "./flows/prepare/prepare.flow.js";
 
@@ -218,6 +219,7 @@ describe("REQ-INST-07 spawn consent", () => {
   test("the preview names the executables the addon declares", async () => {
     const { prepared } = await prepareCommunity();
     expect(prepared.items[0]?.declared.spawn).toEqual(["devin"]);
+    expect(await abortPrepared(prepared)).toEqual([]);
   });
 
   test("--trust --grant-spawn records the executable", async () => {
