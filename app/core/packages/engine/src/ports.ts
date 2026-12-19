@@ -93,6 +93,8 @@ export interface ManifestImporterPort {
 
 export interface TuiRunRequest {
   readonly addonId: string;
+  /** The command being run, for the Host frame's header (REQ-TUI-19). */
+  readonly commandPath: readonly string[];
   readonly view: import("@modular-cli/sdk").TuiView;
   readonly input: import("@modular-cli/sdk").CommandInput;
   readonly context: import("@modular-cli/sdk").AddonContext;

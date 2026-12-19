@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@modular-cli/module-api": "workspace:*",
-    "@modular-cli/sdk": "0.1.0-dev.20261219T185025177Z",
+    "@modular-cli/sdk": "0.1.0-dev.20261219T202423033Z",
     "@standard-schema/spec": "1.1.0",
     "fs-native-extensions": "^1.6.0",
     "semver": "^7.8.6",

@@ -6,6 +6,7 @@ import { optionalStdin, stdinForRun } from "../stdin.js";
 export const launchAddonView = (request: TuiRunRequest): Promise<number> =>
   mountTui({
     addonId: request.addonId,
+    commandPath: request.commandPath,
     view: request.view,
     input: request.input,
     context: request.context,
