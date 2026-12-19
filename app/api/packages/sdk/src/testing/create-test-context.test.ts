@@ -13,7 +13,7 @@ describe("REQ-TKIT-02 defaults", () => {
     const context = createTestContext();
     expect(context.addonId).toBe("test-addon");
     expect(context.trustTier).toBe("official");
-    expect(context.permissions).toEqual({ auth: true, env: [], spawn: [] });
+    expect(context.permissions).toEqual({ auth: true, env: [], spawn: ["*"] });
     expect(context.config.getCwd()).toBe("/workspace");
     expect(context.config.getCliSettings()).toEqual({ theme: "dark", telemetryEnabled: false });
     expect(context.config.getAddonSettings()).toEqual({});
@@ -321,5 +321,19 @@ describe("REQ-TKIT-02 ui recorded", () => {
       "spinner.start",
       "spinner.succeed",
     ]);
+  });
+
+  test("REQ-TKIT-03 denied spawn: CAPABILITY_DENIED", async () => {
+    const context = createTestContext({ grantedPermissions: { spawn: [] }, process: () => ({}) });
+    const result = await context.process.spawn("devin", []);
+    expect(codeOf(result._unsafeUnwrapErr())).toBe("AUTH/CAPABILITY_DENIED");
+    expect(context.captures.processes).toEqual([]);
+  });
+
+  test("REQ-TKIT-11 no handler: EXECUTABLE_NOT_FOUND", async () => {
+    const context = createTestContext();
+    const result = await context.process.spawn("devin", []);
+    expect(codeOf(result._unsafeUnwrapErr())).toBe("NOT_FOUND/EXECUTABLE_NOT_FOUND");
+    expect(context.captures.processes).toEqual([]);
   });
 });

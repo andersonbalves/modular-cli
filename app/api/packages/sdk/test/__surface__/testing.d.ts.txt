@@ -300,10 +300,11 @@ import type { GrantedPermissions, TrustTier } from "../manifest/permissions.js";
 import type { AuthPort } from "./auth-port.js";
 import type { ConfigPort } from "./config-port.js";
 import type { LoggerPort } from "./logger-port.js";
+import type { ProcessPort } from "./process-port.js";
 import type { TelemetryPort } from "./telemetry-port.js";
 /**
 * The services the host hands to an addon (REQ-PORT-01). No installed-addon list, trust policy,
-* install policy, file system or process access.
+* install policy or file system access, and process access only through `process`.
 */
 export interface AddonContext {
 /** The Addon's manifest `id`. */
@@ -320,6 +321,8 @@ readonly logger: LoggerPort;
 readonly telemetry: TelemetryPort;
 /** The signed-in session and authenticated HTTP requests; needs the `auth` permission. */
 readonly auth: AuthPort;
+/** Starts the executables granted through `permissions.spawn`. */
+readonly process: ProcessPort;
 }
 
 // domain/ports/auth-port.d.ts
@@ -401,6 +404,56 @@ warn(message: string, metadata?: LogMetadata): void;
 error(message: string, metadata?: LogMetadata): void;
 /** Resolves after the record is durably queued; a failure is a value, never a throw. */
 critical(message: string, metadata?: LogMetadata): ResultAsync<void, CliError>;
+}
+
+// domain/ports/process-port.d.ts
+import type { ResultAsync } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+/** How a process ended: an exit code, or the signal that killed it. */
+export interface ProcessExit {
+/** The exit code, or `null` when a signal ended the process. */
+readonly code: number | null;
+/** The signal name (for example `SIGTERM`), or `null` when the process exited by itself. */
+readonly signal: string | null;
+}
+/** A running child process with piped standard streams (REQ-PORT-11). */
+export interface ProcessHandle {
+/** The bytes the process writes to standard output, until it closes the stream. */
+readonly stdout: AsyncIterable<Uint8Array>;
+/** The lines the process writes to standard error, without the line break. */
+readonly stderrLines: AsyncIterable<string>;
+/** Writes bytes to standard input. */
+write(bytes: Uint8Array): Promise<void>;
+/** Closes standard input. */
+end(): void;
+/** Resolves when the process ends; never rejects. */
+readonly exited: Promise<ProcessExit>;
+/** Asks the process to end, then forces it after a grace period. Safe to call more than once. */
+kill(): void;
+}
+/** Where and how to start a process. */
+export interface SpawnOptions {
+/** Absolute path of the executable; its file name must equal the granted executable name. */
+readonly path?: string;
+/**
+* Working directory.
+*
+* @defaultValue the CLI's working directory
+*/
+readonly cwd?: string;
+/** Kills the process when it aborts. */
+readonly signal?: AbortSignal;
+}
+/**
+* Starts the executables the Addon was granted through `permissions.spawn` (REQ-PORT-11). The Host
+* kills every process when the command ends (REQ-PORT-12).
+*/
+export interface ProcessPort {
+/**
+* Starts `executable` with `args`, without a shell. Fails with `AUTH/CAPABILITY_DENIED` when the
+* executable is not granted and `NOT_FOUND/EXECUTABLE_NOT_FOUND` when it does not exist.
+*/
+spawn(executable: string, args: readonly string[], options?: SpawnOptions): ResultAsync<ProcessHandle, CliError>;
 }
 
 // domain/ports/telemetry-port.d.ts
@@ -572,6 +625,7 @@ export { FIXED_EPOCH, createCounterClock, type Clock } from "./testing/fakes/clo
 export type { LogCapture, LogLevel } from "./testing/fakes/logger-fake.js";
 export type { EventCapture, SpanCapture, SpanEventCapture, } from "./testing/fakes/telemetry-fake.js";
 export { type UiEvent } from "./testing/fakes/ui-fake.js";
+export type { ProcessCapture, ProcessHandler, ScriptedProcess, ScriptedProcessIo, } from "./testing/fakes/process-fake.js";
 export { renderBlocks, type RenderBlocksOptions } from "./testing/render-blocks.js";
 
 // testing/create-test-context.d.ts
@@ -583,6 +637,7 @@ import { type HttpHandler, type RecordedRequest } from "./fakes/auth-fake.js";
 import { type Clock } from "./fakes/clock.js";
 import { type LogCapture } from "./fakes/logger-fake.js";
 import { type EventCapture, type SpanCapture } from "./fakes/telemetry-fake.js";
+import { type ProcessCapture, type ProcessHandler } from "./fakes/process-fake.js";
 import { type UiEvent } from "./fakes/ui-fake.js";
 /** What the fake context starts with. Every field has a default. */
 export interface TestContextOptions {
@@ -594,7 +649,7 @@ readonly trustTier?: TrustTier;
 readonly env?: Readonly<Record<string, string>>;
 /** Default `/workspace`. */
 readonly cwd?: string;
-/** Default: every key of `env` is granted, and `auth` is granted. */
+/** Default: every key of `env`, `auth` and every executable (`spawn: ["*"]`) are granted. */
 readonly grantedPermissions?: Partial<GrantedPermissions>;
 /** The signed-in user, or `null` for no session. Default: user `test-user` with no scopes. */
 readonly session?: AuthSession | null;
@@ -602,6 +657,11 @@ readonly session?: AuthSession | null;
 readonly scopes?: readonly string[];
 /** Answers every `auth.fetch`. Without it, `auth.fetch` fails with `NETWORK/REQUEST_FAILED`. */
 readonly http?: HttpHandler;
+/**
+* Answers every `process.spawn` the grants allow with a scripted process. Without it, an allowed spawn fails with
+* `NOT_FOUND/EXECUTABLE_NOT_FOUND` and no process starts.
+*/
+readonly process?: ProcessHandler;
 /** Overrides of the CLI settings the Addon may read. */
 readonly cliSettings?: Partial<PublicCliSettings>;
 /** The addon's own configuration section. Default `{}`. */
@@ -621,6 +681,8 @@ readonly spans: readonly SpanCapture[];
 readonly requests: readonly RecordedRequest[];
 /** Every `ui` call (spinner and progress), in call order. */
 readonly ui: readonly UiEvent[];
+/** Every `process.spawn` that started a scripted process, with whether it was killed. */
+readonly processes: readonly ProcessCapture[];
 }
 export type TestContext = HeadlessContext & {
 readonly captures: TestCaptures;
@@ -672,6 +734,45 @@ readonly message: string;
 readonly metadata?: LogMetadata;
 }
 export declare const createLoggerFake: (captures: LogCapture[]) => LoggerPort;
+
+// testing/fakes/process-fake.d.ts
+import type { ProcessPort, SpawnOptions } from "../../domain/ports/process-port.js";
+/** What the script of a simulated process can do while it runs. */
+export interface ScriptedProcessIo {
+stdout(data: string | Uint8Array): void;
+stderr(line: string): void;
+/** Ends the process with this exit code. */
+exit(code: number): void;
+}
+/** A simulated process (REQ-TKIT-11). */
+export interface ScriptedProcess {
+/** Written to stdout as soon as the process starts. */
+readonly stdout?: readonly (string | Uint8Array)[];
+/** Written to stderr as soon as the process starts, one line each. */
+readonly stderr?: readonly string[];
+/** Called with every chunk written to stdin; may answer through `io`. */
+readonly onStdin?: (bytes: Uint8Array, io: ScriptedProcessIo) => void;
+/** Ends the process right after the initial output. Without it, the process ends when stdin closes. */
+readonly exit?: {
+readonly code: number;
+};
+/** Makes `spawn` fail instead of starting. */
+readonly failure?: "executableNotFound";
+}
+export type ProcessHandler = (executable: string, args: readonly string[], options: SpawnOptions) => ScriptedProcess;
+/** One simulated spawn; `killed` turns true once the addon, the signal or the end of the run kills it. */
+export interface ProcessCapture {
+readonly executable: string;
+readonly args: readonly string[];
+killed: boolean;
+}
+export interface ProcessFakeOptions {
+/** Granted executable names; `"*"` allows any. */
+readonly granted: readonly string[];
+readonly handler: ProcessHandler | undefined;
+}
+/** In-memory `ProcessPort`: grants, scripted processes and kill recording follow REQ-PORT-11 and REQ-TKIT-11. */
+export declare const createProcessFake: (options: ProcessFakeOptions, captures: ProcessCapture[]) => ProcessPort;
 
 // testing/fakes/telemetry-fake.d.ts
 import type { TelemetryAttributes, TelemetryPort, TelemetryValue } from "../../domain/ports/telemetry-port.js";
