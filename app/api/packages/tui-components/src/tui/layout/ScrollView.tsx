@@ -6,6 +6,7 @@ import { initialScroll, reduceScroll } from "../../domain/scroll/scroll.state.js
 export interface ScrollViewProps {
   /** Whether `pgup`/`pgdown` scroll it. */
   readonly active: boolean;
+  /** The content; what does not fit is clipped, and the end shows first. */
   readonly children?: ReactNode;
 }
 

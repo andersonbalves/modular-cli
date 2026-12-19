@@ -403,6 +403,7 @@ import { type ReactNode } from "react";
 export interface ScrollViewProps {
 /** Whether `pgup`/`pgdown` scroll it. */
 readonly active: boolean;
+/** The content; what does not fit is clipped, and the end shows first. */
 readonly children?: ReactNode;
 }
 /**
