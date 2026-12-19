@@ -28,7 +28,7 @@ const replay = {
 };
 const document = (scenarios: unknown[]) => ({ version: 1, scenarios });
 
-describe("REQ-DEV-11 scenario planning", () => {
+describe("REQ-DEV-14 scenario planning", () => {
   it("accepts the two explicitly authorized examples", () =>
     expect(plan(document([headless, replay])).isOk()).toBe(true));
   it("rejects extra environment, shell commands, unsafe inputs and duplicate identifiers", () => {

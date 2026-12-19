@@ -24,13 +24,13 @@ completa, cada invocação usa staging próprio e a saída anterior permanece em
 
 ## Rastreabilidade
 
-`REQ-DOC-01`, `REQ-DOC-02`, `REQ-DOC-04` e `REQ-GATE-17` são verificados pela exportação, pela
+`REQ-DOC-01`, `REQ-DOC-02`, `REQ-DOC-04` e `REQ-GATE-20` são verificados pela exportação, pela
 revisão manual das interações e pelos casos de push registrados na change `add-documentation-site`;
 a documentação não exige BDD nem E2E.
 
 | Requisito | Código | Evidência |
 | :--- | :--- | :--- |
-| `REQ-DEV-11` | `capture-examples.flow.ts`, `scenario.ts` | [scenario.test.ts](../../../../domain/documentation/capture/scenario.test.ts) |
+| `REQ-DEV-14` | `capture-examples.flow.ts`, `scenario.ts` | [scenario.test.ts](../../../../domain/documentation/capture/scenario.test.ts) |
 | `REQ-DOC-03` | `map-reference.ts`, `generate-reference.ts` | [map-reference.test.ts](../../../../domain/documentation/reference/map-reference.test.ts) |
 | `REQ-DOC-05` | `validation.ts`, `observe.ts`, `terminal.tsx` | [scenario.test.ts](../../../../domain/documentation/capture/scenario.test.ts), [terminal.test.ts](../../../../components/terminal/terminal.test.ts) |
-| `REQ-GATE-17` | `scripts/prek-wrapper.mjs`, `scripts/verify-docs-push.mjs` | verificação manual |
+| `REQ-GATE-20` | `scripts/prek-wrapper.mjs`, `scripts/verify-docs-push.mjs` | verificação manual |

@@ -35,6 +35,6 @@ export const traceabilityConfig: TraceabilityConfig = {
     "missing-evidence REQ-DOC-01",
     "missing-evidence REQ-DOC-02",
     "missing-evidence REQ-DOC-04",
-    "missing-evidence REQ-GATE-17",
+    "missing-evidence REQ-GATE-20",
   ],
 };
