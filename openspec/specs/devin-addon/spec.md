@@ -7,7 +7,7 @@ Wraps the Devin terminal agent (`devin acp`) so users chat with Devin inside the
 ## Requirements
 
 ### Requirement: REQ-DEVIN-01 Manifest
-The addon SHALL have id and command prefix `devin`, depend only on `@modular-cli/sdk`, `@modular-cli/tui-components`, `@modular-cli/agent-client` and their peers, declare `permissions: { spawn: ["devin"] }` and no other permission, and pass `verifyAddon`.
+The addon SHALL have id and command prefix `devin`, depend only on `@modular-cli/sdk`, `@modular-cli/tui-components`, `@modular-cli/acp-kit` and their peers, declare `permissions: { spawn: ["devin"] }` and no other permission, and pass `verifyAddon`.
 
 #### Scenario: Conformance
 - **WHEN** `verifyAddon` runs on the manifest with its fixtures
