@@ -53,7 +53,7 @@ const standard =
 
 const mount = (
   handlers: Handlers,
-  props: { flushMs?: number; initialPrompt?: string; open?: AgentChatViewProps["open"] } = {},
+  props: Partial<Pick<AgentChatViewProps, "flushMs" | "initialPrompt" | "open">> = {},
 ) => {
   const agent = fakeAgent(handlers);
   const context = createTestContext({ process: agent.handler });
