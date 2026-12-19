@@ -12,7 +12,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { cruise, type IViolation } from "dependency-cruiser";
 import { parseSync } from "oxc-parser";
-import { allowedFor, describeAllowed, layerRules, type PackageInfo } from "../boundaries.config.ts";
+import {
+  allowedFor,
+  describeAllowed,
+  kindOf,
+  layerRules,
+  type PackageInfo,
+} from "../boundaries.config.ts";
 
 const SCOPE = "@modular-cli/";
 const DEPENDENCY_FIELDS = [
@@ -63,6 +69,15 @@ const buildRuleSet = (workspace: Workspace) => ({
       from: { path: rule.from },
       to: { path: rule.to },
     })),
+    ...workspace
+      .filter((pkg) => ["addon", "agent-client"].includes(kindOf(pkg)))
+      .map((pkg) => ({
+        name: "addons-spawn-through-port",
+        comment: `${pkg.name} starts processes through the process port (REQ-PORT-11), never node:child_process`,
+        severity: "error" as const,
+        from: { path: `^${escapeRegExp(pkg.dir)}/src/` },
+        to: { path: "^(?:node:)?child_process$", dependencyTypes: ["core" as const] },
+      })),
     ...workspace.map((pkg) => ({
       name: "package-boundary",
       comment: `${pkg.name} may depend on: ${describeAllowed(allowedFor(pkg))}`,
@@ -171,6 +186,8 @@ export const checkFlowNaming = (root: string): string[] =>
 
 const describeViolation = (violation: IViolation, workspace: Workspace): string => {
   const base = `error ${violation.rule.name}: ${violation.from} → ${violation.to}`;
+  if (violation.rule.name === "addons-spawn-through-port")
+    return `${base}; use the process port from the context (REQ-PORT-11)`;
   if (violation.rule.name !== "package-boundary") return base;
   const owner = workspace.find((pkg) => violation.from.startsWith(`${pkg.dir}/`));
   return owner
