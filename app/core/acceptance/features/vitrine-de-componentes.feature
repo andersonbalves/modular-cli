@@ -18,7 +18,7 @@ Funcionalidade: Vitrine de componentes
   Cenário: O catálogo lista o que a vitrine cobre e onde ver
     Quando executo "showcase catalog"
     Então o código de saída é 0
-    E o stdout contém "showcase gallery"
+    E o stdout contém "showcase demo Stack"
     E o stdout contém "showcase blocks --kind table"
     E o stdout contém "showcase progress"
 
@@ -85,6 +85,23 @@ Funcionalidade: Vitrine de componentes
     Dado a variável de ambiente "CI" com o valor "1"
     Quando executo "showcase gallery"
     Então o código de saída é 2
+    E o stderr contém "requer um terminal interativo"
+
+  @REQ-SHOW-10
+  Cenário: Componente desconhecido falha listando os válidos
+    Quando executo "showcase demo Nope --json"
+    Então o código de saída é 2
+    E o stdout é um único documento JSON
+    E o JSON tem "error.category" igual a "\"VALIDATION\""
+    E o JSON tem "error.code" igual a "\"UNKNOWN_COMPONENT\""
+    E o stdout contém "SelectList"
+
+  @REQ-SHOW-10
+  Cenário: A demonstração de um componente em CI pede um terminal interativo
+    Dado a variável de ambiente "CI" com o valor "true"
+    Quando executo "showcase demo SelectList"
+    Então o código de saída é 2
+    E o stderr contém "[VALIDATION]"
     E o stderr contém "requer um terminal interativo"
 
   @REQ-SHOW-04 @REQ-SHOW-06
