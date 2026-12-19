@@ -56,7 +56,7 @@ The addon SHALL provide `@` completion for files and directories of the working 
 
 #### Scenario: Directory mention
 - **WHEN** the user types `@src` in a repository with a `src/` directory
-- **THEN** the list offers `src/` labelled as a directory
+- **THEN** the list offers `src` labelled as a directory
 
 #### Scenario: No match
 - **WHEN** the query matches no file or directory
@@ -68,28 +68,3 @@ Notifications and requests in Devin's extension namespace that the addon does no
 #### Scenario: Unsupported notification
 - **WHEN** Devin sends `_cognition.ai/mcp/serversChanged`
 - **THEN** it is ignored and the chat continues
-
-### Requirement: REQ-DEVIN-06 Mid-turn prompts
-When Devin advertises mid-turn prompts, submitting during a running turn SHALL send the text to the running turn in the form Devin expects and show it in the transcript as a user message.
-
-#### Scenario: Steer a running turn
-- **WHEN** a turn is running and the user submits `use pnpm, não npm`
-- **THEN** the message reaches the running turn and appears in the transcript, and the turn continues
-
-### Requirement: REQ-DEVIN-07 Shell commands
-When Devin advertises user shell commands, a prompt starting with `!` SHALL run the rest as a shell command through Devin and show its output in the transcript as a terminal entry.
-
-#### Scenario: Run a command
-- **WHEN** the user submits `!git status`
-- **THEN** the transcript shows a terminal entry with `git status` and its output
-
-### Requirement: REQ-DEVIN-08 Status channel
-Devin's output notifications SHALL appear in a status area: warnings and errors as alerts that the user can dismiss, and info messages only in a log panel the user can open.
-
-#### Scenario: MCP server fails
-- **WHEN** Devin reports at level `warn` that MCP server `servers` failed to connect
-- **THEN** an alert shows the channel and the message
-
-#### Scenario: Info noise
-- **WHEN** Devin sends ten info messages while starting
-- **THEN** no alert is shown and the log panel lists all ten

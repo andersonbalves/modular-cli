@@ -5,9 +5,9 @@ Observado com Devin **3000.17.20**, protocolo ACP v1, capturado do tráfego entr
 | Recurso | REQ | Mensagem | Fixture |
 |---|---|---|---|
 | Menções `@` | REQ-DEVIN-04 | Sem extensão. A TUI busca arquivos localmente e envia `@<caminho absoluto>` no texto de `session/prompt`; nenhum `resource_link`. | `mention-send` |
-| Mid-turn | REQ-DEVIN-06 | Um segundo `session/prompt` enquanto o primeiro não respondeu. Habilitado por `agentCapabilities._meta."cognition.ai/midTurnPrompts": true`. | `midturn` |
-| Shell `!cmd` | REQ-DEVIN-07 | `session/prompt` com `prompt: [{type:"text", text:"<cmd>", _meta:{"cognition.ai/userShellCommand": true}}]`. A saída chega como `tool_call` `kind: "execute"` e `tool_call_update` com `content` de texto. Habilitado por `"cognition.ai/userShellCommand": true`. | `shell` |
-| Saída/status | REQ-DEVIN-08 | Notificação `_cognition.ai/output` com `{ channel, message, level: "info"\|"warn", sessionId }`. | `start` |
+| Mid-turn | adiado (#32) | Um segundo `session/prompt` enquanto o primeiro não respondeu. Habilitado por `agentCapabilities._meta."cognition.ai/midTurnPrompts": true`. | `midturn` |
+| Shell `!cmd` | adiado (#32) | `session/prompt` com `prompt: [{type:"text", text:"<cmd>", _meta:{"cognition.ai/userShellCommand": true}}]`. A saída chega como `tool_call` `kind: "execute"` e `tool_call_update` com `content` de texto. Habilitado por `"cognition.ai/userShellCommand": true`. | `shell` |
+| Saída/status | adiado (#32) | Notificação `_cognition.ai/output` com `{ channel, message, level: "info"\|"warn", sessionId }`. | `start` |
 | Modo e modelo | REQ-AGENT-09 | `session/set_config_option` com `{ sessionId, configId: "mode"\|"model", value }`. Estado vem em `config_option_update` (`configOptions` com `category: "mode"\|"model"`) e `current_mode_update`. | `mode-model` |
 | Cancelar | REQ-AGENT-07 | Notificação `session/cancel { sessionId }`; o prompt responde com `stopReason: "cancelled"`. | `cancel` |
 | Permissão | REQ-AGENT-08 | Pedido `session/request_permission` com `options` (`allow_once`, `switch_accept_edits`, `switch_bypass`, `reject_once`) e `toolCall._meta."cognition.ai/permissionRule"`. | `edit-permission` |

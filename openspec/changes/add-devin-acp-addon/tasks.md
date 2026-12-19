@@ -64,11 +64,9 @@ Order: discovery, then `app/api` (sdk → tui-components → agent-client), `app
 
 ## 8. Deferrable: mid-turn prompts, shell commands, status channel
 
-If this group is deferred, remove REQ-DEVIN-06..08 from the delta before archiving and open an issue for them.
+Deferred (2026-12-19): REQ-DEVIN-06..08 were removed from the delta and moved to issue #32, with the wire format found in the capture.
 
-- [ ] 8.1 [REQ-DEVIN-06] Failing test first: submitting during a turn with `midTurnPrompts` sends the recorded message and shows the user entry while the turn continues. Implement `sendMidTurn`. Verify: tests green.
-- [ ] 8.2 [REQ-DEVIN-07] Failing test first: `!git status` produces a terminal entry with the command and output from the recorded traffic. Implement `runShell`. Verify: tests green.
-- [ ] 8.3 [REQ-DEVIN-08] Failing tests first: a `warn` output shows a dismissible alert with the channel; ten `info` outputs show no alert and appear in the log panel. Implement the status area and log panel. Verify: tests green.
+- [x] 8.0 Remove REQ-DEVIN-06..08 from the delta and open the issue (#32). Verify: `openspec validate add-devin-acp-addon`.
 
 ## 9. Decisions, vocabulary and skill
 

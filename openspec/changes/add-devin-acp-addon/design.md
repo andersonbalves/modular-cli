@@ -56,7 +56,7 @@ See proposal.md (Why). Facts that shape the approach:
 `@agentclientprotocol/sdk` validates messages with its published zod schemas. Zod implements Standard Schema, so the project's `decode` helper applies. Anything that fails decoding becomes an `ignored` event, logged at debug with the method name only (REQ-AGENT-12). All text goes through `ui-core` `sanitize` before rendering. `agent-client` reaches `sanitize` through `tui-components`' `Text` and `Markdown`, never by importing `ui-core` (REQ-GATE-06).
 
 ### D7. Wrapper extension object
-`AgentChatView` takes `{ agentName, start: { executable, args, path? }, extension? }`. `extension` may provide `onExtNotification(method, params)`, `onExtRequest`, `mentions: { types, search(query, type, signal) }`, `promptBlocksFor(mention)`, `sendMidTurn(text)` and `runShell(command)`. Without an extension, the client is plain ACP. Devin's object lives in the addon and is built from the `_meta` of `initialize`. A flag that is absent disables its feature (REQ-DEVIN-04 to 08).
+`AgentChatView` takes `{ agentName, start: { executable, args, path? }, extension? }`. `extension` may provide `onExtNotification(method, params)`, `onExtRequest`, and `mentions: { search(query, signal), encode(item) }` (`encode` picks rewritten text or a resource link); `sendMidTurn(text)` and `runShell(command)` were deferred with REQ-DEVIN-06..08 (issue #32). Without an extension, the client is plain ACP. Devin's object lives in the addon and is built from the `_meta` of `initialize`. A flag that is absent disables its feature.
 
 ### D8. Discovery before the Devin-specific specs are coded
 Task group 1 records real traffic between Devin's TUI and its `devin acp` child to `app/addons-examples/packages/devin/fixtures/traffic/*.jsonl`, sanitized of paths, tokens and prompt text, and documents each extension in `app/addons-examples/packages/devin/docs/acp-extensions.md`. The methods to try, in order:
@@ -65,7 +65,7 @@ Task group 1 records real traffic between Devin's TUI and its `devin acp` child 
 3. `strace -f -e trace=read,write -s 1048576` on the REPL (`strace` is not installed today; it needs `sudo apt install strace`).
 4. Probing `devin acp` directly with candidate methods derived from the capability names.
 
-If a Devin-specific requirement (REQ-DEVIN-04 to 08) turns out not to be reachable through ACP, stop and reconcile the delta with the user before coding it.
+If a Devin-specific requirement (REQ-DEVIN-04, 05) turns out not to be reachable through ACP, stop and reconcile the delta with the user before coding it.
 
 ### D9. Library versions (checked in task 1.3)
 - `@agentclientprotocol/sdk` is pinned to **1.9.0**: 2.x (latest 2.15.0) no longer exports `ClientSideConnection`, only `ClientApp`/`AgentApp`. 1.9.0 exports `ClientSideConnection`, `AgentSideConnection`, `ndJsonStream`, `RequestError`, and the client handler has optional `extMethod` and `extNotification` hooks; `ClientSideConnection` has `extMethod`, `extNotification`, `setSessionConfigOption`, `loadSession`, `listSessions`, `cancel`. It has `zod` as a peer dependency (`^3.25 || ^4`) and ships JSON schemas under `./schema/schema.json`, not zod schemas: decode incoming updates with the repo's own `@standard-schema` decoders (D6), not with SDK exports. Revisit 2.x in a later change.
@@ -141,7 +141,7 @@ flowchart TD
 | `nextPhase(phase, event)`, `PermissionQueue` ops | agent-client/domain/session | REQ-AGENT-06/07/08 |
 | `encodeMentions(text, spans, encoder)` | agent-client/domain/mentions | REQ-AGENT-10 |
 | `turnTelemetry(entries, stopReason, ms)` | agent-client/domain/telemetry | REQ-AGENT-13 |
-| `devinFeatures(meta)`, `toDevinMention(item)` | addon-devin/domain | REQ-DEVIN-04..08 |
+| `matchMentions(entries, query)`, `toDevinMention(cwd, path)` | addon-devin/domain | REQ-DEVIN-04 |
 
 ### Shell (effects)
 
