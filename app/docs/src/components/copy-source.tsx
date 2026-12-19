@@ -17,20 +17,20 @@ export function CopySource({ href }: { href: string }) {
   }
   return (
     <div className="source-actions">
-      <a href={href}>Ver fonte MDX</a>
+      <a href={href}>Ver texto para agentes</a>
       <button type="button" onClick={copy}>
         {status === "copied" ? (
           <Check size={15} aria-hidden="true" />
         ) : (
           <Copy size={15} aria-hidden="true" />
         )}{" "}
-        Copiar fonte
+        Copiar texto
       </button>
       <span role="status">
         {status === "copied"
-          ? "Fonte copiada"
+          ? "Texto copiado"
           : status === "error"
-            ? "Não foi possível copiar. Abra a fonte para copiá-la."
+            ? "Não foi possível copiar. Abra o texto para copiá-lo."
             : ""}
       </span>
     </div>
