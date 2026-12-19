@@ -39,7 +39,7 @@ export const devinExtension = (cwd: string, list: ListEntries): AgentExtension =
 export const createView =
   (list: ListEntries) =>
   ({ input, context, onExit }: TuiViewProps) => {
-    const cwd = globalThis.process.cwd();
+    const cwd = context.config.getCwd();
     const extension = useMemo(() => devinExtension(cwd, list), [cwd]);
     const plan = useMemo(
       () => planChat(input, context.config.getAddonSettings()["binaryPath"]),

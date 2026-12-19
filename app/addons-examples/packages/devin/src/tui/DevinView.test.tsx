@@ -186,7 +186,7 @@ describe("REQ-DEVIN-04 @ mentions", () => {
     await type(chat, ENTER);
     await type(chat, ENTER);
     await vi.waitFor(() => expect(prompts).toHaveLength(1));
-    const cwd = globalThis.process.cwd();
+    const cwd = chat.context.config.getCwd();
     expect(prompts[0]?.prompt).toEqual([
       { type: "text", text: `@${cwd}/README.md e @${cwd}/src ` },
     ]);
