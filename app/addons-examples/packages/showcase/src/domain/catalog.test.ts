@@ -26,6 +26,10 @@ describe("catalog", () => {
     expect(CATALOG.slice(0, COMPONENT_ENTRIES.length)).toEqual(COMPONENT_ENTRIES);
   });
 
+  test("REQ-SHOW-10 each component is seen with showcase demo <Name>", () => {
+    for (const { id, where } of COMPONENT_ENTRIES) expect(where).toBe(`showcase demo ${id}`);
+  });
+
   test("findEntry returns the entry or undefined", () => {
     expect(findEntry("DataTable")?.title).toBe("DataTable");
     expect(findEntry("nope")).toBeUndefined();

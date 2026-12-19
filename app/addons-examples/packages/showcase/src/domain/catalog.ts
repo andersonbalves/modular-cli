@@ -21,7 +21,7 @@ const component = (id: string, summary: string, props: readonly string[]): Catal
   title: id,
   summary,
   props,
-  where: "showcase gallery",
+  where: `showcase demo ${id}`,
 });
 
 const block = (kind: string, summary: string, props: readonly string[]): CatalogEntry => ({
