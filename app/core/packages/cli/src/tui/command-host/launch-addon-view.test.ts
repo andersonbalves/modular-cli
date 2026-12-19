@@ -16,6 +16,7 @@ describe("REQ-CMD-08 addon view host", () => {
       input: { args: {}, options: {} },
       context: {},
       theme: "dark",
+      fullScreen: true,
       onError: () => {},
     };
     expect(await launchAddonView(request as never)).toBe(7);

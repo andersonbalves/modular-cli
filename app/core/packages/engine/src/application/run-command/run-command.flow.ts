@@ -239,6 +239,7 @@ const executeTui = async (
     const exitCode = await deps.tui.run({
       addonId: scope.addonId,
       view: tuiModule.View,
+      fullScreen: tuiModule.fullScreen === true,
       input: input.commandInput,
       context,
       theme: input.theme,
