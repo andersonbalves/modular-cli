@@ -1,5 +1,4 @@
-import type { ProcessPort } from "@modular-cli/sdk";
-import type { CliError } from "@modular-cli/sdk";
+import type { CliError, ProcessPort } from "@modular-cli/sdk";
 import {
   KeyHintBar,
   Markdown,
@@ -12,6 +11,7 @@ import {
   useBackHandler,
   useCancelableAction,
   useKeybindings,
+  ScrollView,
   useScreen,
   type CompletionTrigger,
   type SelectItem,
@@ -19,16 +19,15 @@ import {
 import { Box, Static } from "ink";
 import type { Result } from "neverthrow";
 import { useEffect, useRef, useState } from "react";
-import { useAgentSession, type OpenChoice } from "./useAgentSession.js";
 import type { AgentExtension, MentionItem } from "../application/session/extension.js";
 import { encodeMentions, type MentionSpan } from "../domain/mentions/mentions.js";
-import { sanitizeAgentText } from "../domain/text/sanitize.js";
 import type { TurnTelemetry } from "../domain/telemetry/telemetry.js";
+import { sanitizeAgentText } from "../domain/text/sanitize.js";
 import type { TranscriptEntry } from "../domain/transcript/transcript.js";
 import { PermissionPrompt } from "./PermissionPrompt.js";
 import { StatusBar } from "./StatusBar.js";
 import { ThoughtLine, ToolCallCard } from "./ToolCallCard.js";
-import { TranscriptViewport } from "./TranscriptViewport.js";
+import { useAgentSession, type OpenChoice } from "./useAgentSession.js";
 
 /** Entries a full-screen transcript keeps rendered. */
 // shortcut: older entries cannot be scrolled back to; virtualize the list if long sessions need them.
@@ -128,7 +127,7 @@ const WorkingLine = ({ since }: { readonly since: number }) => {
  * above a fixed footer (REQ-AGENT-14). The stream is flushed at most every `flushMs`.
  */
 export const AgentChatView = (props: AgentChatViewProps) => {
-  const { signal } = useCancelableAction("agent-client");
+  const { signal } = useCancelableAction("acp-kit");
   const session = useAgentSession({ ...props, signal });
   // Every item offered by `@`, by the text it inserts: a label still whole in the text is a mention.
   const offered = useRef(new Map<string, MentionItem>());
@@ -252,12 +251,12 @@ export const AgentChatView = (props: AgentChatViewProps) => {
   if (fullScreen) {
     return (
       <Box flexDirection="column" height={rows}>
-        <TranscriptViewport active={screen.kind === "chat" && permission === undefined}>
+        <ScrollView active={screen.kind === "chat" && permission === undefined}>
           {entries.slice(-FULL_SCREEN_ENTRIES).map((entry) => (
             <EntryView key={entry.id} entry={entry} />
           ))}
           {working}
-        </TranscriptViewport>
+        </ScrollView>
         <Box flexDirection="column" flexShrink={0}>
           {footer}
         </Box>

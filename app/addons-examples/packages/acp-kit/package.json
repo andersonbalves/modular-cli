@@ -1,0 +1,39 @@
+{
+  "name": "@modular-cli/acp-kit",
+  "version": "0.1.0",
+  "description": "Example library: a client for Agent Client Protocol (ACP) agents (sessions, transcript, permissions, mentions) and a chat view for addons that wrap a coding agent. Not part of the public API.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.9.0",
+    "neverthrow": "8.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modular-cli/sdk": "0.1.0-dev.20261219T185025177Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261219T185025177Z",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "ink": "^8.0.0",
+    "ink-testing-library": "^4.0.0",
+    "react": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@modular-cli/sdk": ">=0.1.0-0 <0.2.0",
+    "@modular-cli/tui-components": ">=0.1.0-0 <0.2.0",
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
+  }
+}

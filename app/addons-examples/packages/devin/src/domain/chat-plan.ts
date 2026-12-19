@@ -1,4 +1,4 @@
-import type { OpenChoice } from "@modular-cli/agent-client";
+import type { OpenChoice } from "@modular-cli/acp-kit";
 import {
   err,
   ok,

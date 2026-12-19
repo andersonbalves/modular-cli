@@ -1,8 +1,15 @@
 import { TerminalProvider, ThemeProvider } from "@modular-cli/tui-components";
 import { render } from "ink-testing-library";
 import type { ReactElement } from "react";
-import { describe, expect, test } from "vitest";
-import { DividerDemo, KeyHintBarDemo, PanelDemo, RowDemo, StackDemo } from "./layout.demos.js";
+import { describe, expect, test, vi } from "vitest";
+import {
+  DividerDemo,
+  KeyHintBarDemo,
+  PanelDemo,
+  RowDemo,
+  ScrollViewDemo,
+  StackDemo,
+} from "./layout.demos.js";
 
 const frameOf = (element: ReactElement) => {
   const app = render(
@@ -47,5 +54,18 @@ describe("layout demos", () => {
     const frame = frameOf(<KeyHintBarDemo />);
     expect(frame).toContain("enter");
     expect(frame).toContain("voltar");
+  });
+
+  test("REQ-SHOW-08 ScrollView shows the end of the log and pgup scrolls when focused", async () => {
+    const app = render(
+      <ThemeProvider theme="dark" colorEnabled={false}>
+        <ScrollViewDemo focused />
+      </ThemeProvider>,
+    );
+    await vi.waitFor(() => expect(app.lastFrame()?.split("\n")[0]).toBe("Linha 15 do registro"));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    app.stdin.write("\u001B[5~");
+    await vi.waitFor(() => expect(app.lastFrame()?.split("\n")[0]).toBe("Linha 10 do registro"));
+    app.unmount();
   });
 });

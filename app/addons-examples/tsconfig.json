@@ -4,7 +4,9 @@
     "noEmit": true,
     "types": ["node"],
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    // The example library is type-checked from its source, so the check needs no build first.
+    "paths": { "@modular-cli/acp-kit": ["./packages/acp-kit/src/index.ts"] }
   },
   "include": [
     "packages/*/src",

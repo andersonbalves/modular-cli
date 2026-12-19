@@ -258,6 +258,14 @@ const forbiddenImports: PackageCase[] = [
     allowed: "sdk",
   },
   {
+    title: "acp-kit imports ui-core",
+    pkg: "acp-kit",
+    name: "@modular-cli/acp-kit",
+    file: "tui/view.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "sdk, tui-components",
+  },
+  {
     title: "module-api imports the engine",
     pkg: "module-api",
     name: "@modular-cli/module-api",
@@ -434,7 +442,7 @@ describe("quality gates: processes start only through the port", () => {
   test.each([
     ["an addon", "addon-devin", "@modular-cli/addon-devin", "node:child_process"],
     ["an addon (bare specifier)", "addon-devin", "@modular-cli/addon-devin", "child_process"],
-    ["agent-client", "agent-client", "@modular-cli/agent-client", "node:child_process"],
+    ["acp-kit", "acp-kit", "@modular-cli/acp-kit", "node:child_process"],
   ])(
     "REQ-GATE-21 %s importing child_process fails naming the file and the process port",
     (_t, pkg, name, specifier) => {

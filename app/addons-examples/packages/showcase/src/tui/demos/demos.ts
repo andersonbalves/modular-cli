@@ -9,7 +9,14 @@ import {
 } from "./data-display.demos.js";
 import type { DemoProps } from "./demo-types.js";
 import { MultiSelectListDemo, SelectListDemo, TextInputDemo } from "./inputs.demos.js";
-import { DividerDemo, KeyHintBarDemo, PanelDemo, RowDemo, StackDemo } from "./layout.demos.js";
+import {
+  DividerDemo,
+  KeyHintBarDemo,
+  PanelDemo,
+  RowDemo,
+  ScrollViewDemo,
+  StackDemo,
+} from "./layout.demos.js";
 import { CollapsibleDemo, DiffViewDemo, MarkdownDemo, PromptInputDemo } from "./prompt.demos.js";
 import { ProgressBarDemo, TaskListDemo } from "./progress.demos.js";
 
@@ -35,6 +42,7 @@ export const DEMOS: Readonly<Record<string, ComponentType<DemoProps>>> = {
   Markdown: MarkdownDemo,
   DiffView: DiffViewDemo,
   Collapsible: CollapsibleDemo,
+  ScrollView: ScrollViewDemo,
 };
 
 /** The demos that take the keyboard when the preview is focused. */
@@ -44,4 +52,5 @@ export const INTERACTIVE_DEMOS: ReadonlySet<string> = new Set([
   "TextInput",
   "PromptInput",
   "Collapsible",
+  "ScrollView",
 ]);

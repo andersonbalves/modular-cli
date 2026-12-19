@@ -128,7 +128,7 @@ tasks:
       - |
         for project in core addons-examples; do
           specs=""
-          for name in sdk ui-core tui-components agent-client; do
+          for name in sdk ui-core tui-components; do
             version=$(pnpm --dir app/api view "@modular-cli/$name" dist-tags.dev)
             # Only packages the project declares: pnpm refuses versions for anything else.
             if grep -qs "\"@modular-cli/$name\"" app/$project/package.json app/$project/packages/*/package.json app/$project/packages/modules/*/package.json; then

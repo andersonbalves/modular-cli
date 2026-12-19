@@ -16,7 +16,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
-export const LINKED_PACKAGES = ["sdk", "ui-core", "tui-components", "agent-client"] as const;
+export const LINKED_PACKAGES = ["sdk", "ui-core", "tui-components"] as const;
 export const CONSUMERS = ["app/core", "app/addons-examples"] as const;
 const API = "app/api/packages";
 const START = "# >>> modular-cli dev-link (task dev:link; never commit this block)";

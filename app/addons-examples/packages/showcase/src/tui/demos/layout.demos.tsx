@@ -1,4 +1,14 @@
-import { Divider, KeyHintBar, Panel, Row, Stack, Text } from "@modular-cli/tui-components";
+import type { DemoProps } from "./demo-types.js";
+import {
+  Divider,
+  KeyHintBar,
+  Panel,
+  Row,
+  ScrollView,
+  Stack,
+  Text,
+} from "@modular-cli/tui-components";
+import { Box } from "ink";
 
 export const StackDemo = () => (
   <Stack gap={1}>
@@ -46,4 +56,17 @@ export const KeyHintBarDemo = () => (
       { key: "esc", label: "voltar" },
     ]}
   />
+);
+
+export const ScrollViewDemo = ({ focused }: Partial<DemoProps>) => (
+  <Stack>
+    <Box flexDirection="column" height={6}>
+      <ScrollView active={focused === true}>
+        {Array.from({ length: 20 }, (_, i) => (
+          <Text key={i}>{`Linha ${i + 1} do registro`}</Text>
+        ))}
+      </ScrollView>
+    </Box>
+    <Text tone="text.muted">pgup e pgdown rolam.</Text>
+  </Stack>
 );

@@ -258,9 +258,9 @@ const forbiddenImports: PackageCase[] = [
     allowed: "sdk, ui-core",
   },
   {
-    title: "agent-client imports ui-core",
-    pkg: "agent-client",
-    name: "@modular-cli/agent-client",
+    title: "acp-kit imports ui-core",
+    pkg: "acp-kit",
+    name: "@modular-cli/acp-kit",
     file: "tui/view.ts",
     specifier: "@modular-cli/ui-core",
     allowed: "sdk, tui-components",
@@ -334,27 +334,27 @@ const forbiddenImports: PackageCase[] = [
 // Allowed package directions.
 const allowedImports: PackageCase[] = [
   {
-    title: "agent-client imports the sdk",
-    pkg: "agent-client",
-    name: "@modular-cli/agent-client",
+    title: "acp-kit imports the sdk",
+    pkg: "acp-kit",
+    name: "@modular-cli/acp-kit",
     file: "domain/session.ts",
     specifier: "@modular-cli/sdk",
     allowed: "",
   },
   {
-    title: "agent-client imports tui-components",
-    pkg: "agent-client",
-    name: "@modular-cli/agent-client",
+    title: "acp-kit imports tui-components",
+    pkg: "acp-kit",
+    name: "@modular-cli/acp-kit",
     file: "tui/view.ts",
     specifier: "@modular-cli/tui-components",
     allowed: "",
   },
   {
-    title: "addon imports agent-client",
+    title: "addon imports acp-kit",
     pkg: "addon-devin",
     name: "@modular-cli/addon-devin",
     file: "tui/chat.ts",
-    specifier: "@modular-cli/agent-client",
+    specifier: "@modular-cli/acp-kit",
     allowed: "",
   },
   {
@@ -597,7 +597,7 @@ describe("quality gates: processes start only through the port", () => {
   test.each([
     ["an addon", "addon-devin", "@modular-cli/addon-devin", "node:child_process"],
     ["an addon (bare specifier)", "addon-devin", "@modular-cli/addon-devin", "child_process"],
-    ["agent-client", "agent-client", "@modular-cli/agent-client", "node:child_process"],
+    ["acp-kit", "acp-kit", "@modular-cli/acp-kit", "node:child_process"],
   ])(
     "REQ-GATE-21 %s importing child_process fails naming the file and the process port",
     (_t, pkg, name, specifier) => {

@@ -1,4 +1,4 @@
-// Copy of agent-client's test helper: a scripted process that speaks ACP over the testing kit.
+// Copy of acp-kit's test helper: a scripted process that speaks ACP over the testing kit.
 import {
   AgentSideConnection,
   ndJsonStream,

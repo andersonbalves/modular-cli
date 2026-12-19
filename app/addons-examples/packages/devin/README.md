@@ -1,6 +1,6 @@
 # @modular-cli/addon-devin
 
-Addon de exemplo que conversa com o [Devin](https://devin.ai) dentro da TUI da modular-cli. Ele inicia `devin acp` (Agent Client Protocol) pela porta `process` e mostra a conversa com os componentes do `@modular-cli/agent-client`: Markdown, chamadas de ferramenta com diff, pedidos de permissão, modos, modelos e sessões.
+Addon de exemplo que conversa com o [Devin](https://devin.ai) dentro da TUI da modular-cli. Ele inicia `devin acp` (Agent Client Protocol) pela porta `process` e mostra a conversa com os componentes do `@modular-cli/acp-kit`: Markdown, chamadas de ferramenta com diff, pedidos de permissão, modos, modelos e sessões.
 
 Testado com **Devin 3000.17.20** (ACP v1). As extensões do Devin que o addon conhece estão em [`docs/acp-extensions.md`](docs/acp-extensions.md).
 
