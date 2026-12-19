@@ -201,19 +201,29 @@ importers:
         version: 2.9.1
 
   packages/devin:
+    dependencies:
+      '@modular-cli/agent-client':
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.9.0
+        version: 1.9.0(zod@4.6.7)
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
       ink:
         specifier: ^8.0.0
         version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      ink-testing-library:
+        specifier: ^4.0.0
+        version: 4.0.0(@types/react@19.3.3)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -221,11 +231,11 @@ importers:
   packages/hello:
     devDependencies:
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -242,11 +252,11 @@ importers:
   packages/showcase:
     devDependencies:
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -263,11 +273,11 @@ importers:
   packages/skills:
     devDependencies:
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261218T044302487Z
-        version: 0.1.0-dev.20261218T044302487Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T152357947Z
+        version: 0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -282,6 +292,11 @@ importers:
         version: 19.3.1
 
 packages:
+
+  '@agentclientprotocol/sdk@1.9.0':
+    resolution: {integrity: sha512-saCOTPYBK1iqWqJFAYHXbg3+zCoFXyZZFoqQAwdTWkbrZZPpAETr80QOnYr2l+dzPwL0jpNhn3eDY8MoEIDbUA==}
+    peerDependencies:
+      zod: ^3.25.0 || ^4.0.0
 
   '@alcalzone/ansi-tokenize@0.3.2':
     resolution: {integrity: sha512-GZdcaU9RV2Gn9SAg1hcsSoQ4nIWZfutPqIvxayUYsOzfBPJioJ+aQIXnMJiGDz+35Gg2pskkPxioYnSblPELEw==}
@@ -318,17 +333,23 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@modular-cli/sdk@0.1.0-dev.20261218T044302487Z':
-    resolution: {integrity: sha512-zwtJKyLpwFAldcs8BbJblP6xX6LM4SxQNMzt9Nq8Xtyt+ZTvwN/x71N2GnmC6W32COoaX8cp7C4HP/hH9HDcfA==}
-
-  '@modular-cli/tui-components@0.1.0-dev.20261218T044302487Z':
-    resolution: {integrity: sha512-4RTTwQSaxeTO1U2ptNgCUiH8YKkn4ntVayjnOvB1zheU7cTIwTjdDNRj3BsAQrpEGIY2Bs4Rhu7jiCJPdNgvug==}
+  '@modular-cli/agent-client@0.1.0-dev.20261219T152357947Z':
+    resolution: {integrity: sha512-nhyAd7rXGGI/eIg8kI+KuNA7QwAYxIMTpiLfFp7NQB3bJ36F6ZgZ9Y0MRn/RZzCKF0pMtSBUyhqF92/ZUMaP6w==}
     peerDependencies:
       ink: ^8.0.0
       react: ^19.3.0
 
-  '@modular-cli/ui-core@0.1.0-dev.20261218T044302487Z':
-    resolution: {integrity: sha512-K0WTfqyYiZEWyMfa5CeAHQCQ6FTAUbf4/xN+ehF3XLAn9v006bzMwxFM1YlFS0ienKlguACM3EnvuG4GUvbZUA==}
+  '@modular-cli/sdk@0.1.0-dev.20261219T152357947Z':
+    resolution: {integrity: sha512-F394bFJR549QWST3/iE6tFxha/9xuI0HmIbC7dsvfLDPTdCx9eC/swLz12YoGQHCnw1UnCU7UWnMuqBPGch1Qg==}
+
+  '@modular-cli/tui-components@0.1.0-dev.20261219T152357947Z':
+    resolution: {integrity: sha512-/lh4dGt1xeeZfFoyXou3j6JEFHIzq7j7R7059qKdE8qN/rakefT9Qkt8568z07uzSgyLt5Ps1GyFYsDOtUpRKw==}
+    peerDependencies:
+      ink: ^8.0.0
+      react: ^19.3.0
+
+  '@modular-cli/ui-core@0.1.0-dev.20261219T152357947Z':
+    resolution: {integrity: sha512-p1g/0gZL5gJCsLuHtUiOY8706OdiAUZyG5f17icxMDQX0rGqs1OCkOc8zY4sna8lrZpDZHn/noO+S2nHr296bQ==}
 
   '@oxc-parser/binding-android-arm-eabi@0.162.0':
     resolution: {integrity: sha512-zQPzW27l3cG4C35bgQRErvfJnpeeO3A0Aj8raXQMH7619SS+Wjlg+m3hB2QQXGPrGP+ea3ZyAI9YLwXcwP3aBA==}
@@ -1181,6 +1202,10 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  diff@9.0.0:
+    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
+    engines: {node: '>=0.3.1'}
+
   enhanced-resolve@5.27.2:
     resolution: {integrity: sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw==}
     engines: {node: '>=10.13.0'}
@@ -1400,6 +1425,11 @@ packages:
 
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
+
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
+    engines: {node: '>= 20'}
+    hasBin: true
 
   mimic-fn@2.1.0:
     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
@@ -1742,7 +1772,14 @@ packages:
   yoga-layout@3.2.1:
     resolution: {integrity: sha512-0LPOt3AxKqMdFBZA3HBAt/t/8vIKq7VaQYbuA8WxCgung+p9TVyKRYdpvCb80HcdTN2NkbIKbhNwKUfm3tQywQ==}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
+
+  '@agentclientprotocol/sdk@1.9.0(zod@4.6.7)':
+    dependencies:
+      zod: 4.6.7
 
   '@alcalzone/ansi-tokenize@0.3.2':
     dependencies:
@@ -1773,21 +1810,33 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@modular-cli/sdk@0.1.0-dev.20261218T044302487Z':
+  '@modular-cli/agent-client@0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@modular-cli/ui-core': 0.1.0-dev.20261218T044302487Z
+      '@agentclientprotocol/sdk': 1.9.0(zod@4.6.7)
+      '@modular-cli/sdk': 0.1.0-dev.20261219T152357947Z
+      '@modular-cli/tui-components': 0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      ink: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      neverthrow: 8.2.0
+      react: 19.3.1
+      zod: 4.6.7
+
+  '@modular-cli/sdk@0.1.0-dev.20261219T152357947Z':
+    dependencies:
+      '@modular-cli/ui-core': 0.1.0-dev.20261219T152357947Z
       '@standard-schema/spec': 1.1.0
       neverthrow: 8.2.0
       ts-pattern: 5.9.2
 
-  '@modular-cli/tui-components@0.1.0-dev.20261218T044302487Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@modular-cli/tui-components@0.1.0-dev.20261219T152357947Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@modular-cli/sdk': 0.1.0-dev.20261218T044302487Z
-      '@modular-cli/ui-core': 0.1.0-dev.20261218T044302487Z
+      '@modular-cli/sdk': 0.1.0-dev.20261219T152357947Z
+      '@modular-cli/ui-core': 0.1.0-dev.20261219T152357947Z
+      diff: 9.0.0
       ink: 8.0.0(@types/react@19.3.3)(react@19.3.1)
+      marked: 18.4.2
       react: 19.3.1
 
-  '@modular-cli/ui-core@0.1.0-dev.20261218T044302487Z': {}
+  '@modular-cli/ui-core@0.1.0-dev.20261219T152357947Z': {}
 
   '@oxc-parser/binding-android-arm-eabi@0.162.0':
     optional: true
@@ -2286,6 +2335,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  diff@9.0.0: {}
+
   enhanced-resolve@5.27.2:
     dependencies:
       graceful-fs: 4.2.12
@@ -2456,6 +2507,8 @@ snapshots:
       '@babel/parser': 7.29.18
       '@babel/types': 7.29.18
       source-map-js: 1.3.0
+
+  marked@18.4.2: {}
 
   mimic-fn@2.1.0: {}
 
@@ -2772,3 +2825,5 @@ snapshots:
   yaml@2.9.1: {}
 
   yoga-layout@3.2.1: {}
+
+  zod@4.6.7: {}

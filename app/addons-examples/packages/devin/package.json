@@ -1,7 +1,7 @@
 {
   "name": "@modular-cli/addon-devin",
   "version": "0.1.0",
-  "description": "Example addon built only on the public SDK: devin.",
+  "description": "Example addon: chat with Devin (devin acp) in the CLI's TUI, built on @modular-cli/agent-client.",
   "license": "MIT",
   "files": [
     "dist"
@@ -16,11 +16,16 @@
   "scripts": {
     "build": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@modular-cli/agent-client": "0.1.0-dev.20261219T152357947Z"
+  },
   "devDependencies": {
-    "@modular-cli/sdk": "0.1.0-dev.20261218T044302487Z",
-    "@modular-cli/tui-components": "0.1.0-dev.20261218T044302487Z",
+    "@agentclientprotocol/sdk": "1.9.0",
+    "@modular-cli/sdk": "0.1.0-dev.20261219T152357947Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261219T152357947Z",
     "@types/react": "^19.3.3",
     "ink": "^8.0.0",
+    "ink-testing-library": "^4.0.0",
     "react": "^19.3.1"
   },
   "peerDependencies": {

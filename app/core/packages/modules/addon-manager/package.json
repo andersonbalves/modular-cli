@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@modular-cli/module-api": "workspace:*",
-    "@modular-cli/sdk": "0.1.0-dev.20261218T044302487Z",
-    "@modular-cli/tui-components": "0.1.0-dev.20261218T044302487Z",
+    "@modular-cli/sdk": "0.1.0-dev.20261219T152357947Z",
+    "@modular-cli/tui-components": "0.1.0-dev.20261219T152357947Z",
     "ink": "^8.0.0",
     "react": "^19.3.1",
     "semver": "^7.8.6",
