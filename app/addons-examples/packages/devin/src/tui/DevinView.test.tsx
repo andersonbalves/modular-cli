@@ -6,7 +6,15 @@ import { render } from "ink-testing-library";
 import { describe, expect, test, vi } from "vitest";
 import { fakeAgent, INITIALIZED } from "../../test/fake-agent.js";
 import { DEVIN_NOT_FOUND_HINT } from "../domain/devin-hints.js";
-import { View } from "./DevinView.js";
+import type { LocalEntry } from "../domain/mentions.js";
+import { createView } from "./DevinView.js";
+
+const ENTRIES: LocalEntry[] = [
+  { path: "README.md", kind: "file" },
+  { path: "src", kind: "dir" },
+  { path: "src/main.ts", kind: "file" },
+];
+const View = createView(() => Promise.resolve(ENTRIES));
 
 const ENTER = "\r";
 const DOWN = "\u001B[B";
@@ -148,6 +156,54 @@ describe("REQ-DEVIN-05 vendor extensions degrade", () => {
     expect((answer as RequestError).code).toBe(-32601);
     await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("Mensagem ou /comando"));
     expect(chat.exits).toEqual([]);
+    chat.view.unmount();
+  });
+});
+
+describe("REQ-DEVIN-04 @ mentions", () => {
+  const recording = (prompts: { prompt: unknown[] }[]) =>
+    devin(() => ({
+      prompt: (request: { prompt: unknown[] }) => {
+        prompts.push(request);
+        return Promise.resolve({ stopReason: "end_turn" });
+      },
+    }));
+  const type = async (chat: ReturnType<typeof mount>, text: string) => {
+    chat.view.stdin.write(text);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  };
+
+  test("@READ offers README.md as a file; @src offers the directory; the prompt carries the absolute path", async () => {
+    const prompts: { prompt: unknown[] }[] = [];
+    const chat = mount({ process: recording(prompts).handler });
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("Mensagem ou /comando"));
+    await settle();
+    await type(chat, "@READ");
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toMatch(/@README\.md\s+arquivo/u));
+    await type(chat, ENTER);
+    await type(chat, "e @src");
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toMatch(/@src\s+diretório/u));
+    await type(chat, ENTER);
+    await type(chat, ENTER);
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    const cwd = globalThis.process.cwd();
+    expect(prompts[0]?.prompt).toEqual([
+      { type: "text", text: `@${cwd}/README.md e @${cwd}/src ` },
+    ]);
+    chat.view.unmount();
+  });
+
+  test("no match shows no suggestions and the prompt still sends", async () => {
+    const prompts: { prompt: unknown[] }[] = [];
+    const chat = mount({ process: recording(prompts).handler });
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("Mensagem ou /comando"));
+    await settle();
+    await type(chat, "@nada");
+    await settle();
+    expect(chat.view.lastFrame()).not.toContain("arquivo");
+    await type(chat, ENTER);
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(prompts[0]?.prompt).toEqual([{ type: "text", text: "@nada" }]);
     chat.view.unmount();
   });
 });

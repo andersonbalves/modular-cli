@@ -38,7 +38,13 @@ export default defineAddon({
         },
         { name: "model", description: "Modelo usado pelo Devin", type: "string" },
       ],
-      loadTui: () => import("./tui/DevinView.js"),
+      loadTui: async () => {
+        const [{ createView }, { listLocalEntries }] = await Promise.all([
+          import("./tui/DevinView.js"),
+          import("./adapters/outbound/local-entries.js"),
+        ]);
+        return { View: createView(listLocalEntries) };
+      },
     }),
   ],
 });

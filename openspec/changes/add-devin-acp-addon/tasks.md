@@ -59,8 +59,8 @@ Order: discovery, then `app/api` (sdk → tui-components → agent-client), `app
 
 ## 7. devin addon: `@` mentions
 
-- [ ] 7.1 [REQ-DEVIN-04] Failing tests first: `localMentions(cwd, query)` lists files and directories matching the query (labelled by type, bounded count, ignores `.git` and `node_modules`), and `toDevinMention(item)` returns `@<absolute path>`. Decide which port lists files (see design) and record it. Implement in `domain/` and the shell adapter. Verify: tests green.
-- [ ] 7.2 [REQ-DEVIN-04, REQ-AGENT-10] Failing tests first: `@READ` offers `README.md` labelled as a file; `@src` offers the directory; no match shows no suggestions and the prompt stays usable; the submitted prompt carries `@<absolute path>` text and no resource link. Implement the mention provider and the rewrite hook. Verify: tests green; manual check with `task dev:watch -- devin`.
+- [x] 7.1 [REQ-DEVIN-04] Failing tests first: `localMentions(cwd, query)` lists files and directories matching the query (labelled by type, bounded count, ignores `.git` and `node_modules`), and `toDevinMention(item)` returns `@<absolute path>`. Decide which port lists files (see design) and record it. Implement in `domain/` and the shell adapter. Verify: tests green.
+- [x] 7.2 [REQ-DEVIN-04, REQ-AGENT-10] Failing tests first: `@READ` offers `README.md` labelled as a file; `@src` offers the directory; no match shows no suggestions and the prompt stays usable; the submitted prompt carries `@<absolute path>` text and no resource link. Implement the mention provider and the rewrite hook. Verify: tests green; manual check with `task dev:watch -- devin`.
 
 ## 8. Deferrable: mid-turn prompts, shell commands, status channel
 
