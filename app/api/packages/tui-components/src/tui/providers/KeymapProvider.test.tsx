@@ -3,6 +3,7 @@ import { render } from "ink-testing-library";
 import { describe, expect, test, vi } from "vitest";
 import {
   KeymapProvider,
+  useBackHandler,
   useKeybindings,
   useKeymapSignal,
   useTextCapture,
@@ -66,5 +67,80 @@ describe("REQ-TUI-04 KeymapProvider", () => {
     expect(onHelp).not.toHaveBeenCalled();
     expect(signal?.aborted).toBe(true);
     expect(onCancel).toHaveBeenCalledWith(expect.objectContaining({ category: "CANCELLED" }));
+  });
+});
+
+const Back = ({ run, active = true }: { readonly run: () => void; readonly active?: boolean }) => {
+  useBackHandler(run, active);
+  return <Text>back</Text>;
+};
+
+describe("REQ-TUI-04 back handlers", () => {
+  test("the active handler runs once and onBack does not", async () => {
+    const run = vi.fn();
+    const onBack = vi.fn();
+    const { stdin } = render(
+      <KeymapProvider addonId="a" onBack={onBack}>
+        <Back run={run} />
+      </KeymapProvider>,
+    );
+    await tick();
+    stdin.write("\u001B");
+    await tick();
+    expect(run).toHaveBeenCalledOnce();
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  test("nested: only the most recent handler runs, and the outer returns after unmount", async () => {
+    const outer = vi.fn();
+    const inner = vi.fn();
+    const Tree = ({ open }: { readonly open: boolean }) => (
+      <KeymapProvider addonId="a">
+        <Back run={outer} />
+        {open ? <Back run={inner} /> : null}
+      </KeymapProvider>
+    );
+    const { stdin, rerender } = render(<Tree open />);
+    await tick();
+    stdin.write("\u001B");
+    await tick();
+    expect(inner).toHaveBeenCalledOnce();
+    expect(outer).not.toHaveBeenCalled();
+    rerender(<Tree open={false} />);
+    await tick();
+    stdin.write("\u001B");
+    await tick();
+    expect(outer).toHaveBeenCalledOnce();
+  });
+
+  test("an inactive handler is skipped", async () => {
+    const outer = vi.fn();
+    const inner = vi.fn();
+    const { stdin } = render(
+      <KeymapProvider addonId="a">
+        <Back run={outer} />
+        <Back run={inner} active={false} />
+      </KeymapProvider>,
+    );
+    await tick();
+    stdin.write("\u001B");
+    await tick();
+    expect(outer).toHaveBeenCalledOnce();
+    expect(inner).not.toHaveBeenCalled();
+  });
+
+  test("empty stack does nothing without onBack, and ctrl+c still cancels", async () => {
+    const onCancel = vi.fn();
+    const { stdin } = render(
+      <KeymapProvider addonId="a" onCancel={onCancel}>
+        <Text>x</Text>
+      </KeymapProvider>,
+    );
+    await tick();
+    stdin.write("\u001B");
+    await tick();
+    stdin.write("\u0003");
+    await tick();
+    expect(onCancel).toHaveBeenCalledOnce();
   });
 });

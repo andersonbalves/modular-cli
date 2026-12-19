@@ -45,7 +45,7 @@ export { THEME_NAMES, DEFAULT_THEME, type ThemeName, THEME_TOKENS, type ThemeTok
 export { chordOf, resolveBindings, type KeyConflict } from "./domain/keymap/resolve-bindings.js";
 export { ThemeProvider, useTheme, useTokenStyle, type ThemeProviderProps, } from "./tui/providers/ThemeProvider.js";
 export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
-export { KeymapProvider, useKeybindings, type KeyHandlers, type KeymapProviderProps, } from "./tui/providers/KeymapProvider.js";
+export { KeymapProvider, useBackHandler, useKeybindings, type KeyHandlers, type KeymapProviderProps, } from "./tui/providers/KeymapProvider.js";
 export { useCancelableAction, type CancelableAction, } from "./tui/providers/use-cancelable-action.js";
 export { Divider, KeyHintBar, Panel, Row, Stack, type KeyHint, type PanelProps, type StackProps, } from "./tui/layout/layout.js";
 export { Badge, DataTable, Spinner, StatusAlert, Text, TreeView, type BadgeProps, type DataTableProps, type Kind, type StatusAlertProps, type TextProps, } from "./tui/data-display/data-display.js";
@@ -332,6 +332,10 @@ current: KeyHandlers;
 }) => () => void;
 /** A text field is focused: typed characters, `?` included, must reach it instead of opening help. */
 readonly captureText: () => () => void;
+/** Pushes a back handler; the most recent one receives `esc`. Returns the removal function. */
+readonly pushBack: (handler: {
+current: () => void;
+}) => () => void;
 }
 export interface KeymapProviderProps {
 /** Id of the Addon whose shortcuts are registered; it goes into conflicts. */
@@ -355,6 +359,11 @@ export declare const KeymapProvider: ({ addonId, onConflict, onCancel, onBack, o
 export declare const useKeybindings: (handlers: KeyHandlers) => void;
 /** Marks a text field as focused while `active`, so `?` is typed instead of opening help. No-op without a provider. */
 export declare const useTextCapture: (active: boolean) => void;
+/**
+* Handles `esc` while mounted and `active`. The most recently mounted active handler receives it
+* (REQ-TUI-04); without one, `esc` does nothing. No-op without a provider.
+*/
+export declare const useBackHandler: (handler: () => void, active?: boolean) => void;
 export declare const useKeymapSignal: () => AbortSignal;
 
 // tui/providers/TerminalProvider.d.ts

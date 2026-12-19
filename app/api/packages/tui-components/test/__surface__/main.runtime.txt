@@ -33,6 +33,7 @@ resolveBindings
 resolveThemeName
 resolveToken
 truncate
+useBackHandler
 useCancelableAction
 useKeybindings
 useTerminalColumns

@@ -33,6 +33,7 @@ export {
 export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
 export {
   KeymapProvider,
+  useBackHandler,
   useKeybindings,
   type KeyHandlers,
   type KeymapProviderProps,
