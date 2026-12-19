@@ -505,6 +505,36 @@ describe("REQ-AGENT-05 fast stream", () => {
 });
 
 describe("REQ-AGENT-11 crash and restart", () => {
+  test("a start failure shows the hint and leaving ends with that error", async () => {
+    const context = createTestContext({ process: () => ({ failure: "executableNotFound" }) });
+    const done: Result<void, { code: string }>[] = [];
+    const view = render(
+      <ThemeProvider colorEnabled={false}>
+        <TerminalProvider columns={80}>
+          <KeymapProvider addonId="agent">
+            <AgentChatView
+              process={context.process}
+              agentName="Agente"
+              start={{ executable: "devin", args: ["acp"] }}
+              cwd="/work"
+              client={{ name: "modular-cli", version: "0" }}
+              onDone={(result) => done.push(result as never)}
+            />
+          </KeymapProvider>
+        </TerminalProvider>
+      </ThemeProvider>,
+    );
+    await vi.waitFor(() => expect(view.lastFrame()).toContain("EXECUTABLE_NOT_FOUND"));
+    expect(view.lastFrame()).toContain("Instale o programa");
+    await settle();
+    view.stdin.write(DOWN);
+    await settle();
+    view.stdin.write(ENTER);
+    await vi.waitFor(() => expect(done).toHaveLength(1));
+    expect(done[0]?.isErr() && done[0].error.code).toBe("EXECUTABLE_NOT_FOUND");
+    view.unmount();
+  });
+
   test("a crash shows AGENT_EXITED with the status; restart starts again and loads the same session", async () => {
     const loads: unknown[] = [];
     const chat = mount(

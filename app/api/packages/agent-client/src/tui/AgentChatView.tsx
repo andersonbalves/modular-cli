@@ -141,6 +141,9 @@ export const AgentChatView = (props: AgentChatViewProps) => {
     return (
       <Box flexDirection="column">
         <StatusAlert kind="error">{`${screen.error.category}/${screen.error.code}: ${screen.error.message}`}</StatusAlert>
+        {screen.error.hint === undefined ? null : (
+          <Text tone="text.muted">{`Dica: ${screen.error.hint}`}</Text>
+        )}
         {screen.stderr.map((line, index) => (
           <Text key={index} tone="text.muted">{`  ${line}`}</Text>
         ))}

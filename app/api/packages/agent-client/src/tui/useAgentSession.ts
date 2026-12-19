@@ -532,7 +532,11 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
     void begin(core.transcript.sessionId);
   }, [core, begin]);
 
-  const exit = useCallback(() => void finish(ok(undefined)), [finish]);
+  // Leaving after a failure ends with that failure, so the command exits with its code.
+  const exit = useCallback(
+    () => void finish(screen.kind === "failed" ? err(screen.error) : ok(undefined)),
+    [finish, screen],
+  );
 
   const cycleMode = useCallback(() => {
     const { modes, currentModeId } = core.transcript;
