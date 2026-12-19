@@ -1,4 +1,4 @@
-import { AgentChatView } from "@modular-cli/agent-client";
+import { AgentChatView } from "@modular-cli/acp-kit";
 import { exitCodeOf, type TuiViewProps } from "@modular-cli/sdk";
 
 // O agente é iniciado só pela porta `process`; o manifesto precisa declarar `permissions.spawn: ["meu-agente"]`.

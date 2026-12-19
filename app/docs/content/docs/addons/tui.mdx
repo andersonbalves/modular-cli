@@ -71,7 +71,16 @@ const { fullScreen, rows, columns } = useScreen();
 return fullScreen ? <Box height={rows}>{/* layout fixo */}</Box> : <Lista />;
 ```
 
-Em tela cheia nada rola sozinho: fixe o rodapé e role o conteúdo pela tela, como o [`AgentChatView`](/docs/addons/agentes-acp/) faz com `pgup`/`pgdown`. Fora de um terminal interativo o pedido é ignorado e `fullScreen` vale `false`. Nos testes, `<TerminalProvider fullScreen rows={20}>` fixa os valores.
+Em tela cheia nada rola sozinho: fixe o rodapé e ponha o conteúdo que cresce num [`ScrollView`](/docs/addons/componentes/scroll-view/), que rola com `pgup`/`pgdown`. O layout é seu; o chat do [kit ACP](/docs/addons/agentes-acp/) é um exemplo:
+
+```tsx
+<Box flexDirection="column" height={rows}>
+  <ScrollView active>{mensagens}</ScrollView>
+  <PromptInput onSubmit={enviar} />
+</Box>
+```
+
+Fora de um terminal interativo o pedido é ignorado e `fullScreen` vale `false`. Nos testes, `<TerminalProvider fullScreen rows={20}>` fixa os valores.
 
 ## Teclas
 
