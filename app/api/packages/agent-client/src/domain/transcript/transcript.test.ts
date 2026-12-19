@@ -194,6 +194,14 @@ describe("REQ-AGENT-04 transcript", () => {
     ]);
   });
 
+  test("the echo of a rewritten prompt is matched against the text sent", () => {
+    const state = run([
+      { type: "user", text: "veja @a.ts", sent: "veja @/w/a.ts" },
+      update(chunk("user_message_chunk", "veja @/w/a.ts\n")),
+    ]);
+    expect(state.entries).toEqual([{ kind: "user", id: "user-0", text: "veja @a.ts" }]);
+  });
+
   test("an echo split in chunks is consumed; a different user chunk is kept", () => {
     const split = run([
       { type: "user", text: "olá mundo" },

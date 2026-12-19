@@ -53,7 +53,7 @@ const standard =
 
 const mount = (
   handlers: Handlers,
-  props: Partial<Pick<AgentChatViewProps, "flushMs" | "initialPrompt" | "open">> = {},
+  props: Partial<Pick<AgentChatViewProps, "extension" | "flushMs" | "initialPrompt" | "open">> = {},
 ) => {
   const agent = fakeAgent(handlers);
   const context = createTestContext({ process: agent.handler });
@@ -645,6 +645,69 @@ describe("REQ-DEVIN-02 how the chat opens", () => {
     );
     await chat.ready();
     expect(created).toBe(1);
+    chat.view.unmount();
+  });
+});
+
+describe("REQ-AGENT-10 mentions", () => {
+  const files = [
+    { label: "README.md", detail: "arquivo" },
+    { label: "src", detail: "diretório" },
+  ];
+  const mentions = {
+    search: (query: string) =>
+      Promise.resolve(
+        files.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
+      ),
+    encode: (item: { label: string }) => ({
+      kind: "text" as const,
+      replacement: `@/work/${item.label}`,
+    }),
+  };
+  const recording = (prompts: unknown[]) =>
+    standard(() => ({
+      prompt: (request: unknown) => {
+        prompts.push(request);
+        return Promise.resolve({ stopReason: "end_turn" });
+      },
+    }));
+
+  test("@ offers the wrapper's items; an accepted one is sent rewritten, the entry keeps the label", async () => {
+    const prompts: { prompt: unknown[] }[] = [];
+    const chat = mount(recording(prompts), { extension: { mentions } });
+    await chat.ready();
+    await chat.type("explique @READ");
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("arquivo"));
+    expect(chat.view.lastFrame()).not.toContain("diretório");
+    await chat.type(ENTER);
+    await chat.send("");
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(prompts[0]?.prompt).toEqual([{ type: "text", text: "explique @/work/README.md " }]);
+    expect(chat.view.lastFrame()).toContain("explique @README.md");
+    chat.view.unmount();
+  });
+
+  test("no match shows no list and enter still sends; an edited mention goes as typed", async () => {
+    const prompts: { prompt: unknown[] }[] = [];
+    const chat = mount(recording(prompts), { extension: { mentions } });
+    await chat.ready();
+    await chat.type("@src");
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("diretório"));
+    await chat.type(ENTER);
+    await chat.type("\u007F\u007Fx");
+    await chat.send(" @nada");
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(prompts[0]?.prompt).toEqual([{ type: "text", text: "@srx @nada" }]);
+    chat.view.unmount();
+  });
+
+  test("without a provider @ text is sent as typed", async () => {
+    const prompts: { prompt: unknown[] }[] = [];
+    const chat = mount(recording(prompts));
+    await chat.ready();
+    await chat.send("@README.md");
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(prompts[0]?.prompt).toEqual([{ type: "text", text: "@README.md" }]);
     chat.view.unmount();
   });
 });

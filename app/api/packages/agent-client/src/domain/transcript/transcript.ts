@@ -96,7 +96,8 @@ export type TranscriptEvent =
       readonly configOptions?: readonly ConfigOption[];
     }
   | { readonly type: "update"; readonly sessionId: string; readonly update: unknown }
-  | { readonly type: "user"; readonly text: string }
+  /** `sent` is the text as it went to the agent when the client rewrote it (mentions). */
+  | { readonly type: "user"; readonly text: string; readonly sent?: string }
   | { readonly type: "notice"; readonly level: "info" | "warn" | "error"; readonly text: string };
 
 export const initialTranscript: TranscriptState = {
@@ -356,7 +357,7 @@ export const reduceTranscript = (
     case "user":
       return {
         ...state,
-        echo: event.text,
+        echo: event.sent ?? event.text,
         entries: [...state.entries, { kind: "user", id: `user-${state.seq}`, text: event.text }],
         seq: state.seq + 1,
       };

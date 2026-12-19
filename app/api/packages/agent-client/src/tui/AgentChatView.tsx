@@ -17,9 +17,10 @@ import {
 } from "@modular-cli/tui-components";
 import { Box, Static } from "ink";
 import type { Result } from "neverthrow";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAgentSession, type OpenChoice } from "./useAgentSession.js";
-import type { AgentExtension } from "../application/session/extension.js";
+import type { AgentExtension, MentionItem } from "../application/session/extension.js";
+import { encodeMentions, type MentionSpan } from "../domain/mentions/mentions.js";
 import { sanitizeAgentText } from "../domain/text/sanitize.js";
 import type { TurnTelemetry } from "../domain/telemetry/telemetry.js";
 import type { TranscriptEntry } from "../domain/transcript/transcript.js";
@@ -115,6 +116,8 @@ const WorkingLine = ({ since }: { readonly since: number }) => {
 export const AgentChatView = (props: AgentChatViewProps) => {
   const { signal } = useCancelableAction("agent-client");
   const session = useAgentSession({ ...props, signal });
+  // Every item offered by `@`, by the text it inserts: a label still whole in the text is a mention.
+  const offered = useRef(new Map<string, MentionItem>());
   const { screen, transcript, phase, permission } = session;
 
   useBackHandler(session.back, screen.kind === "chat" || screen.kind === "picker");
@@ -158,6 +161,16 @@ export const AgentChatView = (props: AgentChatViewProps) => {
     );
   }
 
+  const mentions = props.extension?.mentions;
+  const submit = (text: string): void | false => {
+    if (mentions === undefined) return session.submit(text);
+    const spans: MentionSpan<MentionItem>[] = [...offered.current]
+      .map(([label, item]) => ({ label, item, at: text.indexOf(label) }))
+      .filter((span) => span.at >= 0)
+      .toSorted((a, b) => a.at - b.at);
+    const encoded = encodeMentions(text, spans, (span) => mentions.encode(span.item));
+    return session.submit(text, encoded);
+  };
   const entries = transcript.entries;
   const done = settledCount(entries);
   const triggers: CompletionTrigger[] = [
@@ -176,6 +189,22 @@ export const AgentChatView = (props: AgentChatViewProps) => {
           ].filter((item) => item.label.slice(1).startsWith(query)),
         ),
     },
+    ...(mentions === undefined
+      ? []
+      : [
+          {
+            char: "@",
+            provider: async (query: string, signal: AbortSignal) =>
+              (await mentions.search(query, signal)).map((item) => {
+                offered.current.set(`@${item.label}`, item);
+                return {
+                  label: `@${sanitizeAgentText(item.label)}`,
+                  insertText: `@${item.label}`,
+                  ...(item.detail === undefined ? {} : { detail: item.detail }),
+                };
+              }),
+          },
+        ]),
   ];
 
   return (
@@ -197,11 +226,7 @@ export const AgentChatView = (props: AgentChatViewProps) => {
           <SelectList items={[...screen.items]} onSelect={screen.apply} />
         </Box>
       ) : permission === undefined ? (
-        <PromptInput
-          onSubmit={session.submit}
-          triggers={triggers}
-          placeholder="Mensagem ou /comando"
-        />
+        <PromptInput onSubmit={submit} triggers={triggers} placeholder="Mensagem ou /comando" />
       ) : (
         <PermissionPrompt request={permission} onChoose={session.answerPermission} />
       )}

@@ -12,6 +12,7 @@ import {
   type OpenResult,
 } from "../application/session/agent-session.flow.js";
 import type { AgentExtension } from "../application/session/extension.js";
+import { promptBlocks, type EncodedPrompt } from "../domain/mentions/mentions.js";
 import {
   autoCancelsPermissions,
   cancelAll,
@@ -92,8 +93,11 @@ export interface AgentSession {
   readonly permission: RequestPermissionRequest | undefined;
   /** When the running turn started (ms since epoch). */
   readonly turnStartedAt: number | undefined;
-  /** Returns `false` when the text was refused and must stay in the field. */
-  readonly submit: (text: string) => void | false;
+  /**
+   * Returns `false` when the text was refused and must stay in the field. `encoded` is what goes to
+   * the agent when it differs from the text shown (rewritten mentions, resource links).
+   */
+  readonly submit: (text: string, encoded?: EncodedPrompt) => void | false;
   /** `esc`: interrupts the turn, or closes a picker. */
   readonly back: () => void;
   readonly answerPermission: (optionId: string) => void;
@@ -344,18 +348,25 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
   }, [options, finish]);
 
   const runTurn = useCallback(
-    async (text: string) => {
+    async (text: string, encoded?: EncodedPrompt) => {
       // The opened session may still be waiting for the throttled flush.
       flush();
       const connection = core.connection;
       const sessionId = core.transcript.sessionId;
       if (connection === undefined || sessionId === undefined) return;
-      push({ type: "user", text });
+      push({
+        type: "user",
+        text,
+        ...(encoded === undefined || encoded.text === text ? {} : { sent: encoded.text }),
+      });
       flush();
       const before = core.transcript.entries.length;
       const startedAt = Date.now();
       setTurnStartedAt(startedAt);
-      const result = await connection.prompt(sessionId, [{ type: "text", text }]);
+      const result = await connection.prompt(
+        sessionId,
+        encoded === undefined ? [{ type: "text", text }] : promptBlocks(encoded),
+      );
       if (core.done) return;
       flush();
       if (result.isErr()) {
@@ -476,7 +487,7 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
   );
 
   const submit = useCallback(
-    (text: string): void | false => {
+    (text: string, encoded?: EncodedPrompt): void | false => {
       if (core.phase === "authenticating" || core.phase === "starting") return false;
       const name = text.trim().split(/\s/u, 1)[0] ?? "";
       if (name.startsWith("/") && text.trim() === name && clientCommand(name)) return undefined;
@@ -484,7 +495,7 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
       if (!step.effects.includes("sendPrompt")) return false;
       core.phase = step.phase;
       setPhaseState(step.phase);
-      void runTurn(text);
+      void runTurn(text, encoded);
       return undefined;
     },
     [core, clientCommand, runTurn],
