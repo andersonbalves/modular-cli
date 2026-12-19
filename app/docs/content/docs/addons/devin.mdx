@@ -1,0 +1,35 @@
+---
+title: Addon Devin
+---
+
+O Addon Devin demonstra configuração por Addon e chamadas autenticadas por meio de `context.auth.fetch`; o código está em `app/addons-examples/packages/devin`.
+
+<ModuleNavigation module="devin" />
+
+## Instalação
+
+Consulte [instalação da CLI](/docs/documentacao/instalacao/) e [Addons e permissões](/docs/documentacao/addons/) para preparar o ambiente.
+
+## Exemplo
+
+Com o destino configurado e uma sessão ativa, liste as sessões.
+
+```sh
+modular-cli devin sessions list
+```
+
+## Configuração
+
+Configure o destino antes de listar sessões.
+
+```sh
+modular-cli config addon devin set baseUrl https://api.devin.ai
+```
+
+O destino precisa estar permitido pela política e a CLI precisa de uma sessão ativa. Para abrir a sessão, execute `modular-cli login`. A permissão `auth` é reservada a Addons autorizados pela política do Host.
+
+Veja também o [guia de configuração](/docs/documentacao/configuracao/).
+
+## Referência
+
+Consulte os comandos e os contratos públicos na [referência](/docs/referencia/).

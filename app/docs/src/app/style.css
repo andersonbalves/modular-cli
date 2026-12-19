@@ -1,0 +1,373 @@
+@import "tailwindcss";
+@import "asciinema-player/dist/bundle/asciinema-player.css";
+@import "fumadocs-ui/css/catppuccin.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* Tailwind's default stack lists emoji fonts that, on Linux, can supply the space glyph and widen
+   every gap between words. */
+@theme {
+  --font-sans:
+    var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+
+/* Catppuccin Latte and Mocha, shared by the terminal and diagram frames. */
+:root {
+  --term-bg: #eff1f5;
+  --term-chrome: #e6e9ef;
+  --term-border: #ccd0da;
+  --term-text: #4c4f69;
+  --term-muted: #5c6074;
+  --term-prompt: #40a02b;
+}
+.dark {
+  --term-bg: #1e1e2e;
+  --term-chrome: #181825;
+  --term-border: #313244;
+  --term-text: #cdd6f4;
+  --term-muted: #a6adc8;
+  --term-prompt: #a6e3a1;
+}
+
+/* Diagrams */
+.diagram-shell {
+  margin: 1.75rem 0;
+}
+.diagram-panel {
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.75rem;
+  background: var(--color-fd-card);
+  overflow: hidden;
+}
+.diagram-panel:fullscreen {
+  overflow: auto;
+  background: var(--color-fd-background);
+}
+.diagram-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-fd-border);
+  background: var(--color-fd-muted);
+}
+.diagram-controls button {
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.8125rem;
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+}
+.diagram-controls button:hover:not(:disabled) {
+  background: var(--color-fd-accent);
+}
+.diagram-controls button:disabled {
+  opacity: 0.5;
+}
+.diagram-hint {
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--color-fd-muted-foreground);
+}
+.diagram-viewport {
+  width: 100% !important;
+  height: 30rem !important;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.diagram-panel:fullscreen .diagram-viewport {
+  height: calc(100vh - 6rem) !important;
+}
+.diagram-content {
+  min-width: 100%;
+  min-height: 100%;
+}
+.diagram-content svg {
+  max-width: none;
+}
+
+/* Terminal examples */
+.terminal-example {
+  margin: 1.75rem 0;
+  border: 1px solid var(--term-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--term-bg);
+  color: var(--term-text);
+  box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.35);
+}
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--term-chrome);
+  border-bottom: 1px solid var(--term-border);
+}
+.terminal-dots {
+  display: flex;
+  gap: 0.375rem;
+}
+.terminal-dots span {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 9999px;
+}
+.terminal-dots span:nth-child(1) {
+  background: #f38ba8;
+}
+.terminal-dots span:nth-child(2) {
+  background: #f9e2af;
+}
+.terminal-dots span:nth-child(3) {
+  background: #a6e3a1;
+}
+.terminal-title {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--term-muted);
+}
+.terminal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 0.4rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.75rem;
+  color: var(--term-muted);
+}
+.terminal-action:hover {
+  color: var(--term-text);
+  background: var(--term-border);
+}
+.terminal-body {
+  padding: 0.875rem 1rem 1rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.terminal-command {
+  white-space: pre;
+}
+.terminal-command .prompt {
+  color: var(--term-prompt);
+  user-select: none;
+}
+.terminal-output pre.shiki {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  white-space: pre;
+}
+.terminal-output pre.shiki code {
+  font-size: inherit;
+}
+.dark .terminal-output .shiki,
+.dark .terminal-output .shiki span {
+  color: var(--shiki-dark) !important;
+}
+.terminal-replay .ap-wrapper {
+  margin-top: 0.5rem;
+}
+.terminal-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--term-border);
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-sans, ui-sans-serif, system-ui);
+  font-size: 0.8125rem;
+  color: var(--term-text);
+}
+.terminal-play:hover {
+  background: var(--term-chrome);
+}
+.terminal-transcript {
+  border-top: 1px solid var(--term-border);
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+}
+.terminal-transcript summary {
+  cursor: pointer;
+  color: var(--term-muted);
+}
+.terminal-transcript pre {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  white-space: pre;
+  overflow-x: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* asciinema player theme `catppuccin`: Latte in light mode, Mocha in dark mode. */
+.asciinema-player-theme-catppuccin {
+  --term-color-foreground: #4c4f69;
+  --term-color-background: #eff1f5;
+  --term-color-0: #5c5f77;
+  --term-color-1: #d20f39;
+  --term-color-2: #40a02b;
+  --term-color-3: #df8e1d;
+  --term-color-4: #1e66f5;
+  --term-color-5: #ea76cb;
+  --term-color-6: #179299;
+  --term-color-7: #acb0be;
+  --term-color-8: #6c6f85;
+  --term-color-9: #d20f39;
+  --term-color-10: #40a02b;
+  --term-color-11: #df8e1d;
+  --term-color-12: #1e66f5;
+  --term-color-13: #ea76cb;
+  --term-color-14: #179299;
+  --term-color-15: #bcc0cc;
+}
+.dark .asciinema-player-theme-catppuccin {
+  --term-color-foreground: #cdd6f4;
+  --term-color-background: #1e1e2e;
+  --term-color-0: #45475a;
+  --term-color-1: #f38ba8;
+  --term-color-2: #a6e3a1;
+  --term-color-3: #f9e2af;
+  --term-color-4: #89b4fa;
+  --term-color-5: #f5c2e7;
+  --term-color-6: #94e2d5;
+  --term-color-7: #bac2de;
+  --term-color-8: #585b70;
+  --term-color-9: #f38ba8;
+  --term-color-10: #a6e3a1;
+  --term-color-11: #f9e2af;
+  --term-color-12: #89b4fa;
+  --term-color-13: #f5c2e7;
+  --term-color-14: #94e2d5;
+  --term-color-15: #a6adc8;
+}
+
+:root {
+  --docs-core: #174dbc;
+  --docs-sdk: #5146a0;
+  --docs-tui: #08666c;
+  --docs-skills: #2a661c;
+  --docs-devin: #984407;
+  --docs-architecture: #7132a3;
+}
+
+.dark {
+  --docs-core: #89b4fa;
+  --docs-sdk: #b4befe;
+  --docs-tui: #94e2d5;
+  --docs-skills: #a6e3a1;
+  --docs-devin: #fab387;
+  --docs-architecture: #cba6f7;
+}
+
+.docs-hero {
+  --docs-accent: var(--docs-core);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.docs-hero > * {
+  min-width: 0;
+}
+
+.docs-surface-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  fill: color-mix(in srgb, var(--docs-accent) 14%, transparent);
+}
+
+@media (min-width: 56rem) {
+  .docs-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+}
+
+.docs-module-navigation {
+  isolation: isolate;
+  position: relative;
+  margin-block: 1.5rem;
+  padding: 1.25rem 1rem;
+  border-inline-start: 0.25rem solid var(--docs-accent);
+  color: var(--color-fd-foreground);
+}
+
+.docs-module-navigation[data-module="skills"] .docs-surface-curve {
+  transform: scaleX(-1);
+}
+
+.docs-module-navigation[data-module="devin"] .docs-surface-curve {
+  transform: scaleY(-1);
+}
+
+.docs-ecosystem {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.docs-ecosystem svg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  fill-opacity: 0.2;
+}
+
+.docs-ecosystem a {
+  padding: 0.35rem 0.75rem;
+  background: var(--color-fd-background);
+  border-radius: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 56rem) {
+  .docs-ecosystem {
+    min-height: 12rem;
+    grid-template-columns: 1fr 1fr 1fr;
+    place-items: center;
+  }
+
+  .docs-ecosystem svg {
+    display: block;
+  }
+}
+
+.tui-preview-frame,
+.api-signature {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--term-border);
+  border-radius: 0.5rem;
+  background: var(--term-bg);
+  color: var(--term-text);
+}
+
+.docs-hero > div > p a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

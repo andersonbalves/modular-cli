@@ -1,0 +1,18 @@
+---
+title: Host e carregamento adiado
+---
+
+O Host combina a entrada da CLI com o Engine. Os Addons usam somente os contratos públicos do SDK e dos componentes TUI; módulos embutidos usam a Module API privilegiada. Addons não importam o Engine.
+
+No primeiro estágio, o Host lê a política, a configuração, o estado e os dados dos manifestos para montar a árvore de comandos. O cache é derivável e pode ser reconstruído. No segundo estágio, o comando selecionado carrega seu handler ou sua tela Ink.
+
+```mermaid
+flowchart TD
+  A[Entrada e CLI home] --> B[Política, configuração e estado]
+  B --> C[Manifestos e árvore de comandos]
+  C --> D[Selecionar comando e modo]
+  D --> E[Carregar handler ou TUI]
+  E --> F[Resultado humano ou envelope JSON]
+```
+
+Os fluxos seguem Flow-First FCIS: decisões determinísticas em `domain/`, orquestração em `application/` e efeitos nos adapters. Os diagramas `flow.mmd` descrevem a implementação de cada fluxo.

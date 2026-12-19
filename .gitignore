@@ -171,3 +171,19 @@ vite.config.ts.timestamp-*
 
 # Local collector output (emulated Datadog)
 /server/.data/
+
+# Captures are regenerated and validated for every documentation build.
+/app/docs/**/*.ansi
+/app/docs/**/*.cast
+/app/docs/generated/
+/app/docs/public/generated/
+/app/docs/.capture-*
+/app/docs/out.staging-*
+/app/docs/out.lock/
+/app/docs/generated.lock/
+/app/docs/generated.staging-*
+
+# Curated repository documents copied into the isolated docs build.
+/app/docs/content/docs/arquitetura/gerado/
+/app/docs/content/docs/arquitetura/gerado.staging-*/
+/app/docs/content/docs/arquitetura/gerado.lock/

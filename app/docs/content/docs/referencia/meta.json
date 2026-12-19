@@ -1,0 +1,6 @@
+{
+  "title": "Referência",
+  "description": "Comandos, SDK e componentes",
+  "root": true,
+  "pages": ["index", "erros", "ambiente"]
+}
