@@ -62,7 +62,7 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 - [x] 8.5 Add optional-tier support to `scripts/check-tools.mjs` with `agg` (tested v1.9.0) and the `docs:gifs` Taskfile task; verify setup passes without `agg` and `task docs:gifs` stops naming `agg` and its installation page.
 - [x] 8.6 Add the build completeness check (missing and orphan GIFs, no byte comparison) and copy `docs/media/` into the static assets; verify both failure cases and a successful build without `agg` installed.
 - [x] 8.7 Run `task docs:gifs`; tune size (about 100x28), palette and idle limits against the content width; commit `docs/media/**`; verify landscape, infinite loop, uniform size and a total size under the budget recorded in the PR.
-- [ ] 8.8 Embed each GIF on its component reference page with alt text and keys, reserved height and a play control under reduced motion, and the gallery overview in the Showcase and `tui-components` READMEs; verify with page tests, the 390 px check and a build with external requests blocked.
+- [x] 8.8 Embed each GIF on its component reference page with alt text and keys, reserved height and a play control under reduced motion, and the gallery overview in the Showcase and `tui-components` READMEs; verify with page tests, the 390 px check and a build with external requests blocked.
 
 ## 9. Final integration
 

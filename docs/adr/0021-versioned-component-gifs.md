@@ -1,6 +1,6 @@
 # ADR 0021 — Versioned component GIFs
 
-- **Status** — proposed
+- **Status** — accepted
 - **Date** — 2026-12-19
 
 ## Context
