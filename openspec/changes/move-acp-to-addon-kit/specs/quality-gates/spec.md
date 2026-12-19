@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: REQ-GATE-06 Package boundaries
-The checks SHALL fail when a package depends on a package outside its allowed set: addons only on `sdk`, `tui-components` and `acp-kit`; modules only on `module-api`, `sdk` and `tui-components`; `engine` only on `sdk` and `module-api`; `module-api` only on `sdk`; `tui-components` only on `sdk` and `ui-core`; the example library `acp-kit` only on `sdk` and `tui-components`; `ui-core` on no `@modular-cli` package; `sdk` only on `ui-core`, and only its testing entry imports it. `cli` MAY also depend on `ui-core`; no other package SHALL.
+The checks SHALL fail when a package depends on one outside its allowed set. Addons: `sdk`, `tui-components`, `acp-kit`. Modules: `module-api`, `sdk`, `tui-components`. `engine`: `sdk`, `module-api`. `module-api`: `sdk`. `tui-components`: `sdk`, `ui-core`. The example library `acp-kit`: `sdk`, `tui-components`. `ui-core`: none. `sdk`: `ui-core`, from its testing entry only. Besides those, only `cli` MAY depend on `ui-core`.
 
 #### Scenario: Module imports the engine
 - **WHEN** a file in a module package imports `@modular-cli/engine`

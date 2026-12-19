@@ -18,7 +18,7 @@
 - [x] 3.2 REQ-AGENT-15: create `packages/acp-kit` (package.json with peers `sdk`, `tui-components`, `react`, `ink`, dependency `@agentclientprotocol/sdk`; tsconfig, vitest config, README, AGENTS.md) and move the agent-client sources and tests into it; the chat view uses `ScrollView`; delete `TranscriptViewport` and its reducer; kit tests green
 - [x] 3.3 REQ-DEVIN-01: Devin depends on `@modular-cli/acp-kit` (`workspace:^`); update imports, `test/fake-agent.ts`, the contract tests, `package.json` description, README and AGENTS.md; drop `agent-client` from `minimumReleaseAgeExclude`; Devin tests and `verifyAddon` conformance green
 - [x] 3.4 REQ-AGENT-15: run `task cli -- devin` with the dev addons and the demo agent (`packages/devin/demo/devin` on PATH); confirm the chat opens with no invalid-hook error and `pgup` scrolls; fix the dev guard if it does not (see design risks)
-- [ ] 3.5 `pnpm run check` in `app/addons-examples` under the cap
+- [x] 3.5 `pnpm run check` in `app/addons-examples` under the cap
 
 ## 4. Docs, skill, ADR
 
@@ -30,7 +30,7 @@
 
 ## 5. Gates
 
-- [ ] 5.1 `openspec validate move-acp-to-addon-kit --strict`; commitlint over the new commits; record the commands and results in the PR
+- [x] 5.1 `openspec validate move-acp-to-addon-kit --strict`; commitlint over the new commits; record the commands and results in the PR
 
 ## Workflow follow-up
 
