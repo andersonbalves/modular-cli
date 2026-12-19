@@ -32,7 +32,7 @@ export function ComponentCatalogView({ items }: { items: CatalogItem[] }) {
         placeholder="Nome ou finalidade"
       />
       <div className="catalog-filters" role="group" aria-label="Filtrar por categoria">
-        {["Todos", "Layout", "Entrada", "Dados"].map((label) => (
+        {["Todos", ...new Set(items.map((item) => item.group))].map((label) => (
           <button
             key={label}
             type="button"
