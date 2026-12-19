@@ -62,9 +62,13 @@ Um comando só com `loadTui` falha com `VALIDATION/TUI_REQUIRED` (saída 2) fora
 
 Cada um tem um guia em [Componentes TUI](/docs/addons/componentes/), com exemplo, teclas, demonstração e a tabela de props gerada do código. A cor vem de tokens semânticos (`<Text tone="status.error">`), nunca de cores literais, e o significado precisa sobreviver a `NO_COLOR`.
 
+## Moldura do Host
+
+Toda tela montada pelo Host leva uma linha de cabeçalho acima dela, com o id do addon e, num subcomando, o resto do caminho (`config › set`), em tom secundário. A `View` não desenha nessa linha. Abaixo da tela o Host reserva um rodapé, que hoje não ocupa nenhuma linha. O Host não desenha atalhos: cada tela mostra os seus.
+
 ## Tela cheia
 
-Por padrão a tela é desenhada abaixo do comando e fica no histórico do terminal ao sair. Um módulo com `fullScreen: true` ocupa o terminal inteiro e, ao sair, o Host devolve o que havia antes. `useScreen()` informa a tela da `View`:
+Por padrão a tela é desenhada abaixo do comando e fica no histórico do terminal ao sair. Um módulo com `fullScreen: true` ocupa o terminal inteiro e, ao sair, o Host devolve o que havia antes. `useScreen()` informa a tela da `View`; `rows` e `columns` são os do corpo, já sem a linha do cabeçalho:
 
 ```tsx
 const { fullScreen, rows, columns } = useScreen();

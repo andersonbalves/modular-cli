@@ -73,6 +73,7 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 
 | Term | Definition | Avoid |
 | :--- | :--- | :--- |
+| **Host frame** | The Host's reserved area around every TUI view: a one-row header (addon id and subcommand path) and a footer that takes no row while empty. Addons draw the body only; `useScreen()` reports its size. | chrome, shell |
 | **Block** | One element of the closed presentation vocabulary (`status`, `text`, `table`, `tree`, `keyValue`, `section`, `list`, `code`) that a headless handler returns in `blocks`. Presentation only: never part of the JSON envelope. | widget, component (for headless output), element |
 | **Presentation** | How the Host renders a headless result and its progress: blocks, theme, width, sanitization and the UI port. The Addon chooses what to show, the Host decides how. | formatting, output styling |
 | **UI port** | `UiPort`, offered as `ctx.ui` to headless handlers only: `spinner` and `progress`, written to stderr by the Host, never failing a command. | progress API, logger |
