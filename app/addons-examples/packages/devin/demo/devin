@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stands in for the real devin in the documentation demo (demo-agent.ts).
+exec node "$(dirname "$0")/demo-agent.ts" "$@"
