@@ -22,6 +22,8 @@ const media = async (...names: string[]) => {
   await mkdir(join(snapshot, "docs/media/components"), { recursive: true });
   for (const name of names) await writeFile(join(snapshot, `docs/media/components/${name}`), name);
   await writeFile(join(snapshot, "docs/media/gallery.gif"), "gallery");
+  await mkdir(join(snapshot, "docs/media/addons"), { recursive: true });
+  await writeFile(join(snapshot, "docs/media/addons/devin.gif"), "devin");
 };
 const target = (name: string) => join(snapshot, "app/docs/public/generated/media", name);
 
@@ -31,6 +33,13 @@ describe("publishMedia", () => {
     await publishMedia(snapshot, catalog("Stack", "SelectList"));
     expect(await readFile(target("components/stack.gif"), "utf8")).toBe("stack.gif");
     expect(await readFile(target("gallery.gif"), "utf8")).toBe("gallery");
+    expect(await readFile(target("addons/devin.gif"), "utf8")).toBe("devin");
+  });
+
+  it("REQ-GIF-07 fails naming the Devin demo when it is missing", async () => {
+    await media("stack.gif");
+    await rm(join(snapshot, "docs/media/addons/devin.gif"));
+    await expect(publishMedia(snapshot, catalog("Stack"))).rejects.toThrow(/devin\.gif/);
   });
 
   it("fails naming each missing GIF", async () => {

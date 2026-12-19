@@ -258,6 +258,14 @@ const forbiddenImports: PackageCase[] = [
     allowed: "sdk, ui-core",
   },
   {
+    title: "agent-client imports ui-core",
+    pkg: "agent-client",
+    name: "@modular-cli/agent-client",
+    file: "tui/view.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "sdk, tui-components",
+  },
+  {
     title: "module-api imports the engine",
     pkg: "module-api",
     name: "@modular-cli/module-api",
@@ -325,6 +333,30 @@ const forbiddenImports: PackageCase[] = [
 
 // Allowed package directions.
 const allowedImports: PackageCase[] = [
+  {
+    title: "agent-client imports the sdk",
+    pkg: "agent-client",
+    name: "@modular-cli/agent-client",
+    file: "domain/session.ts",
+    specifier: "@modular-cli/sdk",
+    allowed: "",
+  },
+  {
+    title: "agent-client imports tui-components",
+    pkg: "agent-client",
+    name: "@modular-cli/agent-client",
+    file: "tui/view.ts",
+    specifier: "@modular-cli/tui-components",
+    allowed: "",
+  },
+  {
+    title: "addon imports agent-client",
+    pkg: "addon-devin",
+    name: "@modular-cli/addon-devin",
+    file: "tui/chat.ts",
+    specifier: "@modular-cli/agent-client",
+    allowed: "",
+  },
   {
     title: "module imports module-api",
     pkg: "modules/addon-manager",
@@ -554,6 +586,41 @@ describe("quality gates: clock reads that oxlint cannot express", () => {
       "src/adapters/outbound/clock.ts",
     );
     expect(result.output).not.toContain("error ");
+    expect(result.status).toBe(0);
+  });
+});
+
+describe("quality gates: processes start only through the port", () => {
+  const spawning = (specifier: string): string =>
+    `import { spawn } from "${specifier}";\nexport const run = spawn;\n`;
+
+  test.each([
+    ["an addon", "addon-devin", "@modular-cli/addon-devin", "node:child_process"],
+    ["an addon (bare specifier)", "addon-devin", "@modular-cli/addon-devin", "child_process"],
+    ["agent-client", "agent-client", "@modular-cli/agent-client", "node:child_process"],
+  ])(
+    "REQ-GATE-21 %s importing child_process fails naming the file and the process port",
+    (_t, pkg, name, specifier) => {
+      const result = runBoundaries(`spawn-${pkg}-${specifier.replace(/\W/g, "")}`, {
+        [`packages/${pkg}/package.json`]: manifest(name),
+        [src(pkg, "adapters/outbound/run.ts")]: spawning(specifier),
+      });
+      expect(result.status).not.toBe(0);
+      expect(result.output).toContain("addons-spawn-through-port");
+      expect(result.output).toContain(src(pkg, "adapters/outbound/run.ts"));
+      expect(result.output).toContain("process port");
+    },
+  );
+
+  test.each([
+    ["engine", "engine", "@modular-cli/engine"],
+    ["cli", "cli", "@modular-cli/cli"],
+  ])("REQ-GATE-21 the Host (%s) may import child_process", (_t, pkg, name) => {
+    const result = runBoundaries(`spawn-host-${pkg}`, {
+      [`packages/${pkg}/package.json`]: manifest(name),
+      [src(pkg, "adapters/outbound/run.ts")]: spawning("node:child_process"),
+    });
+    expect(result.output).not.toContain("addons-spawn-through-port");
     expect(result.status).toBe(0);
   });
 });

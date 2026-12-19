@@ -4,7 +4,7 @@ import { buildAddonListEntries, toAddonListJson, toAddonListTable } from "./list
 
 const ceiling = { auth: false, env: [] };
 const policy = {
-  modules: [{ packageName: "mod", ceiling: { auth: true, env: ["A"] } }],
+  modules: [{ packageName: "mod", ceiling: { auth: true, env: ["A"], spawn: [] } }],
   catalog: [
     { packageName: "mod", builtin: true, ceiling },
     { packageName: "built", builtin: true, ceiling },

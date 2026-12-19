@@ -187,3 +187,6 @@ vite.config.ts.timestamp-*
 /app/docs/content/docs/arquitetura/gerado/
 /app/docs/content/docs/arquitetura/gerado.staging-*/
 /app/docs/content/docs/arquitetura/gerado.lock/
+
+# notas locais
+notes/

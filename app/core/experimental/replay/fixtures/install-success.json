@@ -150,7 +150,8 @@
             "selector": "*",
             "installedAt": "2026-01-01T00:00:00.000Z",
             "grants": {
-              "env": ["DEMO_VAR"]
+              "env": ["DEMO_VAR"],
+              "spawn": []
             }
           }
         },
@@ -218,7 +219,8 @@
       },
       "effective": {
         "auth": false,
-        "env": ["DEMO_VAR"]
+        "env": ["DEMO_VAR"],
+        "spawn": []
       },
       "cache": {
         "status": "valid"

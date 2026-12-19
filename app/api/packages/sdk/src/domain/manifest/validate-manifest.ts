@@ -7,7 +7,11 @@ import { isNonEmptyString, isRecord, issue, type Issue } from "./issue.js";
 import type { AddonManifest, ConfigField } from "./manifest.js";
 import { checkNamespace, isReservedRoot, type NamespaceViolation } from "./namespace.js";
 import { isValidSegment } from "./command-definition.js";
-import { isValidEnvName, type PermissionDeclaration } from "./permissions.js";
+import {
+  isValidEnvName,
+  isValidExecutableName,
+  type PermissionDeclaration,
+} from "./permissions.js";
 
 const ID_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 export const ADDON_ID_MAX_LENGTH = 40;
@@ -33,10 +37,25 @@ const checkPermissions = (value: unknown): { value?: PermissionDeclaration; issu
       ),
     );
   }
+  const spawn = value["spawn"];
+  if (spawn !== undefined && !Array.isArray(spawn)) {
+    issues.push(issue("permissions.spawn: deve ser uma lista de nomes de executáveis"));
+  } else if (Array.isArray(spawn)) {
+    for (const entry of spawn) {
+      if (!isValidExecutableName(entry)) {
+        issues.push(
+          issue(
+            `permissions.spawn: nome de executável inválido (${entry === "" ? "vazio" : JSON.stringify(entry).slice(1, -1)}); use só o nome do arquivo, sem caminho nem curinga`,
+          ),
+        );
+      }
+    }
+  }
   if (issues.length > 0) return { issues };
   return {
     issues,
     value: {
+      ...(Array.isArray(spawn) ? { spawn: [...(spawn as string[])] } : {}),
       ...(typeof value["auth"] === "boolean" ? { auth: value["auth"] } : {}),
       ...(Array.isArray(env) ? { env: [...(env as string[])] } : {}),
     },

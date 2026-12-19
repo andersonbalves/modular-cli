@@ -7,7 +7,7 @@ export type DemoKey =
   | { readonly name: "other" };
 
 /** Demos that type characters: `q` is text there, so only `esc` leaves. */
-const TYPING_DEMOS: ReadonlySet<string> = new Set(["TextInput"]);
+const TYPING_DEMOS: ReadonlySet<string> = new Set(["TextInput", "PromptInput"]);
 
 /** Whether the key ends the demo of `component`: `esc` always, `q` unless the demo types text. */
 export const demoExitKey = (component: string, key: DemoKey): boolean =>

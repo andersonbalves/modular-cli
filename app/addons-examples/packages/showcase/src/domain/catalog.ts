@@ -83,6 +83,30 @@ export const COMPONENT_ENTRIES: readonly CatalogEntry[] = [
     "onSubmit",
     "isFocused",
   ]),
+  component("PromptInput", "Campo de prompt multilinha, com histórico e completion por gatilhos.", [
+    "onSubmit",
+    "placeholder",
+    "triggers",
+    "maxItems",
+    "isFocused",
+  ]),
+  component("Markdown", "Markdown com tokens semânticos, que cabe no terminal.", [
+    "children",
+    "width",
+  ]),
+  component("DiffView", "Diferença entre dois textos em hunks com números de linha.", [
+    "path",
+    "oldText",
+    "newText",
+    "context",
+    "maxLines",
+    "width",
+  ]),
+  component("Collapsible", "Resumo de uma linha que expande para mostrar os filhos.", [
+    "summary",
+    "expanded",
+    "hiddenLines",
+  ]),
 ];
 
 export const BLOCK_ENTRIES: readonly CatalogEntry[] = [

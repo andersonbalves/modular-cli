@@ -19,5 +19,5 @@ export const syntheticPolicy = {
   trustedRegistries: ["registry.synthetic.invalid"],
   allowAddonInstall: true,
   allowCommunityAddons: true,
-  communityCeiling: { auth: false, env: ["*"] },
+  communityCeiling: { auth: false, env: ["*"], spawn: ["*"] },
 };

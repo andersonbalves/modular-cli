@@ -31,6 +31,11 @@ export default defineAddon({
           description: "Variáveis de ambiente concedidas (separadas por vírgula)",
           type: "string",
         },
+        {
+          name: "grant-spawn",
+          description: "Executáveis que o addon pode iniciar (separados por vírgula)",
+          type: "string",
+        },
       ],
       resolveMode: tuiWhenInteractive,
       loadHeadless: async () =>
@@ -53,6 +58,11 @@ export default defineAddon({
         {
           name: "grant-env",
           description: "Novas variáveis de ambiente concedidas",
+          type: "string",
+        },
+        {
+          name: "grant-spawn",
+          description: "Novos executáveis que o addon pode iniciar",
           type: "string",
         },
       ],
@@ -101,6 +111,8 @@ export default defineAddon({
       options: [
         { name: "grant-env", description: "Variáveis de ambiente a conceder", type: "string" },
         { name: "revoke-env", description: "Variáveis de ambiente a revogar", type: "string" },
+        { name: "grant-spawn", description: "Executáveis a conceder", type: "string" },
+        { name: "revoke-spawn", description: "Executáveis a revogar", type: "string" },
       ],
       loadHeadless: async () =>
         (await import("./adapters/inbound/addon-manager.handlers.js")).permissionsHandler,

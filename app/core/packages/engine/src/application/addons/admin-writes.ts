@@ -2,7 +2,7 @@ import { cliError, err, ok, type CliError, type Result } from "@modular-cli/sdk"
 import type { CommandSource } from "../../domain/discovery/source.js";
 import { decodeState, type AddonStateEntry } from "../../domain/home/decode-state.js";
 import { findModule } from "../../domain/policy/compute-trust.js";
-import { ceilingAllowsEnv, type Policy } from "../../domain/policy/policy.js";
+import { ceilingAllowsEnv, ceilingAllowsSpawn, type Policy } from "../../domain/policy/policy.js";
 import {
   takeResourceLocks,
   type FilesystemSafetyCheck,
@@ -86,7 +86,7 @@ export const setAddonEnabled = async (
           origin: view!.origin ?? "registry",
           ...(view!.installSource === undefined ? {} : { source: view!.installSource }),
           installedAt: view!.installedAt ?? deps.now(),
-          grants: { env: [] },
+          grants: { env: [], spawn: [] },
         };
 
     await writeAddonState(deps.home.paths.addonsStateFile, {
@@ -100,13 +100,13 @@ export const setAddonEnabled = async (
 };
 
 /**
- * Updates environment variable grants for an installed community addon under the `addons` lock (REQ-ADM-03).
+ * Updates environment variable and executable grants for an installed community addon under the `addons` lock (REQ-ADM-03).
  * Refuses official/builtin addons and any variable not declared by the addon or above the community ceiling.
  */
 export const setAddonGrants = async (
   deps: AdminWritesDeps,
   packageName: string,
-  grants: { readonly env: readonly string[] },
+  grants: { readonly env: readonly string[]; readonly spawn?: readonly string[] },
 ): Promise<Result<void, CliError>> => {
   const lockOptions =
     deps.filesystemSafe === undefined ? {} : { filesystemSafe: deps.filesystemSafe };
@@ -156,29 +156,46 @@ export const setAddonGrants = async (
       }
     }
 
+    const declaredSpawn = new Set(view.declared.spawn ?? []);
     const stateText = await deps.home.readText(deps.home.paths.addonsStateFile).match(
       (v) => v,
       () => undefined,
     );
     const state = decodeState(stateText, deps.home.paths.addonsStateFile).entries;
     const existing = state[packageName];
+    // Omitting `spawn` leaves the executable grants as they were.
+    const uniqueSpawn = [...new Set(grants.spawn ?? existing?.grants.spawn ?? [])];
+    for (const name of uniqueSpawn) {
+      if (!declaredSpawn.has(name) || !ceilingAllowsSpawn(deps.policy.communityCeiling, name)) {
+        return err(
+          cliError.validation(
+            "PERMISSION_NOT_GRANTABLE",
+            `A permissão ${name} não pode ser concedida a ${packageName}.`,
+            { details: { package: packageName, permission: name } },
+          ),
+        );
+      }
+    }
     const currentEnv = existing?.grants.env ?? [];
+    const currentSpawn = existing?.grants.spawn ?? [];
     if (
       existing !== undefined &&
       currentEnv.length === uniqueEnv.length &&
-      currentEnv.every((v, i) => v === uniqueEnv[i])
+      currentEnv.every((v, i) => v === uniqueEnv[i]) &&
+      currentSpawn.length === uniqueSpawn.length &&
+      currentSpawn.every((v, i) => v === uniqueSpawn[i])
     ) {
       return ok(undefined);
     }
 
     const nextEntry: AddonStateEntry = existing
-      ? { ...existing, grants: { env: uniqueEnv } }
+      ? { ...existing, grants: { env: uniqueEnv, spawn: uniqueSpawn } }
       : {
           enabled: view.enabled,
           origin: view.origin ?? "registry",
           ...(view.installSource === undefined ? {} : { source: view.installSource }),
           installedAt: view.installedAt ?? deps.now(),
-          grants: { env: uniqueEnv },
+          grants: { env: uniqueEnv, spawn: uniqueSpawn },
         };
 
     await writeAddonState(deps.home.paths.addonsStateFile, {

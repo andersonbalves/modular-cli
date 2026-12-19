@@ -1,0 +1,54 @@
+---
+title: Porta process
+description: Inicia os executáveis que a pessoa concedeu, com a vida controlada pelo Host.
+---
+
+`process` inicia um programa externo, como o `devin` ou o `git`, e entrega seus fluxos de entrada e saída. O Addon não usa `node:child_process`: o Host confere a concessão `permissions.spawn`, registra o que foi iniciado e encerra todo processo quando o comando termina.
+
+## Exemplo
+
+```ts
+const started = await context.process.spawn("devin", ["acp"]);
+if (started.isErr()) return err(started.error);
+const child = started.value;
+
+await child.write(new TextEncoder().encode('{"jsonrpc":"2.0"}\n'));
+for await (const chunk of child.stdout) {
+  // bytes da saída padrão
+}
+child.kill();
+```
+
+## Métodos
+
+<ApiTypeTable package="sdk" name="ProcessPort" />
+
+O retorno é um [`ProcessHandle`](/docs/referencia/api/sdk/ProcessHandle/): `stdout` entrega bytes, `stderrLines` entrega linhas, `write` e `end` falam com a entrada padrão, `exited` resolve com um [`ProcessExit`](/docs/referencia/api/sdk/ProcessExit/) (código ou sinal) e `kill` pede o encerramento, forçando-o depois de 2 segundos.
+
+## Permissão
+
+Declare só o nome do arquivo, sem caminho nem curinga:
+
+```ts
+permissions: { spawn: ["devin"] }
+```
+
+| Situação | Resultado |
+| :--- | :--- |
+| executável não concedido | `AUTH/CAPABILITY_DENIED` citando o nome; nenhum processo inicia |
+| `options.path` com outro nome de arquivo | `AUTH/CAPABILITY_DENIED` |
+| executável fora do `PATH` | `NOT_FOUND/EXECUTABLE_NOT_FOUND` |
+
+Os argumentos nunca aparecem na telemetria: o span guarda o executável, `argCount` e o status de saída.
+
+## Nos testes
+
+Passe `process` a `createTestContext` com um processo roteirizado e confira `captures.processes`:
+
+```ts
+const context = createTestContext({
+  process: () => ({ onStdin: (bytes, io) => io.stdout(bytes) }),
+});
+```
+
+Sem `process`, todo `spawn` concedido falha com `EXECUTABLE_NOT_FOUND`, e nenhum processo real inicia. Use `grantedPermissions: { spawn: [] }` para reproduzir a negação.

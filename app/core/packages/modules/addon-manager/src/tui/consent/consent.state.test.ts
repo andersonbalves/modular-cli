@@ -8,9 +8,10 @@ const preview: ConsentPreview = {
   trustTier: "community",
   origin: "registry",
   declared: { env: ["A", "B"] },
-  effective: { auth: false, env: [] },
-  ceiling: { auth: false, env: ["*"] },
+  effective: { auth: false, env: [], spawn: [] },
+  ceiling: { auth: false, env: ["*"], spawn: [] },
   existingGrant: ["A"],
+  existingSpawnGrant: [],
   requiresConsent: true,
 };
 
@@ -19,15 +20,20 @@ describe("consent.state reducer", () => {
     let state = createConsentState(preview);
     expect(state.selectedEnv.has("A")).toBe(true);
 
-    state = reduceConsentState(state, { type: "move", delta: 1, envCount: 2 });
+    state = reduceConsentState(state, { type: "move", delta: 1, count: 2 });
     expect(state.cursor).toBe(1);
-    state = reduceConsentState(state, { type: "move", delta: -1, envCount: 0 });
+    state = reduceConsentState(state, { type: "move", delta: -1, count: 0 });
     expect(state.cursor).toBe(1);
 
     state = reduceConsentState(state, { type: "toggle", envName: "B" });
     expect(state.selectedEnv.has("B")).toBe(true);
     state = reduceConsentState(state, { type: "toggle", envName: "B" });
     expect(state.selectedEnv.has("B")).toBe(false);
+
+    state = reduceConsentState(state, { type: "toggleSpawn", name: "devin" });
+    expect(state.selectedSpawn.has("devin")).toBe(true);
+    state = reduceConsentState(state, { type: "toggleSpawn", name: "devin" });
+    expect(state.selectedSpawn.has("devin")).toBe(false);
 
     const confirmed = reduceConsentState(state, { type: "confirm" });
     expect(confirmed.decision).toBe("accepted");

@@ -61,7 +61,7 @@ describe("builtin-manifests generation (design D2)", () => {
           category: "x",
           summary: "s",
           builtin: true,
-          ceiling: { auth: false, env: [] },
+          ceiling: { auth: false, env: [], spawn: [] },
           installScripts: [],
         },
         {

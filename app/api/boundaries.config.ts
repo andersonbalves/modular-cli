@@ -43,17 +43,19 @@ const named: Record<string, readonly string[]> = {
   "@modular-cli/sdk": ["ui-core"],
   "@modular-cli/ui-core": [],
   "@modular-cli/tui-components": ["sdk", "ui-core"],
+  "@modular-cli/agent-client": ["sdk", "tui-components"],
   "@modular-cli/module-api": ["sdk"],
   "@modular-cli/engine": ["sdk", "module-api"],
 };
 
 const MODULE_ALLOWED = ["module-api", "sdk", "tui-components"] as const;
-const ADDON_ALLOWED = ["sdk", "tui-components"] as const;
+const ADDON_ALLOWED = ["sdk", "tui-components", "agent-client"] as const;
 
 export type PackageKind =
   | "sdk"
   | "ui-core"
   | "tui-components"
+  | "agent-client"
   | "module-api"
   | "engine"
   | "cli"

@@ -3,6 +3,9 @@ import {
   GIF_COLUMNS,
   GIF_ROWS,
   deriveGifScenarios,
+  DEVIN_DEMO_FILE,
+  DEVIN_DEMO_KEYS,
+  devinDemoScenario,
   describeKeys,
   OVERVIEW_KEYS,
   overviewScenario,
@@ -122,5 +125,22 @@ describe("describeKeys", () => {
     expect(describeKeys("Stack")).toBe(
       "nenhuma; o componente aparece sozinho e a gravação sai com Esc",
     );
+  });
+});
+
+describe("REQ-GIF-07 devinDemoScenario", () => {
+  it("runs the devin command, types a prompt, allows the edit and leaves with /exit", () => {
+    const scenario = devinDemoScenario();
+    expect(scenario.argv).toEqual(["devin"]);
+    expect(scenario.columns).toBe(GIF_COLUMNS);
+    expect(scenario.rows).toBe(GIF_ROWS);
+    const texts = scenario.input.map((step) => step.text);
+    expect(texts.join("")).toContain("adicione uma seção de uso ao README\r");
+    expect(scenario.input.find((step) => step.after === "Permitir uma vez")?.text).toBe("\r");
+    expect(texts.slice(-3)).toEqual(["/exit", "\r", "\r"]);
+    expect(scenario.expected).toContain("Edit README.md");
+    for (const step of scenario.input) expect(step.pauseMs ?? 0).toBeGreaterThan(0);
+    expect(DEVIN_DEMO_KEYS).toContain("/exit");
+    expect(DEVIN_DEMO_FILE).toBe("addons/devin.gif");
   });
 });

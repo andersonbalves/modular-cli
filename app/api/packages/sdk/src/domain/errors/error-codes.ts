@@ -67,6 +67,50 @@ export const ERROR_CATALOG = {
     message: "Falha de comunicação com <host>.",
     hint: "Verifique sua conexão ou VPN.",
   },
+  EXECUTABLE_NOT_FOUND: {
+    category: "NOT_FOUND",
+    message: 'Executável "<executable>" não encontrado.',
+    hint: "Instale o programa e confirme que ele está no PATH.",
+  },
+  AGENT_START_FAILED: {
+    category: "INTERNAL",
+    message: "Não foi possível iniciar o agente <agent>.",
+    hint: "Execute novamente com --verbose para ver o detalhe.",
+  },
+  AGENT_EXITED: {
+    category: "INTERNAL",
+    message: "O agente <agent> encerrou inesperadamente (<status>).",
+    hint: "Reinicie a conversa; execute com --verbose para ver o detalhe.",
+  },
+  AGENT_TIMEOUT: {
+    category: "NETWORK",
+    message: "O agente <agent> não respondeu em <seconds> s.",
+    hint: "Verifique sua conexão e tente novamente.",
+  },
+  AGENT_INCOMPATIBLE: {
+    category: "VALIDATION",
+    message: "O agente <agent> usa a versão de protocolo <version>, incompatível com esta CLI.",
+    hint: "Atualize o agente ou a CLI.",
+  },
+  AGENT_UNSUPPORTED: {
+    category: "VALIDATION",
+    message: "O agente <agent> não suporta <feature>.",
+  },
+  AGENT_AUTH_FAILED: {
+    category: "AUTH",
+    message: "A autenticação do agente <agent> falhou.",
+    hint: "Autentique-se no próprio agente e tente novamente.",
+  },
+  AGENT_SESSION_NOT_FOUND: {
+    category: "NOT_FOUND",
+    message: 'Sessão "<session>" não encontrada no agente <agent>.',
+    hint: "Liste as sessões ou inicie uma nova conversa.",
+  },
+  INVALID_ARGUMENT: {
+    category: "VALIDATION",
+    message: "Argumento inválido: <reason>.",
+    hint: "Execute com --help para ver as opções.",
+  },
   OPERATION_CANCELLED: {
     category: "CANCELLED",
     message: "Operação cancelada pelo usuário.",
@@ -154,7 +198,42 @@ export const sdkErrors = {
     build("SCHEMA_VALIDATION_FAILED", { issues: issues.join("; ") }),
   tuiRequired: (command: string): CliError =>
     build("TUI_REQUIRED", { command }, { details: { command } }),
-  capabilityDenied: (): CliError => build("CAPABILITY_DENIED", {}),
+  capabilityDenied: (executable?: string): CliError =>
+    executable === undefined
+      ? build("CAPABILITY_DENIED", {})
+      : cliError.auth(
+          "CAPABILITY_DENIED",
+          `O addon não tem permissão para executar "${executable}".`,
+          {
+            hint: 'Declare "permissions.spawn" no manifesto e obtenha a concessão do usuário.',
+            details: { executable },
+          },
+        ),
+  executableNotFound: (executable: string): CliError =>
+    build("EXECUTABLE_NOT_FOUND", { executable }, { details: { executable } }),
+  agentStartFailed: (agent: string, cause?: unknown): CliError =>
+    build(
+      "AGENT_START_FAILED",
+      { agent },
+      { details: { agent }, ...(cause === undefined ? {} : { cause }) },
+    ),
+  agentExited: (agent: string, status: string): CliError =>
+    build("AGENT_EXITED", { agent, status }, { details: { agent, status } }),
+  agentTimeout: (agent: string, seconds: number): CliError =>
+    build("AGENT_TIMEOUT", { agent, seconds: String(seconds) }, { details: { agent, seconds } }),
+  agentIncompatible: (agent: string, version: number | string): CliError =>
+    build(
+      "AGENT_INCOMPATIBLE",
+      { agent, version: String(version) },
+      { details: { agent, version: String(version) } },
+    ),
+  agentUnsupported: (agent: string, feature: string): CliError =>
+    build("AGENT_UNSUPPORTED", { agent, feature }, { details: { agent, feature } }),
+  agentAuthFailed: (agent: string): CliError =>
+    build("AGENT_AUTH_FAILED", { agent }, { details: { agent } }),
+  agentSessionNotFound: (agent: string, session: string): CliError =>
+    build("AGENT_SESSION_NOT_FOUND", { agent, session }, { details: { agent, session } }),
+  invalidArgument: (reason: string): CliError => build("INVALID_ARGUMENT", { reason }),
   noSession: (): CliError => build("NO_SESSION", {}),
   insufficientScopes: (missing: readonly string[]): CliError =>
     build(

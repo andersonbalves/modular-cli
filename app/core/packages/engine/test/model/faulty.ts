@@ -6,7 +6,10 @@ import { createPreparedSystem, OWNERS, type PreparedSystem } from "./prepared-sy
 
 /** Forgets the ceiling. */
 export const consentIgnoringCeiling: typeof decideConsent = (input) =>
-  ok({ env: (input.declared.env ?? []).filter((name) => input.grantEnv.includes(name)) });
+  ok({
+    env: (input.declared.env ?? []).filter((name) => input.grantEnv.includes(name)),
+    spawn: [],
+  });
 
 /** A foreign abort is served by the handle's owner instead of being refused. */
 export const systemWithForeignAbort = async (): Promise<PreparedSystem> => {

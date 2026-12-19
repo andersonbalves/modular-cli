@@ -2,7 +2,7 @@ import { Given, Then } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
 import { access, chmod, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { makeHome } from "./support/harness.ts";
+import { EXAMPLES_DIR, makeHome } from "./support/harness.ts";
 import type { CliWorld } from "./support/world.ts";
 
 Given("um diretório da CLI com os addons de fixture instalados", async function (this: CliWorld) {
@@ -70,6 +70,14 @@ Given(
   "o diretório {string} da CLI é um addon em desenvolvimento",
   function (this: CliWorld, relative: string) {
     this.env["MODULAR_CLI_DEV_ADDONS"] = join(this.cliHome, relative);
+  },
+);
+
+/** One of `app/addons-examples/packages`, built (`pnpm --dir app/addons-examples run build`). */
+Given(
+  "o addon de exemplo {string} é um addon em desenvolvimento",
+  function (this: CliWorld, name: string) {
+    this.env["MODULAR_CLI_DEV_ADDONS"] = join(EXAMPLES_DIR, name);
   },
 );
 

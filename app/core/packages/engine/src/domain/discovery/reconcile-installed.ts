@@ -17,6 +17,7 @@ export interface InstalledAddon extends InstalledPackage {
   readonly origin: AddonOrigin;
   readonly enabled: boolean;
   readonly grantedEnv: readonly string[];
+  readonly grantedSpawn: readonly string[];
   readonly installedAt?: string;
   readonly source?: string;
 }
@@ -45,6 +46,7 @@ export const reconcileInstalled = (
       origin: originOfResolved(pkg.resolved),
       enabled: entry?.enabled ?? true,
       grantedEnv: entry?.grants.env ?? [],
+      grantedSpawn: entry?.grants.spawn ?? [],
       ...(entry?.installedAt === undefined ? {} : { installedAt: entry.installedAt }),
       ...(entry?.source === undefined ? {} : { source: entry.source }),
     };

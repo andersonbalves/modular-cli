@@ -26,6 +26,8 @@ export interface KeymapValue {
   readonly register: (handlers: { current: KeyHandlers }) => () => void;
   /** A text field is focused: typed characters, `?` included, must reach it instead of opening help. */
   readonly captureText: () => () => void;
+  /** Pushes a back handler; the most recent one receives `esc`. Returns the removal function. */
+  readonly pushBack: (handler: { current: () => void }) => () => void;
 }
 
 const KeymapContext = createContext<KeymapValue | undefined>(undefined);
@@ -56,6 +58,7 @@ export const KeymapProvider = ({
   const controller = useMemo(() => new AbortController(), []);
   const registrations = useRef(new Set<{ current: KeyHandlers }>());
   const textCaptures = useRef(0);
+  const backStack = useRef<{ current: () => void }[]>([]);
   const callbacks = useRef({ onConflict, onCancel, onBack, onHelp });
   callbacks.current = { onConflict, onCancel, onBack, onHelp };
 
@@ -78,6 +81,13 @@ export const KeymapProvider = ({
     };
   }, []);
 
+  const pushBack = useCallback((handler: { current: () => void }) => {
+    backStack.current.push(handler);
+    return () => {
+      backStack.current = backStack.current.filter((entry) => entry !== handler);
+    };
+  }, []);
+
   useInput(
     (input, key) => {
       const chord = chordOf(input, key);
@@ -87,8 +97,11 @@ export const KeymapProvider = ({
         if (chord === "ctrl+c") {
           controller.abort();
           callbacks.current.onCancel?.(sdkErrors.operationCancelled());
-        } else if (chord === "esc") callbacks.current.onBack?.();
-        else callbacks.current.onHelp?.();
+        } else if (chord === "esc") {
+          const top = backStack.current.at(-1);
+          if (top === undefined) callbacks.current.onBack?.();
+          else top.current();
+        } else callbacks.current.onHelp?.();
         return;
       }
       for (const handlers of registrations.current) {
@@ -99,8 +112,8 @@ export const KeymapProvider = ({
   );
 
   const value = useMemo<KeymapValue>(
-    () => ({ addonId, signal: controller.signal, register, captureText }),
-    [addonId, controller, register, captureText],
+    () => ({ addonId, signal: controller.signal, register, captureText, pushBack }),
+    [addonId, controller, register, captureText, pushBack],
   );
   return <KeymapContext.Provider value={value}>{children}</KeymapContext.Provider>;
 };
@@ -126,6 +139,17 @@ export const useKeybindings = (handlers: KeyHandlers): void => {
 export const useTextCapture = (active: boolean): void => {
   const captureText = useContext(KeymapContext)?.captureText;
   useEffect(() => (active ? captureText?.() : undefined), [active, captureText]);
+};
+
+/**
+ * Handles `esc` while mounted and `active`. The most recently mounted active handler receives it
+ * (REQ-TUI-04); without one, `esc` does nothing. No-op without a provider.
+ */
+export const useBackHandler = (handler: () => void, active = true): void => {
+  const pushBack = useContext(KeymapContext)?.pushBack;
+  const latest = useRef(handler);
+  latest.current = handler;
+  useEffect(() => (active ? pushBack?.(latest) : undefined), [active, pushBack]);
 };
 
 export const useKeymapSignal = (): AbortSignal => useKeymapContext().signal;

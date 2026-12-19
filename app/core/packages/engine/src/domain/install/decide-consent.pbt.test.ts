@@ -6,7 +6,7 @@ const base: ConsentInput = {
   packageName: "addon",
   tier: "community",
   declared: { env: ["A", "B"], auth: true },
-  ceiling: { auth: false, env: ["A", "B"] },
+  ceiling: { auth: false, env: ["A", "B"], spawn: [] },
   previous: [],
   trust: false,
   grantEnv: [],
@@ -23,7 +23,7 @@ describe("REQ-INST-07/09 consent", () => {
           const result = decideConsent({
             ...base,
             declared: { env: declared },
-            ceiling: { auth: false, env: ceiling },
+            ceiling: { auth: false, env: ceiling, spawn: [] },
             trust: true,
             grantEnv: granted,
           })._unsafeUnwrap();

@@ -16,7 +16,12 @@ export const testPolicy: Policy = {
     sampleRate: 1,
     auditAlwaysOn: true,
   },
-  modules: [{ packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: ["HOME"] } }],
+  modules: [
+    {
+      packageName: "@modular-cli/addon-manager",
+      ceiling: { auth: false, env: ["HOME"], spawn: [] },
+    },
+  ],
   catalog: [
     {
       packageName: "@modular-cli/addon-skills",
@@ -24,7 +29,7 @@ export const testPolicy: Policy = {
       category: "dev",
       summary: "Skills",
       builtin: true,
-      ceiling: { auth: false, env: [] },
+      ceiling: { auth: false, env: [], spawn: [] },
       installScripts: [],
     },
     {
@@ -33,12 +38,12 @@ export const testPolicy: Policy = {
       category: "dev",
       summary: "Skills",
       builtin: false,
-      ceiling: { auth: true, env: ["A"] },
+      ceiling: { auth: true, env: ["A"], spawn: [] },
       installScripts: ["esbuild"],
     },
   ],
   trustedRegistries: ["registry.acme.test", "localhost:48873"],
   allowAddonInstall: true,
   allowCommunityAddons: true,
-  communityCeiling: { auth: false, env: ["*"] },
+  communityCeiling: { auth: false, env: ["*"], spawn: ["*"] },
 };

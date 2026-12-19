@@ -39,6 +39,13 @@ export interface CommandOption {
    * @defaultValue `false`
    */
   readonly required?: boolean;
+  /**
+   * For a `string` option: it may be given without a value (`--resume` or `--resume s1`). Without a
+   * value the command receives `true`.
+   *
+   * @defaultValue `false`
+   */
+  readonly valueOptional?: boolean;
 }
 
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
@@ -64,6 +71,14 @@ export type TuiView = (props: TuiViewProps) => unknown;
 
 export interface TuiModule {
   readonly View: TuiView;
+  /**
+   * Draws the view on the terminal's alternate screen, like vim or htop; the Host restores the
+   * previous content when it ends (REQ-ADDON-10). Read the screen size with `useScreen()` from
+   * `@modular-cli/tui-components`.
+   *
+   * @defaultValue `false`
+   */
+  readonly fullScreen?: boolean;
 }
 
 export interface CommandDefinition {
@@ -170,6 +185,11 @@ const checkOptions = (value: unknown, where: string): Checked<readonly CommandOp
     if (raw["required"] !== undefined && typeof raw["required"] !== "boolean") {
       issues.push(issue(`${at}.required: deve ser booleano`));
     }
+    if (raw["valueOptional"] !== undefined && typeof raw["valueOptional"] !== "boolean") {
+      issues.push(issue(`${at}.valueOptional: deve ser booleano`));
+    } else if (raw["valueOptional"] === true && raw["type"] !== "string") {
+      issues.push(issue(`${at}.valueOptional: só vale para opções "string"`));
+    }
     issues.push(...optionalString(raw, "description", at));
     if (typeof raw["name"] === "string" && OPTION_TYPES.includes(raw["type"])) {
       options.push({
@@ -178,6 +198,7 @@ const checkOptions = (value: unknown, where: string): Checked<readonly CommandOp
         ...(typeof raw["short"] === "string" ? { short: raw["short"] } : {}),
         ...(typeof raw["description"] === "string" ? { description: raw["description"] } : {}),
         ...(typeof raw["required"] === "boolean" ? { required: raw["required"] } : {}),
+        ...(raw["valueOptional"] === true ? { valueOptional: true } : {}),
       });
     }
   });

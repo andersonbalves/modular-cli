@@ -1,6 +1,8 @@
 import { cp, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  ADDON_DEMOS,
+  ADDON_GIF_NAMES,
   checkNamesMatch,
   GIF_NAMES,
   GUIDE_NAMES,
@@ -22,6 +24,12 @@ export async function publishMedia(snapshot: string, catalogJson: string): Promi
     GIF_NAMES,
   );
   if (complete.isErr()) throw new Error(`gif media: ${complete.error}`);
+  const addons = checkNamesMatch(
+    ADDON_DEMOS,
+    await readdir(join(source, "addons")).catch(() => [] as string[]),
+    ADDON_GIF_NAMES,
+  );
+  if (addons.isErr()) throw new Error(`gif media: ${addons.error}`);
   const target = join(snapshot, "app/docs/public/generated/media");
   await mkdir(target, { recursive: true });
   await cp(source, target, { recursive: true });

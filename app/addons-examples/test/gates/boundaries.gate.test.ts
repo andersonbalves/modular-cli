@@ -426,3 +426,38 @@ describe("quality gates: clock reads that oxlint cannot express", () => {
     expect(result.status).toBe(0);
   });
 });
+
+describe("quality gates: processes start only through the port", () => {
+  const spawning = (specifier: string): string =>
+    `import { spawn } from "${specifier}";\nexport const run = spawn;\n`;
+
+  test.each([
+    ["an addon", "addon-devin", "@modular-cli/addon-devin", "node:child_process"],
+    ["an addon (bare specifier)", "addon-devin", "@modular-cli/addon-devin", "child_process"],
+    ["agent-client", "agent-client", "@modular-cli/agent-client", "node:child_process"],
+  ])(
+    "REQ-GATE-21 %s importing child_process fails naming the file and the process port",
+    (_t, pkg, name, specifier) => {
+      const result = runBoundaries(`spawn-${pkg}-${specifier.replace(/\W/g, "")}`, {
+        [`packages/${pkg}/package.json`]: manifest(name),
+        [src(pkg, "adapters/outbound/run.ts")]: spawning(specifier),
+      });
+      expect(result.status).not.toBe(0);
+      expect(result.output).toContain("addons-spawn-through-port");
+      expect(result.output).toContain(src(pkg, "adapters/outbound/run.ts"));
+      expect(result.output).toContain("process port");
+    },
+  );
+
+  test.each([
+    ["engine", "engine", "@modular-cli/engine"],
+    ["cli", "cli", "@modular-cli/cli"],
+  ])("REQ-GATE-21 the Host (%s) may import child_process", (_t, pkg, name) => {
+    const result = runBoundaries(`spawn-host-${pkg}`, {
+      [`packages/${pkg}/package.json`]: manifest(name),
+      [src(pkg, "adapters/outbound/run.ts")]: spawning("node:child_process"),
+    });
+    expect(result.output).not.toContain("addons-spawn-through-port");
+    expect(result.status).toBe(0);
+  });
+});

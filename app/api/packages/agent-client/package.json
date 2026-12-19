@@ -1,0 +1,38 @@
+{
+  "name": "@modular-cli/agent-client",
+  "version": "0.1.0",
+  "description": "Client for Agent Client Protocol (ACP) agents: sessions, transcript, permissions and a chat view for addon wrappers.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.9.0",
+    "@modular-cli/sdk": "workspace:^",
+    "@modular-cli/tui-components": "workspace:^",
+    "neverthrow": "8.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.3",
+    "ink": "8.0.0",
+    "ink-testing-library": "4.0.0",
+    "react": "19.3.1"
+  },
+  "peerDependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.3.0"
+  }
+}

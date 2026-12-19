@@ -53,6 +53,7 @@ export interface PreparedPackageItem {
   readonly cacheKey: CacheKey;
   readonly ceiling: PermissionCeiling;
   readonly existingGrant: readonly string[];
+  readonly existingSpawnGrant: readonly string[];
   readonly declared: PermissionDeclaration;
   readonly effective: GrantedPermissions;
   readonly requiresConsent: boolean;
@@ -259,6 +260,7 @@ export const prepareInstall = async (
     );
     const existingState = decodeState(stateText, deps.home.paths.addonsStateFile).entries;
     const existingGrant = existingState[stagedPkg.packageName]?.grants.env ?? [];
+    const existingSpawnGrant = existingState[stagedPkg.packageName]?.grants.spawn ?? [];
     const ceiling = ceilingFor(deps.policy, { packageName: stagedPkg.packageName, trustTier });
     const evaluated = effectivePermissions(deps.policy, {
       packageName: stagedPkg.packageName,
@@ -266,6 +268,7 @@ export const prepareInstall = async (
       origin,
       declared: inspected.value.permissions,
       grantedEnv: existingGrant,
+      grantedSpawn: existingSpawnGrant,
     });
 
     const item: PreparedPackageItem = {
@@ -284,6 +287,7 @@ export const prepareInstall = async (
       cacheKey: keyOf(stagedPkg),
       ceiling,
       existingGrant,
+      existingSpawnGrant,
       declared: inspected.value.permissions,
       effective: evaluated.effective,
       requiresConsent: trustTier === "community",

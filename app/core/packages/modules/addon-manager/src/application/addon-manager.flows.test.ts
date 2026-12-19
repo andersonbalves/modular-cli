@@ -14,7 +14,7 @@ import {
   runUpdateFlow,
 } from "./addon-manager.flows.js";
 
-const none = { auth: false, env: [] };
+const none = { auth: false, env: [], spawn: [] };
 const view = {
   packageName: "p",
   version: "1",
@@ -22,7 +22,7 @@ const view = {
   origin: "registry",
   enabled: true,
   declared: { env: ["A", "B"] },
-  effective: { auth: false, env: ["A"] },
+  effective: { auth: false, env: ["A"], spawn: [] },
   cache: { status: "valid" },
 };
 const setup = () => {
@@ -89,6 +89,36 @@ describe("REQ-INST/ADM addon manager flows", () => {
     expect(updating.ui.at(-1)?.type).toBe("spinner.fail");
   });
 
+  test("REQ-INST-07 passes --grant-spawn on and warns about executables that were not granted", async () => {
+    const { addons, context } = setup();
+    addons.commit.mockReturnValueOnce(
+      okAsync([
+        { ...view, declared: { spawn: ["devin"] }, effective: { auth: false, env: [], spawn: [] } },
+      ]) as never,
+    );
+    const output = (
+      await runInstallFlow(context, { spec: "p", trust: true, grantSpawn: ["bash"] })
+    )._unsafeUnwrap();
+    expect(addons.commit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ grantSpawn: ["bash"] }),
+    );
+    expect(textOf(output)).toContain("Executáveis não concedidos: devin");
+  });
+
+  test("REQ-INST-07 grants and revokes executables through the permissions command", async () => {
+    const { addons, context } = setup();
+    addons.list.mockReturnValueOnce(
+      okAndValue([{ ...view, granted: { env: [], spawn: ["devin", "bash"] } }]) as never,
+    );
+    await runPermissionsFlow(context, {
+      packageName: "p",
+      grantSpawn: "node",
+      revokeSpawn: "bash",
+    });
+    expect(addons.setGrants).toHaveBeenCalledWith("p", { env: [], spawn: ["devin", "node"] });
+  });
+
   test("an update with nothing new commits nothing", async () => {
     const { addons, context } = setup();
     const output = (await runUpdateFlow(context, {}))._unsafeUnwrap();
@@ -114,7 +144,7 @@ describe("REQ-INST/ADM addon manager flows", () => {
     const shown = (await runPermissionsFlow(context, { packageName: "p" }))._unsafeUnwrap();
     expect(shown.data).toMatchObject({ granted: { env: ["A"] }, ceiling: none });
     await runPermissionsFlow(context, { packageName: "p", grantEnv: "B", revokeEnv: "A" });
-    expect(addons.setGrants).toHaveBeenCalledWith("p", { env: ["B"] });
+    expect(addons.setGrants).toHaveBeenCalledWith("p", { env: ["B"], spawn: [] });
     const missing = await runPermissionsFlow(context, { packageName: "x" });
     expect(missing._unsafeUnwrapErr().code).toBe("ADDON_NOT_INSTALLED");
   });

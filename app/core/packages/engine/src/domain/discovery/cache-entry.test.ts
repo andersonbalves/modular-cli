@@ -19,7 +19,7 @@ const manifest: AddonManifest = {
   version: "1.0.0",
   apiVersion: 1,
   description: "d",
-  permissions: { auth: true, env: ["HOME"] },
+  permissions: { auth: true, env: ["HOME"], spawn: ["devin"] },
   configFields: [{ key: "token", description: "t", type: "string" }],
   commands: [{ path: ["a"], summary: "s", loadHeadless }],
 };
@@ -39,7 +39,7 @@ describe("REQ-DISC-02/04 manifest cache entries", () => {
     const data = toManifestData(manifest, raw);
     expect(data.commands).toEqual([{ path: ["a"], summary: "s", args: [], options: [] }]);
     expect(data.configFields[0]?.secret).toBe(true);
-    expect(data.permissions).toEqual({ auth: true, env: ["HOME"] });
+    expect(data.permissions).toEqual({ auth: true, env: ["HOME"], spawn: ["devin"] });
   });
 
   test("REQ-CMD-03 a view-only command is flagged as interactive in the data", () => {

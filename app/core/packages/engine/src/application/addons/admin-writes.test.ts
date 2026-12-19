@@ -34,7 +34,7 @@ const communitySource: CommandSource = {
   trustTier: "community",
   enabled: true,
   declared: { env: ["TOKEN", "API_URL"] },
-  effective: { auth: false, env: ["TOKEN"] },
+  effective: { auth: false, env: ["TOKEN"], spawn: [] },
   aboveCeiling: [],
   cache: { status: "valid" },
   manifest: {
@@ -59,7 +59,10 @@ const makeDeps = (
   installedViews: readonly CommandSource[],
 ): AdminWritesDeps => ({
   home,
-  policy: { ...testPolicy, communityCeiling: { auth: false, env: ["TOKEN", "API_URL"] } },
+  policy: {
+    ...testPolicy,
+    communityCeiling: { auth: false, env: ["TOKEN", "API_URL"], spawn: [] },
+  },
   installedViews,
   now: () => "2026-01-01T00:00:00.000Z",
   lockMetadata: (command) => ({
@@ -94,7 +97,7 @@ describe("REQ-ADM-02/03 admin-writes", () => {
         origin: "registry",
         selector: "^1.0.0",
         installedAt: "2026-01-01T00:00:00.000Z",
-        grants: { env: ["TOKEN"] },
+        grants: { env: ["TOKEN"], spawn: [] },
       },
     });
 

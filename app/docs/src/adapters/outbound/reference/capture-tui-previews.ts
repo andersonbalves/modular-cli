@@ -88,6 +88,38 @@ const fixtures: { symbol: string; label: string; render: Fixture; setup?: string
     render: ({ TextInput }, h) => h(TextInput, { initialValue: "Ana", isFocused: false }),
   },
   {
+    symbol: "PromptInput",
+    label: "Campo vazio",
+    render: ({ PromptInput }, h) =>
+      h(PromptInput, { placeholder: "Pergunte algo", onSubmit: () => {}, isFocused: false }),
+  },
+  {
+    symbol: "Markdown",
+    label: "Título, lista e código",
+    render: ({ Markdown }, h) =>
+      h(Markdown, {
+        width: 40,
+        children: "# Título\n\n- um\n- dois\n\n```ts\nconst a = 1;\n```",
+      }),
+  },
+  {
+    symbol: "DiffView",
+    label: "Uma linha alterada",
+    render: ({ DiffView }, h) =>
+      h(DiffView, {
+        path: "a.ts",
+        oldText: "const b = 2;\n",
+        newText: "const b = 20;\n",
+        width: 40,
+      }),
+  },
+  {
+    symbol: "Collapsible",
+    label: "Expandido",
+    render: ({ Collapsible, Text }, h) =>
+      h(Collapsible, { summary: "Pensando", expanded: true }, h(Text, {}, "Li o arquivo.")),
+  },
+  {
     symbol: "MultiSelectList",
     label: "Um item marcado",
     render: ({ MultiSelectList }, h) =>

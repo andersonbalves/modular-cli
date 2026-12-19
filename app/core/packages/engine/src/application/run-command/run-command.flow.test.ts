@@ -117,6 +117,23 @@ describe("REQ-EXEC run command", () => {
       input({ env: { isTty: true, isCi: false, jsonOutput: false, forceNoTui: false } as never }),
     );
     expect(outcome).toEqual({ kind: "tui", source: "demo", exitCode: 3 });
-    expect(tui).toHaveBeenCalledWith(expect.objectContaining({ view, theme: "dark" }));
+    expect(tui).toHaveBeenCalledWith(
+      expect.objectContaining({ view, theme: "dark", fullScreen: false }),
+    );
+  });
+
+  test("REQ-ADDON-10 a module that asks for full screen is mounted full screen", async () => {
+    const tui = vi.fn(async () => 0);
+    const imported = okAsync(
+      manifest({
+        resolveMode: () => "tui",
+        loadTui: async () => ({ View: () => null, fullScreen: true }),
+      }),
+    );
+    await runCommand(
+      deps(imported, tui),
+      input({ env: { isTty: true, isCi: false, jsonOutput: false, forceNoTui: false } as never }),
+    );
+    expect(tui).toHaveBeenCalledWith(expect.objectContaining({ fullScreen: true }));
   });
 });

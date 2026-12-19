@@ -27,6 +27,7 @@ Ao carregar o Addon, o Host chama [`validateManifest`](/docs/referencia/api/sdk/
 - `apiVersion` entre as [`SUPPORTED_API_VERSIONS`](/docs/referencia/api/sdk/SUPPORTED_API_VERSIONS/); a versão atual é [`API_VERSION`](/docs/referencia/api/sdk/API_VERSION/). Um Addon de outra versão falha com `VALIDATION/UNSUPPORTED_API_VERSION`;
 - todo comando começa pelo prefixo do Addon (`commandPrefix`, ou o `id`) e não usa uma raiz reservada ([`RESERVED_ROOTS`](/docs/referencia/api/sdk/RESERVED_ROOTS/));
 - nomes de variáveis em `permissions.env` seguem [`ENV_NAME_PATTERN`](/docs/referencia/api/sdk/ENV_NAME_PATTERN/);
+- nomes em `permissions.spawn` seguem [`EXECUTABLE_NAME_PATTERN`](/docs/referencia/api/sdk/EXECUTABLE_NAME_PATTERN/): só o nome do arquivo, sem caminho nem curinga;
 - nenhum caminho de comando repetido, e todo comando declara `loadHeadless`, `loadTui` ou ambos.
 
 Cada problema vira uma linha da mensagem de `VALIDATION/INVALID_MANIFEST`, com o caminho do campo. Você roda a mesma conferência nos seus testes com `validateManifest(manifesto).isOk()` (veja o [kit de testes](/docs/addons/sdk/testes/)).

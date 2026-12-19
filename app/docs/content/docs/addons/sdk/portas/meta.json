@@ -1,4 +1,4 @@
 {
   "title": "Portas",
-  "pages": ["index", "ui", "auth", "config", "logger", "telemetry"]
+  "pages": ["index", "ui", "auth", "config", "logger", "telemetry", "process"]
 }

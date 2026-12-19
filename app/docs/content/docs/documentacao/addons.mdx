@@ -57,6 +57,13 @@ Revogue o acesso à variável de ambiente.
 modular-cli addon permissions @acme/addon-exemplo --revoke-env MINHA_VARIAVEL
 ```
 
+Um Addon que inicia programas, como o [Addon Devin](/docs/addons/devin/), declara os executáveis que usa. Conceda-os na instalação com `--grant-spawn` e revogue-os depois com `--revoke-spawn`; os dois aceitam uma lista separada por vírgulas:
+
+```sh
+modular-cli addon install @modular-cli/addon-devin --trust --grant-spawn devin
+modular-cli addon permissions @modular-cli/addon-devin --revoke-spawn devin
+```
+
 Remova o Addon quando ele não for mais necessário.
 
 ```sh

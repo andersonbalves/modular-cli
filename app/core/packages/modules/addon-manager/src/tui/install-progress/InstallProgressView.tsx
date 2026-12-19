@@ -67,10 +67,15 @@ export const View = ({ input, context, onExit }: TuiViewProps) => {
     return (
       <ConsentView
         preview={state.prepared.previews[0]}
-        onConfirm={(grantedEnv) => {
+        onConfirm={(grantedEnv, grantedSpawn) => {
           dispatch({ type: "commit_started", prepared: state.prepared });
           void mod.addons
-            .commit(state.prepared, { interactive: true, accepted: true, grantEnv: grantedEnv })
+            .commit(state.prepared, {
+              interactive: true,
+              accepted: true,
+              grantEnv: grantedEnv,
+              grantSpawn: grantedSpawn,
+            })
             .then((res) => {
               if (res.isErr()) {
                 dispatch({ type: "failed", error: res.error });

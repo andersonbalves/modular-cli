@@ -11,6 +11,7 @@ const run = promisify(execFile);
 
 const acceptanceDir = fileURLToPath(new URL("../../", import.meta.url));
 const coreDir = join(acceptanceDir, "..");
+export const EXAMPLES_DIR = join(coreDir, "..", "addons-examples", "packages");
 
 export const REGISTRY = "http://localhost:48873/";
 export const ENTRY = join(acceptanceDir, "support", "modular-cli-test.mjs");

@@ -22,7 +22,7 @@ const state = (over: Partial<AddonStateEntry> = {}): AddonStateEntry => ({
   enabled: true,
   origin: "registry",
   installedAt: "2026-12-11T00:00:00.000Z",
-  grants: { env: ["TOKEN"] },
+  grants: { env: ["TOKEN"], spawn: [] },
   ...over,
 });
 
@@ -30,7 +30,13 @@ describe("REQ-DISC-07 reconcileInstalled", () => {
   test("a package without state is enabled without grants", () => {
     const { installed, warnings } = reconcileInstalled([pkg("@acme/by-hand")], {});
     expect(installed).toEqual([
-      { ...pkg("@acme/by-hand"), origin: "registry", enabled: true, grantedEnv: [] },
+      {
+        ...pkg("@acme/by-hand"),
+        origin: "registry",
+        enabled: true,
+        grantedEnv: [],
+        grantedSpawn: [],
+      },
     ]);
     expect(warnings).toEqual([]);
   });

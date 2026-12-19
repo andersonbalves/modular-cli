@@ -11,6 +11,11 @@ import {
   type EventCapture,
   type SpanCapture,
 } from "./fakes/telemetry-fake.js";
+import {
+  createProcessFake,
+  type ProcessCapture,
+  type ProcessHandler,
+} from "./fakes/process-fake.js";
 import { createUiFake, type UiEvent } from "./fakes/ui-fake.js";
 
 /** What the fake context starts with. Every field has a default. */
@@ -23,7 +28,7 @@ export interface TestContextOptions {
   readonly env?: Readonly<Record<string, string>>;
   /** Default `/workspace`. */
   readonly cwd?: string;
-  /** Default: every key of `env` is granted, and `auth` is granted. */
+  /** Default: every key of `env`, `auth` and every executable (`spawn: ["*"]`) are granted. */
   readonly grantedPermissions?: Partial<GrantedPermissions>;
   /** The signed-in user, or `null` for no session. Default: user `test-user` with no scopes. */
   readonly session?: AuthSession | null;
@@ -31,6 +36,11 @@ export interface TestContextOptions {
   readonly scopes?: readonly string[];
   /** Answers every `auth.fetch`. Without it, `auth.fetch` fails with `NETWORK/REQUEST_FAILED`. */
   readonly http?: HttpHandler;
+  /**
+   * Answers every `process.spawn` the grants allow with a scripted process. Without it, an allowed spawn fails with
+   * `NOT_FOUND/EXECUTABLE_NOT_FOUND` and no process starts.
+   */
+  readonly process?: ProcessHandler;
   /** Overrides of the CLI settings the Addon may read. */
   readonly cliSettings?: Partial<PublicCliSettings>;
   /** The addon's own configuration section. Default `{}`. */
@@ -51,6 +61,8 @@ export interface TestCaptures {
   readonly requests: readonly RecordedRequest[];
   /** Every `ui` call (spinner and progress), in call order. */
   readonly ui: readonly UiEvent[];
+  /** Every `process.spawn` that started a scripted process, with whether it was killed. */
+  readonly processes: readonly ProcessCapture[];
 }
 
 export type TestContext = HeadlessContext & { readonly captures: TestCaptures };
@@ -66,6 +78,7 @@ export const createTestContext = (options: TestContextOptions = {}): TestContext
   const permissions: GrantedPermissions = {
     auth: options.grantedPermissions?.auth ?? true,
     env: [...(options.grantedPermissions?.env ?? Object.keys(env))],
+    spawn: [...(options.grantedPermissions?.spawn ?? ["*"])],
   };
   const session =
     options.session === undefined
@@ -77,6 +90,7 @@ export const createTestContext = (options: TestContextOptions = {}): TestContext
   const spans: SpanCapture[] = [];
   const requests: RecordedRequest[] = [];
   const ui: UiEvent[] = [];
+  const processes: ProcessCapture[] = [];
   const clock = options.clock ?? createCounterClock();
 
   return {
@@ -93,7 +107,8 @@ export const createTestContext = (options: TestContextOptions = {}): TestContext
     logger: createLoggerFake(logs),
     telemetry: createTelemetryFake(events, spans, clock).port,
     auth: createAuthFake({ granted: permissions.auth, session, http: options.http }, requests),
+    process: createProcessFake({ granted: permissions.spawn, handler: options.process }, processes),
     ui: createUiFake(ui),
-    captures: { logs, events, spans, requests, ui },
+    captures: { logs, events, spans, requests, ui, processes },
   };
 };

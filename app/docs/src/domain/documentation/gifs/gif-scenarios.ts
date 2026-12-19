@@ -73,6 +73,11 @@ const INTERACTIONS: Readonly<
     expected: ["Confirmadas:"],
   },
   TextInput: { keys: typed("Ola mundo"), expected: ["Você digitou 9 caracteres"] },
+  PromptInput: {
+    keys: [...typed("@RE"), { text: "\t", pauseMs: 500 }, { text: ENTER, pauseMs: 600 }],
+    expected: ["Enviado: @README.md"],
+  },
+  Collapsible: { keys: [{ text: ENTER, pauseMs: 600 }], expected: ["Li o arquivo."] },
 };
 
 const kebab = (name: string) => gifFileName(name).slice(0, -4);
@@ -117,6 +122,34 @@ export function deriveGifScenarios(components: readonly CatalogComponent[]): Gif
       ),
     };
   });
+}
+
+/** Where the demo of the Devin example addon goes, under `docs/media` (REQ-GIF-07). */
+export const DEVIN_DEMO_FILE = "addons/devin.gif";
+const DEVIN_PROMPT = "adicione uma seção de uso ao README";
+/** The keys of the Devin demo, as text for the page's alternative text. */
+export const DEVIN_DEMO_KEYS = `digita “${DEVIN_PROMPT}”, Enter, Enter para permitir a edição e /exit`;
+const KEY_HINTS = "ctrl+c sair";
+
+/**
+ * The Devin example addon answering one prompt, with `demo/devin` (a scripted ACP agent) standing in
+ * for the real Devin: an edit with its diff, the permission and the answer, then `/exit`.
+ */
+export function devinDemoScenario(): Scenario {
+  return scenarioOf(
+    "gif-devin",
+    ["devin"],
+    [
+      ...typed(DEVIN_PROMPT).map((key) => ({ after: KEY_HINTS, ...key })),
+      { after: KEY_HINTS, text: ENTER, pauseMs: 400 },
+      { after: "Permitir uma vez", text: ENTER, pauseMs: 1800 },
+      // `/exit` opens the completion list: the first Enter accepts it, the second sends it.
+      { after: "exemplo de configuração", text: "/exit", pauseMs: 3000 },
+      { after: "/exit", text: ENTER, pauseMs: 500 },
+      { after: "/exit", text: ENTER, pauseMs: 300 },
+    ],
+    ["Edit README.md", "Adicionei a seção", "exemplo de configuração"],
+  );
 }
 
 /** The keys of the overview, as text for the page's alternative text. */

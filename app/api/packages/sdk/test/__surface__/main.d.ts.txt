@@ -201,6 +201,50 @@ readonly category: "NETWORK";
 readonly message: "Falha de comunicação com <host>.";
 readonly hint: "Verifique sua conexão ou VPN.";
 };
+readonly EXECUTABLE_NOT_FOUND: {
+readonly category: "NOT_FOUND";
+readonly message: 'Executável "<executable>" não encontrado.';
+readonly hint: "Instale o programa e confirme que ele está no PATH.";
+};
+readonly AGENT_START_FAILED: {
+readonly category: "INTERNAL";
+readonly message: "Não foi possível iniciar o agente <agent>.";
+readonly hint: "Execute novamente com --verbose para ver o detalhe.";
+};
+readonly AGENT_EXITED: {
+readonly category: "INTERNAL";
+readonly message: "O agente <agent> encerrou inesperadamente (<status>).";
+readonly hint: "Reinicie a conversa; execute com --verbose para ver o detalhe.";
+};
+readonly AGENT_TIMEOUT: {
+readonly category: "NETWORK";
+readonly message: "O agente <agent> não respondeu em <seconds> s.";
+readonly hint: "Verifique sua conexão e tente novamente.";
+};
+readonly AGENT_INCOMPATIBLE: {
+readonly category: "VALIDATION";
+readonly message: "O agente <agent> usa a versão de protocolo <version>, incompatível com esta CLI.";
+readonly hint: "Atualize o agente ou a CLI.";
+};
+readonly AGENT_UNSUPPORTED: {
+readonly category: "VALIDATION";
+readonly message: "O agente <agent> não suporta <feature>.";
+};
+readonly AGENT_AUTH_FAILED: {
+readonly category: "AUTH";
+readonly message: "A autenticação do agente <agent> falhou.";
+readonly hint: "Autentique-se no próprio agente e tente novamente.";
+};
+readonly AGENT_SESSION_NOT_FOUND: {
+readonly category: "NOT_FOUND";
+readonly message: 'Sessão "<session>" não encontrada no agente <agent>.';
+readonly hint: "Liste as sessões ou inicie uma nova conversa.";
+};
+readonly INVALID_ARGUMENT: {
+readonly category: "VALIDATION";
+readonly message: "Argumento inválido: <reason>.";
+readonly hint: "Execute com --help para ver as opções.";
+};
 readonly OPERATION_CANCELLED: {
 readonly category: "CANCELLED";
 readonly message: "Operação cancelada pelo usuário.";
@@ -234,7 +278,16 @@ readonly reservedCommandRoot: (path: string) => CliError;
 readonly commandOutsideNamespace: (path: string, prefix: string) => CliError;
 readonly schemaValidationFailed: (issues: readonly string[]) => CliError;
 readonly tuiRequired: (command: string) => CliError;
-readonly capabilityDenied: () => CliError;
+readonly capabilityDenied: (executable?: string) => CliError;
+readonly executableNotFound: (executable: string) => CliError;
+readonly agentStartFailed: (agent: string, cause?: unknown) => CliError;
+readonly agentExited: (agent: string, status: string) => CliError;
+readonly agentTimeout: (agent: string, seconds: number) => CliError;
+readonly agentIncompatible: (agent: string, version: number | string) => CliError;
+readonly agentUnsupported: (agent: string, feature: string) => CliError;
+readonly agentAuthFailed: (agent: string) => CliError;
+readonly agentSessionNotFound: (agent: string, session: string) => CliError;
+readonly invalidArgument: (reason: string) => CliError;
 readonly noSession: () => CliError;
 readonly insufficientScopes: (missing: readonly string[]) => CliError;
 readonly sessionExpired: () => CliError;
@@ -372,6 +425,13 @@ readonly type: CommandOptionType;
 * @defaultValue `false`
 */
 readonly required?: boolean;
+/**
+* For a `string` option: it may be given without a value (`--resume` or `--resume s1`). Without a
+* value the command receives `true`.
+*
+* @defaultValue `false`
+*/
+readonly valueOptional?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
@@ -390,6 +450,14 @@ readonly onExit: (exitCode: number) => void;
 export type TuiView = (props: TuiViewProps) => unknown;
 export interface TuiModule {
 readonly View: TuiView;
+/**
+* Draws the view on the terminal's alternate screen, like vim or htop; the Host restores the
+* previous content when it ends (REQ-ADDON-10). Read the screen size with `useScreen()` from
+* `@modular-cli/tui-components`.
+*
+* @defaultValue `false`
+*/
+readonly fullScreen?: boolean;
 }
 export interface CommandDefinition {
 /** Lowercase kebab-case segments, e.g. `["skills", "list"]`. */
@@ -512,6 +580,9 @@ export declare const checkNamespace: (path: readonly string[], prefix: string) =
 /** Environment variable names an addon may request: `^[A-Z_][A-Z0-9_]*$` (REQ-ADDON-08). */
 export declare const ENV_NAME_PATTERN: RegExp;
 export declare const isValidEnvName: (value: unknown) => value is string;
+/** Executable names an addon may spawn: a bare file name, no path separator (REQ-ADDON-08). */
+export declare const EXECUTABLE_NAME_PATTERN: RegExp;
+export declare const isValidExecutableName: (value: unknown) => value is string;
 /** What an addon asks for in its manifest. A request only: the host decides what is granted. */
 export interface PermissionDeclaration {
 /**
@@ -526,11 +597,18 @@ readonly auth?: boolean;
 * @defaultValue `[]`
 */
 readonly env?: readonly string[];
+/**
+* Names of the executables the Addon starts through `context.process` (bare file names, no paths).
+*
+* @defaultValue `[]`
+*/
+readonly spawn?: readonly string[];
 }
 /** What the host actually granted (declared ∩ approved by the user). Never declared by the addon. */
 export interface GrantedPermissions {
 readonly auth: boolean;
 readonly env: readonly string[];
+readonly spawn: readonly string[];
 }
 export type TrustTier = "builtin" | "official" | "community";
 
@@ -552,10 +630,11 @@ import type { GrantedPermissions, TrustTier } from "../manifest/permissions.js";
 import type { AuthPort } from "./auth-port.js";
 import type { ConfigPort } from "./config-port.js";
 import type { LoggerPort } from "./logger-port.js";
+import type { ProcessPort } from "./process-port.js";
 import type { TelemetryPort } from "./telemetry-port.js";
 /**
 * The services the host hands to an addon (REQ-PORT-01). No installed-addon list, trust policy,
-* install policy, file system or process access.
+* install policy or file system access, and process access only through `process`.
 */
 export interface AddonContext {
 /** The Addon's manifest `id`. */
@@ -572,6 +651,8 @@ readonly logger: LoggerPort;
 readonly telemetry: TelemetryPort;
 /** The signed-in session and authenticated HTTP requests; needs the `auth` permission. */
 readonly auth: AuthPort;
+/** Starts the executables granted through `permissions.spawn`. */
+readonly process: ProcessPort;
 }
 
 // domain/ports/auth-port.d.ts
@@ -653,6 +734,56 @@ warn(message: string, metadata?: LogMetadata): void;
 error(message: string, metadata?: LogMetadata): void;
 /** Resolves after the record is durably queued; a failure is a value, never a throw. */
 critical(message: string, metadata?: LogMetadata): ResultAsync<void, CliError>;
+}
+
+// domain/ports/process-port.d.ts
+import type { ResultAsync } from "neverthrow";
+import type { CliError } from "../errors/cli-error.js";
+/** How a process ended: an exit code, or the signal that killed it. */
+export interface ProcessExit {
+/** The exit code, or `null` when a signal ended the process. */
+readonly code: number | null;
+/** The signal name (for example `SIGTERM`), or `null` when the process exited by itself. */
+readonly signal: string | null;
+}
+/** A running child process with piped standard streams (REQ-PORT-11). */
+export interface ProcessHandle {
+/** The bytes the process writes to standard output, until it closes the stream. */
+readonly stdout: AsyncIterable<Uint8Array>;
+/** The lines the process writes to standard error, without the line break. */
+readonly stderrLines: AsyncIterable<string>;
+/** Writes bytes to standard input. */
+write(bytes: Uint8Array): Promise<void>;
+/** Closes standard input. */
+end(): void;
+/** Resolves when the process ends; never rejects. */
+readonly exited: Promise<ProcessExit>;
+/** Asks the process to end, then forces it after a grace period. Safe to call more than once. */
+kill(): void;
+}
+/** Where and how to start a process. */
+export interface SpawnOptions {
+/** Absolute path of the executable; its file name must equal the granted executable name. */
+readonly path?: string;
+/**
+* Working directory.
+*
+* @defaultValue the CLI's working directory
+*/
+readonly cwd?: string;
+/** Kills the process when it aborts. */
+readonly signal?: AbortSignal;
+}
+/**
+* Starts the executables the Addon was granted through `permissions.spawn` (REQ-PORT-11). The Host
+* kills every process when the command ends (REQ-PORT-12).
+*/
+export interface ProcessPort {
+/**
+* Starts `executable` with `args`, without a shell. Fails with `AUTH/CAPABILITY_DENIED` when the
+* executable is not granted and `NOT_FOUND/EXECUTABLE_NOT_FOUND` when it does not exist.
+*/
+spawn(executable: string, args: readonly string[], options?: SpawnOptions): ResultAsync<ProcessHandle, CliError>;
 }
 
 // domain/ports/telemetry-port.d.ts
@@ -842,13 +973,14 @@ export { defineCommand, type CommandArg, type CommandDefinition, type CommandOpt
 export { defineAddon, type AddonManifest, type ConfigField } from "./domain/manifest/manifest.js";
 export { ADDON_ID_MAX_LENGTH, isValidAddonId, validateManifest, } from "./domain/manifest/validate-manifest.js";
 export { GOVERNED_GROUPS, RESERVED_ROOTS, isGovernedGroup, isReservedRoot, } from "./domain/manifest/namespace.js";
-export { ENV_NAME_PATTERN, isValidEnvName, type GrantedPermissions, type PermissionDeclaration, type TrustTier, } from "./domain/manifest/permissions.js";
+export { ENV_NAME_PATTERN, isValidEnvName, EXECUTABLE_NAME_PATTERN, isValidExecutableName, type GrantedPermissions, type PermissionDeclaration, type TrustTier, } from "./domain/manifest/permissions.js";
 export type { CommandInput, ExecutionEnv, ExecutionMode, } from "./domain/execution/execution-env.js";
 export { canOpenTui, resolveExecutionMode, tuiWhenFlag, tuiWhenInteractive, tuiWhenMissingArgs, type ModeResolver, } from "./domain/execution/resolve-mode.js";
 export type { AddonContext } from "./domain/ports/addon-context.js";
 export type { HeadlessContext } from "./domain/ports/headless-context.js";
 export type { ProgressHandle, ProgressOptions, SpinnerHandle, UiPort, } from "./domain/ports/ui-port.js";
 export type { AuthPort, AuthSession, SessionRequirement } from "./domain/ports/auth-port.js";
+export type { ProcessExit, ProcessHandle, ProcessPort, SpawnOptions, } from "./domain/ports/process-port.js";
 export type { ConfigPort, PublicCliSettings } from "./domain/ports/config-port.js";
 export type { LogMetadata, LoggerPort } from "./domain/ports/logger-port.js";
 export type { SpanHandle, TelemetryAttributes, TelemetryPort, TelemetryValue, } from "./domain/ports/telemetry-port.js";

@@ -97,6 +97,8 @@ export interface TuiRunRequest {
   readonly input: import("@modular-cli/sdk").CommandInput;
   readonly context: import("@modular-cli/sdk").AddonContext;
   readonly theme: string;
+  /** The module asked to be drawn on the alternate screen (REQ-ADDON-10). */
+  readonly fullScreen: boolean;
   /** The view threw while rendering. */
   readonly onError: (error: CliError) => void;
 }

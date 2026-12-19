@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { directoryPrefix, isSharedSpecifier, mustUseHostCopy } from "./shared-packages.js";
+import {
+  directoryPrefix,
+  isSharedSpecifier,
+  mustUseHostCopy,
+  packageRootOf,
+} from "./shared-packages.js";
 
 describe("REQ-DISC-09 shared packages", () => {
   test.each([
@@ -46,5 +51,16 @@ describe("REQ-DISC-09 shared packages", () => {
     expect(mustUseHostCopy("react", "file:///host/node_modules/ink/index.js", guarded)).toBe(false);
     expect(mustUseHostCopy("react", undefined, guarded)).toBe(false);
     expect(mustUseHostCopy("lodash", "file:///dev/mine/index.js", guarded)).toBe(false);
+  });
+
+  test("packageRootOf is the directory of the package a node_modules URL belongs to", () => {
+    expect(packageRootOf("file:///w/node_modules/.pnpm/a@1/node_modules/@m/agent/dist/i.js")).toBe(
+      "file:///w/node_modules/.pnpm/a@1/node_modules/@m/agent/",
+    );
+    expect(packageRootOf("file:///w/node_modules/marked/lib/m.js")).toBe(
+      "file:///w/node_modules/marked/",
+    );
+    expect(packageRootOf("file:///w/src/i.js")).toBeUndefined();
+    expect(packageRootOf("node:fs")).toBeUndefined();
   });
 });

@@ -166,7 +166,7 @@ describe("REQ-INST-04/08/11 generations-fs, state-writer and secrets-writer", ()
         origin: "registry",
         selector: "^1.0.0",
         installedAt: "2026-01-01T00:00:00.000Z",
-        grants: { env: [] },
+        grants: { env: [], spawn: [] },
       },
     });
     expect(await readFile(paths.addonsStateFile, "utf8")).toContain("@acme/skills");

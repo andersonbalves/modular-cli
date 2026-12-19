@@ -19,7 +19,9 @@
   },
   "dependencies": {
     "@modular-cli/sdk": "workspace:^",
-    "@modular-cli/ui-core": "workspace:^"
+    "@modular-cli/ui-core": "workspace:^",
+    "diff": "9.0.0",
+    "marked": "18.4.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

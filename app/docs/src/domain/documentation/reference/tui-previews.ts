@@ -3,11 +3,15 @@ import { isSafe } from "../capture/validation.ts";
 
 export const visualSymbols = [
   "Badge",
+  "Collapsible",
   "DataTable",
+  "DiffView",
   "Divider",
   "KeyHintBar",
+  "Markdown",
   "MultiSelectList",
   "Panel",
+  "PromptInput",
   "Row",
   "SelectList",
   "Spinner",

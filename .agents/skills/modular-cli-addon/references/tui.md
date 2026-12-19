@@ -14,7 +14,8 @@ The host mounts the view inside the theme provider, the keymap provider and an e
 |---|---|
 | Layout | `Stack`, `Row`, `Panel`, `Divider`, `KeyHintBar` |
 | Data | `Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView`, `ProgressBar`, `TaskList` |
-| Input | `SelectList`, `MultiSelectList`, `TextInput` |
+| Input | `SelectList`, `MultiSelectList`, `TextInput`, `PromptInput` (multi-line, with `/` and `@` completion triggers) |
+| Rich text | `Markdown`, `DiffView`, `Collapsible` |
 
 `TextInput` props: `initialValue`, `placeholder`, `onChange(value)`, `onSubmit(value)` (enter), `isFocused`. It stays mounted and keeps its value until you unmount it. For the other props, read the component source.
 
@@ -24,6 +25,10 @@ A validation failure in a form may stay on screen for a retry; leaving then exit
 
 Color comes from semantic tokens (`<Text tone="status.error">`), never literal colors (REQ-TUI-02, 03); meaning must survive `NO_COLOR`.
 
+## Full screen (REQ-ADDON-10, REQ-TUI-16)
+
+A view is inline by default: it renders below the command and stays in the scrollback. `loadTui` returning `{ View, fullScreen: true }` mounts it on the alternate screen, restored on exit; use it for views that own the terminal, like a chat. `useScreen()` gives `{ fullScreen, rows, columns }`. Nothing scrolls by itself there: pin the footer in a `Box height={rows}` and scroll the content yourself (`AgentChatView` does it with `pgup`/`pgdown`). Outside an interactive terminal the request is ignored. In tests, `<TerminalProvider fullScreen rows={20}>` fixes the values.
+
 ## Keys (REQ-TUI-04)
 
 `ctrl+c`, `esc` and `?` are reserved by the keymap.
@@ -31,7 +36,7 @@ Color comes from semantic tokens (`<Text tone="status.error">`), never literal c
 - `ctrl+c`: the host aborts and exits 130. Leave it alone; handling it with Ink's `useInput` can override the exit code.
 - `useKeybindings({ q: () => onExit(0), enter: confirm })` registers shortcuts; reserved keys registered there are ignored.
 - Shortcuts still fire while a text field is focused (only `?` is held back): ignore letter keys while editing.
-- `esc` to leave the screen: the host gives it no default action, so read `key.escape` with Ink's `useInput`.
+- `esc` to leave the screen: register `useBackHandler(handler, active)`. The topmost active handler runs, so an open completion list closes before the screen leaves. With no handler, `esc` does nothing.
 - Show the live keys in a `KeyHintBar`.
 
 Long work: `const { run, signal } = useCancelableAction("<id>")`; pass `signal` to `fetch` so `ctrl+c` cancels it.

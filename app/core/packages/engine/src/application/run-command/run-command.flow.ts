@@ -11,6 +11,7 @@ import {
   type ExecutionEnv,
   type HeadlessContext,
   type HeadlessOutput,
+  type ProcessPort,
   type Result,
 } from "@modular-cli/sdk";
 import type { CommandDefinition } from "@modular-cli/sdk";
@@ -51,6 +52,7 @@ import type {
 import type { BootResult } from "../boot/boot.flow.js";
 import { invalidateCacheEntry } from "./invalidate-cache.js";
 import { loadAddonSettings } from "./load-settings.js";
+import { createRunProcesses } from "../process/spawn-process/spawn-process.flow.js";
 
 export interface RunCommandDeps {
   readonly importer: ManifestImporterPort;
@@ -157,6 +159,7 @@ const buildContext = (
   ownerId: string,
   handleManager: PreparedHandleManager,
   writeStderr: (text: string) => void,
+  processPort: ProcessPort,
 ): AddonContext => {
   const { source, boot } = input;
   const { recorder } = deps;
@@ -189,6 +192,7 @@ const buildContext = (
       onDenied: () => recorder.audit("security.auth_denied", scope, {}, "auth"),
       ...(deps.lockMetadata === undefined ? {} : { lockMetadata: deps.lockMetadata }),
     }),
+    process: processPort,
     signal: input.signal,
   };
   // Only a source the policy lists as a module, loaded from the release, receives admin ports (REQ-MOD-01).
@@ -235,6 +239,7 @@ const executeTui = async (
     const exitCode = await deps.tui.run({
       addonId: scope.addonId,
       view: tuiModule.View,
+      fullScreen: tuiModule.fullScreen === true,
       input: input.commandInput,
       context,
       theme: input.theme,
@@ -319,6 +324,14 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
     const handleManager = deps.handleManager ?? createPreparedHandleManager();
     const ownerId = `${source.addonId}:${input.commandPath.join(".")}`;
     const session = mode === "tui" ? undefined : await openUiSession(deps, input);
+    // Every process the command starts ends with it, whatever the outcome (REQ-PORT-12).
+    const processes = createRunProcesses({
+      granted: source.effective.spawn,
+      env: deps.hostEnv,
+      cwd: deps.cwd,
+      recorder: deps.recorder,
+      scope,
+    });
     const context = buildContext(
       deps,
       input,
@@ -327,6 +340,7 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
       ownerId,
       handleManager,
       session?.writeStderr ?? deps.writeStderr,
+      processes.port,
     );
     const span = deps.recorder.openCommandSpan(`command ${input.commandPath.join(" ")}`, scope, {
       command: input.commandPath.join(" "),
@@ -350,6 +364,7 @@ const execute = async (deps: RunCommandDeps, input: RunCommandInput): Promise<Ru
           input.signal.aborted ? err(sdkErrors.operationCancelled()) : normalized.result,
         );
       } finally {
+        await processes.closeAll();
         // Handles left open are closed before the outcome reaches the terminal (REQ-PRES-08).
         session?.close();
         await handleManager.cleanupOwner(ownerId);

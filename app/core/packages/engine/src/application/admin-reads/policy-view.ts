@@ -35,6 +35,7 @@ export const createPolicyView = (policy: Policy): PolicyView => ({
       origin: description.origin,
       declared: description.declared,
       grantedEnv: description.grantedEnv ?? [],
+      grantedSpawn: description.grantedSpawn ?? [],
     });
     return { trustTier, effective, aboveCeiling };
   },

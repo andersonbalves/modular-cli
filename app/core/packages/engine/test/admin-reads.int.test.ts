@@ -17,7 +17,7 @@ import {
 const baseContext = {
   addonId: "addon-manager",
   trustTier: "builtin",
-  permissions: { auth: false, env: [] },
+  permissions: { auth: false, env: [], spawn: [] },
 } as unknown as AddonContext;
 
 const bootWith = async () => {
@@ -81,7 +81,7 @@ describe("REQ-MOD-02 policy view", () => {
       }),
     ).toEqual({
       trustTier: "official",
-      effective: { auth: false, env: ["A"] },
+      effective: { auth: false, env: ["A"], spawn: [] },
       aboveCeiling: ["B"],
     });
   });
@@ -94,7 +94,7 @@ describe("REQ-MOD-02 policy view", () => {
         declared: { auth: true, env: ["A"] },
         grantedEnv: ["A"],
       }),
-    ).toMatchObject({ trustTier: "community", effective: { auth: false, env: ["A"] } });
+    ).toMatchObject({ trustTier: "community", effective: { auth: false, env: ["A"], spawn: [] } });
   });
 });
 
@@ -113,7 +113,7 @@ describe("REQ-MOD-03..05 module context", () => {
       trustTier: "official",
     });
     expect(list[0]!.declared).toEqual({ env: ["A", "B"] });
-    expect(list[0]!.effective).toEqual({ auth: false, env: ["A"] });
+    expect(list[0]!.effective).toEqual({ auth: false, env: ["A"], spawn: [] });
   });
 
   test("settings: cli settings, config path, sections and masked secrets", async () => {
@@ -175,6 +175,6 @@ describe("REQ-MOD-03..05 module context", () => {
   test("the base context members are kept", async () => {
     const context = buildModuleContext(baseContext, "addon-manager", await bootWith());
     expect(context.addonId).toBe("addon-manager");
-    expect(context.permissions).toEqual({ auth: false, env: [] });
+    expect(context.permissions).toEqual({ auth: false, env: [], spawn: [] });
   });
 });

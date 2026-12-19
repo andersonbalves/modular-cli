@@ -94,7 +94,8 @@ describe("boot flow (stage 1)", () => {
   test("REQ-POL-02: an invalid policy fails with INVALID_POLICY", async () => {
     const error = (
       await boot(
-        setup({ policy: { ...testPolicy, communityCeiling: { auth: true, env: [] } } }).deps,
+        setup({ policy: { ...testPolicy, communityCeiling: { auth: true, env: [], spawn: [] } } })
+          .deps,
         input(),
       )
     )._unsafeUnwrapErr();

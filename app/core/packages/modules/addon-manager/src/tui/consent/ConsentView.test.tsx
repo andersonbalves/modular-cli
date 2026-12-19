@@ -12,10 +12,11 @@ const preview: ConsentPreview = {
   trustTier: "community",
   origin: "registry",
   resolvedHost: "registry.npmjs.org",
-  declared: { auth: false, env: ["API_KEY", "DEBUG_MODE"] },
-  effective: { auth: false, env: [] },
-  ceiling: { auth: false, env: ["*"] },
+  declared: { auth: false, env: ["API_KEY", "DEBUG_MODE"], spawn: [] },
+  effective: { auth: false, env: [], spawn: [] },
+  ceiling: { auth: false, env: ["*"], spawn: [] },
   existingGrant: [],
+  existingSpawnGrant: [],
   requiresConsent: true,
 };
 
@@ -44,8 +45,55 @@ describe("REQ-INST-07 ConsentView", () => {
 
     app.stdin.write("\r");
     await tick();
-    expect(onConfirm).toHaveBeenCalledWith(["API_KEY"]);
+    expect(onConfirm).toHaveBeenCalledWith(["API_KEY"], []);
     expect(onCancel).not.toHaveBeenCalled();
+    app.unmount();
+  });
+
+  test("lists the executables the addon may start and lets the user grant or refuse them", async () => {
+    const withSpawn: ConsentPreview = {
+      ...preview,
+      declared: { auth: false, env: ["TOKEN"], spawn: ["devin"] },
+      ceiling: { auth: false, env: ["*"], spawn: ["*"] },
+    };
+    const onConfirm = vi.fn();
+    const app = render(
+      <ThemeProvider theme="dark" colorEnabled={false}>
+        <ConsentView preview={withSpawn} onConfirm={onConfirm} onCancel={vi.fn()} />
+      </ThemeProvider>,
+    );
+    await tick();
+    expect(app.lastFrame()).toContain("Executáveis que o addon pode iniciar");
+    expect(app.lastFrame()).toContain("[ ] devin");
+
+    app.stdin.write("\u001B[B");
+    await tick();
+    app.stdin.write(" ");
+    await tick();
+    expect(app.lastFrame()).toContain("[x] devin");
+    expect(app.lastFrame()).toContain("executáveis=[devin]");
+
+    app.stdin.write("\r");
+    await tick();
+    expect(onConfirm).toHaveBeenCalledWith([], ["devin"]);
+    app.unmount();
+  });
+
+  test("keeps previously granted executables checked on an update", async () => {
+    const update: ConsentPreview = {
+      ...preview,
+      declared: { auth: false, env: [], spawn: ["devin", "novo"] },
+      ceiling: { auth: false, env: [], spawn: ["*"] },
+      existingSpawnGrant: ["devin"],
+    };
+    const app = render(
+      <ThemeProvider theme="dark" colorEnabled={false}>
+        <ConsentView preview={update} onConfirm={vi.fn()} onCancel={vi.fn()} />
+      </ThemeProvider>,
+    );
+    await tick();
+    expect(app.lastFrame()).toContain("[x] devin");
+    expect(app.lastFrame()).toContain("[ ] novo");
     app.unmount();
   });
 

@@ -10,6 +10,7 @@ export const launchAddonView = (request: TuiRunRequest): Promise<number> =>
     input: request.input,
     context: request.context,
     theme: request.theme,
+    fullScreen: request.fullScreen,
     onError: request.onError,
     ...optionalStdin(stdinForRun()),
   });

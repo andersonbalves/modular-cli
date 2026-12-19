@@ -27,6 +27,7 @@ const manifest = (extra: object = {}) => ({
   ...extra,
 });
 
+const ok = (value: unknown) => validateManifest(value)._unsafeUnwrap();
 const errorOf = (value: unknown): CliError => validateManifest(value)._unsafeUnwrapErr();
 const codeOf = (value: unknown): string => {
   const error = errorOf(value);
@@ -331,6 +332,29 @@ describe("REQ-ADDON-07 namespace in manifests", () => {
     const error = errorOf(manifest({ commands: [command(["login"]), command(["help"])] }));
     expect(error.code).toBe("RESERVED_COMMAND_ROOT");
     expect(error.details).toEqual({ path: "login" });
+  });
+});
+
+describe("REQ-ADDON-08 spawn permission", () => {
+  test("valid spawn is kept", () => {
+    const decoded = ok(manifest({ permissions: { spawn: ["devin", "git"] } }));
+    expect(decoded.permissions).toEqual({ spawn: ["devin", "git"] });
+  });
+
+  test.each([["/usr/bin/devin"], ["../devin"], ["*"], [""]])("rejects %s", (entry) => {
+    const message = errorOf(manifest({ permissions: { spawn: [entry] } })).message;
+    expect(message).toContain("permissions.spawn");
+    expect(message).toContain(entry === "" ? "vazio" : entry);
+  });
+
+  test("rejects a non-list", () => {
+    expect(errorOf(manifest({ permissions: { spawn: "devin" } })).message).toContain(
+      "permissions.spawn",
+    );
+  });
+
+  test("manifests without spawn are unchanged", () => {
+    expect(ok(manifest({ permissions: { auth: true } })).permissions).toEqual({ auth: true });
   });
 });
 
