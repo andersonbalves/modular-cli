@@ -67,6 +67,10 @@ Task group 1 records real traffic between Devin's TUI and its `devin acp` child 
 
 If a Devin-specific requirement (REQ-DEVIN-04 to 08) turns out not to be reachable through ACP, stop and reconcile the delta with the user before coding it.
 
+### D9. Library versions (checked in task 1.3)
+- `@agentclientprotocol/sdk` is pinned to **1.9.0**: 2.x (latest 2.15.0) no longer exports `ClientSideConnection`, only `ClientApp`/`AgentApp`. 1.9.0 exports `ClientSideConnection`, `AgentSideConnection`, `ndJsonStream`, `RequestError`, and the client handler has optional `extMethod` and `extNotification` hooks; `ClientSideConnection` has `extMethod`, `extNotification`, `setSessionConfigOption`, `loadSession`, `listSessions`, `cancel`. It has `zod` as a peer dependency (`^3.25 || ^4`) and ships JSON schemas under `./schema/schema.json`, not zod schemas: decode incoming updates with the repo's own `@standard-schema` decoders (D6), not with SDK exports. Revisit 2.x in a later change.
+- `marked` 18.4.2 (`Lexer.lex`) and `diff` 9.0.0 (`structuredPatch`) exist as assumed.
+
 ## Flow-First FCIS design
 
 ### Pipeline: chat session (`agent-client`, `application/session/flows/agent-session/agent-session.flow.mmd`)
