@@ -54,6 +54,7 @@ export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/Task
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { Markdown, type MarkdownProps } from "./tui/data-display/Markdown.js";
 export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
 export type { CompletionItem, CompletionTrigger } from "./tui/inputs/prompt-completion.js";
 export { AddonErrorBoundary, type AddonErrorBoundaryProps, } from "./tui/boundary/AddonErrorBoundary.js";
@@ -142,6 +143,20 @@ export declare const TreeView: ({ nodes, }: {
 /** Root nodes; each one draws its children indented under it. */
 readonly nodes: readonly TreeNode[];
 }) => import("react").JSX.Element;
+
+// tui/data-display/Markdown.d.ts
+export interface MarkdownProps {
+/** CommonMark text. Incomplete text (a stream in progress) renders without error. */
+readonly children: string;
+/**
+* Width to wrap at.
+*
+* @defaultValue the terminal width
+*/
+readonly width?: number;
+}
+/** Markdown rendered with semantic tokens and symbols that survive `NO_COLOR` (REQ-TUI-13). */
+export declare const Markdown: ({ children, width }: MarkdownProps) => import("react").JSX.Element;
 
 // tui/inputs/MultiSelectList.d.ts
 import type { SelectItem } from "./SelectList.js";

@@ -5,6 +5,7 @@ DataTable
 Divider
 KeyHintBar
 KeymapProvider
+Markdown
 MultiSelectList
 Panel
 ProgressBar
