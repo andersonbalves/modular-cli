@@ -220,8 +220,6 @@ describe("REQ-PORT-11, REQ-AGENT-01..03 process and agent errors", () => {
     expect(error.category).toBe(category);
     expect(error.code).toBe(code);
     expect(error.message).toBe(message);
-    expect(exitCodeOf(error)).toBe(
-      exitCodeOf(sdkErrors.capabilityDenied()) === 3 ? exitCodeOf(error) : -1,
-    );
+    expect(exitCodeOf(error)).toBe(EXIT_CODES[category]);
   });
 });
