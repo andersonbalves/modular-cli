@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { source } from "./source";
+import { expandExamples } from "./agent-content";
 
 const basePath = process.env.DOCS_BASE_PATH ?? "";
 const profiles = {
@@ -20,7 +21,11 @@ export function markdownUrl(page: DocPage) {
 export async function agentPage(page: DocPage) {
   const path = page.absolutePath ?? join(process.cwd(), "content/docs", page.path);
   const raw = await readFile(path, "utf8");
-  return `# ${page.data.title}\n\nFonte: ${basePath}${page.url}\n\n${raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, "")}`;
+  const body = await expandExamples(raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, ""), (file) => {
+    const folder = file.includes("/") ? "examples" : "examples/components";
+    return readFile(join(process.cwd(), folder, file), "utf8");
+  });
+  return `# ${page.data.title}\n\nFonte: ${basePath}${page.url}\n\n${body}`;
 }
 
 /** The index and profile documents are generated from the same source as the site. */
@@ -46,7 +51,7 @@ export function agentIndex() {
     "",
     `- [Comandos e contratos públicos](${basePath}/docs/referencia/)`,
     "",
-    "Os arquivos por perfil contêm o MDX original. Componentes inseridos, capturas e referências geradas estão disponíveis no site.",
+    "Os arquivos contêm o MDX de origem com exemplos de código expandidos. Demonstrações e referências geradas estão disponíveis no site.",
     "",
   ].join("\n");
 }
@@ -54,12 +59,12 @@ export function agentIndex() {
 export async function agentProfile(profile: AgentProfile) {
   const pages = source.getPages().filter((page) => page.url.startsWith(profiles[profile].prefix));
   const documents = await Promise.all(pages.map(agentPage));
-  return `# ${profiles[profile].title}\n\nConteúdo MDX original. Consulte as páginas para exemplos e referências inseridos por componentes.\n\n${documents.join("\n\n---\n\n")}`;
+  return `# ${profiles[profile].title}\n\nConteúdo MDX com exemplos de código expandidos. Consulte as páginas para demonstrações e referências inseridas por componentes.\n\n${documents.join("\n\n---\n\n")}`;
 }
 
 export async function agentFull() {
   const documents = await Promise.all(source.getPages().map(agentPage));
-  return `# Documentação modular-cli\n\nConteúdo MDX original. Consulte as páginas para exemplos e referências inseridos por componentes.\n\n${documents.join("\n\n---\n\n")}`;
+  return `# Documentação modular-cli\n\nConteúdo MDX com exemplos de código expandidos. Consulte as páginas para demonstrações e referências inseridas por componentes.\n\n${documents.join("\n\n---\n\n")}`;
 }
 
 export function agentCatalog() {
