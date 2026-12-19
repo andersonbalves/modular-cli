@@ -54,6 +54,8 @@ export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/Task
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
+export type { CompletionItem, CompletionTrigger } from "./tui/inputs/prompt-completion.js";
 export { AddonErrorBoundary, type AddonErrorBoundaryProps, } from "./tui/boundary/AddonErrorBoundary.js";
 export { mountTui, type MountTuiOptions } from "./tui/runtime/mount-tui.js";
 export { renderToString, type RenderToStringOptions } from "./tui/runtime/render-to-string.js";
@@ -168,6 +170,68 @@ readonly visibleCount?: number;
 readonly isFocused?: boolean;
 }
 export declare const MultiSelectList: <T>({ items, onSubmit, initialSelected, visibleCount, isFocused, }: MultiSelectListProps<T>) => import("react").JSX.Element;
+
+// tui/inputs/prompt-completion.d.ts
+/** A completion trigger: a character that opens a list (REQ-TUI-12). */
+export interface CompletionTrigger {
+/** The character that opens the list, such as `/` or `@`. */
+readonly char: string;
+/**
+* Opens the list only when the character starts the whole text (a slash command).
+*
+* @defaultValue `false`
+*/
+readonly atStartOnly?: boolean;
+/** Items for the text typed after the trigger. An aborted `signal` means the answer is no longer wanted. */
+readonly provider: (query: string, signal: AbortSignal) => Promise<readonly CompletionItem[]>;
+}
+export interface CompletionItem {
+/** Shown in the list. */
+readonly label: string;
+/** Replaces the trigger and the query; the trigger character is part of it. */
+readonly insertText: string;
+/** Muted text after the label, such as a type or a description. */
+readonly detail?: string;
+}
+/** The trigger under the cursor: where it starts (code points) and the query typed after it. */
+export interface ActiveTrigger {
+readonly trigger: CompletionTrigger;
+readonly from: number;
+readonly query: string;
+}
+/**
+* Finds the trigger whose token ends at `cursor`: the token starts at a trigger character that is at
+* the start of the text or follows whitespace, and holds no whitespace up to the cursor.
+*/
+export declare const findActiveTrigger: (value: string, cursor: number, triggers: readonly CompletionTrigger[]) => ActiveTrigger | undefined;
+
+// tui/inputs/PromptInput.d.ts
+import { type CompletionTrigger } from "./prompt-completion.js";
+export interface PromptInputProps {
+/** Called with the text when the user presses `enter` on non-blank text; the field is then cleared. */
+readonly onSubmit: (text: string) => void;
+/**
+* Muted text shown while the field is empty.
+*
+* @defaultValue `""`
+*/
+readonly placeholder?: string;
+/** Completion triggers such as `/` and `@`. */
+readonly triggers?: readonly CompletionTrigger[];
+/**
+* How many completion items show at once.
+*
+* @defaultValue `6`
+*/
+readonly maxItems?: number;
+/**
+* Whether the field reads the keyboard.
+*
+* @defaultValue `true`
+*/
+readonly isFocused?: boolean;
+}
+export declare const PromptInput: ({ onSubmit, placeholder, triggers, maxItems, isFocused, }: PromptInputProps) => import("react").JSX.Element;
 
 // tui/inputs/SelectList.d.ts
 export interface SelectItem<T> {

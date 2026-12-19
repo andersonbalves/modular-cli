@@ -15,7 +15,8 @@ export type PromptAction =
   | { readonly type: "newline" | "backspace" | "delete" | "left" | "right" | "home" | "end" }
   | { readonly type: "up" | "down" }
   | { readonly type: "replace"; readonly from: number; readonly to: number; readonly text: string }
-  | { readonly type: "set"; readonly value: string };
+  | { readonly type: "set"; readonly value: string }
+  | { readonly type: "submit" };
 
 export const initialPromptState = (value = ""): PromptState => ({
   value,
@@ -118,6 +119,8 @@ export const promptReducer = (state: PromptState, action: PromptAction): PromptS
       chars.splice(from, to - from, ...text);
       return edit(state, chars, from + text.length);
     }
+    case "submit":
+      return submitPrompt(state);
     case "set":
       return { ...state, ...show(state, clean(action.value), null), draft: "" };
   }

@@ -8,6 +8,7 @@ KeymapProvider
 MultiSelectList
 Panel
 ProgressBar
+PromptInput
 RESERVED_KEYS
 Row
 SelectList

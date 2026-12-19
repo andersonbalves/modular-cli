@@ -71,6 +71,8 @@ export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/Task
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
+export type { CompletionItem, CompletionTrigger } from "./tui/inputs/prompt-completion.js";
 export {
   AddonErrorBoundary,
   type AddonErrorBoundaryProps,
