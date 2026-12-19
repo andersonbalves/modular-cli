@@ -13,7 +13,7 @@ Recorded on 2026-12-17 at `92f622c`, linux-x64 (WSL2). Node 26.15.0, pnpm 12.18.
 
 A fresh worktree needs `pnpm --dir app/api run build` before `task check`: the api typecheck resolves `@modular-cli/sdk` through its `dist`. Not caused by this change.
 
-## Push verification (REQ-GATE-17)
+## Push verification (REQ-GATE-20)
 
 `scripts/prek-wrapper.mjs` was driven with Git ref-update lines and a stub `prek` that prints `MODULAR_CLI_PUSH_TIPS`; the real hook ran through the wrapper with `prek run --hook-stage pre-push docs-scenarios --all-files`. Hooks were not installed in the shared Git directory.
 

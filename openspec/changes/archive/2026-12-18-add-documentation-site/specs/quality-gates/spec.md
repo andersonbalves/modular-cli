@@ -2,7 +2,7 @@
 
 ## ADDED Requirements
 
-### Requirement: Verify documentation scenarios before push (REQ-GATE-17)
+### Requirement: REQ-GATE-20 Verify documentation scenarios before push
 The repository SHALL run every versioned terminal scenario against fresh builds of each distinct outgoing commit tip before a push and expose the same check on demand. Only scenario definitions and their expectations SHALL be tracked as capture inputs. Generated recordings MUST stay out of Git.
 
 #### Scenario: Successful verification

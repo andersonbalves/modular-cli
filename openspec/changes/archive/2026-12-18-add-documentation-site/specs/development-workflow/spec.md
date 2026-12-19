@@ -2,7 +2,7 @@
 
 ## ADDED Requirements
 
-### Requirement: Documentation build inputs (REQ-DEV-11)
+### Requirement: REQ-DEV-14 Documentation build inputs
 The repository SHALL install the private docs project during setup and regenerate all terminal examples from versioned scenarios on every site build.
 
 #### Scenario: Clean build
