@@ -40,6 +40,8 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
 | **Identity provider** | The OAuth2/OIDC service that authenticates the user and issues the tokens used by the auth broker. | IdP |
 | **Audience** | An exact policy-approved host, including a non-default port, that may receive the user's access token. | |
+| **Port** | An interface of the SDK (`ConfigPort`, `LoggerPort`, `TelemetryPort`, `AuthPort`, and `UiPort` for headless handlers) through which the host gives an addon a service. An addon reaches effects only through ports. | service, API |
+| **Handler** | The object a command's `loadHeadless` resolves to: `execute(input, context)` returns a `Result` of output or `CliError`. | controller |
 | **Error category** | One of the seven classes of failure (`INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK`, `CANCELLED`) every `CliError` belongs to; each maps to exactly one exit code. | error type |
 | **JSON envelope** | The single versioned document (`schemaVersion`, `ok`, `data` or `error`) a headless command writes to stdout with `--json`; published as a JSON Schema by the SDK. | JSON output |
 
