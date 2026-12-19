@@ -28,3 +28,17 @@ export const mustUseHostCopy = (
   parentUrl !== undefined &&
   isSharedSpecifier(specifier) &&
   guardedPrefixes.some((prefix) => parentUrl.startsWith(prefix));
+
+/**
+ * The `file:` URL prefix of the package directory a URL inside `node_modules` belongs to (scoped
+ * names included), or `undefined` outside `node_modules`.
+ */
+export const packageRootOf = (url: string): string | undefined => {
+  const marker = "/node_modules/";
+  const at = url.lastIndexOf(marker);
+  if (!url.startsWith("file:") || at < 0) return undefined;
+  const parts = url.slice(at + marker.length).split("/");
+  const size = parts[0]?.startsWith("@") ? 2 : 1;
+  if (parts.length <= size) return undefined;
+  return `${url.slice(0, at + marker.length)}${parts.slice(0, size).join("/")}/`;
+};
