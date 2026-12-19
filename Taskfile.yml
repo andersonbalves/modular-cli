@@ -49,9 +49,10 @@ tasks:
       - task: trace
 
   scripts:test:
-    desc: Test the repository-level scripts (development links, pushed-link re-check)
+    desc: Test the repository-level scripts and check the contributor guide
     cmds:
-      - node --test scripts/dev-link.test.ts scripts/check-pushed-links.test.ts scripts/verify-isolation.test.ts scripts/dev-watch.test.ts
+      - node --test scripts/dev-link.test.ts scripts/check-pushed-links.test.ts scripts/verify-isolation.test.ts scripts/dev-watch.test.ts scripts/check-contributing.test.ts
+      - node scripts/check-contributing.ts
 
   docs:dev:
     desc: Capture examples and start the documentation development server

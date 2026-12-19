@@ -1,15 +1,15 @@
 ---
-title: Contribuição e observabilidade
+title: Como contribuir
+description: O processo em poucas linhas; o guia completo fica no repositório.
 ---
 
-O repositório contém projetos pnpm independentes em `app/api`, `app/core` e `app/addons-examples`. As dependências entre eles passam pelo registro local; não importe código interno de um projeto a partir de outro.
+Toda mudança de comportamento começa numa change do OpenSpec: proposta, especificações, desenho e tarefas, revisados antes do código. Depois, aplique em um branch criado a partir de `origin/main`, com commits atômicos em Conventional Commits, e abra um PR contra o `main`.
 
 ```sh
 task setup
-task cli -- --help
 task check
 ```
 
-No projeto afetado, consulte seu `AGENTS.md`, as especificações em `openspec/` e os ADRs em `docs/adr/`. Mantenha os diagramas de fluxo e as evidências correspondentes atualizados. Para uma mudança OpenSpec, a proposta e as especificações descrevem o comportamento antes da implementação.
+O repositório tem projetos pnpm independentes em `app/api`, `app/core` e `app/addons-examples`, que se enxergam só pelo registro local; nunca importe código de um projeto a partir de outro. O Host registra telemetria em memória, sanitiza os dados e grava uma saída local depois da resposta do comando; veja [Telemetria e rastreamento](/docs/arquitetura/telemetria/).
 
-O Host registra telemetria em memória, sanitiza dados e grava uma outbox local após a resposta do comando. Um worker separado envia os dados ao coletor definido na política. Desabilitar telemetria de uso não desabilita necessariamente os eventos de auditoria de segurança.
+O passo a passo, os pontos de atenção da revisão, as convenções de teste e como rodar as verificações pesadas estão no [CONTRIBUTING.md](https://github.com/andersonbalves/modular-cli/blob/main/CONTRIBUTING.md).

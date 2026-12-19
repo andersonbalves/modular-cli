@@ -48,9 +48,9 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 7. Contributor guide (REQ-DEV-16, REQ-DOC-11, REQ-DOC-12)
 
-- [ ] 7.1 Red: add a check test that fails when `CONTRIBUTING.md` is missing or `README.md` does not link to it.
-- [ ] 7.2 Green: write `CONTRIBUTING.md` (OpenSpec required for behavior changes, branch from `origin/main`, atomic Conventional Commits, PR to `main`, FCIS boundaries, unit twin and typed test suffixes, flow and handler names, never commit `dev:link`, heavy suites under the cap, Verdaccio running, optional `agg` installation for GIFs), linking `AGENTS.md`; verify the check passes.
-- [ ] 7.3 Replace `arquitetura/contribuicao.mdx` with a short summary and link; delete `docs/EVIDENCIA_DE_TESTES.md` after moving its still-valid points; verify the link check passes.
+- [x] 7.1 Red: add a check test that fails when `CONTRIBUTING.md` is missing or `README.md` does not link to it.
+- [x] 7.2 Green: write `CONTRIBUTING.md` (OpenSpec required for behavior changes, branch from `origin/main`, atomic Conventional Commits, PR to `main`, FCIS boundaries, unit twin and typed test suffixes, flow and handler names, never commit `dev:link`, heavy suites under the cap, Verdaccio running, optional `agg` installation for GIFs), linking `AGENTS.md`; verify the check passes.
+- [x] 7.3 Replace `arquitetura/contribuicao.mdx` with a short summary and link; delete `docs/EVIDENCIA_DE_TESTES.md` after moving its still-valid points; verify the link check passes.
 - [ ] 7.4 Verify rules in `CONTRIBUTING.md` agree with `AGENTS.md` by a reviewer checklist recorded in the PR.
 
 ## 8. Component demo GIFs (REQ-GIF-01 to REQ-GIF-06, REQ-DEV-15, REQ-DX-11)
