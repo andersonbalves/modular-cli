@@ -13,8 +13,8 @@ Applied after `component-guides`. Each task names the test written first.
 
 ## 3. Vocabulary checks (app/docs)
 
-- [ ] 3.1 Red: tests for the pure port list from a fixture `AddonContext` and for kebab mapping of kinds and categories; first failing test "lists the ports of AddonContext". Green: implement in `domain/documentation/reference/` (REQ-SDKG-01, REQ-SDKG-06).
-- [ ] 3.2 Red: integration test for the adapter that imports the built SDK from a temp directory and returns `BLOCK_KINDS` and `ERROR_CATEGORIES`, failing with the file name when it cannot. Green: implement and wire both checks into the build with `checkNamesMatch`; verify a missing and an orphan page fail the build naming them (REQ-SDKG-01, REQ-SDKG-06).
+- [x] 3.1 Red: tests for the pure port list from a fixture `AddonContext` and for kebab mapping of kinds and categories; first failing test "lists the ports of AddonContext". Green: implement in `domain/documentation/reference/` (REQ-SDKG-01, REQ-SDKG-06).
+- [x] 3.2 Red: integration test for the adapter that imports the built SDK from a temp directory and returns `BLOCK_KINDS` and `ERROR_CATEGORIES`, failing with the file name when it cannot. Green: implement and wire both checks into the build with `checkNamesMatch`; verify a missing and an orphan page fail the build naming them (REQ-SDKG-01, REQ-SDKG-06).
 
 ## 4. SDK guides (app/docs)
 
