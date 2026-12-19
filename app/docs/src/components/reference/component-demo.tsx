@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { describeKeys, OVERVIEW_KEYS } from "../../domain/documentation/gifs/gif-scenarios";
+import {
+  DEVIN_DEMO_FILE,
+  DEVIN_DEMO_KEYS,
+  describeKeys,
+  OVERVIEW_KEYS,
+} from "../../domain/documentation/gifs/gif-scenarios";
 import { gifFileName, readGifSize } from "../../domain/documentation/gifs/gif-size";
 import { PlayableGif } from "./playable-gif";
 
@@ -39,6 +44,22 @@ export async function GalleryDemo() {
       src={`${basePath}/generated/media/gallery.gif`}
       component="a galeria de componentes"
       keys={OVERVIEW_KEYS}
+      width={size.value.width}
+      height={size.value.height}
+    />
+  );
+}
+
+/** The demo of the Devin example addon, recorded with a scripted agent (REQ-GIF-07). */
+export async function DevinDemo() {
+  const bytes = await readFile(join(process.cwd(), "public/generated/media", DEVIN_DEMO_FILE));
+  const size = readGifSize(bytes);
+  if (size.isErr()) throw new Error(`GIF inválido do addon devin: ${size.error}`);
+  return (
+    <PlayableGif
+      src={`${basePath}/generated/media/${DEVIN_DEMO_FILE}`}
+      component="o addon devin"
+      keys={DEVIN_DEMO_KEYS}
       width={size.value.width}
       height={size.value.height}
     />

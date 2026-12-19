@@ -6,6 +6,10 @@ O Addon Devin abre uma conversa com o Devin dentro da TUI da CLI. Ele inicia `de
 
 <ModuleNavigation module="devin" />
 
+<DevinDemo />
+
+A gravação usa um agente roteirizado (`demo/devin`) no lugar do Devin real, para ser reproduzível sem conta nem rede.
+
 ## Instalação
 
 Instale o Devin CLI e confirme que `devin --version` funciona. Depois instale o Addon e conceda o executável `devin`, a única permissão que ele declara:
@@ -25,6 +29,8 @@ modular-cli devin --resume                       # escolhe uma sessão na lista
 modular-cli devin --continue                     # continua a sessão mais recente
 modular-cli devin --model <modelo>
 ```
+
+O chat abre em tela cheia: o prompt, o status (modo e modelo) e as teclas ficam fixos embaixo, e a conversa rola com `PgUp`/`PgDn`. Ao sair com `/exit` ou `Ctrl+C`, o terminal volta como estava. Digite `@` para mencionar um arquivo ou diretório do cwd; o Addon envia ao Devin o caminho absoluto. As demais teclas estão em [Agentes ACP](/docs/addons/agentes-acp/#o-que-a-tela-faz).
 
 O comando só abre num terminal interativo. Com `CI=true` ou `--json`, ele falha com `VALIDATION/TUI_REQUIRED` e não inicia o Devin.
 

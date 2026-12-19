@@ -19,6 +19,12 @@ O exemplo devolve `null` para não depender do React; uma tela real devolve elem
 
 `onExit(código)` encerra a tela; o Host termina o processo com esse código. Use `0` no sucesso e `exitCodeOfCategory` para uma falha.
 
+Com `fullScreen: true` no `TuiModule`, o Host desenha a tela no buffer alternativo do terminal e devolve o conteúdo anterior quando ela termina. Use isso em telas que ocupam o terminal inteiro, como um chat; a `View` lê a altura com [`useScreen`](/docs/addons/tui/#tela-cheia):
+
+```ts
+loadTui: async () => ({ View: ChatView, fullScreen: true }),
+```
+
 ## Diferenças em relação ao handler
 
 | | Handler headless | Tela |

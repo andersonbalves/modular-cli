@@ -2,7 +2,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { notFound } from "next/navigation";
 import { CommandIndex } from "../../../components/reference/command-index";
-import { GalleryDemo } from "../../../components/reference/component-demo";
+import { DevinDemo, GalleryDemo } from "../../../components/reference/component-demo";
 import { ApiTypeTable, ComponentProps } from "../../../components/reference/type-tables";
 import { ExampleCode } from "../../../components/reference/example-code";
 import { ComponentDemo } from "../../../components/reference/component-demo";
@@ -42,6 +42,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
             Terminal,
             CommandIndex,
             GalleryDemo,
+            DevinDemo,
             ApiTypeTable,
             ComponentProps,
             ComponentDemo,

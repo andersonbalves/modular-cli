@@ -39,12 +39,18 @@ modular-cli devin --model <modelo>                  # inicia o Devin com esse mo
 
 ## Teclas e comandos da conversa
 
+O chat abre em tela cheia: o prompt, o status e as teclas ficam fixos embaixo, e a conversa rola acima. Ao sair, o terminal volta como estava.
+
+![O addon devin respondendo um prompt, com o diff da edição e o pedido de permissão](../../../../docs/media/addons/devin.gif)
+
 | Tecla ou comando | O que faz |
 |---|---|
 | `enter` | envia a mensagem |
 | `esc` | interrompe o turno em andamento ou fecha uma lista |
 | `shift+tab` | troca o modo (Code, Accept edits, Plan e outros que o Devin anunciar) |
 | `ctrl+c` | encerra o Devin e sai |
+| `pgup`, `pgdown` | rolam a conversa uma página |
+| `@` | menciona um arquivo ou diretório do cwd; o Devin recebe o caminho absoluto |
 | `/` | completa os comandos do Devin e os do cliente |
 | `/model`, `/mode` | escolhe modelo ou modo numa lista |
 | `/sessions` | abre outra sessão |
@@ -62,5 +68,7 @@ Num pedido de permissão, as opções aparecem na ordem que o Devin envia (por e
 pnpm --dir app/addons-examples run build
 MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/devin task cli -- devin
 ```
+
+`demo/devin` é um agente ACP roteirizado que imita o Devin sem conta nem rede; a documentação o usa para gravar o GIF acima (`task docs:gifs`). Para vê-lo na TUI: `PATH="$PWD/app/addons-examples/packages/devin/demo:$PATH" MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/devin task cli -- devin`.
 
 O tráfego gravado da TUI do Devin está em `fixtures/traffic/*.jsonl`. Para regravar, use `scripts/extract-traffic.py` sobre um log de `strace`; o script limpa caminhos, tokens, saídas de hooks e skills locais. O teste `src/devin-traffic.contract.test.ts` reproduz essas gravações contra o transcript.
