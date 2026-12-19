@@ -14,7 +14,7 @@ export default defineAddon({
   apiVersion: 1,
   description: "Gerenciamento de skills.",
   commandPrefix: "skills",      // optional; defaults to id
-  permissions: { auth: true, env: ["SKILLS_TOKEN"] }, // optional requests
+  permissions: { auth: true, env: ["SKILLS_TOKEN"], spawn: ["git"] }, // optional requests
   configFields: [{ key: "baseUrl", description: "URL base", type: "string" }],
   commands: [/* defineCommand(...) */],
 });
@@ -34,6 +34,7 @@ defineCommand({
   examples: ["modular-cli install skill x"],  // optional
   args: [{ name: "name", description: "Nome", required: true }], // variadic: last only
   options: [{ name: "force", short: "f", type: "boolean", description: "…" }], // string | number | boolean
+  // a "string" option with valueOptional: true also accepts the bare flag (`--resume` or `--resume <id>`)
   resolveMode: tuiWhenMissingArgs(["name"]),  // only with loadTui
   loadHeadless: async () => (await import("./adapters/inbound/handlers.js")).installHandler,
   loadTui: () => import("./tui/InstallView.js"), // module exporting `View`
@@ -64,5 +65,6 @@ Declarations are requests. What the addon gets is `context.permissions`:
 |---|---|---|
 | `auth` | declared ∩ catalog ceiling | never |
 | `env` | declared ∩ catalog ceiling | declared ∩ the user's `--grant-env` |
+| `spawn` (executable names) | declared ∩ catalog ceiling | declared ∩ the user's `--grant-spawn` (dev directories: declared, no grant) |
 
 The trust tier is computed by the host (REQ-POL-03). Write the command so a denied permission yields a clear failure, not a crash.

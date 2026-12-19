@@ -70,9 +70,9 @@ Deferred (2026-12-19): REQ-DEVIN-06..08 were removed from the delta and moved to
 
 ## 9. Decisions, vocabulary and skill
 
-- [ ] 9.1 Write ADR 0022 "Process port and spawn permission" (design D1, D2, the dev-directory grant and the PATH trust limit) and ADR 0023 "Agent client and ACP wrappers" (D3, D5, D7, D8). Update `app/api/docs/adr/0001-package-boundaries.md` and `app/core`'s copy if it exists. Verify: the ADR index lists both.
-- [ ] 9.2 Add **Process port**, **Agent client** and **Agent wrapper** to `GLOSSARY.md`, and turn `docs/ACP_WRAPPERS.md` into a pointer to the ADRs, recording which open points are resolved. Verify: no stale "ideia registrada" status remains.
-- [ ] 9.3 Update the `modular-cli-addon` skill (`.claude/skills/modular-cli-addon`): `permissions.spawn`, `context.process`, `useBackHandler`, the new components and wrapping an ACP agent with `agent-client`. Verify: the skill's examples compile (its own check, if any) and the text matches the SDK exports.
+- [x] 9.1 Write ADR 0022 "Process port and spawn permission" (design D1, D2, the dev-directory grant and the PATH trust limit) and ADR 0023 "Agent client and ACP wrappers" (D3, D5, D7, D8). Update `app/api/docs/adr/0001-package-boundaries.md` and `app/core`'s copy if it exists. Verify: the ADR index lists both.
+- [x] 9.2 Add **Process port**, **Agent client** and **Agent wrapper** to `GLOSSARY.md`, and turn `docs/ACP_WRAPPERS.md` into a pointer to the ADRs, recording which open points are resolved. Verify: no stale "ideia registrada" status remains.
+- [x] 9.3 Update the `modular-cli-addon` skill (`.claude/skills/modular-cli-addon`): `permissions.spawn`, `context.process`, `useBackHandler`, the new components and wrapping an ACP agent with `agent-client`. Verify: the skill's examples compile (its own check, if any) and the text matches the SDK exports.
 
 ## 10. Integration gates
 
