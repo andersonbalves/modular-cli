@@ -20,7 +20,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 
 - [x] 3.1 Red: `type-table.test.ts` for the pure `typeTableRows` against a small TypeDoc fixture: interface rows (name, type, required, default, description, link), generic props, function export resolves its first parameter's props, `unknown-export`, `no-properties`, `missing-descriptions` naming each property; first failing test "lists the properties of an interface". Green: `domain/documentation/reference/type-table.ts` (REQ-GUIDE-03, REQ-GUIDE-04).
 - [x] 3.2 Red: markup tests for `<ApiTypeTable package name />` and `<ComponentProps component />` (renders the rows; throws naming the export on error). Green: the two server components; register them in the MDX component map (REQ-GUIDE-03).
-- [ ] 3.3 Show `<ComponentProps>` on the API reference page of every `tui-components` component, next to the signature; verify on `SelectList` (REQ-DX-07).
+- [x] 3.3 Show `<ComponentProps>` on the API reference page of every `tui-components` component, next to the signature; verify on `SelectList` (REQ-DX-07).
 - [ ] 3.4 Replace hand-written field tables with `<ApiTypeTable>` where the fields are an SDK type: `blocos.mdx` (block types), `primeiro-addon.mdx`/`tui.mdx` (`CommandDefinition`, `TuiViewProps`), `permissoes.mdx` (`PermissionDeclaration`, `SessionRequirement`). Keep tables that are not a type (exit codes, permission matrix). Verify `task docs:build` (REQ-GUIDE-03).
 
 ## 4. GIFs from `showcase demo` (app/docs)

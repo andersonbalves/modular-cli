@@ -1,5 +1,8 @@
 import { ComponentDemo } from "../../../../../components/reference/component-demo";
 import { TuiPreviews } from "../../../../../components/reference/tui-previews";
+import { ComponentProps } from "../../../../../components/reference/type-tables";
+import { catalogComponents } from "../../../../../lib/catalog-components";
+import { defaultOf } from "../../../../../domain/documentation/reference/type-table";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
@@ -28,6 +31,10 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
   const item = pkg.exports.find((entry) => entry.slug === name);
   if (name && !item) notFound();
   const related = item ? referencedExports(item, pkg.exports) : [];
+  const isComponent =
+    pkg.name === "tui-components" &&
+    item !== undefined &&
+    (await catalogComponents()).some(({ id }) => id === item.name);
 
   return (
     <DocsPage toc={[]}>
@@ -40,6 +47,12 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
               <Link href={pkg.url}>{pkg.name}</Link>
             </p>
             <pre className="api-signature">{declarationText(item)}</pre>
+            {isComponent && (
+              <section>
+                <h2>Props</h2>
+                <ComponentProps component={item.name} />
+              </section>
+            )}
             {pkg.name === "tui-components" && (
               <>
                 <ComponentDemo symbol={item.name} />
@@ -69,7 +82,7 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
                         member.comment?.summary ?? member.signatures?.[0]?.comment?.summary,
                       ),
                       required: !member.flags?.isOptional,
-                      default: member.defaultValue,
+                      default: defaultOf(member),
                       typeDescriptionLink:
                         typeof member.type?.target === "number"
                           ? pkg.exports.find((entry) => entry.id === member.type?.target)?.url
@@ -84,16 +97,18 @@ export default async function ApiPage({ params }: { params: Promise<{ symbol: st
               ...(item.signatures ?? []),
               ...(item.children ?? []).flatMap((child) => [child, ...(child.signatures ?? [])]),
             ].flatMap((node) =>
-              (node.comment?.blockTags ?? []).map((tag, index) => (
-                <section key={`${node.id}-${index}`}>
-                  <h2>{tag.tag === "@example" ? "Exemplo" : tag.tag}</h2>
-                  {tag.tag === "@example" ? (
-                    <pre>{commentText(tag.content)}</pre>
-                  ) : (
-                    <p>{commentText(tag.content)}</p>
-                  )}
-                </section>
-              )),
+              (node.comment?.blockTags ?? [])
+                .filter(({ tag }) => tag !== "@defaultValue")
+                .map((tag, index) => (
+                  <section key={`${node.id}-${index}`}>
+                    <h2>{tag.tag === "@example" ? "Exemplo" : tag.tag}</h2>
+                    {tag.tag === "@example" ? (
+                      <pre>{commentText(tag.content)}</pre>
+                    ) : (
+                      <p>{commentText(tag.content)}</p>
+                    )}
+                  </section>
+                )),
             )}
           </>
         ) : (

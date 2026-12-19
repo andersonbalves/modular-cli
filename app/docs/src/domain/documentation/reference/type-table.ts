@@ -79,7 +79,8 @@ function propertiesOf(
 const descriptionOf = (member: Reflection) =>
   commentText(member.comment?.summary ?? member.signatures?.[0]?.comment?.summary).trim();
 
-const defaultOf = (member: Reflection) => {
+/** A member's default: its `@defaultValue` tag, else the value TypeDoc inferred. */
+export const defaultOf = (member: Reflection) => {
   const tag = member.comment?.blockTags?.find(({ tag: name }) => name === "@defaultValue");
   if (!tag) return member.defaultValue;
   // TypeDoc wraps a default without backticks in a fenced block: keep only its text.
