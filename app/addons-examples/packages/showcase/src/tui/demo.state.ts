@@ -11,5 +11,4 @@ const TYPING_DEMOS: ReadonlySet<string> = new Set(["TextInput"]);
 
 /** Whether the key ends the demo of `component`: `esc` always, `q` unless the demo types text. */
 export const demoExitKey = (component: string, key: DemoKey): boolean =>
-  key.name === "esc" ||
-  (key.name === "char" && key.char === "q" && !TYPING_DEMOS.has(component));
+  key.name === "esc" || (key.name === "char" && key.char === "q" && !TYPING_DEMOS.has(component));

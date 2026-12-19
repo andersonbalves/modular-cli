@@ -4,6 +4,7 @@ import {
   err,
   ok,
   ResultAsync,
+  sdkErrors,
   type Block,
   type CommandInput,
   type HeadlessContext,
@@ -13,7 +14,7 @@ import {
   type JsonValue,
 } from "@modular-cli/sdk";
 import { BLOCK_SAMPLES } from "../../domain/block-samples.js";
-import { CATALOG } from "../../domain/catalog.js";
+import { CATALOG, COMPONENT_ENTRIES, findEntry } from "../../domain/catalog.js";
 import { ERROR_DEMO_CATEGORIES, errorDemo } from "../../domain/error-demos.js";
 import { intOption } from "../../domain/numbers.js";
 
@@ -142,6 +143,30 @@ export const errorsHandler: HeadlessModule = {
         "INVALID_CATEGORY",
         `Categoria desconhecida: ${String(category)}. Categorias válidas: ${ERROR_DEMO_CATEGORIES.join(", ")}.`,
         { hint: "Use --category com uma das categorias listadas." },
+      ),
+    );
+  },
+};
+
+/**
+ * Reached headless only: an unknown name, or a known one where no TUI can open (REQ-SHOW-10). A
+ * known name on a terminal opens `DemoView` instead.
+ */
+export const demoHandler: HeadlessModule = {
+  execute(input) {
+    const component = input.args["component"];
+    if (typeof component === "string" && findEntry(component)?.kind === "component") {
+      return err(sdkErrors.tuiRequired(`showcase demo ${component}`));
+    }
+    const names = COMPONENT_ENTRIES.map(({ id }) => id);
+    return err(
+      cliError.validation(
+        "UNKNOWN_COMPONENT",
+        `Componente desconhecido '${String(component)}'. Use um de: ${names.join(", ")}.`,
+        {
+          hint: "Veja os componentes com: modular-cli showcase catalog",
+          details: { components: names.join(", ") },
+        },
       ),
     );
   },

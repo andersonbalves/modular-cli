@@ -1,4 +1,5 @@
-import { defineAddon, defineCommand } from "@modular-cli/sdk";
+import { canOpenTui, defineAddon, defineCommand } from "@modular-cli/sdk";
+import { findEntry } from "./domain/catalog.js";
 
 const handlers = () => import("./adapters/inbound/showcase.handlers.js");
 
@@ -18,6 +19,24 @@ export default defineAddon({
         "Lista cada componente de tui-components com prévia ao vivo, tema, cor e largura ajustáveis.",
       examples: ["modular-cli showcase gallery"],
       loadTui: () => import("./tui/GalleryView.js"),
+    }),
+    defineCommand({
+      path: ["showcase", "demo"],
+      summary: "Mostra um componente sozinho, com foco e a largura do terminal",
+      args: [
+        { name: "component", description: "Nome do componente, como SelectList", required: true },
+      ],
+      examples: ["modular-cli showcase demo SelectList"],
+      resolveMode: (input, env) => {
+        const component = input.args["component"];
+        return canOpenTui(env) &&
+          typeof component === "string" &&
+          findEntry(component)?.kind === "component"
+          ? "tui"
+          : "headless";
+      },
+      loadTui: () => import("./tui/DemoView.js"),
+      loadHeadless: async () => (await handlers()).demoHandler,
     }),
     defineCommand({
       path: ["showcase", "catalog"],

@@ -45,6 +45,16 @@ test("REQ-SHOW-01 the addon passes the public conformance helper", async () => {
         expect: { ok: false, category: "NOT_FOUND", code: "DEMO_NOT_FOUND" },
       },
       { command: "showcase gallery", renderView },
+      {
+        command: "showcase demo",
+        input: { args: { component: "Nope" }, options: {} },
+        expect: { ok: false, category: "VALIDATION", code: "UNKNOWN_COMPONENT" },
+      },
+      {
+        command: "showcase demo",
+        input: { args: { component: "SelectList" }, options: {} },
+        renderView,
+      },
     ],
   });
   expect(report.checks.filter(({ status }) => status === "failed" || status === "missing")).toEqual(
