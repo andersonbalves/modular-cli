@@ -25,11 +25,13 @@ export const installHandler: HeadlessModule = {
     const registry = str(input.options["registry"]);
     const trust = input.options["trust"] === true;
     const grantEnv = parseCsvOption(input.options["grant-env"]);
+    const grantSpawn = parseCsvOption(input.options["grant-spawn"]);
     return runInstallFlow(asModule(context), {
       spec,
       ...(registry === undefined ? {} : { registry }),
       trust,
       grantEnv,
+      grantSpawn,
     });
   },
 };
@@ -40,11 +42,13 @@ export const updateHandler: HeadlessModule = {
     const registry = str(input.options["registry"]);
     const trust = input.options["trust"] === true;
     const grantEnv = parseCsvOption(input.options["grant-env"]);
+    const grantSpawn = parseCsvOption(input.options["grant-spawn"]);
     return runUpdateFlow(asModule(context), {
       ...(packageName === undefined ? {} : { packageName }),
       ...(registry === undefined ? {} : { registry }),
       trust,
       grantEnv,
+      grantSpawn,
     });
   },
 };
@@ -99,10 +103,14 @@ export const permissionsHandler: HeadlessModule = {
     }
     const grantEnv = str(input.options["grant-env"]);
     const revokeEnv = str(input.options["revoke-env"]);
+    const grantSpawn = str(input.options["grant-spawn"]);
+    const revokeSpawn = str(input.options["revoke-spawn"]);
     return runPermissionsFlow(asModule(context), {
       packageName,
       ...(grantEnv === undefined ? {} : { grantEnv }),
       ...(revokeEnv === undefined ? {} : { revokeEnv }),
+      ...(grantSpawn === undefined ? {} : { grantSpawn }),
+      ...(revokeSpawn === undefined ? {} : { revokeSpawn }),
     });
   },
 };

@@ -253,6 +253,7 @@ export const prepareUpdate = async (
         cacheKey: keyOf(stagedPkg),
         ceiling,
         existingGrant,
+        existingSpawnGrant,
         declared: inspected.value.permissions,
         effective: evaluated.effective,
         requiresConsent: trustTier === "community",

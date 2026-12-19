@@ -32,7 +32,7 @@ const fixturePolicy = {
       category: "development",
       summary: "Gerenciamento de skills",
       builtin: false,
-      ceiling: { auth: false, env: [] },
+      ceiling: { auth: false, env: [], spawn: [] },
       installScripts: [],
     },
     {
@@ -41,7 +41,7 @@ const fixturePolicy = {
       category: "development",
       summary: "Vitrine de componentes, blocos e ui",
       builtin: false,
-      ceiling: { auth: false, env: [] },
+      ceiling: { auth: false, env: [], spawn: [] },
       installScripts: [],
     },
     {
@@ -50,7 +50,7 @@ const fixturePolicy = {
       category: "development",
       summary: "Sessões Devin",
       builtin: false,
-      ceiling: { auth: true, env: [] },
+      ceiling: { auth: true, env: [], spawn: ["devin"] },
       installScripts: [],
     },
   ],

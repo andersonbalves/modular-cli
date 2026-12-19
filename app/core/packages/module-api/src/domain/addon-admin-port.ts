@@ -32,12 +32,14 @@ export interface InstallRequest {
   readonly registry?: string;
   readonly trust?: boolean;
   readonly grantEnv?: readonly string[];
+  readonly grantSpawn?: readonly string[];
 }
 
 export interface UpdateOptions {
   readonly registry?: string;
   readonly trust?: boolean;
   readonly grantEnv?: readonly string[];
+  readonly grantSpawn?: readonly string[];
 }
 
 export interface ConsentPreview {
@@ -50,6 +52,7 @@ export interface ConsentPreview {
   readonly effective: GrantedPermissions;
   readonly ceiling: PermissionCeiling;
   readonly existingGrant: readonly string[];
+  readonly existingSpawnGrant: readonly string[];
   readonly requiresConsent: boolean;
 }
 
@@ -63,6 +66,7 @@ export interface PreparedOperation {
 export interface ConsentAnswer {
   readonly trust?: boolean;
   readonly grantEnv?: readonly string[];
+  readonly grantSpawn?: readonly string[];
   readonly interactive?: boolean;
   readonly accepted?: boolean;
 }

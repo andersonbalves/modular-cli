@@ -64,6 +64,7 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
         effective: { auth: false, env: [], spawn: [] },
         ceiling: { auth: false, env: [], spawn: [] },
         existingGrant: [],
+        existingSpawnGrant: [],
         requiresConsent: false,
       },
     ],
@@ -202,7 +203,7 @@ describe("addon-manager handlers (REQ-INST, REQ-ADM, REQ-SCAF)", () => {
       options: { "revoke-env": "TOKEN" },
     });
     expect(perms.isOk()).toBe(true);
-    expect(addons.setGrants).toHaveBeenCalledWith("@community/broken", { env: [] });
+    expect(addons.setGrants).toHaveBeenCalledWith("@community/broken", { env: [], spawn: [] });
   });
 
   test("REQ-ADM-01 addon list outputs human table and JSON array including modules and invalid entries", async () => {

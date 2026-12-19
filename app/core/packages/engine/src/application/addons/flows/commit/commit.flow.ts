@@ -19,6 +19,7 @@ import type { AddonLifecycleDeps, PreparedAddonTransaction } from "../prepare/pr
 export interface CommitConsentOptions {
   readonly trust?: boolean;
   readonly grantEnv?: readonly string[];
+  readonly grantSpawn?: readonly string[];
   readonly interactive?: boolean;
   readonly accepted?: boolean;
   readonly boundaryOptions?: CommitBoundaryOptions;
@@ -35,6 +36,7 @@ export const commitPrepared = async (
   consent: CommitConsentOptions = {},
 ): Promise<Result<readonly InstalledAddonView[], CliError>> => {
   const grantedByPackage = new Map<string, readonly string[]>();
+  const grantedSpawnByPackage = new Map<string, readonly string[]>();
 
   for (const item of prepared.items) {
     const decision = decideConsent({
@@ -43,10 +45,18 @@ export const commitPrepared = async (
       declared: item.declared,
       ceiling: item.ceiling,
       previous: item.existingGrant,
+      previousSpawn: item.existingSpawnGrant,
       trust: consent.trust ?? false,
       grantEnv: consent.grantEnv ?? [],
+      grantSpawn: consent.grantSpawn ?? [],
       ...(consent.interactive
-        ? { answer: { accepted: consent.accepted ?? false, env: consent.grantEnv ?? [] } }
+        ? {
+            answer: {
+              accepted: consent.accepted ?? false,
+              env: consent.grantEnv ?? [],
+              spawn: consent.grantSpawn ?? [],
+            },
+          }
         : {}),
     });
     if (decision.isErr()) {
@@ -54,6 +64,7 @@ export const commitPrepared = async (
       return err(decision.error);
     }
     grantedByPackage.set(item.packageName, decision.value.env);
+    grantedSpawnByPackage.set(item.packageName, decision.value.spawn);
   }
 
   try {
@@ -76,9 +87,8 @@ export const commitPrepared = async (
 
     for (const item of prepared.items) {
       const grantedEnv = grantedByPackage.get(item.packageName) ?? [];
+      const grantedSpawn = grantedSpawnByPackage.get(item.packageName) ?? [];
       const existing = currentState[item.packageName];
-      // An update keeps the executables already granted; new ones need consent (REQ-INST-07).
-      const grantedSpawn = existing?.grants.spawn ?? [];
       nextState[item.packageName] = {
         enabled: existing?.enabled ?? true,
         origin: item.origin,

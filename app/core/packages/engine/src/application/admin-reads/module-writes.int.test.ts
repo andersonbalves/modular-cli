@@ -512,6 +512,7 @@ describe("characterization of the addon administration port", () => {
           effective: { auth: false, env: [], spawn: [] },
           ceiling: a.previews[0]!.ceiling,
           existingGrant: [],
+          existingSpawnGrant: [],
           requiresConsent: true,
         },
       ],

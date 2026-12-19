@@ -24,6 +24,7 @@ describe("REQ-INST-07/14 InstallProgressView", () => {
           effective: { auth: false, env: [], spawn: [] },
           ceiling: { auth: false, env: ["*"], spawn: [] },
           existingGrant: [],
+          existingSpawnGrant: [],
           requiresConsent: true,
         },
       ],
@@ -77,6 +78,7 @@ describe("REQ-INST-07/14 InstallProgressView", () => {
           effective: { auth: false, env: [], spawn: [] },
           ceiling: { auth: false, env: [], spawn: [] },
           existingGrant: [],
+          existingSpawnGrant: [],
           requiresConsent: false,
         },
       ],
@@ -132,6 +134,7 @@ describe("REQ-INST-07/14 InstallProgressView", () => {
           effective: { auth: false, env: [], spawn: [] },
           ceiling: { auth: false, env: ["*"], spawn: [] },
           existingGrant: [],
+          existingSpawnGrant: [],
           requiresConsent: true,
         },
       ],
@@ -160,6 +163,7 @@ describe("REQ-INST-07/14 InstallProgressView", () => {
       interactive: true,
       accepted: true,
       grantEnv: [],
+      grantSpawn: [],
     });
     expect(onExit).toHaveBeenCalledWith(0);
     app.unmount();

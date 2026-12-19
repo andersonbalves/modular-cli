@@ -99,10 +99,18 @@ const makeFakeNpm = (resolvedUrl: string, rebuildResult: "ok" | "fail" = "ok") =
   return { npm, rebuildCalls, installCalls, viewCalls };
 };
 
+const spawnInspector: ManifestInspector = {
+  inspect: async (input) => {
+    const base = (await stubInspector.inspect(input))._unsafeUnwrap();
+    return ok({ ...base, permissions: { env: ["A"], spawn: ["devin"] } });
+  },
+};
+
 const makeDeps = (
   home: ReturnType<typeof createFsCliHome>,
   policy: Policy,
   npm: NpmClient,
+  inspector: ManifestInspector = stubInspector,
 ): AddonLifecycleDeps => ({
   home,
   store: createLifecycleStore(home.paths),
@@ -110,7 +118,7 @@ const makeDeps = (
   hostSdkVersion: "0.1.0",
   cliVersion: "0.1.0",
   npm,
-  inspector: stubInspector,
+  inspector,
   now: () => "2026-01-01T00:00:00.000Z",
   lockMetadata: (command) => ({
     pid: process.pid,
@@ -191,6 +199,42 @@ describe("REQ-INST-02 policy gates before npm and after staging", () => {
     const { readdir } = await import("node:fs/promises");
     const entries = await readdir(home.paths.generationsDir);
     expect(entries.some((e) => e.endsWith(".tmp"))).toBe(false);
+  });
+});
+
+describe("REQ-INST-07 spawn consent", () => {
+  const prepareCommunity = async () => {
+    const home = await makeTempHome();
+    const { npm } = makeFakeNpm("https://registry.npmjs.org/@community/x/-/x-1.0.0.tgz");
+    const deps = makeDeps(home, testPolicy, npm, spawnInspector);
+    const prepared = (await prepareInstall(deps, { spec: "@community/x" }))._unsafeUnwrap();
+    return { deps, prepared, home };
+  };
+  const stateOf = async (home: ReturnType<typeof createFsCliHome>) =>
+    JSON.parse(await readFile(home.paths.addonsStateFile, "utf8")) as {
+      addons: Record<string, { grants: { env: string[]; spawn: string[] } }>;
+    };
+
+  test("the preview names the executables the addon declares", async () => {
+    const { prepared } = await prepareCommunity();
+    expect(prepared.items[0]?.declared.spawn).toEqual(["devin"]);
+  });
+
+  test("--trust --grant-spawn records the executable", async () => {
+    const { deps, prepared, home } = await prepareCommunity();
+    const [view] = (
+      await commitPrepared(deps, prepared, { trust: true, grantEnv: ["A"], grantSpawn: ["devin"] })
+    )._unsafeUnwrap();
+    expect(view?.effective.spawn).toEqual(["devin"]);
+    expect((await stateOf(home)).addons["@community/x"]?.grants.spawn).toEqual(["devin"]);
+  });
+
+  test("--trust alone commits with spawn: [] and the view says devin is declared but not granted", async () => {
+    const { deps, prepared, home } = await prepareCommunity();
+    const [view] = (await commitPrepared(deps, prepared, { trust: true }))._unsafeUnwrap();
+    expect(view?.declared.spawn).toEqual(["devin"]);
+    expect(view?.effective.spawn).toEqual([]);
+    expect((await stateOf(home)).addons["@community/x"]?.grants.spawn).toEqual([]);
   });
 });
 

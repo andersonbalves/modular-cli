@@ -80,6 +80,7 @@ describe("REQ-INST-07/09 UpdateProgressView", () => {
         interactive: true,
         accepted: true,
         grantEnv: [],
+        grantSpawn: [],
       });
     });
     await tick();

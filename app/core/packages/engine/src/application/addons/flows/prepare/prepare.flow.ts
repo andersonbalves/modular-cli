@@ -53,6 +53,7 @@ export interface PreparedPackageItem {
   readonly cacheKey: CacheKey;
   readonly ceiling: PermissionCeiling;
   readonly existingGrant: readonly string[];
+  readonly existingSpawnGrant: readonly string[];
   readonly declared: PermissionDeclaration;
   readonly effective: GrantedPermissions;
   readonly requiresConsent: boolean;
@@ -286,6 +287,7 @@ export const prepareInstall = async (
       cacheKey: keyOf(stagedPkg),
       ceiling,
       existingGrant,
+      existingSpawnGrant,
       declared: inspected.value.permissions,
       effective: evaluated.effective,
       requiresConsent: trustTier === "community",

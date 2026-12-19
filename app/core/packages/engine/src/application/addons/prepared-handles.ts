@@ -36,6 +36,7 @@ const previewOf = (tx: PreparedAddonTransaction): readonly ConsentPreview[] =>
     effective: item.effective,
     ceiling: item.ceiling,
     existingGrant: item.existingGrant,
+    existingSpawnGrant: item.existingSpawnGrant,
     requiresConsent: item.requiresConsent,
   }));
 

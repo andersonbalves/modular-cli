@@ -19,6 +19,7 @@ const makePrepared = (requiresConsent: boolean): PreparedOperation => ({
       effective: { auth: false, env: [], spawn: [] },
       ceiling: { auth: false, env: [], spawn: [] },
       existingGrant: [],
+      existingSpawnGrant: [],
       requiresConsent,
     },
   ],
