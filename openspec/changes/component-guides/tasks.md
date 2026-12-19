@@ -33,7 +33,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 ## 5. Component guides (app/docs)
 
 - [x] 5.1 Red: generalize the media rule into `checkNamesMatch` with tests (missing and orphan, by kebab name, ignores other extensions). Green: implement; run the guide check in the build next to the media check, naming component or page (REQ-GUIDE-01).
-- [ ] 5.2 Add `app/docs/examples/components/` with one compilable example per component, a `tsconfig.json`, the build step that type-checks them in the isolated workspace against the built `sdk` and `tui-components`, and `<ExampleCode file />`; Red first: an example with a type error fails the build naming the file (REQ-GUIDE-02).
+- [x] 5.2 Add `app/docs/examples/components/` with one compilable example per component, a `tsconfig.json`, the build step that type-checks them in the isolated workspace against the built `sdk` and `tui-components`, and `<ExampleCode file />`; Red first: an example with a type error fails the build naming the file (REQ-GUIDE-02).
 - [ ] 5.3 Write `content/docs/addons/componentes/index.mdx` (summary table, gallery overview) and one guide per catalog component: purpose, when to use and when not, example, keys, GIF, `<ComponentProps>`; `meta.json` in catalog order; link the group from `addons/index.mdx`, `addons/tui.mdx` and `addons/showcase.mdx` (REQ-GUIDE-01, REQ-GUIDE-02, REQ-GIF-06).
 - [ ] 5.4 Show the GIF on the guide pages and keep it on the reference pages; verify the 390 px layout, reduced motion and blocked external requests with a headless browser (REQ-GIF-06, REQ-DX-11).
 

@@ -14,6 +14,7 @@ import {
   type Recording,
 } from "../../../../adapters/outbound/capture/observe.ts";
 import { checkLinks } from "../../../../adapters/outbound/reference/check-links.ts";
+import { checkExamples } from "../../../../adapters/outbound/reference/check-examples.ts";
 import {
   checkGuidePages,
   publishMedia,
@@ -173,6 +174,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       await writeCaptures(join(docs, "generated"), recordings);
       await workspace.run("pnpm", ["install", "--frozen-lockfile"], docs, "docs: install");
       await generateReference(workspace);
+      await checkExamples(workspace, docs);
       await captureTuiPreviews(workspace.snapshot, join(docs, "generated"));
       await captureSelection(workspace.snapshot, join(docs, "generated"), request.signal);
       await generateReviewedContent(workspace);

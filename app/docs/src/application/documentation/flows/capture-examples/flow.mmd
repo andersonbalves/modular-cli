@@ -12,7 +12,7 @@ flowchart TD
     V -->|valid| M{"D: purpose"}
     M -->|verify| X["E: discard recordings and report"]
     M -->|capture| W["E: stage and promote generated recordings"]
-    M -->|prepare or build| G["E: generate reference and reviewed content; P: match GIFs and guide pages to the catalog"]
+    M -->|prepare or build| G["E: generate reference, type-check guide examples and generate reviewed content; P: match GIFs and guide pages to the catalog"]
     G -->|prepare| P["E: promote development inputs"]
     G -->|build| N["E: export site and check links"]
     N --> S["E: promote complete site"]

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "@modular-cli/sdk": ["../../api/packages/sdk/dist/index.d.ts"],
+      "@modular-cli/tui-components": ["../../api/packages/tui-components/dist/index.d.ts"],
+      "react": ["../../api/packages/tui-components/node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": [
+        "../../api/packages/tui-components/node_modules/@types/react/jsx-runtime.d.ts"
+      ]
+    }
+  },
+  "include": ["components/*.tsx"]
+}
