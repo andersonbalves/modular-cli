@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { source } from "./source";
-import { expandExamples } from "./agent-content";
+import { expandExamples, prefixDocLinks } from "./agent-content";
 
 const basePath = process.env.DOCS_BASE_PATH ?? "";
 const profiles = {
@@ -21,10 +21,13 @@ export function markdownUrl(page: DocPage) {
 export async function agentPage(page: DocPage) {
   const path = page.absolutePath ?? join(process.cwd(), "content/docs", page.path);
   const raw = await readFile(path, "utf8");
-  const body = await expandExamples(raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, ""), (file) => {
-    const folder = file.includes("/") ? "examples" : "examples/components";
-    return readFile(join(process.cwd(), folder, file), "utf8");
-  });
+  const body = await expandExamples(
+    prefixDocLinks(raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, ""), basePath),
+    (file) => {
+      const folder = file.includes("/") ? "examples" : "examples/components";
+      return readFile(join(process.cwd(), folder, file), "utf8");
+    },
+  );
   return `# ${page.data.title}\n\nFonte: ${basePath}${page.url}\n\n${body}`;
 }
 

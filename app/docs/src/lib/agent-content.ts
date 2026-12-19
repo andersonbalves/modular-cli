@@ -19,3 +19,8 @@ export async function expandExamples(
   let index = 0;
   return content.replace(pattern, () => replacements[index++]!);
 }
+
+/** Keep root-relative documentation links usable when the site is hosted below a base path. */
+export function prefixDocLinks(content: string, basePath: string): string {
+  return basePath ? content.replace(/\]\(\/docs(?=\/|\))/g, `](${basePath}/docs`) : content;
+}
