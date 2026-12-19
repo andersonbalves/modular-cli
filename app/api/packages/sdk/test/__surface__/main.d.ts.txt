@@ -512,6 +512,9 @@ export declare const checkNamespace: (path: readonly string[], prefix: string) =
 /** Environment variable names an addon may request: `^[A-Z_][A-Z0-9_]*$` (REQ-ADDON-08). */
 export declare const ENV_NAME_PATTERN: RegExp;
 export declare const isValidEnvName: (value: unknown) => value is string;
+/** Executable names an addon may spawn: a bare file name, no path separator (REQ-ADDON-08). */
+export declare const EXECUTABLE_NAME_PATTERN: RegExp;
+export declare const isValidExecutableName: (value: unknown) => value is string;
 /** What an addon asks for in its manifest. A request only: the host decides what is granted. */
 export interface PermissionDeclaration {
 /**
@@ -526,11 +529,18 @@ readonly auth?: boolean;
 * @defaultValue `[]`
 */
 readonly env?: readonly string[];
+/**
+* Names of the executables the Addon starts through `context.process` (bare file names, no paths).
+*
+* @defaultValue `[]`
+*/
+readonly spawn?: readonly string[];
 }
 /** What the host actually granted (declared ∩ approved by the user). Never declared by the addon. */
 export interface GrantedPermissions {
 readonly auth: boolean;
 readonly env: readonly string[];
+readonly spawn: readonly string[];
 }
 export type TrustTier = "builtin" | "official" | "community";
 
@@ -842,7 +852,7 @@ export { defineCommand, type CommandArg, type CommandDefinition, type CommandOpt
 export { defineAddon, type AddonManifest, type ConfigField } from "./domain/manifest/manifest.js";
 export { ADDON_ID_MAX_LENGTH, isValidAddonId, validateManifest, } from "./domain/manifest/validate-manifest.js";
 export { GOVERNED_GROUPS, RESERVED_ROOTS, isGovernedGroup, isReservedRoot, } from "./domain/manifest/namespace.js";
-export { ENV_NAME_PATTERN, isValidEnvName, type GrantedPermissions, type PermissionDeclaration, type TrustTier, } from "./domain/manifest/permissions.js";
+export { ENV_NAME_PATTERN, isValidEnvName, EXECUTABLE_NAME_PATTERN, isValidExecutableName, type GrantedPermissions, type PermissionDeclaration, type TrustTier, } from "./domain/manifest/permissions.js";
 export type { CommandInput, ExecutionEnv, ExecutionMode, } from "./domain/execution/execution-env.js";
 export { canOpenTui, resolveExecutionMode, tuiWhenFlag, tuiWhenInteractive, tuiWhenMissingArgs, type ModeResolver, } from "./domain/execution/resolve-mode.js";
 export type { AddonContext } from "./domain/ports/addon-context.js";

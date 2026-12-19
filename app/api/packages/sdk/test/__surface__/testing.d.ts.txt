@@ -263,6 +263,9 @@ export declare const checkNamespace: (path: readonly string[], prefix: string) =
 /** Environment variable names an addon may request: `^[A-Z_][A-Z0-9_]*$` (REQ-ADDON-08). */
 export declare const ENV_NAME_PATTERN: RegExp;
 export declare const isValidEnvName: (value: unknown) => value is string;
+/** Executable names an addon may spawn: a bare file name, no path separator (REQ-ADDON-08). */
+export declare const EXECUTABLE_NAME_PATTERN: RegExp;
+export declare const isValidExecutableName: (value: unknown) => value is string;
 /** What an addon asks for in its manifest. A request only: the host decides what is granted. */
 export interface PermissionDeclaration {
 /**
@@ -277,11 +280,18 @@ readonly auth?: boolean;
 * @defaultValue `[]`
 */
 readonly env?: readonly string[];
+/**
+* Names of the executables the Addon starts through `context.process` (bare file names, no paths).
+*
+* @defaultValue `[]`
+*/
+readonly spawn?: readonly string[];
 }
 /** What the host actually granted (declared ∩ approved by the user). Never declared by the addon. */
 export interface GrantedPermissions {
 readonly auth: boolean;
 readonly env: readonly string[];
+readonly spawn: readonly string[];
 }
 export type TrustTier = "builtin" | "official" | "community";
 

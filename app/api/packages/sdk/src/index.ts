@@ -94,6 +94,8 @@ export {
 export {
   ENV_NAME_PATTERN,
   isValidEnvName,
+  EXECUTABLE_NAME_PATTERN,
+  isValidExecutableName,
   type GrantedPermissions,
   type PermissionDeclaration,
   type TrustTier,

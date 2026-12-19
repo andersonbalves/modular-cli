@@ -66,6 +66,7 @@ export const createTestContext = (options: TestContextOptions = {}): TestContext
   const permissions: GrantedPermissions = {
     auth: options.grantedPermissions?.auth ?? true,
     env: [...(options.grantedPermissions?.env ?? Object.keys(env))],
+    spawn: [...(options.grantedPermissions?.spawn ?? [])],
   };
   const session =
     options.session === undefined

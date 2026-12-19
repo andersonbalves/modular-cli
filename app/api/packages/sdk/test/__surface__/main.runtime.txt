@@ -5,6 +5,7 @@ ENVELOPE_SCHEMA_VERSION
 ENV_NAME_PATTERN
 ERROR_CATALOG
 ERROR_CATEGORIES
+EXECUTABLE_NAME_PATTERN
 EXIT_CODES
 EXIT_SUCCESS
 GOVERNED_GROUPS
@@ -39,6 +40,7 @@ isSupportedApiVersion
 isValidAddonId
 isValidEnvName
 isValidErrorCode
+isValidExecutableName
 match
 ok
 okAsync

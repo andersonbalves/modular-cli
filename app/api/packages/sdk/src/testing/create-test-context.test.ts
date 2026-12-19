@@ -13,7 +13,7 @@ describe("REQ-TKIT-02 defaults", () => {
     const context = createTestContext();
     expect(context.addonId).toBe("test-addon");
     expect(context.trustTier).toBe("official");
-    expect(context.permissions).toEqual({ auth: true, env: [] });
+    expect(context.permissions).toEqual({ auth: true, env: [], spawn: [] });
     expect(context.config.getCwd()).toBe("/workspace");
     expect(context.config.getCliSettings()).toEqual({ theme: "dark", telemetryEnabled: false });
     expect(context.config.getAddonSettings()).toEqual({});

@@ -86,4 +86,14 @@ describe("manifest properties", () => {
       }),
     );
   });
+
+  test("valid executable-name lists round-trip", () => {
+    const name = fc.stringMatching(/^[A-Za-z0-9][A-Za-z0-9._-]{0,20}$/);
+    fc.assert(
+      fc.property(fc.array(name, { maxLength: 5 }), (spawn) => {
+        const decoded = validateManifest(manifest({ permissions: { spawn } }))._unsafeUnwrap();
+        expect(decoded.permissions?.spawn).toEqual(spawn);
+      }),
+    );
+  });
 });
