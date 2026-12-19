@@ -2,8 +2,8 @@
 
 ## 1. api: frame in tui-components
 
-- [ ] 1.1 REQ-TUI-19: failing tests for `frameHeader` (root, subcommand, cut) and a `.pbt` width property; implement `src/domain/frame/frame-header.ts`; tests green
-- [ ] 1.2 REQ-TUI-16/19/20: failing `mount-tui.test.tsx` cases (header first row, subcommand header, full-screen view ends on the last row, `useScreen().rows` = rows − 1); add `commandPath` to `MountTuiOptions`, the private `HostFrame` and `reservedRows` in `TerminalProvider`; update surface snapshots after checking the diff; `pnpm run check` in `app/api` under the cap
+- [x] 1.1 REQ-TUI-19: failing tests for `frameHeader` (root, subcommand, cut) and a `.pbt` width property; implement `src/domain/frame/frame-header.ts`; tests green
+- [x] 1.2 REQ-TUI-16/19/20: failing `mount-tui.test.tsx` cases (header first row, subcommand header, full-screen view ends on the last row, `useScreen().rows` = rows − 1); add `commandPath` to `MountTuiOptions`, the private `HostFrame` and `reservedRows` in `TerminalProvider`; update surface snapshots after checking the diff; `pnpm run check` in `app/api` under the cap
 - [ ] 1.3 `task dev:unlink` (if linked) and `task dev:sync-api`
 
 ## 2. core: forward the command path

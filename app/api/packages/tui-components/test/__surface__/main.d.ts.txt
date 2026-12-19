@@ -518,13 +518,15 @@ import { type ReactNode } from "react";
 * sets `fullScreen` for views mounted on the alternate screen. Nested providers keep the outer
 * values they do not set.
 */
-export declare const TerminalProvider: ({ columns, rows, fullScreen, children, }: {
+export declare const TerminalProvider: ({ columns, rows, fullScreen, reservedRows, children, }: {
 /** Fixed width in columns. */
 readonly columns?: number;
 /** Fixed height in rows. */
 readonly rows?: number;
 /** Whether the view is drawn full screen (REQ-TUI-16). */
 readonly fullScreen?: boolean;
+/** Rows the Host frame takes from the terminal; `useScreen().rows` is the rest (REQ-TUI-16). */
+readonly reservedRows?: number;
 readonly children?: ReactNode;
 }) => import("react").JSX.Element;
 export declare const useTerminalColumns: () => number;
@@ -592,6 +594,12 @@ readonly view: TuiView;
 readonly input: CommandInput;
 /** The Addon context (config, logger, session...) passed to the view. */
 readonly context: AddonContext;
+/**
+* Path of the command being run, shown in the Host frame's header (REQ-TUI-19).
+*
+* @defaultValue `[addonId]`
+*/
+readonly commandPath?: readonly string[];
 /** Theme name. Default: the CLI setting from `context.config`. */
 readonly theme?: string;
 /**

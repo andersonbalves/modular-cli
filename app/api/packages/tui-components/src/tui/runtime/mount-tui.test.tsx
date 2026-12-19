@@ -99,3 +99,61 @@ describe("REQ-TUI-16 full-screen mount", () => {
     },
   );
 });
+
+/** Mounts a view on a terminal of the given size and returns the last frame Ink drew, as lines. */
+const frameOf = async (
+  view: MountTuiOptions["view"],
+  options: Partial<MountTuiOptions> = {},
+  rows = 24,
+): Promise<string[]> => {
+  const chunks: string[] = [];
+  const stream = Object.assign(new PassThrough(), { columns: 40, rows, isTTY: false });
+  stream.on("data", (chunk: Buffer) => chunks.push(chunk.toString()));
+  await mount(view, { stdout: stream as unknown as NodeJS.WriteStream, ...options });
+  return (chunks.at(-1) ?? "").replace(/\n$/u, "").split("\n");
+};
+
+const Body = ({ onExit }: TuiViewProps) => {
+  const { rows } = useScreen();
+  useEffect(() => onExit(0), [onExit]);
+  return <Text>{`corpo ${rows}`}</Text>;
+};
+
+describe("REQ-TUI-19 Host frame header", () => {
+  test("the header is the first row and the view starts on the second", async () => {
+    const lines = await frameOf(Body as MountTuiOptions["view"], { addonId: "devin" });
+    expect(lines.slice(0, 2)).toEqual(["devin", "corpo 23"]);
+  });
+
+  test("a subcommand shows the rest of its path", async () => {
+    const lines = await frameOf(Body as MountTuiOptions["view"], {
+      addonId: "config",
+      commandPath: ["config", "set"],
+    });
+    expect(lines[0]).toBe("config › set");
+  });
+
+  test("the header is cut to the terminal width", async () => {
+    const lines = await frameOf(Body as MountTuiOptions["view"], { addonId: "x".repeat(60) });
+    expect(lines[0]).toBe("x".repeat(40));
+  });
+
+  test("the header survives a view that throws", async () => {
+    const silence = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const lines = await frameOf(Broken as MountTuiOptions["view"], { addonId: "devin" });
+    silence.mockRestore();
+    expect(lines[0]).toBe("devin");
+  });
+});
+
+describe("REQ-TUI-20 Reserved Host footer", () => {
+  test("useScreen reports the body: the terminal's rows less the header", async () => {
+    const lines = await frameOf(Body as MountTuiOptions["view"], { fullScreen: true }, 30);
+    expect(lines[1]).toBe("corpo 29");
+  });
+
+  test("an empty footer takes no row: the frame fills the terminal exactly", async () => {
+    const lines = await frameOf(Body as MountTuiOptions["view"], { fullScreen: true }, 30);
+    expect(lines).toHaveLength(30);
+  });
+});

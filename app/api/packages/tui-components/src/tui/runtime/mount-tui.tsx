@@ -6,10 +6,12 @@ import {
   type TuiView,
   type TuiViewProps,
 } from "@modular-cli/sdk";
-import { render } from "ink";
-import { createElement, type ComponentType } from "react";
+import { Box, render, useWindowSize } from "ink";
+import { createElement, type ComponentType, type ReactNode } from "react";
+import { frameHeader } from "../../domain/frame/frame-header.js";
 import type { KeyConflict } from "../../domain/keymap/resolve-bindings.js";
 import { colorEnabledFor } from "@modular-cli/ui-core";
+import { Text } from "../data-display/data-display.js";
 import { AddonErrorBoundary } from "../boundary/AddonErrorBoundary.js";
 import { KeymapProvider } from "../providers/KeymapProvider.js";
 import { TerminalProvider } from "../providers/TerminalProvider.js";
@@ -24,6 +26,12 @@ export interface MountTuiOptions {
   readonly input: CommandInput;
   /** The Addon context (config, logger, session...) passed to the view. */
   readonly context: AddonContext;
+  /**
+   * Path of the command being run, shown in the Host frame's header (REQ-TUI-19).
+   *
+   * @defaultValue `[addonId]`
+   */
+  readonly commandPath?: readonly string[];
   /** Theme name. Default: the CLI setting from `context.config`. */
   readonly theme?: string;
   /**
@@ -52,6 +60,30 @@ export interface MountTuiOptions {
   /** The view threw while rendering: `INTERNAL/UNEXPECTED_FAILURE`. */
   readonly onError?: (error: CliError) => void;
 }
+
+/** Rows the Host frame's header takes; the footer takes none while it is empty (REQ-TUI-19/20). */
+const FRAME_ROWS = 1;
+
+/** The Host's header above the view; full screen it fills the terminal so the view ends on the last row. */
+const HostFrame = ({
+  header,
+  fullScreen,
+  children,
+}: {
+  readonly header: (columns: number) => string;
+  readonly fullScreen: boolean;
+  readonly children: ReactNode;
+}) => {
+  const { rows, columns } = useWindowSize();
+  return (
+    <Box flexDirection="column" {...(fullScreen ? { height: rows } : {})}>
+      <Text tone="text.secondary">{header(columns)}</Text>
+      <Box flexDirection="column" flexGrow={1}>
+        {children}
+      </Box>
+    </Box>
+  );
+};
 
 /**
  * Renders an addon view with the host's single `react`/`ink` and resolves with its exit code when it
@@ -86,17 +118,24 @@ export const mountTui = async (options: MountTuiOptions): Promise<number> => {
         {...(options.onConflict === undefined ? {} : { onConflict: options.onConflict })}
         onCancel={(error) => finish(exitCodeOf(error))}
       >
-        <AddonErrorBoundary
-          addonId={options.addonId}
-          onError={(error) => {
-            options.onError?.(error);
-            finish(exitCodeOf(error));
-          }}
+        <HostFrame
+          fullScreen={options.fullScreen === true}
+          header={(columns) =>
+            frameHeader(options.addonId, options.commandPath ?? [options.addonId], columns)
+          }
         >
-          <TerminalProvider fullScreen={options.fullScreen === true}>
-            {createElement(options.view as ComponentType<TuiViewProps>, props)}
-          </TerminalProvider>
-        </AddonErrorBoundary>
+          <AddonErrorBoundary
+            addonId={options.addonId}
+            onError={(error) => {
+              options.onError?.(error);
+              finish(exitCodeOf(error));
+            }}
+          >
+            <TerminalProvider fullScreen={options.fullScreen === true} reservedRows={FRAME_ROWS}>
+              {createElement(options.view as ComponentType<TuiViewProps>, props)}
+            </TerminalProvider>
+          </AddonErrorBoundary>
+        </HostFrame>
       </KeymapProvider>
     </ThemeProvider>
   );
