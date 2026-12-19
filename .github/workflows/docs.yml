@@ -1,0 +1,54 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "docs/**", "server/**", "Taskfile.yml", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/api/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: go-task/setup-task@v1
+      # The lockfiles pin -dev versions that exist only in the local Verdaccio, so publish and re-pin first.
+      - run: task registry:up
+      - run: |
+          task api:install core:install examples:install
+          pnpm --dir app/docs install --frozen-lockfile
+          pnpm --dir app/docs/tools/typedoc install --frozen-lockfile
+      - run: task dev:sync-api
+      # Project Pages are served under /<repository>.
+      - run: task docs:build
+        env:
+          DOCS_BASE_PATH: /${{ github.event.repository.name }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/docs/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
