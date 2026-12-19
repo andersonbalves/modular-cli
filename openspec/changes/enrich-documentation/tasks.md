@@ -51,7 +51,7 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 - [x] 7.1 Red: add a check test that fails when `CONTRIBUTING.md` is missing or `README.md` does not link to it.
 - [x] 7.2 Green: write `CONTRIBUTING.md` (OpenSpec required for behavior changes, branch from `origin/main`, atomic Conventional Commits, PR to `main`, FCIS boundaries, unit twin and typed test suffixes, flow and handler names, never commit `dev:link`, heavy suites under the cap, Verdaccio running, optional `agg` installation for GIFs), linking `AGENTS.md`; verify the check passes.
 - [x] 7.3 Replace `arquitetura/contribuicao.mdx` with a short summary and link; delete `docs/EVIDENCIA_DE_TESTES.md` after moving its still-valid points; verify the link check passes.
-- [ ] 7.4 Verify rules in `CONTRIBUTING.md` agree with `AGENTS.md` by a reviewer checklist recorded in the PR.
+- [x] 7.4 Verify rules in `CONTRIBUTING.md` agree with `AGENTS.md` by a reviewer checklist recorded in the PR.
 
 ## 8. Component demo GIFs (REQ-GIF-01 to REQ-GIF-06, REQ-DEV-15, REQ-DX-11)
 
@@ -66,9 +66,9 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 9. Final integration
 
-- [ ] 9.1 Accept ADR 0021, update `GLOSSARY.md` if a term was added, and update `openspec/specs` through archive; verify `openspec validate enrich-documentation --strict` passes.
-- [ ] 9.2 Run `task check` and `task docs:build` and `task docs:verify` one at a time under the memory cap, with logs; record the actual commands, results and `Memory peak` in the PR.
-- [ ] 9.3 Open the site from the static export under a base path and follow the Addon path end to end; verify navigation, search, themes, GIFs and diagrams with external requests blocked.
+- [x] 9.1 Accept ADR 0021, update `GLOSSARY.md` if a term was added, and update `openspec/specs` through archive; verify `openspec validate enrich-documentation --strict` passes.
+- [x] 9.2 Run `task check` and `task docs:build` and `task docs:verify` one at a time under the memory cap, with logs; record the actual commands, results and `Memory peak` in the PR.
+- [x] 9.3 Open the site from the static export under a base path and follow the Addon path end to end; verify navigation, search, themes, GIFs and diagrams with external requests blocked.
 
 ## Workflow follow-up
 
