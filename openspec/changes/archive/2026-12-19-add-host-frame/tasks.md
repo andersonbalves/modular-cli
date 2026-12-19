@@ -18,13 +18,9 @@
 
 ## 4. Docs, skill, ADR
 
-- [ ] 4.1 `addons/tui.mdx` and `addons/sdk/telas.mdx`: the Host frame, the reserved footer and that `useScreen()` gives the body size; skill `.agents/skills/modular-cli-addon/references/tui.md`; GLOSSARY "Host frame"; ADR 0024 gains the frame as the Host's reserved area
+- [x] 4.1 `addons/tui.mdx` and `addons/sdk/telas.mdx`: the Host frame, the reserved footer and that `useScreen()` gives the body size; skill `.agents/skills/modular-cli-addon/references/tui.md`; GLOSSARY "Host frame"; ADR 0024 gains the frame as the Host's reserved area
 - [ ] 4.2 Re-capture every GIF (`task docs:gifs`), review sample frames of a component and of Devin, then `task docs:check` and `task docs:build` green
 
 ## 5. Gates
 
-- [ ] 5.1 `openspec validate add-host-frame --strict`; commitlint over the new commits; record commands and results in the PR
-
-## Workflow follow-up
-
-- Archive after `move-acp-to-addon-kit`, sync the specs and push to PR #33.
+- [x] 5.1 `openspec validate add-host-frame --strict`; commitlint over the new commits; record commands and results in the PR
