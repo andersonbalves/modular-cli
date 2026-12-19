@@ -6,5 +6,9 @@ export const sections = [
     description: "Crie e publique seus Addons",
   },
   { href: "/docs/referencia", title: "Referência", description: "Comandos, SDK e componentes" },
-  { href: "/docs/arquitetura", title: "Arquitetura", description: "Fluxos e decisões do projeto" },
+  {
+    href: "/docs/arquitetura",
+    title: "Desenvolver a CLI",
+    description: "Arquitetura e contribuição",
+  },
 ] as const;

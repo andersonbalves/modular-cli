@@ -5,6 +5,7 @@ import { responseExamples } from "../../domain/documentation/capture/response-ex
 import { isSafe } from "../../domain/documentation/capture/validation.ts";
 import { CopyCommand } from "./terminal-controls";
 import { Replay } from "./terminal-replay";
+import { TerminalBar } from "./terminal-bar";
 
 type Example = Readonly<{
   command: string;
@@ -54,7 +55,9 @@ export async function Terminal({ id }: { id: string }) {
     });
     return (
       <figure className="terminal-example not-prose">
-        <TerminalBar command={command} />
+        <TerminalBar title="Terminal">
+          <CopyCommand command={command} />
+        </TerminalBar>
         <div className="terminal-body">
           <Prompt command={command} />
           <div
@@ -74,7 +77,9 @@ export async function Terminal({ id }: { id: string }) {
   if (!isSafe(transcript, [])) throw new Error(`Unsafe terminal transcript: ${id}`);
   return (
     <figure className="terminal-example not-prose">
-      <TerminalBar command={command} />
+      <TerminalBar title="Terminal">
+        <CopyCommand command={command} />
+      </TerminalBar>
       <div className="terminal-body">
         <Prompt command={command} />
         <Replay cast={cast} />
@@ -84,20 +89,6 @@ export async function Terminal({ id }: { id: string }) {
         <pre>{transcript}</pre>
       </details>
     </figure>
-  );
-}
-
-function TerminalBar({ command }: { command: string }) {
-  return (
-    <figcaption className="terminal-bar">
-      <span className="terminal-dots" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
-      <span className="terminal-title">Terminal</span>
-      <CopyCommand command={command} />
-    </figcaption>
   );
 }
 

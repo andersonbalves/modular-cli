@@ -3,6 +3,7 @@ import { apiIndex } from "../../../lib/api-reference";
 import { createSearchAPI } from "fumadocs-core/search/server";
 import { commandPages } from "../../../components/reference/command-index";
 import { source } from "../../../lib/source";
+import { audienceTags } from "../../../lib/search-audience";
 
 export const revalidate = false;
 
@@ -14,6 +15,7 @@ export const { staticGET: GET } = createSearchAPI("advanced", {
         url: page.url,
         title: page.data.title,
         description: page.data.description,
+        tag: audienceTags(page.url),
         structuredData: await page.data.structuredData(),
       })),
     );
@@ -22,6 +24,7 @@ export const { staticGET: GET } = createSearchAPI("advanced", {
       url: `/docs/referencia/comandos/${command.route}`,
       title: command.title,
       description: command.summary,
+      tag: ["cli", "addons", "core"],
       structuredData: {
         headings: [],
         contents: [
@@ -42,6 +45,7 @@ export const { staticGET: GET } = createSearchAPI("advanced", {
         url: symbol.url,
         title: symbol.name,
         description: commentText(symbol.comment?.summary),
+        tag: ["addons", "core"],
         structuredData: {
           headings: [],
           contents: (symbol.children ?? []).map((member) => ({
