@@ -30,10 +30,14 @@ jobs:
       # The lockfiles pin -dev versions that exist only in the local Verdaccio, so publish and re-pin first.
       - run: task registry:up
       - run: |
-          task api:install core:install examples:install
+          task api:install
           pnpm --dir app/docs install --frozen-lockfile
           pnpm --dir app/docs/tools/typedoc install --frozen-lockfile
+      # publish:dev runs the full check by default; here building the dist is enough.
       - run: task dev:sync-api
+        env:
+          MODULAR_CLI_PUBLISH_CHECK: pnpm run build
+      - run: task core:install examples:install
       # Project Pages are served under /<repository>.
       - run: task docs:build
         env:

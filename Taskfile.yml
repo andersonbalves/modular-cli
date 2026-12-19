@@ -127,13 +127,16 @@ tasks:
       # pnpm up does not re-resolve a dist-tag already recorded in a lockfile, so pass the exact version.
       - |
         for project in core addons-examples; do
+          specs=""
           for name in sdk ui-core tui-components; do
             version=$(pnpm --dir app/api view "@modular-cli/$name" dist-tags.dev)
             # Only packages the project declares: pnpm refuses versions for anything else.
             if grep -qs "\"@modular-cli/$name\"" app/$project/package.json app/$project/packages/*/package.json app/$project/packages/modules/*/package.json; then
-              pnpm --dir app/$project up -r "@modular-cli/$name@$version"
+              specs="$specs @modular-cli/$name@$version"
             fi
           done
+          # One call per project: updating one package re-resolves the others, whose old version may be gone.
+          pnpm --dir app/$project up -r $specs
         done
 
   release:dev:
