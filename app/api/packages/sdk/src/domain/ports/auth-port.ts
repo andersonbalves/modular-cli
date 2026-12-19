@@ -9,6 +9,11 @@ export interface AuthSession {
 }
 
 export interface SessionRequirement {
+  /**
+   * Scopes the session must have; a session without one of them fails with `AUTH`.
+   *
+   * @defaultValue `[]`
+   */
   readonly scopes?: readonly string[];
 }
 

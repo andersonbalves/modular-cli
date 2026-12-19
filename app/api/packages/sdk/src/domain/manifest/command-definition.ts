@@ -8,9 +8,15 @@ import type { HeadlessContext } from "../ports/headless-context.js";
 import { isNonEmptyString, isRecord, issue, type Checked, type Issue } from "./issue.js";
 
 export interface CommandArg {
+  /** Name shown in help and the key of the value in `input.args`; lowercase kebab-case. */
   readonly name: string;
+  /** One line shown in help. */
   readonly description?: string;
-  /** Defaults to false. */
+  /**
+   * Whether the command fails with `VALIDATION` when the value is missing.
+   *
+   * @defaultValue `false`
+   */
   readonly required?: boolean;
   /** Collects the remaining positional values; only the last argument may be variadic. */
   readonly variadic?: boolean;
@@ -19,10 +25,19 @@ export interface CommandArg {
 export type CommandOptionType = "string" | "number" | "boolean";
 
 export interface CommandOption {
+  /** Long name, used as `--name`; lowercase kebab-case. */
   readonly name: string;
+  /** One-letter alias, used as `-x`. */
   readonly short?: string;
+  /** One line shown in help. */
   readonly description?: string;
+  /** How the value is parsed: `string`, `number` or `boolean` (a flag without value). */
   readonly type: CommandOptionType;
+  /**
+   * Whether the command fails with `VALIDATION` when the option is missing.
+   *
+   * @defaultValue `false`
+   */
   readonly required?: boolean;
 }
 
@@ -35,7 +50,9 @@ export interface HeadlessModule {
 }
 
 export interface TuiViewProps {
+  /** Parsed arguments and options of the command. */
   readonly input: CommandInput;
+  /** The ports the view may use: config, logger, auth, storage and the like. */
   readonly context: AddonContext;
   /** Ends the view; `mountTui` resolves with this exit code. */
   readonly onExit: (exitCode: number) => void;
@@ -51,17 +68,24 @@ export interface TuiModule {
 export interface CommandDefinition {
   /** Lowercase kebab-case segments, e.g. `["skills", "list"]`. */
   readonly path: readonly string[];
+  /** One line shown in the command list. */
   readonly summary: string;
+  /** Longer text shown in the command's help. */
   readonly description?: string;
+  /** Full command lines shown in the command's help. */
   readonly examples?: readonly string[];
+  /** Positional arguments, in order. */
   readonly args?: readonly CommandArg[];
+  /** Named options. */
   readonly options?: readonly CommandOption[];
+  /** Picks `tui` or `headless` from the input and the environment when the command has both loaders. */
   readonly resolveMode?: ModeResolver;
   /**
    * Stage 2 of lazy loading: imported only when the command runs headless. A command declares
    * `loadHeadless`, `loadTui` or both (REQ-ADDON-09); one without `loadHeadless` is view-only.
    */
   readonly loadHeadless?: () => Promise<HeadlessModule>;
+  /** Stage 2 of lazy loading: imported only when the command opens its Ink view. */
   readonly loadTui?: () => Promise<TuiModule>;
 }
 
