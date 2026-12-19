@@ -54,7 +54,7 @@ const standard =
 const mount = (
   handlers: Handlers,
   props: Partial<Pick<AgentChatViewProps, "extension" | "flushMs" | "initialPrompt" | "open">> = {},
-  terminal: { fullScreen?: boolean; rows?: number } = {},
+  terminal: { fullScreen?: boolean; rows?: number; reservedRows?: number } = {},
 ) => {
   const agent = fakeAgent(handlers);
   const context = createTestContext({ process: agent.handler });
@@ -723,13 +723,13 @@ describe("REQ-AGENT-14 full-screen layout", () => {
     },
   }));
 
-  test("the prompt, status and keys stay at the bottom; the transcript shows its end and pgup scrolls", async () => {
-    const chat = mount(answering, {}, { fullScreen: true, rows: 20 });
+  test("the prompt, status and keys stay at the bottom of the body under the Host header; pgup scrolls", async () => {
+    const chat = mount(answering, {}, { fullScreen: true, rows: 20, reservedRows: 1 });
     await chat.ready();
     await chat.send("conte até 40");
     await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("linha 39"));
     const lines = (chat.view.lastFrame() ?? "").split("\n");
-    expect(lines).toHaveLength(20);
+    expect(lines).toHaveLength(19);
     expect(lines.slice(-4).join("\n")).toContain("Mensagem ou /comando");
     expect(lines.at(-1)).toContain("pgup/pgdown");
     expect(chat.view.lastFrame()).not.toContain("linha 30");

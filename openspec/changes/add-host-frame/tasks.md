@@ -13,8 +13,8 @@
 
 ## 3. addons-examples
 
-- [ ] 3.1 REQ-AGENT-14: update the kit's full-screen chat test to expect the header row; bump api versions; `pnpm run check` in `app/addons-examples` under the cap
-- [ ] 3.2 Run `task cli -- devin` with the demo agent in a 30-row terminal: header on row 1, chat footer on the last rows, `pgup` scrolls
+- [x] 3.1 REQ-AGENT-14: update the kit's full-screen chat test to expect the header row; bump api versions; `pnpm run check` in `app/addons-examples` under the cap
+- [x] 3.2 Run `task cli -- devin` with the demo agent in a 30-row terminal: header on row 1, chat footer on the last rows, `pgup` scrolls
 
 ## 4. Docs, skill, ADR
 
