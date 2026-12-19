@@ -1,0 +1,23 @@
+---
+title: Blocos
+description: Os oito blocos de apresentação que um handler pode devolver, um por página.
+---
+
+Os blocos são a parte da saída de um handler feita para **pessoas**. O vocabulário é fechado (veja [`BLOCK_KINDS`](/docs/referencia/api/sdk/BLOCK_KINDS/)): um bloco fora dele faz o comando falhar com `INTERNAL/INVALID_ADDON_OUTPUT`, antes de qualquer escrita. O Host desenha cada bloco com o tema, a largura do terminal e `NO_COLOR` ([apresentação a cargo do Host](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)); o Addon nunca escreve no terminal.
+
+| Bloco | Quando usar |
+| :--- | :--- |
+| [`status`](/docs/addons/respostas/blocos/status/) | Use para o resultado do comando em uma linha. |
+| [`text`](/docs/addons/respostas/blocos/text/) | Use para um parágrafo, ou para o próximo passo. |
+| [`table`](/docs/addons/respostas/blocos/table/) | Use para uma lista de registros com as mesmas colunas. |
+| [`tree`](/docs/addons/respostas/blocos/tree/) | Use para uma hierarquia, como pastas ou dependências. |
+| [`keyValue`](/docs/addons/respostas/blocos/key-value/) | Use para os campos de um único registro. |
+| [`section`](/docs/addons/respostas/blocos/section/) | Use para agrupar blocos sob um título. |
+| [`list`](/docs/addons/respostas/blocos/list/) | Use para enumerações curtas, com marcadores ou numeradas. |
+| [`code`](/docs/addons/respostas/blocos/code/) | Use para um comando ou trecho que a pessoa vai copiar. |
+
+Para ver todos desenhados no seu terminal, execute `modular-cli showcase blocks`, ou um só: `modular-cli showcase blocks --kind table`.
+
+<Callout type="warn" title="Texto simples">
+Passe texto simples: o Host remove sequências de controle e de escape de toda string. Nunca use `console.log`, `process.stdout.write` nem códigos ANSI; isso corrompe o envelope `--json`.
+</Callout>

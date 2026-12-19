@@ -1,0 +1,30 @@
+---
+title: Bloco status
+description: Use para o resultado do comando em uma linha.
+---
+
+Resultado, aviso ou falha curta com um nível: `success`, `error`, `warning` ou `info`. O nível escolhe o símbolo e a cor.
+
+## Quando usar
+
+Use para o resultado do comando em uma linha.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="status" />
+
+- [`STATUS_BLOCK_LEVELS`](/docs/referencia/api/sdk/STATUS_BLOCK_LEVELS/) lista os quatro níveis.
+
+## Handler
+
+<ExampleCode file="sdk/bloco-status.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind status`:
+
+<Terminal id="blocks-status" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

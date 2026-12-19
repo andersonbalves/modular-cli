@@ -1,0 +1,30 @@
+---
+title: Erro NETWORK
+description: Falhas da categoria NETWORK, com código de saída 6.
+---
+
+A categoria `NETWORK` tem **código de saída 6**. A comunicação falhou: servidor fora do ar, sem conexão, tempo esgotado.
+
+## Quando usar
+
+Para falhas de transporte. Um status HTTP de erro **não** é uma falha de rede: `auth.fetch` o devolve como `Ok(Response)`, e você decide o que fazer. Sugira verificar a conexão ou a VPN, e guarde a causa original em `cause`.
+
+## Como criar
+
+<ExampleCode file="sdk/erro-network.ts" />
+
+`cliError.network` recebe o `code` estável (`UPPER_SNAKE_CASE`), a mensagem e, opcionalmente, `hint`, `details`, `recoverable` e `cause`; veja [Erros](/docs/addons/sdk/erros/).
+
+## Saída para pessoas
+
+O Host escreve a falha em `stderr`, com a categoria entre colchetes e a dica abaixo. Este é o resultado real de `modular-cli showcase errors --category network`:
+
+<Terminal id="errors-network" />
+
+## Saída com `--json`
+
+Com `--json`, o Host escreve o envelope de falha em `stdout`. Ele tem o mesmo conteúdo, sem `cause`, e acrescenta `source`, o Addon de origem:
+
+<Terminal id="errors-network-json" />
+
+O código de saída é 6 nos dois casos; confira o [resumo das categorias](/docs/addons/respostas/codigos-de-saida/).

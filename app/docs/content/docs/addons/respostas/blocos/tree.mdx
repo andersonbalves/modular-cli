@@ -1,0 +1,31 @@
+---
+title: Bloco tree
+description: Use para uma hierarquia, como pastas ou dependências.
+---
+
+Nós com um rótulo e filhos opcionais, desenhados com recuo.
+
+## Quando usar
+
+Use para uma hierarquia, como pastas ou dependências.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="tree" />
+
+
+<ApiTypeTable package="sdk" name="TreeBlockNode" />
+
+## Handler
+
+<ExampleCode file="sdk/bloco-tree.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind tree`:
+
+<Terminal id="blocks-tree" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

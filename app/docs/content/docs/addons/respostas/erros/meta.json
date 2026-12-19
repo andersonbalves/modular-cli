@@ -1,0 +1,13 @@
+{
+  "title": "Erros",
+  "pages": [
+    "index",
+    "internal",
+    "validation",
+    "auth",
+    "not-found",
+    "conflict",
+    "network",
+    "cancelled"
+  ]
+}

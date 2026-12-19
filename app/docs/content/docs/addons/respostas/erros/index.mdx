@@ -1,0 +1,18 @@
+---
+title: Erros
+description: As sete categorias de falha, o código de saída de cada uma e a saída real das demonstrações.
+---
+
+Toda falha de um comando é um `CliError` com uma de sete **categorias**. A categoria decide o código de saída e a página que explica a saída; o `code` é o identificador estável que scripts podem comparar.
+
+| Categoria | Código de saída | Página |
+| :--- | :--- | :--- |
+| `INTERNAL` | 1 | [INTERNAL](/docs/addons/respostas/erros/internal/) |
+| `VALIDATION` | 2 | [VALIDATION](/docs/addons/respostas/erros/validation/) |
+| `AUTH` | 3 | [AUTH](/docs/addons/respostas/erros/auth/) |
+| `NOT_FOUND` | 4 | [NOT_FOUND](/docs/addons/respostas/erros/not-found/) |
+| `CONFLICT` | 5 | [CONFLICT](/docs/addons/respostas/erros/conflict/) |
+| `NETWORK` | 6 | [NETWORK](/docs/addons/respostas/erros/network/) |
+| `CANCELLED` | 130 | [CANCELLED](/docs/addons/respostas/erros/cancelled/) |
+
+Para provocar cada uma no seu terminal: `modular-cli showcase errors --category not-found`. Para saber como criar um erro, veja [Erros](/docs/addons/sdk/erros/) no guia do SDK.

@@ -1,0 +1,30 @@
+---
+title: Erro INTERNAL
+description: Falhas da categoria INTERNAL, com código de saída 1.
+---
+
+A categoria `INTERNAL` tem **código de saída 1**. Algo que o Addon não previu: um defeito, não um erro de quem usa. Nunca é recuperável.
+
+## Quando usar
+
+Raramente à mão: o Host já converte exceções soltas em `INTERNAL/UNEXPECTED_FAILURE`. Crie uma quando detectar um estado impossível. Peça para executar com `--verbose` e reportar o problema.
+
+## Como criar
+
+<ExampleCode file="sdk/erro-internal.ts" />
+
+`cliError.internal` recebe o `code` estável (`UPPER_SNAKE_CASE`), a mensagem e, opcionalmente, `hint`, `details`, `recoverable` e `cause`; veja [Erros](/docs/addons/sdk/erros/).
+
+## Saída para pessoas
+
+O Host escreve a falha em `stderr`, com a categoria entre colchetes e a dica abaixo. Este é o resultado real de `modular-cli showcase errors --category internal`:
+
+<Terminal id="errors-internal" />
+
+## Saída com `--json`
+
+Com `--json`, o Host escreve o envelope de falha em `stdout`. Ele tem o mesmo conteúdo, sem `cause`, e acrescenta `source`, o Addon de origem:
+
+<Terminal id="errors-internal-json" />
+
+O código de saída é 1 nos dois casos; confira o [resumo das categorias](/docs/addons/respostas/codigos-de-saida/).

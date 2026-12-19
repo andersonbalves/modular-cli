@@ -1,0 +1,30 @@
+---
+title: Erro NOT_FOUND
+description: Falhas da categoria NOT_FOUND, com código de saída 4.
+---
+
+A categoria `NOT_FOUND` tem **código de saída 4**. O recurso pedido não existe: uma skill desconhecida, um arquivo que não está lá, um id sem registro.
+
+## Quando usar
+
+Quando a busca por um nome ou id volta vazia e quem pediu esperava encontrar. Ponha o nome procurado em `details` e diga como listar os que existem.
+
+## Como criar
+
+<ExampleCode file="sdk/erro-not-found.ts" />
+
+`cliError.notFound` recebe o `code` estável (`UPPER_SNAKE_CASE`), a mensagem e, opcionalmente, `hint`, `details`, `recoverable` e `cause`; veja [Erros](/docs/addons/sdk/erros/).
+
+## Saída para pessoas
+
+O Host escreve a falha em `stderr`, com a categoria entre colchetes e a dica abaixo. Este é o resultado real de `modular-cli showcase errors --category not-found`:
+
+<Terminal id="errors-not-found" />
+
+## Saída com `--json`
+
+Com `--json`, o Host escreve o envelope de falha em `stdout`. Ele tem o mesmo conteúdo, sem `cause`, e acrescenta `source`, o Addon de origem:
+
+<Terminal id="errors-not-found-json" />
+
+O código de saída é 4 nos dois casos; confira o [resumo das categorias](/docs/addons/respostas/codigos-de-saida/).

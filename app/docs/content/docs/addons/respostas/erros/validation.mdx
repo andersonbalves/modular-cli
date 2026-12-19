@@ -1,0 +1,30 @@
+---
+title: Erro VALIDATION
+description: Falhas da categoria VALIDATION, com código de saída 2.
+---
+
+A categoria `VALIDATION` tem **código de saída 2**. O que a pessoa informou não serve: argumento ausente, valor fora do intervalo, opção desconhecida, dado que não passou no esquema.
+
+## Quando usar
+
+Antes de qualquer efeito. O Host também usa esta categoria para um comando desconhecido e para `decode` que falha. Diga o que corrigir, e sugira o comando em `hint`.
+
+## Como criar
+
+<ExampleCode file="sdk/erro-validation.ts" />
+
+`cliError.validation` recebe o `code` estável (`UPPER_SNAKE_CASE`), a mensagem e, opcionalmente, `hint`, `details`, `recoverable` e `cause`; veja [Erros](/docs/addons/sdk/erros/).
+
+## Saída para pessoas
+
+O Host escreve a falha em `stderr`, com a categoria entre colchetes e a dica abaixo. Este é o resultado real de `modular-cli showcase errors --category validation`:
+
+<Terminal id="errors-validation" />
+
+## Saída com `--json`
+
+Com `--json`, o Host escreve o envelope de falha em `stdout`. Ele tem o mesmo conteúdo, sem `cause`, e acrescenta `source`, o Addon de origem:
+
+<Terminal id="errors-validation-json" />
+
+O código de saída é 2 nos dois casos; confira o [resumo das categorias](/docs/addons/respostas/codigos-de-saida/).

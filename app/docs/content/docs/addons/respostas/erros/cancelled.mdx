@@ -1,0 +1,16 @@
+---
+title: Erro CANCELLED
+description: A categoria CANCELLED, com código de saída 130, é produzida pelo Host.
+---
+
+A categoria `CANCELLED` tem **código de saída 130**. Ela representa a operação interrompida pela pessoa, por exemplo com `Ctrl+C`.
+
+## Quem a produz
+
+O Host produz esta falha quando a execução é cancelada, com o código `OPERATION_CANCELLED`. **Um Addon não a devolve**: se o seu handler escutar o cancelamento, ele deve parar o trabalho e deixar o Host encerrar o comando. Por isso o Showcase não tem uma demonstração desta categoria, e esta página não traz uma captura.
+
+## Se você precisa dela
+
+`cliError.cancelled()` existe, com a mensagem e o código padrão, para o Host e para os testes. No kit de testes, uma fixture de `verifyAddon` com `cancel: true` confere que o Addon termina em `CANCELLED` quando a execução já começa cancelada; veja o [kit de testes](/docs/addons/sdk/testes/).
+
+O envelope `--json` de uma falha `CANCELLED` tem a mesma forma das outras ([Envelopes](/docs/addons/respostas/envelopes/)), e o resumo de todas as categorias está em [Códigos de saída](/docs/addons/respostas/codigos-de-saida/).

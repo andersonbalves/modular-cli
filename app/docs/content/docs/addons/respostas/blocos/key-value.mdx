@@ -1,0 +1,31 @@
+---
+title: Bloco keyValue
+description: Use para os campos de um único registro.
+---
+
+Pares de nome e valor, alinhados em duas colunas. Para vários registros com os mesmos campos, prefira [`table`](/docs/addons/respostas/blocos/table/).
+
+## Quando usar
+
+Use para os campos de um único registro.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="keyValue" />
+
+
+<ApiTypeTable package="sdk" name="KeyValueEntry" />
+
+## Handler
+
+<ExampleCode file="sdk/bloco-key-value.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind keyValue`:
+
+<Terminal id="blocks-key-value" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.
