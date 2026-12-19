@@ -1,0 +1,26 @@
+---
+title: Porta logger
+description: Registros de log que o Host grava e filtra.
+---
+
+`logger` registra o que aconteceu durante o comando. O Host decide o destino e o nível mostrado (os de depuração aparecem com `--verbose`), e acrescenta o id do Addon a cada registro. Nada disso vai para a saída do comando, então o `--json` continua intacto.
+
+## Exemplo
+
+<ExampleCode file="sdk/porta-logger.ts" />
+
+## Métodos
+
+<ApiTypeTable package="sdk" name="LoggerPort" />
+
+`debug`, `info`, `warn` e `error` são síncronos e nunca falham. `critical` devolve um `ResultAsync`: ele resolve quando o registro foi guardado com segurança, e uma falha é um valor, nunca uma exceção.
+
+Os metadados são um [`LogMetadata`](/docs/referencia/api/sdk/LogMetadata/): um objeto somente leitura de campos extras, como `{ origem: "cache" }`.
+
+<Callout type="warn" title="Não registre segredos">
+O Host redige o que reconhece como credencial, mas a regra é sua: não passe tokens, senhas nem dados pessoais em `message` ou `metadata`.
+</Callout>
+
+## Nos testes
+
+`captures.logs` guarda cada chamada com nível, mensagem e metadados, na ordem em que ocorreram.

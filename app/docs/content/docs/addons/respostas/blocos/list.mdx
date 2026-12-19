@@ -1,0 +1,29 @@
+---
+title: Bloco list
+description: Use para enumerações curtas, com marcadores ou numeradas.
+---
+
+Um item por linha, com marcadores ou, com `ordered: true`, numerados.
+
+## Quando usar
+
+Use para enumerações curtas, com marcadores ou numeradas.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="list" />
+
+
+## Handler
+
+<ExampleCode file="sdk/bloco-list.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind list`:
+
+<Terminal id="blocks-list" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

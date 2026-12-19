@@ -1,0 +1,28 @@
+---
+title: Encadeie resultados
+description: andThen, map e safeTry compõem passos que podem falhar.
+---
+
+Quando um passo depende do anterior, **encadeie** em vez de verificar `isErr()` a cada linha. O primeiro `Err` interrompe a cadeia e chega a quem chamou, intacto.
+
+## Faça
+
+<ExampleCode file="fp/encadear.ts" />
+
+- `map` transforma o valor de um `Ok`; não mexe no `Err`.
+- `andThen` encadeia um passo que também devolve `Result`.
+- `mapErr` transforma o erro, por exemplo para trocar a categoria.
+- `safeTry` com `yield*` escreve o mesmo em ordem de leitura, para fluxos longos.
+
+## Evite
+
+```ts
+// Evite: verificação manual em cada passo.
+const nome = lerNome(texto);
+if (nome.isErr()) return err(nome.error);
+const skill = buscar(nome.value);
+if (skill.isErr()) return err(skill.error);
+return ok(skill.value.id);
+```
+
+Funciona, mas repete o mesmo desvio e esconde o fluxo. Veja [`Result`](/docs/addons/sdk/result/) para as peças que o SDK reexporta.

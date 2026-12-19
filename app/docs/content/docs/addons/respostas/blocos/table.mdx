@@ -1,0 +1,32 @@
+---
+title: Bloco table
+description: Use para uma lista de registros com as mesmas colunas.
+---
+
+Colunas e linhas. Cada coluna lê um campo de cada linha pela `key`; a largura de cada uma é a do maior valor, a não ser que você peça outra.
+
+## Quando usar
+
+Use para uma lista de registros com as mesmas colunas.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="table" />
+
+- Cada coluna é um [`TableBlockColumn`](/docs/referencia/api/sdk/TableBlockColumn/), e cada célula é um [`TableCell`](/docs/referencia/api/sdk/TableCell/): texto, número, booleano ou `null`.
+
+<ApiTypeTable package="sdk" name="TableBlockColumn" />
+
+## Handler
+
+<ExampleCode file="sdk/bloco-table.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind table`:
+
+<Terminal id="blocks-table" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

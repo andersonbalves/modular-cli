@@ -9,13 +9,18 @@ import type { TelemetryPort } from "./telemetry-port.js";
  * install policy, file system or process access.
  */
 export interface AddonContext {
+  /** The Addon's manifest `id`. */
   readonly addonId: string;
   /** Computed by the host, never declared by the addon. */
   readonly trustTier: TrustTier;
   /** Granted, not declared. */
   readonly permissions: GrantedPermissions;
+  /** Reads the settings, working directory and granted environment variables. */
   readonly config: ConfigPort;
+  /** Writes log records owned by the Host. */
   readonly logger: LoggerPort;
+  /** Records events and spans owned by the Host. */
   readonly telemetry: TelemetryPort;
+  /** The signed-in session and authenticated HTTP requests; needs the `auth` permission. */
   readonly auth: AuthPort;
 }

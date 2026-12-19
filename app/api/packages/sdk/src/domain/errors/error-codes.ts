@@ -2,6 +2,7 @@ import type { CliErrorCategory } from "./categories.js";
 import { cliError, type CliError, type ErrorCode } from "./cli-error.js";
 
 export interface ErrorCatalogEntry {
+  /** The category the code belongs to; it decides the exit code. */
   readonly category: CliErrorCategory;
   /** PT-BR template; `<name>` placeholders are filled by the builders below. */
   readonly message: string;

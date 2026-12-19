@@ -1,0 +1,16 @@
+{
+  "title": "SDK",
+  "pages": [
+    "index",
+    "addon",
+    "comandos",
+    "handlers",
+    "telas",
+    "portas",
+    "erros",
+    "result",
+    "decodificacao",
+    "testes"
+  ],
+  "defaultOpen": false
+}

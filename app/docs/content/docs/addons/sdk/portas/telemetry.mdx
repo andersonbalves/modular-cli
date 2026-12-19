@@ -1,0 +1,28 @@
+---
+title: Porta telemetry
+description: Eventos e spans que o Host envia quando a telemetria está ativa.
+---
+
+`telemetry` registra eventos de uso e medições de tempo. O Host é o dono do pipeline: acrescenta o Addon e o comando a cada item, respeita a escolha da pessoa de desligar a telemetria e entrega em segundo plano ([pipeline de telemetria](/docs/arquitetura/gerado/decisoes/0005-host-owned-telemetry-pipeline/)). Desligada, as chamadas continuam válidas e não enviam nada.
+
+## Exemplo
+
+<ExampleCode file="sdk/porta-telemetry.ts" />
+
+## Métodos
+
+<ApiTypeTable package="sdk" name="TelemetryPort" />
+
+- `track` é "dispare e esqueça": síncrono, sem valor de falha.
+- `trackImmediate` devolve um `ResultAsync` que resolve quando o evento foi enfileirado.
+- `span(nome, fn, atributos)` roda `fn` dentro de um span filho do span do comando e devolve o resultado dela sem mudar. Se `fn` devolver `Err`, o span é marcado como erro com a categoria e o código.
+
+### Span
+
+<ApiTypeTable package="sdk" name="SpanHandle" />
+
+Atributos são um [`TelemetryAttributes`](/docs/referencia/api/sdk/TelemetryAttributes/): pares de nome e [`TelemetryValue`](/docs/referencia/api/sdk/TelemetryValue/), que é texto, número ou booleano.
+
+## Nos testes
+
+`captures.events` e `captures.spans` guardam o que foi enviado; o relógio determinístico do kit torna as durações idênticas a cada execução.

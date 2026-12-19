@@ -1,0 +1,4 @@
+{
+  "title": "Blocos",
+  "pages": ["index", "status", "text", "table", "tree", "key-value", "section", "list", "code"]
+}

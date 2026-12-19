@@ -96,6 +96,99 @@ describe("REQ-DOC-10 real output scenarios", () => {
   });
 });
 
+const KINDS = ["status", "text", "table", "tree", "keyValue", "section", "list", "code"];
+const CATEGORIES = [
+  ["validation", "VALIDATION", 2],
+  ["not-found", "NOT_FOUND", 4],
+  ["conflict", "CONFLICT", 5],
+  ["network", "NETWORK", 6],
+  ["auth", "AUTH", 3],
+  ["internal", "INTERNAL", 1],
+] as const;
+const block = (kind: string, anchor: string) => ({
+  ...headless,
+  id: `blocks-${kind.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+  argv: ["showcase", "blocks", "--kind", kind],
+  expected: [anchor],
+});
+const failure = (category: string, label: string, exitCode: number, json: boolean) => ({
+  ...headless,
+  id: `errors-${category}${json ? "-json" : ""}`,
+  argv: ["showcase", "errors", "--category", category, ...(json ? ["--json"] : [])],
+  expected: json ? ['"ok":false', `"category":"${label}"`] : [`[${label}]`, "Demonstração"],
+  exitCode,
+});
+
+describe("REQ-DOC-10 block and error category scenarios", () => {
+  it("accepts showcase blocks --kind table", () =>
+    expect(plan(document([block("table", "Papel")])).isOk()).toBe(true));
+  it("accepts every block kind", () => {
+    const anchors: Record<string, string> = {
+      status: "Operação concluída.",
+      text: "Texto em tom primário.",
+      table: "Papel",
+      tree: "tui-components",
+      keyValue: "Licença",
+      section: "Seção de exemplo",
+      list: "maçã",
+      code: "saudacao",
+    };
+    for (const kind of KINDS)
+      expect(plan(document([block(kind, anchors[kind]!)])).isOk(), kind).toBe(true);
+  });
+  it("accepts every Showcase category with and without --json, at its exit code", () => {
+    for (const [category, label, code] of CATEGORIES)
+      for (const json of [false, true])
+        expect(plan(document([failure(category, label, code, json)])).isOk(), category).toBe(true);
+  });
+  it("accepts the same handler succeeding and failing, in both forms", () => {
+    const outcome = (argv: string[], expected: string[], exitCode: number) => ({
+      ...headless,
+      id: "blocks-outcome",
+      argv,
+      expected,
+      exitCode,
+    });
+    for (const scenario of [
+      outcome(["showcase", "blocks", "--kind", "status", "--json"], ['"ok":true'], 0),
+      outcome(
+        ["showcase", "blocks", "--kind", "nope"],
+        ["[VALIDATION]", "Tipo de bloco desconhecido"],
+        2,
+      ),
+      outcome(
+        ["showcase", "blocks", "--kind", "nope", "--json"],
+        ['"ok":false', '"code":"INVALID_BLOCK_KIND"'],
+        2,
+      ),
+    ])
+      expect(plan(document([scenario])).isOk(), scenario.argv.join(" ")).toBe(true);
+    expect(
+      plan(
+        document([
+          outcome(
+            ["showcase", "blocks", "--kind", "nope"],
+            ["[VALIDATION]", "Tipo de bloco desconhecido"],
+            0,
+          ),
+        ]),
+      ).isErr(),
+    ).toBe(true);
+  });
+  it("rejects an unknown kind or category and a wrong exit code", () => {
+    expect(plan(document([block("nope", "x")])).isErr()).toBe(true);
+    expect(plan(document([failure("cancelled", "CANCELLED", 130, false)])).isErr()).toBe(true);
+    expect(plan(document([failure("not-found", "NOT_FOUND", 2, false)])).isErr()).toBe(true);
+    expect(
+      plan(
+        document([
+          { ...block("table", "Papel"), argv: ["showcase", "blocks", "--kind", "table", "--x"] },
+        ]),
+      ).isErr(),
+    ).toBe(true);
+  });
+});
+
 describe("REQ-DOC-05 capture validation", () => {
   it("requires ordered rendered states and the expected exit", () => {
     const scenario = plan(document([replay]))._unsafeUnwrap()[0]!;

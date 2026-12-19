@@ -1,0 +1,50 @@
+---
+title: Respostas
+description: "Como um comando responde: o que o handler devolve e o que o Host escreve para pessoas e para scripts."
+---
+
+Um handler headless não escreve nada. Ele **devolve** um `Result`: `Ok` com a saída ou `Err` com um [`CliError`](/docs/referencia/api/sdk/CliError/). Quem escreve é o Host, que transforma o mesmo resultado em três coisas: texto para **pessoas**, o envelope `--json` para **scripts** e um **código de saída** para o shell ([apresentação a cargo do Host](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)).
+
+```ts
+type Resposta = Result<HeadlessOutput, CliError>;
+```
+
+## Um handler, duas saídas
+
+O comando `showcase blocks --kind <tipo>` é um handler único. Com um tipo válido, devolve `Ok` com `data` e um bloco; com um tipo desconhecido, devolve `Err(cliError.validation("INVALID_BLOCK_KIND", …))`. Veja o que o Host faz com cada resultado.
+
+### Sucesso
+
+Para pessoas, o Host desenha os `blocks` em `stdout`:
+
+<Terminal id="blocks-status" />
+
+Com `--json`, só `data` aparece, dentro do envelope de sucesso. Os blocos não entram:
+
+<Terminal id="blocks-status-json" />
+
+O código de saída é `0`.
+
+### Falha
+
+Para pessoas, a falha vai para `stderr`, com a categoria, a mensagem e a dica:
+
+<Terminal id="blocks-invalid" />
+
+Com `--json`, o Host escreve o envelope de falha em `stdout`:
+
+<Terminal id="blocks-invalid-json" />
+
+O código de saída vem da categoria: `VALIDATION` é `2`.
+
+## O que cada parte significa
+
+| Parte | Quem usa | Onde está |
+| :--- | :--- | :--- |
+| `data` | scripts e outras ferramentas | [Dados](/docs/addons/respostas/dados/) |
+| `blocks` | pessoas, no terminal | [Blocos](/docs/addons/respostas/blocos/) |
+| `CliError` | pessoas (`stderr`) e scripts (`--json`) | [Erros](/docs/addons/respostas/erros/) |
+| envelope | scripts | [Envelopes](/docs/addons/respostas/envelopes/) |
+| código de saída | o shell, CI | [Códigos de saída](/docs/addons/respostas/codigos-de-saida/) |
+
+A tela interativa não segue este caminho: ela escreve com o Ink e termina com o código que passa a `onExit`. Esta seção vale para handlers; para escrevê-los, veja [Handlers headless](/docs/addons/sdk/handlers/).

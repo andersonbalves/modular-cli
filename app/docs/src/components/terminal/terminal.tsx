@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { codeToHtml } from "shiki";
+import { responseExamples } from "../../domain/documentation/capture/response-examples.ts";
 import { isSafe } from "../../domain/documentation/capture/validation.ts";
 import { CopyCommand } from "./terminal-controls";
 import { Replay } from "./terminal-replay";
@@ -26,8 +27,8 @@ const examples = {
     exitCode: 2,
   },
   "addon-list": { command: "modular-cli addon list", mode: "static" },
+  ...responseExamples(),
 } as const satisfies Record<string, Example>;
-type ExampleId = keyof typeof examples;
 
 async function asset(name: string): Promise<string> {
   try {
@@ -40,9 +41,9 @@ async function asset(name: string): Promise<string> {
 }
 
 /** Read validated, freshly generated examples during static export. */
-export async function Terminal({ id }: { id: ExampleId }) {
+export async function Terminal({ id }: { id: string }) {
   if (!(id in examples)) throw new Error(`Unknown terminal example: ${id}`);
-  const example: Example = examples[id];
+  const example: Example = (examples as Record<string, Example>)[id]!;
   const command = example.command;
   if (example.mode === "static") {
     const output = await asset(example.stream === "stderr" ? `${id}.stderr.ansi` : `${id}.ansi`);

@@ -1,0 +1,35 @@
+---
+title: Porta auth
+description: A sessão de quem está logado e as chamadas HTTP autenticadas, sem nunca expor o token.
+---
+
+`auth` entrega a identidade da pessoa e faz chamadas HTTP em nome dela. O Addon **nunca vê o token**: o Host, pelo broker de autenticação, anexa a credencial e só a envia a destinos aprovados pela política.
+
+<Callout type="warn" title="Exige a permissão auth">
+Declare `permissions: { auth: true }` no manifesto e obtenha a concessão. Sem ela, todo método falha com `AUTH/CAPABILITY_DENIED`. Veja [Permissões e confiança](/docs/addons/permissoes/): Addons `community` nunca recebem `auth`.
+</Callout>
+
+## Exemplo
+
+<ExampleCode file="sdk/porta-auth.ts" />
+
+## Métodos
+
+<ApiTypeTable package="sdk" name="AuthPort" />
+
+- `getSession()` devolve `Ok(null)` quando ninguém fez login; use quando o login é opcional.
+- `requireSession()` falha com `AUTH/NO_SESSION` sem sessão, `AUTH/SESSION_EXPIRED` se ela expirou e `AUTH/INSUFFICIENT_SCOPES` se faltar um escopo.
+- `withSession(fn, requisito)` roda `fn` só com a sessão válida e devolve o resultado dela sem alterar.
+- `fetch` devolve `Ok(Response)` para **qualquer** status HTTP; só falhas de sessão e de transporte são `Err` (`NETWORK/REQUEST_FAILED`). Confira `resposta.ok` você mesmo.
+
+### Sessão
+
+<ApiTypeTable package="sdk" name="AuthSession" />
+
+### Requisito
+
+<ApiTypeTable package="sdk" name="SessionRequirement" />
+
+## Nos testes
+
+`createTestContext({ session, scopes, http })` simula a sessão, os escopos e as respostas HTTP, e `captures.requests` guarda cada chamada. Passe `session: null` para o caso sem login. Veja o [kit de testes](/docs/addons/sdk/testes/).

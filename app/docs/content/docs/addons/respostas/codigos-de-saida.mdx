@@ -1,0 +1,33 @@
+---
+title: Códigos de saída
+description: O código de saída do processo, por categoria de erro.
+---
+
+O código de saída diz ao shell, ao CI e a outros programas como o comando terminou, sem que eles precisem ler a saída. Ele sai da **categoria** do erro, e nunca do texto da mensagem.
+
+| Categoria | Código | Significado | Página |
+| :--- | :--- | :--- | :--- |
+| (sucesso) | 0 | o comando terminou bem | [Respostas](/docs/addons/respostas/) |
+| `INTERNAL` | 1 | falha inesperada; um defeito | [INTERNAL](/docs/addons/respostas/erros/internal/) |
+| `VALIDATION` | 2 | entrada inválida | [VALIDATION](/docs/addons/respostas/erros/validation/) |
+| `AUTH` | 3 | sem sessão, sessão expirada ou sem permissão | [AUTH](/docs/addons/respostas/erros/auth/) |
+| `NOT_FOUND` | 4 | recurso inexistente | [NOT_FOUND](/docs/addons/respostas/erros/not-found/) |
+| `CONFLICT` | 5 | colide com o estado atual | [CONFLICT](/docs/addons/respostas/erros/conflict/) |
+| `NETWORK` | 6 | falha de comunicação | [NETWORK](/docs/addons/respostas/erros/network/) |
+| `CANCELLED` | 130 | interrompido pela pessoa | [CANCELLED](/docs/addons/respostas/erros/cancelled/) |
+
+O mapa está em [`EXIT_CODES`](/docs/referencia/api/sdk/EXIT_CODES/), o sucesso é [`EXIT_SUCCESS`](/docs/referencia/api/sdk/EXIT_SUCCESS/), e as funções [`exitCodeOf`](/docs/referencia/api/sdk/exitCodeOf/) e [`exitCodeOfCategory`](/docs/referencia/api/sdk/exitCodeOfCategory/) o calculam. `130` segue a convenção do shell para uma interrupção por sinal.
+
+## Em um script
+
+```sh
+modular-cli skills install lint
+case $? in
+  0) echo "instalada" ;;
+  4) echo "a skill não existe" ;;
+  5) echo "a skill já estava instalada" ;;
+  *) echo "falhou" ;;
+esac
+```
+
+Uma exceção que o Addon não tratou chega como `1`. Um comando desconhecido ou argumento inválido, como `2`; confira em [Erros](/docs/addons/respostas/erros/).

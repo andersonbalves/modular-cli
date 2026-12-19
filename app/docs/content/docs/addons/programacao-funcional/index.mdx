@@ -1,0 +1,35 @@
+---
+title: Programação funcional
+description: Por que o SDK é funcional e como escrever Addons nesse estilo.
+---
+
+O SDK não pede que você estude programação funcional. Ele adota quatro ideias porque cada uma resolve um problema concreto desta CLI, e as práticas das próximas páginas são o que essas ideias pedem na hora de escrever um handler.
+
+## Por quê
+
+**1. Erros são valores.** Um comando que falha precisa dizer três coisas: a categoria (que vira o código de saída), um `code` estável e uma dica. Isso não cabe em uma exceção solta; cabe em um dado. Ao devolver `Err(CliError)`, o Host monta a mensagem, o envelope `--json` e o código de saída sem `try/catch` no meio ([ADR 0001](/docs/arquitetura/gerado/decisoes/0001-errors-as-values/)). Quem lê a assinatura `Result<HeadlessOutput, CliError>` sabe que o comando pode falhar e como.
+
+**2. Núcleo puro, casca fina.** A lógica que decide (filtrar, ordenar, validar, montar blocos) é uma função de dados em dados. Só a casca lê uma porta ou chama a rede. Uma função assim se testa sem mocks e se repete com a mesma entrada e o mesmo resultado, o que o kit de testes e os fluxos do Host aproveitam ([ADR 0011](/docs/arquitetura/gerado/decisoes/0011-flow-directories-and-lazy-composition/)).
+
+**3. Efeitos pelas portas.** O Addon não escreve no terminal, não envia telemetria nem lê o token. Ele pede ao Host, e o Host é o dono do que acontece: o terminal, a telemetria e a autenticação são dele ([ADR 0005](/docs/arquitetura/gerado/decisoes/0005-host-owned-telemetry-pipeline/), [ADR 0016](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)). Trocar a implementação de uma porta não muda o Addon, e um teste a substitui por uma falsa.
+
+**4. Uma instância das bibliotecas.** `neverthrow` e `ts-pattern` chegam pelo SDK, e o Host carrega um único SDK. Assim `Result` e `match` significam a mesma coisa para o Host e para todos os Addons, e as cópias não divergem ([ADR 0002](/docs/arquitetura/gerado/decisoes/0002-two-stage-lazy-loading/)).
+
+## As práticas
+
+| Prática | Em uma frase |
+| :--- | :--- |
+| [Devolva Result](/docs/addons/programacao-funcional/retornar-result/) | Falhas esperadas são valores |
+| [Encadeie resultados](/docs/addons/programacao-funcional/encadear/) | andThen, map e safeTry |
+| [Envolva promessas](/docs/addons/programacao-funcional/promessas/) | fromPromise e ResultAsync |
+| [Decodifique na borda](/docs/addons/programacao-funcional/decodificar-na-borda/) | validar uma vez, confiar nos tipos |
+| [Dados imutáveis](/docs/addons/programacao-funcional/imutabilidade/) | readonly e cópias |
+| [Case de forma exaustiva](/docs/addons/programacao-funcional/match-exaustivo/) | match(...).exhaustive() |
+| [Efeitos só pelas portas](/docs/addons/programacao-funcional/efeitos-nas-portas/) | núcleo puro, casca fina |
+| [Teste o código puro](/docs/addons/programacao-funcional/testar-codigo-puro/) | sem mocks |
+
+Cada página tem uma razão curta, um exemplo que o build compila (importando só de `@modular-cli/sdk`) e, quando existe, o jeito de fazer que ela substitui. Os trechos de **evite** são só texto: mostram o que a página diz para não fazer, e não são compilados.
+
+## Quando abrir mão
+
+Estas são orientações, não regras do Host. O Host só exige o contrato: devolver um `Result` e usar os blocos do vocabulário. Um laço com `let` dentro de uma função pura é correto e, às vezes, mais claro. O que importa é que o efeito e a falha apareçam na assinatura, não escondidos no meio do código.

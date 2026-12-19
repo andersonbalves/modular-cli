@@ -1,0 +1,14 @@
+{
+  "title": "Programação funcional",
+  "pages": [
+    "index",
+    "retornar-result",
+    "encadear",
+    "promessas",
+    "decodificar-na-borda",
+    "imutabilidade",
+    "match-exaustivo",
+    "efeitos-nas-portas",
+    "testar-codigo-puro"
+  ]
+}

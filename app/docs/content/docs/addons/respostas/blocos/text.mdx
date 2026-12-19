@@ -1,0 +1,30 @@
+---
+title: Bloco text
+description: Use para um parágrafo, ou para o próximo passo.
+---
+
+Um parágrafo que quebra na largura do terminal, com um tom: `primary` (padrão), `secondary` ou `muted`. Use `muted` para sugerir o próximo passo.
+
+## Quando usar
+
+Use para um parágrafo, ou para o próximo passo.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="text" />
+
+- [`TEXT_TONES`](/docs/referencia/api/sdk/TEXT_TONES/) lista os três tons.
+
+## Handler
+
+<ExampleCode file="sdk/bloco-text.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind text`:
+
+<Terminal id="blocks-text" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

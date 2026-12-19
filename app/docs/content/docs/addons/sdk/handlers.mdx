@@ -1,0 +1,40 @@
+---
+title: Handlers headless
+description: O que um handler recebe, o que devolve e como o Host o executa.
+---
+
+Um handler headless é o código que roda quando o comando executa sem tela. Ele é um objeto com `execute`, devolvido pelo `loadHeadless` do comando. Recebe a entrada já interpretada e o contexto com as portas, e devolve um `Result`: sucesso com a saída, ou um [`CliError`](/docs/referencia/api/sdk/CliError/).
+
+## Exemplo
+
+<ExampleCode file="sdk/handlers.ts" />
+
+## O contrato
+
+<ApiTypeTable package="sdk" name="HeadlessModule" />
+
+`execute` pode devolver o `Result` direto, quando não espera nada, ou um `ResultAsync`, quando espera. O Host aceita os dois.
+
+### Entrada
+
+<ApiTypeTable package="sdk" name="CommandInput" />
+
+### Contexto
+
+<ApiTypeTable package="sdk" name="HeadlessContext" />
+
+O contexto é um `AddonContext` mais a porta `ui`. As portas estão em [Portas](/docs/addons/sdk/portas/); uma tela recebe só o `AddonContext`.
+
+### Saída
+
+<ApiTypeTable package="sdk" name="HeadlessOutput" />
+
+`data` é o contrato para máquinas: é só ele que o `--json` escreve. `blocks` é apresentação para pessoas e nunca entra no envelope. Os blocos disponíveis, um por página, estão em [Respostas › Blocos](/docs/addons/respostas/blocos/).
+
+## O que o Host garante
+
+- Um handler que lança uma exceção, ou devolve algo que não é `Result`, vira `INTERNAL/UNEXPECTED_FAILURE`; o valor lançado vai em `cause` e nunca ao `--json`.
+- Uma saída com bloco fora do vocabulário falha com `INTERNAL/INVALID_ADDON_OUTPUT`, antes de qualquer escrita.
+- O handler nunca escreve no terminal: `console.log` e `process.stdout.write` corrompem o envelope. Para progresso, use [`ui`](/docs/addons/sdk/portas/ui/).
+
+Para o que acontece depois do `return`, veja [Respostas](/docs/addons/respostas/).

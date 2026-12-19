@@ -1,0 +1,38 @@
+---
+title: Kit de testes
+description: Contexto falso, executor de comandos e verificação de conformidade, sem rede nem terminal.
+---
+
+`@modular-cli/sdk/testing` entrega o necessário para testar um Addon como o Host o executaria, mas de forma determinística: nada lê relógio, aleatoriedade, ambiente, arquivos nem rede. Este guia é a referência do kit; o passo a passo, com telas e `ink-testing-library`, está em [Testes](/docs/addons/testes/).
+
+## Exemplo
+
+<ExampleCode file="sdk/testes.ts" />
+
+## `createTestContext`
+
+[`createTestContext`](/docs/referencia/api/sdk-testing/createTestContext/) devolve um `HeadlessContext` com as cinco portas falsas, mais `captures`. Todo campo é opcional:
+
+<ApiTypeTable package="sdk-testing" name="TestContextOptions" />
+
+Depois da execução, `contexto.captures` guarda o que o Addon fez, na ordem das chamadas:
+
+<ApiTypeTable package="sdk-testing" name="TestCaptures" />
+
+Sem `http`, toda chamada `auth.fetch` falha com `NETWORK/REQUEST_FAILED`; use [`httpTransportFailure`](/docs/referencia/api/sdk-testing/httpTransportFailure/) para simular a queda de rede de propósito.
+
+## `runCommand`
+
+[`runCommand`](/docs/referencia/api/sdk-testing/runCommand/) executa o `loadHeadless` do comando e o handler, sem o motor, e imita a rede de segurança do Host: uma exceção ou uma rejeição vira `INTERNAL/UNEXPECTED_FAILURE`, e um comando só de tela falha com `VALIDATION/TUI_REQUIRED`.
+
+## `renderBlocks`
+
+`renderBlocks(blocos, { width })` devolve o texto, sem cor, que o Host escreveria para esses blocos, com a mesma largura, o mesmo desenho e a mesma sanitização. Serve para conferir a saída humana em um teste. As páginas de [Blocos](/docs/addons/respostas/blocos/) mostram cada saída.
+
+## `verifyAddon`
+
+`verifyAddon` roda as conferências que o Host faz ao carregar um Addon (manifesto, versão da API, carregamento adiado, blocos, escritas no terminal, serialização, erros, cancelamento e telas) e devolve um relatório com os achados por comando. Um comando sem fixture `expect` conta como `missing` e não passa.
+
+## O que o kit não faz
+
+O kit não executa o Host real: não aplica política, não pede consentimento e não lê o CLI home. Para ver o Addon no Host de verdade, use o [modo `--watch`](/docs/addons/watch/) ou instale-o em um registro de teste ([Instalar e distribuir](/docs/addons/instalar-e-distribuir/)).

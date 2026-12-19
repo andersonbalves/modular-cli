@@ -1,0 +1,29 @@
+---
+title: Bloco section
+description: Use para agrupar blocos sob um título.
+---
+
+Um título e blocos aninhados. As seções aninham até [`MAX_SECTION_DEPTH`](/docs/referencia/api/sdk/MAX_SECTION_DEPTH/) níveis; além disso o comando falha com `INTERNAL/INVALID_ADDON_OUTPUT`.
+
+## Quando usar
+
+Use para agrupar blocos sob um título.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="section" />
+
+
+## Handler
+
+<ExampleCode file="sdk/bloco-section.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind section`:
+
+<Terminal id="blocks-section" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

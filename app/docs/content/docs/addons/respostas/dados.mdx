@@ -1,0 +1,32 @@
+---
+title: Dados
+description: "O campo data: o contrato estável que scripts leem."
+---
+
+`data` é a parte da saída que **outras ferramentas** leem. O `--json` escreve só ele, e o Host o conserva como o Addon o devolveu. Trate o formato de `data` como API pública do comando.
+
+<ApiTypeTable package="sdk" name="HeadlessOutput" />
+
+## O que cabe em `data`
+
+`data` é um [`JsonValue`](/docs/referencia/api/sdk/JsonValue/): texto, número, booleano, `null`, lista ou objeto de valores JSON. Funções, `undefined`, datas e instâncias de classe não cabem; converta antes (`data.toISOString()`). O tipo é somente leitura, então o compilador avisa se você tentar alterar o que já devolveu.
+
+```ts
+return ok({
+  data: [{ id: "lint", instalada: true }],
+  blocks: [{ kind: "status", level: "success", text: "1 skill encontrada." }],
+});
+```
+
+## Mantenha o formato estável
+
+- Prefira um objeto na raiz quando o resultado puder ganhar campos; uma lista na raiz não pode.
+- Acrescentar um campo não quebra quem lê; renomear ou remover quebra. Se precisar, crie um comando novo ou avise na mudança de versão.
+- Não ponha em `data` texto feito para pessoas ("1 skill encontrada"): isso é `blocks`. Nem dados de formatação, como largura de coluna.
+- Não coloque segredos: o `--json` costuma ir para logs de CI.
+
+## Dados e blocos
+
+`data` e `blocks` podem descrever a mesma coisa de formas diferentes. A lista de skills em `data` tem um objeto por skill, com todos os campos; a tabela em `blocks` mostra as colunas que interessam a quem lê. O conteúdo de `blocks` **nunca** entra no envelope ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Sem `blocks`, o modo para pessoas não imprime nada em `stdout` além do que você devolver; sem `data`, use `data: null`.

@@ -1,0 +1,232 @@
+version: 1
+scenarios:
+  - id: blocks-status
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, status]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Operação concluída."]
+    exitCode: 0
+  - id: blocks-text
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, text]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Texto em tom primário."]
+    exitCode: 0
+  - id: blocks-table
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, table]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Papel"]
+    exitCode: 0
+  - id: blocks-tree
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, tree]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["tui-components"]
+    exitCode: 0
+  - id: blocks-key-value
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, keyValue]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Licença"]
+    exitCode: 0
+  - id: blocks-section
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, section]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Seção de exemplo"]
+    exitCode: 0
+  - id: blocks-list
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, list]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["maçã"]
+    exitCode: 0
+  - id: blocks-code
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, code]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["saudacao"]
+    exitCode: 0
+  - id: errors-validation
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, validation]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[VALIDATION]", "Demonstração"]
+    exitCode: 2
+  - id: errors-validation-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, validation, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"category":"VALIDATION"']
+    exitCode: 2
+  - id: errors-not-found
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, not-found]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[NOT_FOUND]", "Demonstração"]
+    exitCode: 4
+  - id: errors-not-found-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, not-found, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"category":"NOT_FOUND"']
+    exitCode: 4
+  - id: errors-conflict
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, conflict]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[CONFLICT]", "Demonstração"]
+    exitCode: 5
+  - id: errors-conflict-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, conflict, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"category":"CONFLICT"']
+    exitCode: 5
+  - id: errors-network
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, network]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[NETWORK]", "Demonstração"]
+    exitCode: 6
+  - id: errors-network-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, network, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"category":"NETWORK"']
+    exitCode: 6
+  - id: errors-auth
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, auth]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[AUTH]", "Demonstração"]
+    exitCode: 3
+  - id: errors-auth-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, auth, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"category":"AUTH"']
+    exitCode: 3
+  - id: errors-internal
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, internal]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[INTERNAL]", "Demonstração"]
+    exitCode: 1
+  - id: errors-internal-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, errors, --category, internal, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"category":"INTERNAL"']
+    exitCode: 1
+  - id: blocks-status-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, status, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":true']
+    exitCode: 0
+  - id: blocks-invalid
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, nope]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[VALIDATION]", "Tipo de bloco desconhecido"]
+    exitCode: 2
+  - id: blocks-invalid-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, nope, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"code":"INVALID_BLOCK_KIND"']
+    exitCode: 2

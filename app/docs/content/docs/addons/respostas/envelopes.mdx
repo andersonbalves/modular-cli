@@ -1,0 +1,39 @@
+---
+title: Envelopes
+description: O documento JSON que --json escreve, no sucesso e na falha.
+---
+
+Com `--json`, todo comando headless escreve **um único documento** em `stdout`, o envelope, e nada mais. Ele é versionado por `schemaVersion` ([`ENVELOPE_SCHEMA_VERSION`](/docs/referencia/api/sdk/ENVELOPE_SCHEMA_VERSION/)), o que permite ao Host evoluir o formato sem quebrar scripts. A função pura [`toEnvelope`](/docs/referencia/api/sdk/toEnvelope/) o monta a partir do `Result`.
+
+## Sucesso
+
+<ApiTypeTable package="sdk" name="SuccessEnvelope" />
+
+<Terminal id="blocks-status-json" />
+
+`data` é o `data` que o handler devolveu. Os `blocks` nunca aparecem.
+
+## Falha
+
+<ApiTypeTable package="sdk" name="FailureEnvelope" />
+
+<Terminal id="errors-not-found-json" />
+
+O objeto `error` traz `category`, `code`, `message` e, quando existem, `hint` e `details`; `source` é o id do Addon que falhou, ou `host` quando a falha vem da própria CLI.
+
+## O que nunca sai
+
+- **`cause`**: o erro original fica só para diagnóstico.
+- **`recoverable`**: não faz parte do contrato.
+- **Pilhas de chamada.**
+- Em `details`, só entram texto, número e booleano; um número não finito é descartado, porque não sobreviveria à ida e volta por JSON.
+
+## Como ler em um script
+
+```sh
+modular-cli skills list --json | jq -e '.ok'
+```
+
+Confira `ok` primeiro; depois leia `data` ou `error.code`. Compare o `code`, nunca a `message`: ela pode mudar entre versões. O código de saída do processo também indica a falha, e [`exitCodeOfOutcome`](/docs/referencia/api/sdk/exitCodeOfOutcome/) o calcula do mesmo `Result` ([Códigos de saída](/docs/addons/respostas/codigos-de-saida/)).
+
+O tipo da união é [`Envelope`](/docs/referencia/api/sdk/Envelope/).

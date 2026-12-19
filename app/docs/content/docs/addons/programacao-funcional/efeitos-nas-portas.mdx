@@ -1,0 +1,26 @@
+---
+title: Efeitos só pelas portas
+description: Núcleo puro que decide, casca fina que lê e escreve pelas portas.
+---
+
+Separe o que **decide** do que **faz**. O núcleo é uma função de dados em dados, sem ler relógio, ambiente ou rede. A casca é o `execute`: lê o que precisa das portas, chama o núcleo e devolve o resultado.
+
+## Faça
+
+<ExampleCode file="fp/efeitos-nas-portas.ts" />
+
+`nomeDaSaudacao` não sabe que existe um Host; o `execute` pede a configuração a `config` e registra em `logger`. As portas estão em [Portas](/docs/addons/sdk/portas/).
+
+## Evite
+
+```ts
+// Evite: efeitos no meio da lógica.
+const nome = process.env.SKILLS_USER ?? "mundo";
+console.log(`Olá, ${nome}!`);
+```
+
+`process.env` ignora a permissão `env` concedida, e `console.log` corrompe o envelope `--json`. O Host é o dono do terminal, da telemetria e da autenticação ([ADR 0005](/docs/arquitetura/gerado/decisoes/0005-host-owned-telemetry-pipeline/), [ADR 0016](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)).
+
+## Por quê
+
+Um núcleo puro é fácil de testar e de reproduzir ([ADR 0011](/docs/arquitetura/gerado/decisoes/0011-flow-directories-and-lazy-composition/)). A casca fica pequena o bastante para ser testada com o contexto falso do SDK.

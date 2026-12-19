@@ -13,6 +13,7 @@ import {
 } from "./fakes/telemetry-fake.js";
 import { createUiFake, type UiEvent } from "./fakes/ui-fake.js";
 
+/** What the fake context starts with. Every field has a default. */
 export interface TestContextOptions {
   /** Default `test-addon`. */
   readonly addonId?: string;
@@ -30,6 +31,7 @@ export interface TestContextOptions {
   readonly scopes?: readonly string[];
   /** Answers every `auth.fetch`. Without it, `auth.fetch` fails with `NETWORK/REQUEST_FAILED`. */
   readonly http?: HttpHandler;
+  /** Overrides of the CLI settings the Addon may read. */
   readonly cliSettings?: Partial<PublicCliSettings>;
   /** The addon's own configuration section. Default `{}`. */
   readonly addonSettings?: unknown;
@@ -39,9 +41,13 @@ export interface TestContextOptions {
 
 /** Everything the fakes recorded, in call order. */
 export interface TestCaptures {
+  /** Every `logger` call. */
   readonly logs: readonly LogCapture[];
+  /** Every `telemetry.track` and `trackImmediate` call. */
   readonly events: readonly EventCapture[];
+  /** Every `telemetry.span`, with its attributes and events. */
   readonly spans: readonly SpanCapture[];
+  /** Every `auth.fetch` call. */
   readonly requests: readonly RecordedRequest[];
   /** Every `ui` call (spinner and progress), in call order. */
   readonly ui: readonly UiEvent[];

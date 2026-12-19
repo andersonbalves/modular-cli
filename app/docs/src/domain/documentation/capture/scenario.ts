@@ -5,7 +5,7 @@ const scenarioSchema = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/),
   mode: z.enum(["static", "replay"]),
   command: z.literal("modular-cli"),
-  argv: z.array(z.string()).min(1).max(3),
+  argv: z.array(z.string()).min(1).max(5),
   columns: z.number().int().min(20).max(240),
   rows: z.number().int().min(5).max(100),
   deadlineMs: z.number().int().min(100).max(120_000),
@@ -78,6 +78,80 @@ const allowed: readonly Rule[] = [
   },
 ];
 
+/** What each `showcase blocks --kind <kind>` shows: a text that proves the right sample ran. */
+export const BLOCK_ANCHORS: Readonly<Record<string, string>> = {
+  status: "Operação concluída.",
+  text: "Texto em tom primário.",
+  table: "Papel",
+  tree: "tui-components",
+  keyValue: "Licença",
+  section: "Seção de exemplo",
+  list: "maçã",
+  code: "saudacao",
+};
+
+/** The Showcase failures: argument, SDK category label and exit code (`CANCELLED` has no demo). */
+export const ERROR_DEMOS: readonly (readonly [string, string, number])[] = [
+  ["validation", "VALIDATION", 2],
+  ["not-found", "NOT_FOUND", 4],
+  ["conflict", "CONFLICT", 5],
+  ["network", "NETWORK", 6],
+  ["auth", "AUTH", 3],
+  ["internal", "INTERNAL", 1],
+];
+
+/** The one handler `showcase blocks` shown succeeding and failing, in both forms (Respostas index). */
+const blocksOutcomes: readonly Rule[] = [
+  {
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", "status", "--json"],
+    exitCode: 0,
+    input: [],
+    anchors: ['"ok":true'],
+  },
+  {
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", "nope"],
+    exitCode: 2,
+    input: [],
+    anchors: ["[VALIDATION]", "Tipo de bloco desconhecido"],
+  },
+  {
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", "nope", "--json"],
+    exitCode: 2,
+    input: [],
+    anchors: ['"ok":false', '"code":"INVALID_BLOCK_KIND"'],
+  },
+];
+
+const generated: readonly Rule[] = [
+  ...blocksOutcomes,
+  ...Object.entries(BLOCK_ANCHORS).map(([kind, anchor]): Rule => ({
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", kind],
+    exitCode: 0,
+    input: [],
+    anchors: [anchor],
+  })),
+  ...ERROR_DEMOS.flatMap(([category, label, exitCode]): Rule[] => [
+    {
+      mode: "static",
+      argv: ["showcase", "errors", "--category", category],
+      exitCode,
+      input: [],
+      anchors: [`[${label}]`, "Demonstração"],
+    },
+    {
+      mode: "static",
+      argv: ["showcase", "errors", "--category", category, "--json"],
+      exitCode,
+      input: [],
+      anchors: ['"ok":false', `"category":"${label}"`],
+    },
+  ]),
+];
+
 const sameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
@@ -114,7 +188,7 @@ export function plan(input: unknown): Result<readonly Scenario[], InvalidScenari
     if (seen.has(scenario.id))
       return err({ kind: "invalid-scenario", reason: "duplicate scenario id" });
     seen.add(scenario.id);
-    if (!allowed.some((rule) => matches(scenario, rule)))
+    if (![...allowed, ...generated].some((rule) => matches(scenario, rule)))
       return err({ kind: "invalid-scenario", reason: "command or input is not allowed" });
   }
   return ok(result.value.scenarios);

@@ -1,0 +1,30 @@
+---
+title: Erro CONFLICT
+description: Falhas da categoria CONFLICT, com código de saída 5.
+---
+
+A categoria `CONFLICT` tem **código de saída 5**. A operação colide com o estado atual: o recurso já existe, está em uso ou foi alterado por outra pessoa.
+
+## Quando usar
+
+Quando repetir o pedido sem mudar nada produziria o mesmo conflito. Explique como resolver, como remover o item ou usar `--force`.
+
+## Como criar
+
+<ExampleCode file="sdk/erro-conflict.ts" />
+
+`cliError.conflict` recebe o `code` estável (`UPPER_SNAKE_CASE`), a mensagem e, opcionalmente, `hint`, `details`, `recoverable` e `cause`; veja [Erros](/docs/addons/sdk/erros/).
+
+## Saída para pessoas
+
+O Host escreve a falha em `stderr`, com a categoria entre colchetes e a dica abaixo. Este é o resultado real de `modular-cli showcase errors --category conflict`:
+
+<Terminal id="errors-conflict" />
+
+## Saída com `--json`
+
+Com `--json`, o Host escreve o envelope de falha em `stdout`. Ele tem o mesmo conteúdo, sem `cause`, e acrescenta `source`, o Addon de origem:
+
+<Terminal id="errors-conflict-json" />
+
+O código de saída é 5 nos dois casos; confira o [resumo das categorias](/docs/addons/respostas/codigos-de-saida/).

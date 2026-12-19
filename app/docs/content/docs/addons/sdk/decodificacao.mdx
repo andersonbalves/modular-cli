@@ -1,0 +1,27 @@
+---
+title: Decodificação
+description: Valide dados que você não controla com qualquer esquema Standard Schema, sem lançar.
+---
+
+Tudo que vem de fora do Addon (argumentos, respostas HTTP, arquivos, configuração) chega como `unknown`. [`decode`](/docs/referencia/api/sdk/decode/) e [`decodeSync`](/docs/referencia/api/sdk/decodeSync/) validam esse dado com um esquema compatível com o [Standard Schema](https://standardschema.dev) (Zod, Valibot, ArkType e outros) e devolvem um `Result` com o valor tipado ou um `CliError`, sem lançar. O SDK não escolhe a biblioteca de esquemas por você.
+
+## Exemplo
+
+<ExampleCode file="sdk/decodificacao.ts" />
+
+## `decode` e `decodeSync`
+
+| Função | Esquema | Devolve |
+| :--- | :--- | :--- |
+| [`decode`](/docs/referencia/api/sdk/decode/) | síncrono ou assíncrono | `ResultAsync<T, CliError>` |
+| [`decodeSync`](/docs/referencia/api/sdk/decodeSync/) | só síncrono | `Result<T, CliError>` |
+
+Se um esquema assíncrono chegar a `decodeSync`, o resultado é `INTERNAL/ASYNC_SCHEMA_IN_SYNC_PARSE`: é um erro de programação, e não do usuário. Um validador que lança vira `INTERNAL/SCHEMA_VALIDATOR_CRASHED`.
+
+## O erro de validação
+
+Quando o dado não passa, o resultado é `VALIDATION/SCHEMA_VALIDATION_FAILED`, com uma linha por problema no formato `caminho: mensagem`, montada por [`formatIssue`](/docs/referencia/api/sdk/formatIssue/). Isso dá ao usuário o campo exato, e o código de saída é `2`. A página de [validação](/docs/addons/respostas/erros/validation/) mostra a saída.
+
+## Onde decodificar
+
+Decodifique **na borda**, uma vez, no começo do handler, e passe adiante só o tipo já validado. A prática está em [decodifique na borda](/docs/addons/programacao-funcional/decodificar-na-borda/).

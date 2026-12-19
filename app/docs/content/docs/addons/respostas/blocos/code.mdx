@@ -1,0 +1,29 @@
+---
+title: Bloco code
+description: Use para um comando ou trecho que a pessoa vai copiar.
+---
+
+Texto exibido literalmente, sem quebra nem formatação. O campo `language` ajuda onde há destaque de sintaxe.
+
+## Quando usar
+
+Use para um comando ou trecho que a pessoa vai copiar.
+
+## Campos
+
+<ApiTypeTable package="sdk" name="Block" kind="code" />
+
+
+## Handler
+
+<ExampleCode file="sdk/bloco-code.ts" />
+
+## Saída
+
+Este é o resultado real de `modular-cli showcase blocks --kind code`:
+
+<Terminal id="blocks-code" />
+
+O Host desenha o bloco com o tema e a largura do terminal, e remove sequências de controle de todo texto. Com `--json`, os blocos não entram no envelope: só `data` aparece ([Envelopes](/docs/addons/respostas/envelopes/)).
+
+Veja os [outros blocos](/docs/addons/respostas/blocos/) e o tipo [`Block`](/docs/referencia/api/sdk/Block/) na referência.

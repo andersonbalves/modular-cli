@@ -1,0 +1,28 @@
+---
+title: Envolva promessas
+description: fromPromise transforma uma promessa que pode rejeitar em ResultAsync.
+---
+
+`await` pode lançar. Na borda com código que devolve promessas (uma biblioteca, `fetch` de fora das portas), converta a rejeição em um `CliError` **onde ela acontece**.
+
+## Faça
+
+<ExampleCode file="fp/promessas.ts" />
+
+`fromPromise(promessa, paraErro)` devolve um `ResultAsync`. A função `paraErro` recebe o que foi lançado; guarde-o em `cause` para diagnóstico, mas escreva uma mensagem útil. Um `ResultAsync` se encadeia com `map` e `andThen`, igual a um `Result`, e é o que `execute` pode devolver diretamente.
+
+Para uma função **síncrona** que pode lançar, use `fromThrowable`. Para chamadas HTTP, prefira [`auth.fetch`](/docs/addons/sdk/portas/auth/), que já devolve `ResultAsync`.
+
+## Evite
+
+```ts
+// Evite: try/catch espalhado e erro sem categoria.
+try {
+  const itens = await baixarCatalogo();
+  return ok({ data: itens });
+} catch (erro) {
+  return err(cliError.internal("ERRO", String(erro)));
+}
+```
+
+A categoria `INTERNAL` não é recuperável, mesmo para uma queda de rede que uma nova tentativa resolveria. Classifique pelo tipo de falha: `NETWORK`, `NOT_FOUND`, e assim por diante ([Erros](/docs/addons/respostas/erros/)).

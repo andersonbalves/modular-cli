@@ -10,8 +10,15 @@ describe("REQ-GUIDE-02 ExampleCode", () => {
     expect(props.code).toContain("Buscando skills");
   });
 
+  it("shows SDK and functional programming examples from their folders", async () => {
+    const { props } = await ExampleCode({ file: "sdk/comandos.ts" });
+    expect(props).toMatchObject({ lang: "ts" });
+    expect(props.code).toContain("defineCommand");
+  });
+
   it("refuses a path outside the examples and names a missing file", async () => {
     await expect(ExampleCode({ file: "../secret.tsx" })).rejects.toThrow("inválido");
+    await expect(ExampleCode({ file: "other/x.ts" })).rejects.toThrow("inválido");
     await expect(ExampleCode({ file: "nope.tsx" })).rejects.toThrow("nope.tsx");
   });
 });

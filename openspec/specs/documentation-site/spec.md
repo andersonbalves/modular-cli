@@ -84,7 +84,7 @@ The site SHALL import the package graph and each flow diagram the documentation 
 - **THEN** the build fails naming the path
 
 ### Requirement: REQ-DOC-08 Addon authoring track
-The Addon section SHALL offer an ordered path from the first Addon through headless blocks, TUI, permissions, testing, installation and distribution, and a page for the watch mode. Each procedure MUST give copyable commands for one goal and the expected output.
+The Addon section SHALL offer an ordered path from the first Addon through headless blocks, TUI, permissions, testing, installation and distribution, and a page for the watch mode, followed by reference-style groups for TUI components, the SDK, responses and functional programming. Each procedure MUST give copyable commands for one goal and the expected output.
 
 #### Scenario: Follow the path
 - **WHEN** an author follows the track with the stated registry prerequisites
@@ -96,6 +96,10 @@ The Addon section SHALL offer an ordered path from the first Addon through headl
 - **THEN** it states the leading-flag rule, the CI refusal, the development Addon variable and the polling interval variable
 - **AND** it explains the development link rules, including that a link is never committed
 
+#### Scenario: Reference groups
+- **WHEN** an author opens the Addon section
+- **THEN** the navigation shows the ordered path first and then the Componentes TUI, SDK, Respostas and Programação funcional groups
+
 ### Requirement: REQ-DOC-09 Host and operations explained
 The Architecture section SHALL explain the Host boot and command lifecycle, two-stage loading, trust and policy, telemetry and its audit exception, and read-only diagnostics, consistently with the accepted ADRs and without duplicating their text.
 
@@ -104,7 +108,7 @@ The Architecture section SHALL explain the Host boot and command lifecycle, two-
 - **THEN** it links to that ADR page instead of restating its rationale
 
 ### Requirement: REQ-DOC-10 Examples of real output
-The site SHALL show captured output for the Showcase catalog, the same command with `--json`, an error and a CLI with no installed Addon, each validated by the capture rules.
+The site SHALL show captured output for the Showcase catalog, the same command with `--json`, an error, a CLI with no installed Addon, each block kind of `showcase blocks --kind <kind>` and each error category of `showcase errors --category <category>`, each validated by the capture rules.
 
 #### Scenario: Error example
 - **WHEN** the error scenario runs
@@ -113,6 +117,10 @@ The site SHALL show captured output for the Showcase catalog, the same command w
 #### Scenario: Output changes
 - **WHEN** a Host or Showcase change alters one of these outputs
 - **THEN** the capture fails naming the scenario and its reproduction command
+
+#### Scenario: Block and category coverage
+- **WHEN** the SDK vocabulary and the Showcase cover a block kind or an error category
+- **THEN** a validated capture exists for it and its Respostas page shows it
 
 ### Requirement: REQ-DOC-11 Contributor entry point
 The repository SHALL hold a `CONTRIBUTING.md` at its root and the site's contribution page SHALL summarize it with a link instead of repeating it.

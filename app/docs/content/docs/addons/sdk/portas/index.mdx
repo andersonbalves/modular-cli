@@ -1,0 +1,25 @@
+---
+title: Portas
+description: Os serviços que o Host entrega ao Addon pelo contexto.
+---
+
+Um Addon não lê arquivos, não abre conexões nem escreve no terminal. Ele pede cada serviço a uma **porta**, uma interface do SDK que o Host implementa. Assim o Host decide o que é permitido, registra o que importa e troca a implementação sem o Addon perceber ([efeitos só pelas portas](/docs/addons/programacao-funcional/efeitos-nas-portas/)).
+
+O contexto de um handler é um [`HeadlessContext`](/docs/referencia/api/sdk/HeadlessContext/), que estende o [`AddonContext`](/docs/referencia/api/sdk/AddonContext/) com `ui`. Uma tela recebe o `AddonContext`, sem `ui`.
+
+<ApiTypeTable package="sdk" name="AddonContext" />
+
+| Porta | Serve para | Guia |
+| :--- | :--- | :--- |
+| `ui` | spinner e barra de progresso em `stderr` (só handlers) | [ui](/docs/addons/sdk/portas/ui/) |
+| `auth` | sessão da pessoa e chamadas HTTP autenticadas | [auth](/docs/addons/sdk/portas/auth/) |
+| `config` | configuração do Addon, variáveis concedidas e diretório atual | [config](/docs/addons/sdk/portas/config/) |
+| `logger` | registros de log | [logger](/docs/addons/sdk/portas/logger/) |
+| `telemetry` | eventos e spans | [telemetry](/docs/addons/sdk/portas/telemetry/) |
+
+Duas regras valem para todas as portas:
+
+- **Falha é valor.** Uma operação que pode falhar devolve `ResultAsync<T, CliError>`; nunca lança. Os métodos que não podem falhar, como `logger.info`, devolvem `void`.
+- **O Host é o dono.** O Addon não escolhe onde o log é gravado, para onde a telemetria vai nem como o progresso é desenhado.
+
+Para testar um Addon, o [kit de testes](/docs/addons/sdk/testes/) entrega as cinco portas falsas, gravando tudo o que o Addon fez.

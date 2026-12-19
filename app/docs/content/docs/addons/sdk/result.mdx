@@ -1,0 +1,33 @@
+---
+title: Result
+description: Result, ResultAsync e os utilitários que o SDK reexporta para compor resultados.
+---
+
+Um `Result<T, E>` é um valor que é `Ok(T)` ou `Err(E)`. Em vez de lançar, a função devolve o que aconteceu, e quem chama é obrigado, pelo tipo, a tratar os dois casos. O SDK reexporta a biblioteca `neverthrow` e o `ts-pattern`, para que Addon e Host usem **a mesma instância** de cada uma; importe sempre de `@modular-cli/sdk`.
+
+## Exemplo
+
+<ExampleCode file="sdk/result.ts" />
+
+## O que o SDK reexporta
+
+| Símbolo | Para quê |
+| :--- | :--- |
+| [`ok`](/docs/referencia/api/sdk/ok/), [`err`](/docs/referencia/api/sdk/err/) | criam um `Ok` e um `Err` |
+| [`Result`](/docs/referencia/api/sdk/Result-2097152/) | o tipo, com `map`, `mapErr`, `andThen`, `orElse`, `match`, `unwrapOr` |
+| [`ResultAsync`](/docs/referencia/api/sdk/ResultAsync/) | o mesmo para operações assíncronas, e `fromPromise` para entrar nele |
+| [`okAsync`](/docs/referencia/api/sdk/okAsync/), [`errAsync`](/docs/referencia/api/sdk/errAsync/) | criam um `ResultAsync` já resolvido |
+| [`fromPromise`](/docs/referencia/api/sdk/fromPromise/) | converte uma promessa que pode rejeitar em `ResultAsync` |
+| [`fromThrowable`](/docs/referencia/api/sdk/fromThrowable/) | converte uma função que pode lançar em uma que devolve `Result` |
+| [`safeTry`](/docs/referencia/api/sdk/safeTry/) | escreve um fluxo em sequência, parando no primeiro `Err` |
+| [`match`](/docs/referencia/api/sdk/match/), [`P`](/docs/referencia/api/sdk/P/) | casam um valor com padrões, com checagem de exaustividade |
+
+Os guias de prática mostram cada uma em uso: [devolva `Result`](/docs/addons/programacao-funcional/retornar-result/), [encadeie](/docs/addons/programacao-funcional/encadear/), [envolva promessas](/docs/addons/programacao-funcional/promessas/) e [case exaustivamente](/docs/addons/programacao-funcional/match-exaustivo/).
+
+## No handler
+
+O tipo de retorno de `execute` é `Result<HeadlessOutput, CliError>` ou o `ResultAsync` equivalente. Falhas esperadas viram `Err(cliError…)`; o que o código não previu o Host captura como `INTERNAL`. Veja [Erros](/docs/addons/sdk/erros/).
+
+<Callout type="info" title="Uma só instância">
+Se o Addon importasse `neverthrow` por conta própria, `instanceof` e os tipos poderiam divergir entre as cópias. Importar do SDK mantém uma só ([ADR 0002](/docs/arquitetura/gerado/decisoes/0002-two-stage-lazy-loading/)).
+</Callout>

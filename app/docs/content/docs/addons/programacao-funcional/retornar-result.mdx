@@ -1,0 +1,28 @@
+---
+title: Devolva Result
+description: Falhas esperadas viram Err, não exceções.
+---
+
+Uma falha **esperada** (argumento ausente, recurso inexistente, rede fora do ar) faz parte do comportamento do comando. Represente-a como `Err(cliError…)`.
+
+## Faça
+
+<ExampleCode file="fp/retornar-result.ts" />
+
+O Host recebe o `Err`, escolhe a saída pela categoria (`VALIDATION`, código de saída `2`), escreve a mensagem em `stderr` e, com `--json`, o envelope de falha. A saída real está em [VALIDATION](/docs/addons/respostas/erros/validation/).
+
+## Evite
+
+```ts
+// Evite: a falha esperada vira uma exceção.
+execute(input) {
+  if (typeof input.args["nome"] !== "string") throw new Error("Informe o nome.");
+  return ok({ data: { nome: input.args["nome"] } });
+}
+```
+
+O Host captura a exceção e a transforma em `INTERNAL/UNEXPECTED_FAILURE`: o código de saída vira `1`, a mensagem se perde e quem usa não sabe que o erro era dele. Exceção é para o que o código não previu.
+
+## Por quê
+
+O tipo de retorno diz que o comando pode falhar, o `code` é estável para scripts e a mensagem pode mudar sem quebrar ninguém ([ADR 0001](/docs/arquitetura/gerado/decisoes/0001-errors-as-values/)). Veja também [Erros](/docs/addons/sdk/erros/).
