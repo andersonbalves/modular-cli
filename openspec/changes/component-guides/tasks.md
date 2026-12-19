@@ -14,7 +14,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 - [x] 2.3 Red: handler tests for `demoHandler` (unknown name → `VALIDATION/UNKNOWN_COMPONENT`, exit 2, names listed in message and `details`; known name headless → `VALIDATION/TUI_REQUIRED`) and `index.test.ts` (seven commands; `showcase demo` declares one required arg, both loaders and a `resolveMode` that answers `tui` only for a catalog name). Green: register the command and handler (REQ-SHOW-02, REQ-SHOW-10).
 - [x] 2.4 Red: `catalog.test.ts` expects components' `where` to be `showcase demo <Name>`. Green: update `domain/catalog.ts`; update the README traceability table (REQ-SHOW-02 seven commands, REQ-SHOW-10) and the Showcase `AGENTS.md` if it lists commands.
 - [x] 2.5 Update `app/core/acceptance/features/vitrine-de-componentes.feature`: catalog contains `showcase demo Stack` (@REQ-SHOW-02); `showcase demo Nope --json` fails with category `VALIDATION` and exit 2 (@REQ-SHOW-10); `showcase demo SelectList` with `CI=true` fails with `TUI_REQUIRED` (@REQ-SHOW-10). Verify with the acceptance run after publishing the Showcase dev version.
-- [ ] 2.6 Run `pnpm run check` in `app/addons-examples` under the memory cap; record command and result.
+- [x] 2.6 Run `pnpm run check` in `app/addons-examples` under the memory cap; record command and result. Ran through `pnpm run publish:dev` (build, check, publish) under `systemd-run … MemoryMax=10G taskset -c 0-3`: 47 files, 295 tests passed, coverage 99.75 % statements and 100 % lines, memory peak 555 MB.
 
 ## 3. Generated type tables (app/docs)
 
