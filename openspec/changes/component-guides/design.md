@@ -22,7 +22,7 @@ See proposal.md for motivation. Current state that shapes the approach:
 
 ## Decisions
 
-**1. `showcase demo <Component>` has both modes.** `args: [{ name: "component", required: true }]`, `loadTui` (new `DemoView`), `loadHeadless` (new `demoHandler`) and a `resolveMode` that answers `tui` only when the name is a catalog component and the TUI can open. The headless handler is reached for an unknown name (fails `VALIDATION/INVALID_USAGE`, exit 2, message listing the names) or when no TUI can open (fails `VALIDATION/TUI_REQUIRED`, exit 2). Alternative: view-only command rendering an error panel and `onExit(2)`; rejected because it cannot report the error category or `--json`.
+**1. `showcase demo <Component>` has both modes.** `args: [{ name: "component", required: true }]`, `loadTui` (new `DemoView`), `loadHeadless` (new `demoHandler`) and a `resolveMode` that answers `tui` only when the name is a catalog component and the TUI can open. The headless handler is reached for an unknown name (fails `VALIDATION/UNKNOWN_COMPONENT`, an Addon code like the existing `INVALID_BLOCK_KIND`, exit 2, message listing the names) or when no TUI can open (fails `VALIDATION/TUI_REQUIRED`, exit 2). Alternative: view-only command rendering an error panel and `onExit(2)`; rejected because it cannot report the error category or `--json`.
 
 `DemoView` (Showcase `tui/`) renders `DEMOS[name]` with `focused`, the terminal width minus margins, the title and summary from the catalog and a `KeyHintBar` (`esc sair`). Exit keys: `esc` always; `q` unless the demo is `TextInput` (it types `q`). A pure `demoExitKey(name, key)` in `tui/demo.state.ts` decides it. The catalog's `where` for components becomes `showcase demo <Name>`.
 
@@ -70,7 +70,7 @@ The site build adds, after capturing examples: `P: guides match catalog`, `P: me
 
 | Failure | CliError | Exit | Message / `--json` |
 | :--- | :--- | :--- | :--- |
-| `showcase demo` unknown name | `VALIDATION/INVALID_USAGE` | 2 | `Componente desconhecido 'Nope'. Use um de: Stack, Row, …`; failure envelope with `details.components` |
+| `showcase demo` unknown name | `VALIDATION/UNKNOWN_COMPONENT` | 2 | `Componente desconhecido 'Nope'. Use um de: Stack, Row, …`; failure envelope with `details.components` |
 | `showcase demo` without TUI | `VALIDATION/TUI_REQUIRED` | 2 | `showcase demo precisa de um terminal interativo.`; failure envelope |
 | Guide missing or orphan (build) | — | 1 | names component or page and the Components folder |
 | Table export unknown / no properties / missing description (build) | — | 1 | names package, type and properties |
