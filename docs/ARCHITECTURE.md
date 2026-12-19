@@ -117,4 +117,4 @@ cd app/core && pnpm --filter modular-cli-acceptance run test   # aceitação (Ve
 
 ## 9. O que vem depois
 
-O [roadmap](./ROADMAP.md) organiza as próximas entregas e aponta para as changes arquivadas. Consulte também o [guia de distribuição de addons](./ADDON_DISTRIBUTION.md).
+Consulte também o [guia de distribuição de addons](./ADDON_DISTRIBUTION.md).
