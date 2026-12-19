@@ -7,13 +7,16 @@
     "primeiro-addon",
     "blocos",
     "tui",
-    "componentes",
     "permissoes",
     "testes",
     "watch",
     "instalar-e-distribuir",
     "showcase",
     "skills",
-    "devin"
+    "devin",
+    "componentes",
+    "sdk",
+    "respostas",
+    "programacao-funcional"
   ]
 }

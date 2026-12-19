@@ -18,22 +18,22 @@ Applied after `component-guides`. Each task names the test written first.
 
 ## 4. SDK guides (app/docs)
 
-- [ ] 4.1 Write `addons/sdk/` index and the guides for Addon and manifest, commands, handlers, views, errors, `Result`, decoding and the testing kit, each with an example under `examples/sdk/`, generated tables and reference links (REQ-SDKG-01, REQ-SDKG-05).
-- [ ] 4.2 Write one guide per port (`ui`, `auth`, `config`, `logger`, `telemetry`) with examples and tables; `auth` states the permission it needs and links Permissões (REQ-SDKG-01, REQ-SDKG-05).
+- [x] 4.1 Write `addons/sdk/` index and the guides for Addon and manifest, commands, handlers, views, errors, `Result`, decoding and the testing kit, each with an example under `examples/sdk/`, generated tables and reference links (REQ-SDKG-01, REQ-SDKG-05).
+- [x] 4.2 Write one guide per port (`ui`, `auth`, `config`, `logger`, `telemetry`) with examples and tables; `auth` states the permission it needs and links Permissões (REQ-SDKG-01, REQ-SDKG-05).
 
 ## 5. Respostas (app/docs)
 
-- [ ] 5.1 Write the Respostas index (one handler, its human and `--json` outputs on success and failure, exit codes), `dados`, `envelopes` and `codigos-de-saida` (REQ-SDKG-02).
-- [ ] 5.2 Write one page per block kind (fields table, handler, captured output) and one per error category (how to create it, exit code, captured stderr and `--json`; `CANCELLED` without capture) (REQ-SDKG-06).
+- [x] 5.1 Write the Respostas index (one handler, its human and `--json` outputs on success and failure, exit codes), `dados`, `envelopes` and `codigos-de-saida` (REQ-SDKG-02).
+- [x] 5.2 Write one page per block kind (fields table, handler, captured output) and one per error category (how to create it, exit code, captured stderr and `--json`; `CANCELLED` without capture) (REQ-SDKG-06).
 
 ## 6. Programação funcional (app/docs)
 
-- [ ] 6.1 Write the "Por quê" page tying each reason to this CLI and its ADRs (0001, 0002, 0005, 0011, 0016) (REQ-SDKG-03).
-- [ ] 6.2 Write one page per practice (return `Result`; chain; wrap promises; decode at the edge; `readonly`; exhaustive `match`; effects through ports; testing pure code), each with a compiled example under `examples/fp/` importing from `@modular-cli/sdk` and the anti-pattern as text (REQ-SDKG-03).
+- [x] 6.1 Write the "Por quê" page tying each reason to this CLI and its ADRs (0001, 0002, 0005, 0011, 0016) (REQ-SDKG-03).
+- [x] 6.2 Write one page per practice (return `Result`; chain; wrap promises; decode at the edge; `readonly`; exhaustive `match`; effects through ports; testing pure code), each with a compiled example under `examples/fp/` importing from `@modular-cli/sdk` and the anti-pattern as text (REQ-SDKG-03).
 
 ## 7. Tutorials and navigation (app/docs)
 
-- [ ] 7.1 Trim `blocos.mdx`, `primeiro-addon.mdx` and `testes.mdx` to their walkthroughs with links to the new guides; update `addons/index.mdx` and `meta.json` so the path comes first and then Componentes TUI, SDK, Respostas and Programação funcional (REQ-SDKG-04, REQ-DOC-08).
+- [x] 7.1 Trim `blocos.mdx`, `primeiro-addon.mdx` and `testes.mdx` to their walkthroughs with links to the new guides; update `addons/index.mdx` and `meta.json` so the path comes first and then Componentes TUI, SDK, Respostas and Programação funcional (REQ-SDKG-04, REQ-DOC-08).
 
 ## 8. Verification
 
