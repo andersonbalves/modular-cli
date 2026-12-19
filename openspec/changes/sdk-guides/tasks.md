@@ -37,9 +37,9 @@ Applied after `component-guides`. Each task names the test written first.
 
 ## 8. Verification
 
-- [ ] 8.1 `openspec validate sdk-guides --strict`; check GLOSSARY for any missing term used by the pages.
-- [ ] 8.2 Run `task check`, `task docs:build` and `task docs:verify` one at a time under the memory cap; record commands, results, `Memory peak` and the added capture time in the PR.
-- [ ] 8.3 Walk SDK, Respostas and Programação funcional in the exported site under a base path with external requests blocked; search finds a port, a block kind and a category by name.
+- [x] 8.1 `openspec validate sdk-guides --strict`; check GLOSSARY for any missing term used by the pages.
+- [x] 8.2 Run `task check`, `task docs:build` and `task docs:verify` one at a time under the memory cap; record commands, results, `Memory peak` and the added capture time in the PR. Results (WSL, `systemd-run` cap 10G, 4 CPUs, one at a time): `pnpm run check` in `app/api` passed (peak 481M); `task check` passed (peak 1.2G, 3m37s); `task docs:capture` validated 29 scenarios (peak 1.2G, 21s); `task docs:build` passed with the new checks and the link check (peak 5.1G, about 1m); `task docs:verify` passed (peak 1.1G, 12.7s for 29 scenarios, 23 of them new).
+- [x] 8.3 Walk SDK, Respostas and Programação funcional in the exported site under a base path with external requests blocked; search finds a port, a block kind and a category by name. Built with `DOCS_BASE_PATH=/modular-cli` and served by the local preview; checked SDK ports, Respostas (a block page, an error page, the CANCELLED page) and a Programação funcional practice with headless Chromium and every host but localhost unresolvable: the pages load with their terminal captures, and the search index has entries for `Porta telemetry`, `Bloco keyValue`, `Erro NOT_FOUND`, `Erro CANCELLED` and `Programação funcional`.
 
 ## Workflow follow-up
 
