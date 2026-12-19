@@ -26,7 +26,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 ## 4. GIFs from `showcase demo` (app/docs)
 
 - [x] 4.1 Red: `trim-leading-blank.test.ts` and `.pbt.test.ts` (first kept event paints text, timestamps start at 0, final screen unchanged, earlier bytes kept); first failing test "drops the empty frames before the first paint". Green: `domain/documentation/gifs/trim-leading-blank.ts` (REQ-GIF-03).
-- [ ] 4.2 Red: update `gif-scenarios.test.ts`/`.pbt.test.ts`: component scenarios run `showcase demo <Name>` and never walk the gallery; the overview walks every component in catalog order; first failing test "records the component alone with showcase demo". Green: update `gif-scenarios.ts` and `describeKeys` (REQ-GIF-01, REQ-GIF-02).
+- [x] 4.2 Red: update `gif-scenarios.test.ts`/`.pbt.test.ts`: component scenarios run `showcase demo <Name>` and never walk the gallery; the overview walks every component in catalog order; first failing test "records the component alone with showcase demo". Green: update `gif-scenarios.ts` and `describeKeys` (REQ-GIF-01, REQ-GIF-02).
 - [ ] 4.3 Apply the trim in `generate-component-gifs.flow.ts`; update `generate-component-gifs.flow.mmd` and the README traceability table to the design pipeline; fix the requirement IDs cited in comments and tests (`REQ-GIF-05` completeness, `REQ-GIF-06` placement).
 - [ ] 4.4 Run `task docs:gifs` under the memory cap; check by contact sheet that each GIF shows only its component from the first frame and the overview covers every component; each file under 500 KB; commit `docs/media/**` and record sizes (REQ-GIF-01..03).
 

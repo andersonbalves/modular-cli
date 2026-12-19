@@ -38,11 +38,12 @@ const ENTER = "\r";
 const ESC = "\x1b";
 /** Text that is on screen whenever the gallery is open, used to sequence each key press. */
 const LIST_ANCHOR = "abrir";
-/** Text that is on screen only while a preview has focus. */
-const PREVIEW_ANCHOR = "voltar à lista";
+/** The key hint of `showcase demo` (`esc sair`): on screen for the whole recording. */
+const DEMO_ANCHOR = "sair";
 
 type Key = Readonly<{ text: string; pauseMs: number }>;
-const WALK_PAUSE_MS = 40;
+/** How long the overview rests on each component, so its preview can be seen. */
+const OVERVIEW_PAUSE_MS = 900;
 const ANIMATED = new Set(["Spinner", "ProgressBar", "TaskList"]);
 const HOLD_ANIMATED_MS = 3000;
 const HOLD_STATIC_MS = 1800;
@@ -78,13 +79,14 @@ const kebab = (name: string) => gifFileName(name).slice(0, -4);
 
 const scenarioOf = (
   id: string,
+  argv: readonly string[],
   input: Scenario["input"],
   expected: readonly string[],
 ): Scenario => ({
   id,
   mode: "replay",
   command: "modular-cli",
-  argv: ["showcase", "gallery"],
+  argv: [...argv],
   columns: GIF_COLUMNS,
   rows: GIF_ROWS,
   deadlineMs: 90_000,
@@ -93,43 +95,43 @@ const scenarioOf = (
   exitCode: 0,
 });
 
-/** One recording per catalog component: walk to it, focus its preview, press its keys, leave. */
+/** One recording per catalog component: `showcase demo <Name>` alone, its keys, a hold, then esc. */
 export function deriveGifScenarios(components: readonly CatalogComponent[]): GifScenario[] {
-  return components.map((component, index) => {
+  return components.map((component) => {
     const interaction = INTERACTIONS[component.id];
     const input: Scenario["input"] = [
-      ...Array.from({ length: index }, () => ({
-        after: LIST_ANCHOR,
-        text: DOWN,
-        pauseMs: WALK_PAUSE_MS,
-      })),
-      { after: LIST_ANCHOR, text: ENTER, pauseMs: 400 },
-      ...(interaction?.keys ?? []).map((key) => ({ after: PREVIEW_ANCHOR, ...key })),
+      ...(interaction?.keys ?? []).map((key) => ({ after: DEMO_ANCHOR, ...key })),
       {
-        after: PREVIEW_ANCHOR,
+        after: DEMO_ANCHOR,
         text: ESC,
         pauseMs: ANIMATED.has(component.id) ? HOLD_ANIMATED_MS : HOLD_STATIC_MS,
       },
-      { after: LIST_ANCHOR, text: ESC, pauseMs: 50 },
     ];
     return {
       component: component.id,
-      scenario: scenarioOf(`gif-${kebab(component.id)}`, input, [
-        component.title,
-        ...(interaction?.expected ?? []),
-      ]),
+      scenario: scenarioOf(
+        `gif-${kebab(component.id)}`,
+        ["showcase", "demo", component.id],
+        input,
+        [component.title, ...(interaction?.expected ?? [])],
+      ),
     };
   });
 }
 
-/** The overview: browse a few components, switch the theme and come back. */
+/** The keys of the overview, as text for the page's alternative text. */
+export const OVERVIEW_KEYS = "↓ por todos os componentes, t, t, Esc";
+
+/** The overview: select every component in catalog order, switch the theme and leave (REQ-GIF-01). */
 export function overviewScenario(componentCount: number): Scenario {
-  const walk = Math.max(0, Math.min(3, componentCount - 1));
   const step = (text: string, pauseMs: number) => ({ after: LIST_ANCHOR, text, pauseMs });
   return scenarioOf(
     "gif-gallery",
+    ["showcase", "gallery"],
     [
-      ...Array.from({ length: walk }, () => step(DOWN, 700)),
+      ...Array.from({ length: Math.max(0, componentCount - 1) }, () =>
+        step(DOWN, OVERVIEW_PAUSE_MS),
+      ),
       step("t", 1200),
       step("t", 1200),
       step(ESC, 800),
@@ -147,7 +149,7 @@ const KEY_WORDS: Readonly<Record<string, string>> = {
 /** The keys a component's recording presses, as text for the page's alternative text. */
 export function describeKeys(component: string): string {
   const keys = INTERACTIONS[component]?.keys;
-  if (!keys) return "sem teclas na prévia; só a navegação da galeria";
+  if (!keys) return "nenhuma; o componente aparece sozinho e a gravação sai com Esc";
   const typedText = keys.every((key) => key.text.length === 1 && /[A-Za-z ]/.test(key.text));
   return typedText
     ? `digita “${keys.map((key) => key.text).join("")}”`

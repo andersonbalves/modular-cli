@@ -16,14 +16,14 @@ describe("deriveGifScenarios properties", () => {
     );
   });
 
-  it("walks as many steps down as the component's position", () => {
+  it("records each component alone, whatever its position in the catalog", () => {
     fc.assert(
       fc.property(names, (list) => {
         const scenarios = deriveGifScenarios(list.map((id) => ({ id, title: id })));
-        scenarios.forEach(({ scenario }, index) => {
-          const open = scenario.input.findIndex((step) => step.text === "\r");
-          expect(open).toBe(index);
-        });
+        for (const { component, scenario } of scenarios) {
+          expect(scenario.argv).toEqual(["showcase", "demo", component]);
+          expect(scenario.input.map(({ text }) => text)).toEqual(["\x1b"]);
+        }
       }),
     );
   });

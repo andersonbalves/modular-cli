@@ -4,6 +4,7 @@ import {
   GIF_ROWS,
   deriveGifScenarios,
   describeKeys,
+  OVERVIEW_KEYS,
   overviewScenario,
   parseCatalogComponents,
 } from "./gif-scenarios";
@@ -47,27 +48,23 @@ describe("deriveGifScenarios", () => {
     expect(scenarios().some((s) => s.component.startsWith("block:"))).toBe(false);
   });
 
-  it("opens the gallery at a fixed size and runs only the gallery command", () => {
-    for (const { scenario } of scenarios()) {
-      expect(scenario.argv).toEqual(["showcase", "gallery"]);
+  it("records the component alone with showcase demo", () => {
+    for (const { component, scenario } of scenarios()) {
+      expect(scenario.argv).toEqual(["showcase", "demo", component]);
       expect([scenario.columns, scenario.rows]).toEqual([GIF_COLUMNS, GIF_ROWS]);
       expect(scenario.mode).toBe("replay");
     }
   });
 
-  it("walks down to the component by its position in the catalog, then leaves the gallery", () => {
-    const [stack, select] = scenarios();
-    const downs = (s: typeof stack) => {
-      const input = s!.scenario.input;
-      return input.slice(
-        0,
-        input.findIndex((step) => step.text === "\r"),
-      ).length;
-    };
-    expect(downs(stack)).toBe(0);
-    expect(downs(select)).toBe(1);
-    const last = select!.scenario.input.at(-1);
-    expect(last?.text).toBe("\x1b");
+  it("never walks the gallery: a static component only holds and leaves with esc", () => {
+    const [stack] = scenarios();
+    expect(stack!.scenario.input.map(({ after, text }) => [after, text])).toEqual([
+      ["sair", "\x1b"],
+    ]);
+    for (const { scenario } of scenarios()) {
+      expect(scenario.input.every(({ after }) => after === "sair")).toBe(true);
+      expect(scenario.input.at(-1)?.text).toBe("\x1b");
+    }
   });
 
   it("scripts the keys of an interactive component and expects its visible result", () => {
@@ -99,6 +96,19 @@ describe("overviewScenario", () => {
     expect(scenario.input.map((i) => i.text)).toContain("t");
     expect(scenario.input.at(-1)?.text).toBe("\x1b");
   });
+
+  it("selects every component in catalog order, pausing on each", () => {
+    const steps = overviewScenario(16).input;
+    const downs = steps.filter(({ text }) => text === "\x1b[B");
+    expect(downs).toHaveLength(15);
+    expect(steps.slice(0, 15)).toEqual(downs);
+    for (const { pauseMs } of downs) expect(pauseMs).toBeGreaterThanOrEqual(800);
+  });
+
+  it("describes its keys for the alternative text", () => {
+    expect(OVERVIEW_KEYS).toContain("↓");
+    expect(OVERVIEW_KEYS).toContain("t");
+  });
 });
 
 describe("describeKeys", () => {
@@ -108,7 +118,9 @@ describe("describeKeys", () => {
     expect(describeKeys("TextInput")).toBe("digita “Ola mundo”");
   });
 
-  it("describes a component with no keys of its own by how the gallery reaches it", () => {
-    expect(describeKeys("Stack")).toBe("sem teclas na prévia; só a navegação da galeria");
+  it("says when a component's recording presses no keys of its own", () => {
+    expect(describeKeys("Stack")).toBe(
+      "nenhuma; o componente aparece sozinho e a gravação sai com Esc",
+    );
   });
 });
