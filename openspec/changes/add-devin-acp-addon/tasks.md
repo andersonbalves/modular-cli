@@ -24,7 +24,7 @@ Order: discovery, then `app/api` (sdk → tui-components → agent-client), `app
 - [x] 3.4 [REQ-TUI-13] Add `marked`. Failing tests first: `markdown.test.ts` (each construct, unclosed fence and emphasis, sanitization, `NO_COLOR` distinctness) and `markdown.pbt.test.ts` (width bound). Implement the pure `markdownLines` and the `Markdown` component. Verify: tests green.
 - [x] 3.5 [REQ-TUI-14] Add `diff`. Failing tests first: `diff.test.ts` (one-line edit with context, new file, truncation line) and `diff.pbt.test.ts` (round trip). Implement `diffHunks` and `DiffView`. Verify: tests green.
 - [x] 3.6 [REQ-TUI-15, REQ-TUI-05] Failing tests first: `Collapsible.test.tsx` (toggle, hidden-line count). Implement it and export all new components and types from the index. Verify: the export test lists the new components.
-- [ ] 3.7 [REQ-SHOW-03] In `app/addons-examples/packages/showcase`, add a catalog entry and a demo with fixed data, with twin tests, for `PromptInput`, `Markdown`, `DiffView` and `Collapsible`. Verify: `completeness.contract.test.ts` passes against the new tui-components.
+- [x] 3.7 [REQ-SHOW-03] In `app/addons-examples/packages/showcase`, add a catalog entry and a demo with fixed data, with twin tests, for `PromptInput`, `Markdown`, `DiffView` and `Collapsible`. Verify: `completeness.contract.test.ts` passes against the new tui-components.
 - [ ] 3.8 Write the component guides (PT-BR) and GIF tapes for the four components, following the existing component-guides pattern. Verify: the docs and GIF gates pass (`task docs:check` or equivalent; record the command).
 
 ## 4. agent-client package (`app/api/packages/agent-client`)

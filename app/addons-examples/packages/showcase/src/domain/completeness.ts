@@ -10,6 +10,7 @@ export const FOUNDATION_EXPORTS: readonly string[] = [
   "useTokenStyle",
   "useTerminalColumns",
   "useKeybindings",
+  "useBackHandler",
   "useCancelableAction",
   "resolveToken",
   "colorEnabledFor",

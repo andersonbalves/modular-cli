@@ -87,7 +87,10 @@ export const GalleryScreen = ({
     if (mapped === undefined) return;
     const current = latest.current;
     // A focused text field owns "?" (it is typed there), as it does for the Host.
-    const typing = current.focus === "preview" && items[current.selected]?.id === "TextInput";
+    const typing =
+      current.focus === "preview" &&
+      (items[current.selected]?.id === "TextInput" ||
+        items[current.selected]?.id === "PromptInput");
     if (typing && mapped.name === "char" && mapped.char === "?") return;
     const step: GalleryStep = reduceGallery(current, mapped);
     if (step.effect.type === "exit") {
