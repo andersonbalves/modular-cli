@@ -16,10 +16,11 @@ O contexto de um handler é um [`HeadlessContext`](/docs/referencia/api/sdk/Head
 | `config` | configuração do Addon, variáveis concedidas e diretório atual | [config](/docs/addons/sdk/portas/config/) |
 | `logger` | registros de log | [logger](/docs/addons/sdk/portas/logger/) |
 | `telemetry` | eventos e spans | [telemetry](/docs/addons/sdk/portas/telemetry/) |
+| `process` | iniciar os executáveis concedidos (`permissions.spawn`) | [process](/docs/addons/sdk/portas/process/) |
 
 Duas regras valem para todas as portas:
 
 - **Falha é valor.** Uma operação que pode falhar devolve `ResultAsync<T, CliError>`; nunca lança. Os métodos que não podem falhar, como `logger.info`, devolvem `void`.
 - **O Host é o dono.** O Addon não escolhe onde o log é gravado, para onde a telemetria vai nem como o progresso é desenhado.
 
-Para testar um Addon, o [kit de testes](/docs/addons/sdk/testes/) entrega as cinco portas falsas, gravando tudo o que o Addon fez.
+Para testar um Addon, o [kit de testes](/docs/addons/sdk/testes/) entrega as portas falsas, gravando tudo o que o Addon fez.
