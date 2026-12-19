@@ -141,6 +141,40 @@ describe("REQ-DOC-10 block and error category scenarios", () => {
       for (const json of [false, true])
         expect(plan(document([failure(category, label, code, json)])).isOk(), category).toBe(true);
   });
+  it("accepts the same handler succeeding and failing, in both forms", () => {
+    const outcome = (argv: string[], expected: string[], exitCode: number) => ({
+      ...headless,
+      id: "blocks-outcome",
+      argv,
+      expected,
+      exitCode,
+    });
+    for (const scenario of [
+      outcome(["showcase", "blocks", "--kind", "status", "--json"], ['"ok":true'], 0),
+      outcome(
+        ["showcase", "blocks", "--kind", "nope"],
+        ["[VALIDATION]", "Tipo de bloco desconhecido"],
+        2,
+      ),
+      outcome(
+        ["showcase", "blocks", "--kind", "nope", "--json"],
+        ['"ok":false', '"code":"INVALID_BLOCK_KIND"'],
+        2,
+      ),
+    ])
+      expect(plan(document([scenario])).isOk(), scenario.argv.join(" ")).toBe(true);
+    expect(
+      plan(
+        document([
+          outcome(
+            ["showcase", "blocks", "--kind", "nope"],
+            ["[VALIDATION]", "Tipo de bloco desconhecido"],
+            0,
+          ),
+        ]),
+      ).isErr(),
+    ).toBe(true);
+  });
   it("rejects an unknown kind or category and a wrong exit code", () => {
     expect(plan(document([block("nope", "x")])).isErr()).toBe(true);
     expect(plan(document([failure("cancelled", "CANCELLED", 130, false)])).isErr()).toBe(true);

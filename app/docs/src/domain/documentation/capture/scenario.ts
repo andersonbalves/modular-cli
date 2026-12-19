@@ -79,7 +79,7 @@ const allowed: readonly Rule[] = [
 ];
 
 /** What each `showcase blocks --kind <kind>` shows: a text that proves the right sample ran. */
-const BLOCK_ANCHORS: Readonly<Record<string, string>> = {
+export const BLOCK_ANCHORS: Readonly<Record<string, string>> = {
   status: "Operação concluída.",
   text: "Texto em tom primário.",
   table: "Papel",
@@ -91,7 +91,7 @@ const BLOCK_ANCHORS: Readonly<Record<string, string>> = {
 };
 
 /** The Showcase failures: argument, SDK category label and exit code (`CANCELLED` has no demo). */
-const ERROR_DEMOS: readonly (readonly [string, string, number])[] = [
+export const ERROR_DEMOS: readonly (readonly [string, string, number])[] = [
   ["validation", "VALIDATION", 2],
   ["not-found", "NOT_FOUND", 4],
   ["conflict", "CONFLICT", 5],
@@ -100,7 +100,33 @@ const ERROR_DEMOS: readonly (readonly [string, string, number])[] = [
   ["internal", "INTERNAL", 1],
 ];
 
+/** The one handler `showcase blocks` shown succeeding and failing, in both forms (Respostas index). */
+const blocksOutcomes: readonly Rule[] = [
+  {
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", "status", "--json"],
+    exitCode: 0,
+    input: [],
+    anchors: ['"ok":true'],
+  },
+  {
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", "nope"],
+    exitCode: 2,
+    input: [],
+    anchors: ["[VALIDATION]", "Tipo de bloco desconhecido"],
+  },
+  {
+    mode: "static",
+    argv: ["showcase", "blocks", "--kind", "nope", "--json"],
+    exitCode: 2,
+    input: [],
+    anchors: ['"ok":false', '"code":"INVALID_BLOCK_KIND"'],
+  },
+];
+
 const generated: readonly Rule[] = [
+  ...blocksOutcomes,
   ...Object.entries(BLOCK_ANCHORS).map(([kind, anchor]): Rule => ({
     mode: "static",
     argv: ["showcase", "blocks", "--kind", kind],

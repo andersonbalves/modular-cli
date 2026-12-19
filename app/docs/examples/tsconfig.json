@@ -10,6 +10,7 @@
     "types": [],
     "paths": {
       "@modular-cli/sdk": ["../../api/packages/sdk/dist/index.d.ts"],
+      "@modular-cli/sdk/testing": ["../../api/packages/sdk/dist/testing.d.ts"],
       "@modular-cli/tui-components": ["../../api/packages/tui-components/dist/index.d.ts"],
       "react": ["../../api/packages/tui-components/node_modules/@types/react/index.d.ts"],
       "react/jsx-runtime": [
@@ -17,5 +18,5 @@
       ]
     }
   },
-  "include": ["components/*.tsx"]
+  "include": ["components/*.tsx", "sdk/*.ts", "fp/*.ts"]
 }

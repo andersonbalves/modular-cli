@@ -200,3 +200,33 @@ scenarios:
     input: []
     expected: ['"ok":false', '"category":"INTERNAL"']
     exitCode: 1
+  - id: blocks-status-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, status, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":true']
+    exitCode: 0
+  - id: blocks-invalid
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, nope]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[VALIDATION]", "Tipo de bloco desconhecido"]
+    exitCode: 2
+  - id: blocks-invalid-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, blocks, --kind, nope, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"ok":false', '"code":"INVALID_BLOCK_KIND"']
+    exitCode: 2

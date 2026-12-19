@@ -375,6 +375,7 @@ readonly required?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
+/** Runs the command: returns the output, or a `CliError` for an expected failure. */
 execute(input: CommandInput, context: HeadlessContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
 }
 export interface TuiViewProps {

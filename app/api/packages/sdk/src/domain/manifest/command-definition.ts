@@ -43,6 +43,7 @@ export interface CommandOption {
 
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
+  /** Runs the command: returns the output, or a `CliError` for an expected failure. */
   execute(
     input: CommandInput,
     context: HeadlessContext,

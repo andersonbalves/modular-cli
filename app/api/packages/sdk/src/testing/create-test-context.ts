@@ -41,9 +41,13 @@ export interface TestContextOptions {
 
 /** Everything the fakes recorded, in call order. */
 export interface TestCaptures {
+  /** Every `logger` call. */
   readonly logs: readonly LogCapture[];
+  /** Every `telemetry.track` and `trackImmediate` call. */
   readonly events: readonly EventCapture[];
+  /** Every `telemetry.span`, with its attributes and events. */
   readonly spans: readonly SpanCapture[];
+  /** Every `auth.fetch` call. */
   readonly requests: readonly RecordedRequest[];
   /** Every `ui` call (spinner and progress), in call order. */
   readonly ui: readonly UiEvent[];

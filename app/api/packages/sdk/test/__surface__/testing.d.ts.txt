@@ -176,6 +176,7 @@ readonly required?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
 export interface HeadlessModule {
+/** Runs the command: returns the output, or a `CliError` for an expected failure. */
 execute(input: CommandInput, context: HeadlessContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
 }
 export interface TuiViewProps {
@@ -600,9 +601,13 @@ readonly clock?: Clock;
 }
 /** Everything the fakes recorded, in call order. */
 export interface TestCaptures {
+/** Every `logger` call. */
 readonly logs: readonly LogCapture[];
+/** Every `telemetry.track` and `trackImmediate` call. */
 readonly events: readonly EventCapture[];
+/** Every `telemetry.span`, with its attributes and events. */
 readonly spans: readonly SpanCapture[];
+/** Every `auth.fetch` call. */
 readonly requests: readonly RecordedRequest[];
 /** Every `ui` call (spinner and progress), in call order. */
 readonly ui: readonly UiEvent[];
