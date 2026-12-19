@@ -1,0 +1,90 @@
+---
+title: Telemetria e rastreamento
+description: O que a CLI registra de cada execução e como protege esses dados.
+---
+
+A CLI registra o que aconteceu em cada comando, sanitiza os dados e os envia a um coletor sem nunca atrasar o comando. As decisões estão nas ADRs [0005](/docs/arquitetura/gerado/decisoes/0005-host-owned-telemetry-pipeline/) (pipeline) e [0006](/docs/arquitetura/gerado/decisoes/0006-w3c-trace-context-propagation/) (propagação do trace).
+
+Para ver exatamente o que seria gravado, use `--debug-telemetry`: os registros já sanitizados saem em `stderr`, um JSON por linha, sem alterar o `stdout` nem o código de saída, inclusive com `--json`.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  A[Comando executa] --> B[Spans, logs e eventos em memória]
+  B --> C[Resultado escrito em stdout e stderr]
+  C --> D[Sanitiza e grava JSONL em outbox/]
+  D --> E[Worker destacado]
+  E --> F[OTLP/HTTP ao coletor da política]
+  F -->|2xx| G[Apaga o arquivo]
+  F -->|falha| H[Tenta de novo com espera crescente]
+```
+
+1. Durante o comando, a CLI registra **spans**, **logs** e **eventos** em memória. Cada comando vira um span `command <caminho>`; os spans que um Addon cria com `context.telemetry.span` ficam sob ele; toda chamada `fetch` vira um span de cliente HTTP, sem que o Addon faça nada.
+2. Depois que o resultado foi escrito, a CLI sanitiza os registros e grava um arquivo JSONL em `outbox/`. Não há rede nesse passo: o comando nunca espera o coletor.
+3. Em seguida a CLI inicia, se não houver um, um **worker** destacado. Ele envia cada arquivo por OTLP/HTTP e o apaga **só depois de uma resposta 2xx**. Se o coletor falhar, tenta de novo com espera crescente (de 1 s a 60 s) por no máximo 2 minutos e termina; os arquivos ficam para um worker iniciado por uma execução posterior.
+
+O endereço do coletor, os hosts de propagação, o limite do `outbox/` e a amostragem vêm da **política** embutida na CLI. Nada no `config.yaml` altera para onde os dados vão.
+
+## O que é coletado
+
+| Origem | Conteúdo |
+| :--- | :--- |
+| Span do comando | Addon, nível de confiança, comando, modo (TUI ou headless), duração, código de saída, categoria e código do erro |
+| Spans do Addon | os que o Addon criar, com os atributos que ele definir |
+| Spans de cliente HTTP | método, host, URL **sem query string**, status ou tipo do erro, duração |
+| Logs | os de `context.logger`, ligados ao span ativo |
+| Eventos de auditoria | permissão negada, violação de contrato, falha inesperada |
+| Recurso | `service.name=modular-cli`, `service.version`, `os.type`, `host.arch` |
+
+## Sanitização
+
+Antes de gravar no `outbox/`, a CLI substitui por `[REDACTED]`:
+
+- endereços de e-mail, `Bearer <token>` e JWTs;
+- valores de chaves cujo nome contém `token`, `secret`, `password`, `key`, `authorization` ou `cookie`, e pares `chave=valor` desse tipo em mensagens de log;
+- valores de campos de configuração marcados como secretos.
+
+O caminho do diretório pessoal vira `~`, e query strings e fragmentos de URL são removidos. Addons que usam `node:http` diretamente não são instrumentados; use `fetch` ou `auth.fetch`.
+
+## Desativar a telemetria
+
+```yaml
+# config.yaml
+cli:
+  telemetry:
+    enabled: false
+```
+
+Com `enabled: false`, a CLI não grava spans, logs nem eventos de uso.
+
+<Callout type="warn" title="Os eventos de auditoria continuam">
+Quando a política define `telemetry.auditAlwaysOn: true`, os eventos de auditoria de segurança continuam sendo gravados e enviados: `security.env_denied` (um Addon pediu uma variável sem permissão), `security.auth_denied`, `addon.throw_violation` e `command.unhandled_crash`. `modular-cli config show` avisa quando é o caso. Um Addon não consegue criar um evento de auditoria: o que ele registra com `track` é telemetria de uso.
+</Callout>
+
+## Amostragem e limite do outbox
+
+- `telemetry.sampleRate` (de 0 a 1) decide, uma vez por execução, se o trace é mantido, e a mesma decisão vai no campo de flags do `traceparent`. Eventos de auditoria nunca são descartados por amostragem.
+- `telemetry.outboxMaxBytes` limita o `outbox/`. Ao estourar, os arquivos mais antigos são apagados primeiro, e o próximo arquivo registra quantos foram perdidos.
+
+## Propagação do trace
+
+Para os hosts de `telemetry.propagationTargets` (host exato, com a porta só quando não é a padrão do esquema), a CLI acrescenta `traceparent` e `tracestate` à requisição, para que o serviço continue o mesmo trace. Outros hosts não recebem nenhum cabeçalho de trace, e um `traceparent` definido pelo próprio Addon não é sobrescrito.
+
+## Coletores locais
+
+O `server/compose.yaml` traz dois OpenTelemetry Collectors que imitam o caminho de produção (CLI, coletor, Datadog):
+
+```sh
+task otel:up      # gateway em http://localhost:44318 e Datadog emulado
+task otel:test    # envia um trace e o procura na saída do Datadog emulado
+task otel:down    # para os coletores e apaga o que foi coletado
+```
+
+O Datadog emulado grava o que recebe em `server/.data/otel/traces.json`, uma exportação por linha. Para achar o trace de uma execução, pegue o `traceId` em `--debug-telemetry` e procure no arquivo.
+
+## Quando algo não chega
+
+- O comando nunca falha por causa da telemetria. Use `--verbose` para ver um aviso se o `outbox/` não puder ser gravado ou o worker não puder ser iniciado.
+- Arquivos em `outbox/` são dados ainda não enviados, por coletor fora do ar ou worker ocupado; seguem quando um worker for iniciado depois de outra execução.
+- Linhas inválidas de um arquivo são descartadas e contadas no log `telemetry.malformed_lines`.

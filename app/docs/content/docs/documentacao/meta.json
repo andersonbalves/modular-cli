@@ -2,5 +2,13 @@
   "title": "Usar a CLI",
   "description": "Instalação e uso da CLI",
   "root": true,
-  "pages": ["index", "instalacao", "configuracao", "addons", "automacao"]
+  "pages": [
+    "index",
+    "instalacao",
+    "configuracao",
+    "sessao",
+    "addons",
+    "automacao",
+    "solucao-de-problemas"
+  ]
 }

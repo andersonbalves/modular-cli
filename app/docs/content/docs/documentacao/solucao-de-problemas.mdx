@@ -1,0 +1,44 @@
+---
+title: Solução de problemas
+description: Do sintoma à correção, com os códigos de erro que a CLI mostra.
+---
+
+Toda falha tem uma categoria e um código estável, que não mudam entre versões; a mensagem e a dica podem mudar. Procure o seu código abaixo. A lista de categorias e dos códigos de saída está na [referência](/docs/referencia/erros/).
+
+Para investigar sem alterar nada, comece por `modular-cli self doctor` ([diagnóstico](/docs/arquitetura/diagnostico/)).
+
+## Instalação e atualização da CLI
+
+| Código | O que aconteceu | O que fazer |
+| :--- | :--- | :--- |
+| `LAUNCHER_NODE_TOO_OLD` | o Node.js usado no `npm install` é anterior ao 18 | atualize o Node.js e repita a instalação |
+| `REGISTRY_UNAVAILABLE` (saída 6) | o registro npm não respondeu | confira o endereço e as credenciais do registro e a rede |
+| `CLI_HOME_UNAVAILABLE` | o diretório da CLI não pode ser usado | confirme leitura e escrita no caminho citado ou defina `MODULAR_CLI_HOME` |
+| `OPERATION_IN_PROGRESS` (saída 5) | outra atualização ou operação de Addons está em andamento | espere terminar e repita |
+| `UPDATE_VERIFICATION_FAILED` | a versão nova não passou na verificação | nada foi trocado; a versão atual continua ativa |
+| `NO_ROLLBACK_AVAILABLE` (saída 4) | não há versão anterior instalada | não há para onde voltar; atualize de novo se precisar |
+| `CONFIRMATION_REQUIRED` (saída 2) | a desinstalação precisa de confirmação | repita com `--yes` |
+
+## Addons
+
+| Código | O que aconteceu | O que fazer |
+| :--- | :--- | :--- |
+| `INVALID_INSTALL_SPEC` | você passou um diretório a `addon install` | publique em um registro, gere um `.tgz` ou use `MODULAR_CLI_DEV_ADDONS` |
+| `NO_COMPATIBLE_VERSION` (saída 5) | nenhuma versão do Addon aceita o SDK desta CLI | atualize a CLI ou o Addon; autores: confira a faixa de `peerDependencies` |
+| `AUTH/CONSENT_REQUIRED` (saída 3) | um Addon comunitário precisa de consentimento e não há terminal | repita com `--trust` e, se pedir variáveis, `--grant-env VAR` |
+| `ADDON_LOAD_FAILED` | o código do Addon não carregou | reinstale o Addon ou, em desenvolvimento, recompile; o Addon é ignorado e os outros continuam |
+| `INVALID_ADDON_SETTINGS` (saída 2) | a seção do Addon no `config.yaml` é inválida | corrija o valor indicado, ou use `modular-cli config addon <id> set` |
+
+## Execução
+
+| Código | O que aconteceu | O que fazer |
+| :--- | :--- | :--- |
+| `TUI_REQUIRED` (saída 2) | o comando só tem tela e você está sem terminal, com `--json` ou em CI | execute em um terminal interativo |
+| `AUTH/NO_SESSION` (saída 3) | você não entrou | execute `modular-cli login` |
+| `AUTH/SESSION_EXPIRED` | a sessão expirou e não pôde ser renovada | execute `modular-cli login` de novo |
+| `WATCH_IN_CI` / `NOTHING_TO_WATCH` (saída 2) | `--watch` em CI, ou sem `MODULAR_CLI_DEV_ADDONS` | veja o [modo `--watch`](/docs/addons/watch/) |
+| `INVALID_POLICY` | a política embutida na release é inválida | reinstale a CLI; se persistir, atualize para uma versão nova |
+
+## Ainda sem resposta?
+
+Execute o comando com `--verbose` para ver os registros em `stderr`, e com `--json` para obter o erro completo: categoria, código, mensagem, dica e detalhes.

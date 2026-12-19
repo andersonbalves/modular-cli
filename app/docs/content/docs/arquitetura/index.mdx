@@ -1,12 +1,53 @@
 ---
 title: Arquitetura
-description: Conheça a organização do modular-cli.
+description: Como o modular-cli é organizado e por quê.
 ---
 
-O projeto separa decisões determinísticas dos efeitos externos em fluxos explícitos.
+O projeto separa decisões determinísticas dos efeitos externos em fluxos explícitos (Flow-First FCIS). O núcleo é puro, a casca faz o I/O, e cada fluxo tem um diagrama e testes ligados aos requisitos.
 
 ```mermaid
 flowchart LR
     Entrada --> Decisao[Decisões puras]
     Decisao --> Efeitos[Efeitos externos]
 ```
+
+## Princípios
+
+1. **Carregamento adiado em dois estágios** ([ADR 0002](/docs/arquitetura/gerado/decisoes/0002-two-stage-lazy-loading/)). O boot só lê dados; o código de um Addon, `react` e `ink` só entram na memória quando o comando escolhido precisa deles.
+2. **Erros como valores** ([ADR 0001](/docs/arquitetura/gerado/decisoes/0001-errors-as-values/)). Tudo que cruza uma fronteira é `Result` com `CliError`. Uma exceção de um Addon vira `INTERNAL/UNEXPECTED_FAILURE`, sem vazar mensagem nem pilha.
+3. **Núcleo funcional, casca imperativa.** `domain/` é puro, `application/` descreve os fluxos, `adapters/` fazem I/O e `bootstrap/` liga tudo. Um verificador de fronteiras barra importações proibidas.
+4. **A política pertence à release** ([ADR 0009](/docs/arquitetura/gerado/decisoes/0009-embedded-addon-policy-behind-policy-source/)). Confiança e permissões são calculadas a cada execução; nenhum arquivo do usuário as altera.
+5. **Cada arquivo tem um dono** ([ADR 0004](/docs/arquitetura/gerado/decisoes/0004-cli-home-layout-and-self-update/)). `config.yaml` é do usuário; `state/` e `addons/` são da CLI.
+
+## Pacotes
+
+| Pacote | Papel |
+| :--- | :--- |
+| `@modular-cli/sdk` | contrato público dos Addons: manifesto, portas, `CliError`, envelope `--json`, `Result` |
+| `@modular-cli/tui-components` | componentes Ink, temas, teclas reservadas e `mountTui` |
+| `@modular-cli/ui-core` | núcleo visual puro, sem React nem Ink; só o Host e os componentes o usam ([ADR 0016](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)) |
+| `@modular-cli/module-api` | contrato privilegiado dos módulos embutidos |
+| `@modular-cli/engine` | implementação: boot, política, descoberta, execução e telemetria; nunca importado por Addons |
+| `@modular-cli/cli` | o binário `modular-cli`: só liga as peças |
+| `addon-manager`, `auth-manager`, `config-manager`, `self-manager` | módulos embutidos, com acesso privilegiado de leitura e escrita administrativa |
+
+Um Addon depende só de `sdk` e `tui-components`; módulos dependem de `module-api`, `sdk` e `tui-components`; o `engine` depende de `sdk` e `module-api`. O grafo completo está em [Pacotes e fronteiras](/docs/arquitetura/gerado/pacotes/).
+
+## Camadas e composição adiada
+
+| De | Pode importar |
+| :--- | :--- |
+| `domain/` | só `domain/` e bibliotecas puras |
+| `application/` | `domain/`, outros fluxos, portas e **tipos** de `adapters/outbound/` |
+| `adapters/inbound/`, `tui/` | `application/` e `domain/` |
+| `bootstrap/` | tudo; `tui/` só por `import()` dinâmico |
+
+A aplicação nunca escolhe um adapter concreto: recebe capacidades já construídas, e provedores adiados carregam o adapter no primeiro uso. Por isso `--help` e `--version` com o cache aquecido não carregam nenhum adapter. As regras e o porquê estão na [ADR 0011](/docs/arquitetura/gerado/decisoes/0011-flow-directories-and-lazy-composition/).
+
+## Continue
+
+- [Host e carregamento adiado](/docs/arquitetura/host/): o ciclo de um comando, do boot à saída.
+- [Telemetria e rastreamento](/docs/arquitetura/telemetria/): o que é registrado e como é protegido.
+- [Diagnóstico somente leitura](/docs/arquitetura/diagnostico/): `self doctor`, `self commands` e `self describe`.
+- [Fluxos, glossário e decisões](/docs/arquitetura/gerado/): os diagramas e as ADRs importados do repositório.
+- [Como contribuir](/docs/arquitetura/contribuicao/).

@@ -80,14 +80,26 @@ export async function generateReviewedContent(workspace: CaptureWorkspace): Prom
     join(output, "meta.json"),
     JSON.stringify({
       title: "Documentos do repositório",
-      pages: ["glossario", ...reviewedDiagrams.map((item) => item.id), "decisoes"],
+      pages: ["index", "glossario", ...reviewedDiagrams.map((item) => item.id), "decisoes"],
     }) + "\n",
+  );
+  await writeFile(
+    join(adrDir, "index.md"),
+    `---\ntitle: Decisões (ADRs)\ndescription: As decisões arquiteturais aceitas, no idioma original.\n---\n\n${decisions
+      .map((decision) => `- [${decision.title}](./${decision.slug}/)`)
+      .join("\n")}\n`,
+  );
+  await writeFile(
+    join(output, "index.mdx"),
+    `---\ntitle: Documentos do repositório\ndescription: Glossário, diagramas e decisões mantidos no repositório.\n---\n\nO conteúdo desta seção vem do repositório, no idioma original, e é importado a cada build.\n\n- [Glossário](glossario/)\n- [Decisões (ADRs)](decisoes/)\n${reviewedDiagrams
+      .map((item) => `- [${item.title}](${item.id}/)`)
+      .join("\n")}\n`,
   );
   await writeFile(
     join(adrDir, "meta.json"),
     JSON.stringify({
       title: "Decisões (ADRs)",
-      pages: decisions.map((decision) => decision.slug),
+      pages: ["index", ...decisions.map((decision) => decision.slug)],
     }) + "\n",
   );
   const glossary = await source(root, "GLOSSARY.md");

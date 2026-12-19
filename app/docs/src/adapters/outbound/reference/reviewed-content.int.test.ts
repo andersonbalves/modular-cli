@@ -37,7 +37,28 @@ describe("generateReviewedContent", () => {
         "utf8",
       ),
     );
-    expect(meta.pages).toEqual(["0001-first"]);
+    expect(meta.pages).toEqual(["index", "0001-first"]);
+  });
+
+  it("lists every published decision, by title, on the decisions index", async () => {
+    await generateReviewedContent(workspace());
+    const index = await readFile(
+      join(snapshot, "app/docs/content/docs/arquitetura/gerado/decisoes/index.md"),
+      "utf8",
+    );
+    expect(index).toContain("[First](./0001-first/)");
+    expect(index).not.toContain("Second");
+  });
+
+  it("gives the imported section an index that links the glossary, diagrams and decisions", async () => {
+    await generateReviewedContent(workspace());
+    const index = await readFile(
+      join(snapshot, "app/docs/content/docs/arquitetura/gerado/index.mdx"),
+      "utf8",
+    );
+    expect(index).toContain("(glossario/)");
+    expect(index).toContain("(decisoes/)");
+    for (const diagram of reviewedDiagrams) expect(index).toContain(`(${diagram.id}/)`);
   });
 
   it("writes one page per named diagram", async () => {

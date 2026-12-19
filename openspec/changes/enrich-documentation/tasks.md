@@ -37,14 +37,14 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 5. Architecture content (REQ-DOC-09)
 
-- [ ] 5.1 Rewrite Host pages (boot and command lifecycle, two-stage loading, trust and policy) from `docs/ARCHITECTURE.md`, linking ADR pages for rationale; verify each rule links to its ADR and the link check passes.
-- [ ] 5.2 Write telemetry and diagnostics pages from `docs/OBSERVABILIDADE.md` and `docs/DIAGNOSTICO.md`, including the audit-event exception; verify against ADRs 0005, 0006 and 0013.
-- [ ] 5.3 Delete `docs/ARCHITECTURE.md`, `docs/OBSERVABILIDADE.md` and `docs/DIAGNOSTICO.md`; fix the README and any link; verify the link check passes across `README.md`, `AGENTS.md`, `.agents/` and `app/`.
+- [x] 5.1 Rewrite Host pages (boot and command lifecycle, two-stage loading, trust and policy) from `docs/ARCHITECTURE.md`, linking ADR pages for rationale; verify each rule links to its ADR and the link check passes.
+- [x] 5.2 Write telemetry and diagnostics pages from `docs/OBSERVABILIDADE.md` and `docs/DIAGNOSTICO.md`, including the audit-event exception; verify against ADRs 0005, 0006 and 0013.
+- [x] 5.3 Delete `docs/ARCHITECTURE.md`, `docs/OBSERVABILIDADE.md` and `docs/DIAGNOSTICO.md`; fix the README and any link; verify the link check passes across `README.md`, `AGENTS.md`, `.agents/` and `app/`.
 
 ## 6. User track and reference
 
-- [ ] 6.1 Write pages for login and session, self-update with rollback and troubleshooting (symptom, cause, fix, linked error code); verify each command runs and each error code exists in `referencia/erros`.
-- [ ] 6.2 Add the reference page for global flags, the `--json` envelope and exit codes, generated from the public SDK exports where possible (REQ-DOC-03); verify changing a flag fixture changes the page without a second edit.
+- [x] 6.1 Write pages for login and session and for troubleshooting (symptom, cause, fix, linked code); self-update and rollback already live in `documentacao/instalacao.mdx` (task 4.10). Verify each code exists in source and each command runs.
+- [x] 6.2 Extend `referencia/erros.mdx` with the `--json` success and failure envelopes and the exit codes; global flags stay generated from the compiled CLI help by `CommandIndex` (REQ-DOC-03), so no second declaration is written. Verify the failure example against `modular-cli nope --json`.
 
 ## 7. Contributor guide (REQ-DEV-16, REQ-DOC-11, REQ-DOC-12)
 
