@@ -1,0 +1,225 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > cancel.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#18",
+    "thought text#480",
+    "agent text#2781",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > edit-permission.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#20",
+    "thought text#20",
+    "toolCall status=completed toolKind=edit title=Wrote ./<texto-2>",
+    "thought text#19",
+    "agent text#44",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > mention-send.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#55",
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#55",
+    "thought text#49",
+    "toolCall status=completed toolKind=read title=Read file",
+    "toolCall status=completed title=Ran hook: <hook>",
+    "toolCall status=completed title=Ran hook: <hook>",
+    "thought text#26",
+    "agent text#136",
+    "toolCall status=completed title=Ran hook: <hook>",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > midturn.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#18",
+    "thought text#87",
+    "agent text#2052",
+    "user text#9",
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#9",
+    "thought text#117",
+    "agent text#964",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > mode-model.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "smart",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > resume.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "user text#10",
+    "toolCall status=completed toolKind=execute title=Execute",
+    "toolCall status=completed title=Ran hook: <hook>",
+  ],
+  "modes": [],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > shell.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+    "user text#9",
+    "toolCall status=completed toolKind=execute title=Execute",
+    "toolCall status=completed title=Ran hook: <hook>",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
+
+exports[`REQ-DEVIN-01..05 recorded Devin traffic > start.jsonl reaches the transcript, dropping only the listed lines and kinds 1`] = `
+{
+  "commands": 46,
+  "configOptions": [
+    "mode",
+    "model",
+    "ignore-files",
+    "max-turn-requests",
+    "subagents",
+  ],
+  "currentModeId": "normal",
+  "entries": [
+    "toolCall status=completed title=Ran hook: <hook>",
+  ],
+  "modes": [
+    "normal",
+    "accept-edits",
+    "smart",
+    "ask",
+    "plan",
+    "bypass",
+  ],
+}
+`;
