@@ -55,7 +55,7 @@ Order: discovery, then `app/api` (sdk → tui-components → agent-client), `app
 - [x] 6.3 [REQ-DEVIN-05] Failing test first: an unsupported `_cognition.ai/*` notification is ignored and an unsupported request is answered with method-not-found, with the chat continuing. Implement the Devin extension object's default handlers. Verify: tests green.
 - [x] 6.4 [REQ-DEVIN-01..05] Contract test `devin-traffic.contract.test.ts`: replay each recorded JSONL from 1.1 through the decoders and `reduceTranscript`; no message is dropped as malformed except the ones listed, and the final transcripts match snapshots. Verify: tests green.
 - [x] 6.5 [REQ-DEVIN-02] Acceptance: `CI=true modular-cli devin` gives `VALIDATION/TUI_REQUIRED`, exit 2, and starts no process (`@REQ-DEVIN-02`), with the addon loaded from `MODULAR_CLI_DEV_ADDONS`. Verify: the acceptance run.
-- [ ] 6.6 Rewrite the addon README (PT-BR: install Devin, `binaryPath`, commands, keys, tested Devin version) and AGENTS.md. Add the opt-in `task devin:smoke` (one real prompt ends in `end_turn`; not in CI). Verify: run `task devin:smoke` once locally and record the result.
+- [x] 6.6 Rewrite the addon README (PT-BR: install Devin, `binaryPath`, commands, keys, tested Devin version) and AGENTS.md. Add the opt-in `task devin:smoke` (one real prompt ends in `end_turn`; not in CI). Verify: run `task devin:smoke` once locally and record the result. Result (2026-12-19): `task devin:smoke` → `{"devin":"devin 3000.17.20 (5f23852263c1)","protocolVersion":1,"stopReason":"end_turn","reply":"ok"}`, exit 0.
 
 ## 7. devin addon: `@` mentions
 

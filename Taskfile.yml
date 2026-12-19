@@ -149,6 +149,11 @@ tasks:
     cmds:
       - task: examples:publish:dev
 
+  devin:smoke:
+    desc: "Opt-in: one real prompt to the installed Devin over ACP must end in end_turn (uses your Devin account; never in CI)"
+    cmds:
+      - node app/addons-examples/packages/devin/scripts/smoke.ts
+
   verify:isolation:
     desc: Copy each project alone to a temp directory and run install, build and check there
     cmds:

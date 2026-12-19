@@ -2,31 +2,39 @@
 title: Addon Devin
 ---
 
-O Addon Devin demonstra configuração por Addon e chamadas autenticadas por meio de `context.auth.fetch`; o código está em `app/addons-examples/packages/devin`.
+O Addon Devin abre uma conversa com o Devin dentro da TUI da CLI. Ele inicia `devin acp` pela porta `process` e mostra a conversa com o [`@modular-cli/agent-client`](/docs/addons/agentes-acp/). O código está em `app/addons-examples/packages/devin`.
 
 <ModuleNavigation module="devin" />
 
 ## Instalação
 
-Consulte [instalação da CLI](/docs/documentacao/instalacao/) e [Addons e permissões](/docs/documentacao/addons/) para preparar o ambiente.
+Instale o Devin CLI e confirme que `devin --version` funciona. Depois instale o Addon e conceda o executável `devin`, a única permissão que ele declara:
+
+```sh
+modular-cli addon install @modular-cli/addon-devin --trust --grant-spawn devin
+```
+
+Sem `--grant-spawn`, o Addon é instalado sem o executável, e o comando falha com `AUTH/CAPABILITY_DENIED`. Consulte [Addons e permissões](/docs/documentacao/addons/).
 
 ## Exemplo
 
-Com o destino configurado e uma sessão ativa, liste as sessões.
-
 ```sh
-modular-cli devin sessions list
+modular-cli devin                                # nova conversa
+modular-cli devin -- explique este repositório   # a mensagem vira o primeiro turno
+modular-cli devin --resume                       # escolhe uma sessão na lista
+modular-cli devin --continue                     # continua a sessão mais recente
+modular-cli devin --model <modelo>
 ```
+
+O comando só abre num terminal interativo. Com `CI=true` ou `--json`, ele falha com `VALIDATION/TUI_REQUIRED` e não inicia o Devin.
 
 ## Configuração
 
-Configure o destino antes de listar sessões.
+Por padrão, o Addon usa o `devin` do `PATH`. Para outro executável, configure `binaryPath`. O arquivo precisa se chamar `devin`:
 
 ```sh
-modular-cli config addon devin set baseUrl https://api.devin.ai
+modular-cli config addon devin set binaryPath /opt/devin/bin/devin
 ```
-
-O destino precisa estar permitido pela política e a CLI precisa de uma sessão ativa. Para abrir a sessão, execute `modular-cli login`. A permissão `auth` é reservada a Addons autorizados pela política do Host.
 
 Veja também o [guia de configuração](/docs/documentacao/configuracao/).
 
