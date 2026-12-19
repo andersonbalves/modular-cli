@@ -39,9 +39,9 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 
 ## 6. Verification
 
-- [ ] 6.1 `openspec validate component-guides --strict`; confirm no GLOSSARY term or ADR is needed (ADR 0021 unchanged in substance).
-- [ ] 6.2 Run `task check`, `task docs:build`, `task docs:verify` and the Showcase acceptance scenarios one at a time under the memory cap; record commands, results and `Memory peak` in the PR.
-- [ ] 6.3 Walk the Componentes TUI group in the exported site under a base path with external requests blocked: navigation order, each guide's GIF and props table, search finds a component by name.
+- [x] 6.1 `openspec validate component-guides --strict`; confirm no GLOSSARY term or ADR is needed (ADR 0021 unchanged in substance).
+- [x] 6.2 Run `task check`, `task docs:build`, `task docs:verify` and the Showcase acceptance scenarios one at a time under the memory cap; record commands, results and `Memory peak` in the PR. All under `systemd-run … MemoryMax=10G MemorySwapMax=0 taskset -c 0-3`: `task check` passed (core 278 files/1745 tests, addons-examples 47/295, api, 3 min, peak 1.2 GB); `task docs:build` passed (1 min 24 s, peak 4.7 GB); `task docs:verify` passed (13 s, peak 1.1 GB); `app/docs` vitest 24 files/117 tests (peak 252 MB); acceptance after publishing the Showcase dev version: 146 scenarios/1133 steps passed (5 min, peak 947 MB).
+- [x] 6.3 Walk the Componentes TUI group in the exported site under a base path with external requests blocked: navigation order, each guide's GIF and props table, search finds a component by name. Built with `DOCS_BASE_PATH=/modular-cli` and served by `scripts/preview.mjs` (fixed to serve `.gif` as `image/gif`; it sent `application/octet-stream` with `nosniff`): the group follows TUI in catalog order, all 16 guides show their GIF, example and props, the index shows the overview with hosts other than 127.0.0.1 blocked, and the static search index holds every guide.
 
 ## Workflow follow-up
 
