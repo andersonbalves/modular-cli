@@ -66,13 +66,15 @@ Every public export of SDK, SDK testing and TUI Components SHALL have a stable, 
 - **THEN** Missing, empty, malformed or incompatible reflection data, conflicting routes and broken internal symbol links stop publication with a source diagnostic. The previous export remains available.
 
 ### Requirement: REQ-DX-07 TUI gallery
-
-Public visual components SHALL pair a real Ink capture with its matching source, props and related types. Interactive examples MUST include keyboard guidance, local replay controls and a text alternative.
+Public visual components SHALL pair a real Ink capture with its matching source, props and related types. A component's reference page SHALL show its props table, resolved from the type of its props parameter, next to its signature. Interactive examples MUST include keyboard guidance, local replay controls and a text alternative.
 
 #### Scenario: Inspecting a component
-
 - **WHEN** comparing preview states
 - **THEN** DataTable exposes populated and empty examples with corresponding code. A keyboard-driven selection example can be played and paused without autoplay. Missing or unsafe required captures fail the build.
+
+#### Scenario: Props on the component page
+- **WHEN** a reader opens the reference page of `SelectList`
+- **THEN** the page shows the props of `SelectListProps` as a table without opening another page
 
 ### Requirement: REQ-DX-08 Diagram consistency
 
