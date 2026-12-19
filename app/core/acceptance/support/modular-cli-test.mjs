@@ -26,6 +26,7 @@ const fixturePolicy = {
     fixture("telemetria", { auth: false, env: [], spawn: [] }),
     fixture("reactown", { auth: false, env: [], spawn: [] }),
     fixture("native", { auth: false, env: [], spawn: [] }, ["@modular-cli/fixture-native"]),
+    fixture("sessoes", { auth: true, env: [], spawn: [] }),
     {
       packageName: "@modular-cli/addon-skills",
       label: "Skills",

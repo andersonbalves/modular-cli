@@ -11,14 +11,14 @@ Funcionalidade: Propagação do trace para serviços corporativos
     E um diretório da CLI vazio
     E o arquivo "config.yaml" do diretório da CLI com o conteúdo:
       """
-      devin:
+      sessoes:
         baseUrl: http://localhost:48086
       """
-    Quando executo "addon install @modular-cli/addon-devin@dev --json"
+    Quando executo "addon install @modular-cli/fixture-sessoes --json"
     Então o código de saída é 0
     Quando executo "login --json"
     Então o código de saída é 0
-    Quando executo "devin sessions list --json --debug-telemetry"
+    Quando executo "sessoes listar --json --debug-telemetry"
     Então o código de saída é 0
     E o stderr contém registros de telemetria de um único trace
     E o stub Devin recebeu o traceparent do trace exportado
