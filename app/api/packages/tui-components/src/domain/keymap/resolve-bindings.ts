@@ -2,8 +2,11 @@ import { isReservedKey, RESERVED_KEYS, type ReservedAction } from "@modular-cli/
 
 /** An addon asked for a key the host reserves. The registration is ignored and reported. */
 export interface KeyConflict {
+  /** Id of the Addon that asked for the key. */
   readonly addonId: string;
+  /** The reserved key it asked for. */
   readonly key: string;
+  /** The Host action that owns the key. */
   readonly reservedFor: ReservedAction;
 }
 

@@ -17,8 +17,15 @@ import { useTerminalColumns } from "../providers/TerminalProvider.js";
 import { useTokenStyle } from "../providers/ThemeProvider.js";
 
 export interface TextProps {
+  /**
+   * Theme token that colors the text.
+   *
+   * @defaultValue `"text.primary"`
+   */
   readonly tone?: ThemeToken;
+  /** Bold text. */
   readonly bold?: boolean;
+  /** The text. */
   readonly children?: ReactNode;
 }
 
@@ -37,7 +44,13 @@ export type Kind = StatusLevel;
 const KIND = STATUS_KINDS;
 
 export interface BadgeProps {
+  /**
+   * Color of the badge: `success`, `error`, `warning`, `info` or `neutral`.
+   *
+   * @defaultValue `"neutral"`
+   */
   readonly kind?: Kind | "neutral";
+  /** Badge text, shown in brackets. */
   readonly children?: ReactNode;
 }
 
@@ -46,7 +59,9 @@ export const Badge = ({ kind = "neutral", children }: BadgeProps) => (
 );
 
 export interface StatusAlertProps {
+  /** Kind of alert: `success`, `error`, `warning` or `info`; sets the symbol, label and color. */
   readonly kind: Kind;
+  /** Alert message. A string wraps and hangs under its first word. */
   readonly children?: ReactNode;
 }
 
@@ -85,7 +100,12 @@ export const StatusAlert = ({ kind, children }: StatusAlertProps) => {
   );
 };
 
-export const Spinner = ({ label }: { readonly label?: string }) => {
+export const Spinner = ({
+  label,
+}: {
+  /** Text shown after the spinner. Omit for the spinner alone. */
+  readonly label?: string;
+}) => {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     const timer = setInterval(
@@ -103,9 +123,15 @@ export const Spinner = ({ label }: { readonly label?: string }) => {
 };
 
 export interface DataTableProps {
+  /** Columns in display order. */
   readonly columns: readonly TableColumn[];
+  /** One record per row, read by each column `key`. */
   readonly rows: readonly Readonly<Record<string, TableCellValue>>[];
-  /** Width in columns. Default: the terminal width. */
+  /**
+   * Width in columns.
+   *
+   * @defaultValue the terminal width
+   */
   readonly width?: number;
 }
 
@@ -126,7 +152,12 @@ export const DataTable = ({ columns, rows, width }: DataTableProps) => {
   );
 };
 
-export const TreeView = ({ nodes }: { readonly nodes: readonly TreeNode[] }) => (
+export const TreeView = ({
+  nodes,
+}: {
+  /** Root nodes; each one draws its children indented under it. */
+  readonly nodes: readonly TreeNode[];
+}) => (
   <Box flexDirection="column">
     {treeLines(nodes).map((line, index) => (
       <Text key={index} tone={line.depth === 0 ? "text.primary" : "text.secondary"}>

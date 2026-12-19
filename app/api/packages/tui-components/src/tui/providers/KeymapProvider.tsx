@@ -31,13 +31,17 @@ export interface KeymapValue {
 const KeymapContext = createContext<KeymapValue | undefined>(undefined);
 
 export interface KeymapProviderProps {
+  /** Id of the Addon whose shortcuts are registered; it goes into conflicts. */
   readonly addonId: string;
   /** Called for each addon registration of a reserved key (the engine logs it in development). */
   readonly onConflict?: (conflict: KeyConflict) => void;
   /** Called after `ctrl+c`, once the abort signal has fired, with `CANCELLED/OPERATION_CANCELLED`. */
   readonly onCancel?: (error: CliError) => void;
+  /** Called when the user presses the reserved back key (`esc`). */
   readonly onBack?: () => void;
+  /** Called when the user presses the reserved help key (`?`). */
   readonly onHelp?: () => void;
+  /** The tree whose shortcuts this provider resolves. */
   readonly children?: ReactNode;
 }
 

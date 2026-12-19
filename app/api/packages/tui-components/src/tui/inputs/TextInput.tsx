@@ -6,10 +6,27 @@ import { useTheme } from "../providers/ThemeProvider.js";
 import { initialTextInputState, textInputReducer } from "./text-input.state.js";
 
 export interface TextInputProps {
+  /**
+   * Text the field starts with.
+   *
+   * @defaultValue `""`
+   */
   readonly initialValue?: string;
+  /**
+   * Muted text shown while the field is empty.
+   *
+   * @defaultValue `""`
+   */
   readonly placeholder?: string;
+  /** Called with the whole value after every edit. */
   readonly onChange?: (value: string) => void;
+  /** Called with the value when the user presses enter. */
   readonly onSubmit?: (value: string) => void;
+  /**
+   * Whether the field reads the keyboard. Only one input should be focused at a time.
+   *
+   * @defaultValue `true`
+   */
   readonly isFocused?: boolean;
 }
 

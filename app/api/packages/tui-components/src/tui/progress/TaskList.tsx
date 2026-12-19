@@ -11,13 +11,20 @@ import { Text } from "../data-display/data-display.js";
 import { useTerminalColumns } from "../providers/TerminalProvider.js";
 
 export interface TaskItem {
+  /** What the task does. */
   readonly text: string;
+  /** Task state: `pending`, `running` (animated), `done`, `failed` or `skipped`. */
   readonly status: TaskStatus;
 }
 
 export interface TaskListProps {
+  /** The tasks, in display order. */
   readonly items: readonly TaskItem[];
-  /** Width in columns. Default: the terminal width. */
+  /**
+   * Width in columns.
+   *
+   * @defaultValue the terminal width
+   */
   readonly width?: number;
 }
 

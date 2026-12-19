@@ -2,8 +2,11 @@
 import { type ReservedAction } from "@modular-cli/ui-core";
 /** An addon asked for a key the host reserves. The registration is ignored and reported. */
 export interface KeyConflict {
+/** Id of the Addon that asked for the key. */
 readonly addonId: string;
+/** The reserved key it asked for. */
 readonly key: string;
+/** The Host action that owns the key. */
 readonly reservedFor: ReservedAction;
 }
 export interface ResolvedBindings {
@@ -59,9 +62,11 @@ export { renderToString, type RenderToStringOptions } from "./tui/runtime/render
 import { type CliError } from "@modular-cli/sdk";
 import { Component, type ReactNode } from "react";
 export interface AddonErrorBoundaryProps {
+/** Id of the Addon whose view this boundary wraps; it goes into the reported error. */
 readonly addonId: string;
 /** Receives `INTERNAL/UNEXPECTED_FAILURE` for the render error; the host decides what to do with it. */
 readonly onError?: (error: CliError) => void;
+/** The Addon view to protect. */
 readonly children?: ReactNode;
 }
 interface State {
@@ -80,72 +85,142 @@ export {};
 import { type ReactNode } from "react";
 import { type StatusLevel, type TableCellValue, type TableColumn, type ThemeToken, type TreeNode } from "@modular-cli/ui-core";
 export interface TextProps {
+/**
+* Theme token that colors the text.
+*
+* @defaultValue `"text.primary"`
+*/
 readonly tone?: ThemeToken;
+/** Bold text. */
 readonly bold?: boolean;
+/** The text. */
 readonly children?: ReactNode;
 }
 /** Text colored by a semantic token, never by a literal color. */
 export declare const Text: ({ tone, bold, children }: TextProps) => import("react").JSX.Element;
 export type Kind = StatusLevel;
 export interface BadgeProps {
+/**
+* Color of the badge: `success`, `error`, `warning`, `info` or `neutral`.
+*
+* @defaultValue `"neutral"`
+*/
 readonly kind?: Kind | "neutral";
+/** Badge text, shown in brackets. */
 readonly children?: ReactNode;
 }
 export declare const Badge: ({ kind, children }: BadgeProps) => import("react").JSX.Element;
 export interface StatusAlertProps {
+/** Kind of alert: `success`, `error`, `warning` or `info`; sets the symbol, label and color. */
 readonly kind: Kind;
+/** Alert message. A string wraps and hangs under its first word. */
 readonly children?: ReactNode;
 }
 /** A status line. The symbol and the label carry the meaning, so it reads the same without color (REQ-TUI-03). */
 export declare const StatusAlert: ({ kind, children }: StatusAlertProps) => import("react").JSX.Element;
-export declare const Spinner: ({ label }: {
+export declare const Spinner: ({ label, }: {
+/** Text shown after the spinner. Omit for the spinner alone. */
 readonly label?: string;
 }) => import("react").JSX.Element;
 export interface DataTableProps {
+/** Columns in display order. */
 readonly columns: readonly TableColumn[];
+/** One record per row, read by each column `key`. */
 readonly rows: readonly Readonly<Record<string, TableCellValue>>[];
-/** Width in columns. Default: the terminal width. */
+/**
+* Width in columns.
+*
+* @defaultValue the terminal width
+*/
 readonly width?: number;
 }
 /** A table that always fits the terminal: the widest columns shrink and cells are cut with an ellipsis. */
 export declare const DataTable: ({ columns, rows, width }: DataTableProps) => import("react").JSX.Element;
-export declare const TreeView: ({ nodes }: {
+export declare const TreeView: ({ nodes, }: {
+/** Root nodes; each one draws its children indented under it. */
 readonly nodes: readonly TreeNode[];
 }) => import("react").JSX.Element;
 
 // tui/inputs/MultiSelectList.d.ts
 import type { SelectItem } from "./SelectList.js";
 export interface MultiSelectListProps<T> {
+/** The rows to check. */
 readonly items: readonly SelectItem<T>[];
 /** Called with the checked values when the user presses enter. */
 readonly onSubmit: (values: readonly T[]) => void;
+/**
+* Indices of the rows checked at start.
+*
+* @defaultValue `[]`
+*/
 readonly initialSelected?: readonly number[];
+/**
+* Rows shown at once; the list scrolls past it.
+*
+* @defaultValue `7`
+*/
 readonly visibleCount?: number;
+/**
+* Whether the list reads the keyboard. Only one input should be focused at a time.
+*
+* @defaultValue `true`
+*/
 readonly isFocused?: boolean;
 }
 export declare const MultiSelectList: <T>({ items, onSubmit, initialSelected, visibleCount, isFocused, }: MultiSelectListProps<T>) => import("react").JSX.Element;
 
 // tui/inputs/SelectList.d.ts
 export interface SelectItem<T> {
+/** Text shown in the row. */
 readonly label: string;
+/** Value handed to `onSelect` (or `onSubmit`) when the row is chosen. */
 readonly value: T;
+/** Muted text shown after the label. */
 readonly hint?: string;
 }
 export interface SelectListProps<T> {
+/** The rows to choose from. */
 readonly items: readonly SelectItem<T>[];
+/** Called with the value of the highlighted row when the user presses enter. */
 readonly onSelect: (value: T) => void;
-/** Rows shown at once. Default 7. */
+/**
+* Rows shown at once; the list scrolls past it.
+*
+* @defaultValue `7`
+*/
 readonly visibleCount?: number;
+/**
+* Whether the list reads the keyboard. Only one input should be focused at a time.
+*
+* @defaultValue `true`
+*/
 readonly isFocused?: boolean;
 }
 export declare const SelectList: <T>({ items, onSelect, visibleCount, isFocused, }: SelectListProps<T>) => import("react").JSX.Element;
 
 // tui/inputs/TextInput.d.ts
 export interface TextInputProps {
+/**
+* Text the field starts with.
+*
+* @defaultValue `""`
+*/
 readonly initialValue?: string;
+/**
+* Muted text shown while the field is empty.
+*
+* @defaultValue `""`
+*/
 readonly placeholder?: string;
+/** Called with the whole value after every edit. */
 readonly onChange?: (value: string) => void;
+/** Called with the value when the user presses enter. */
 readonly onSubmit?: (value: string) => void;
+/**
+* Whether the field reads the keyboard. Only one input should be focused at a time.
+*
+* @defaultValue `true`
+*/
 readonly isFocused?: boolean;
 }
 export declare const TextInput: ({ initialValue, placeholder, onChange, onSubmit, isFocused, }: TextInputProps) => import("react").JSX.Element;
@@ -153,7 +228,13 @@ export declare const TextInput: ({ initialValue, placeholder, onChange, onSubmit
 // tui/layout/layout.d.ts
 import type { ReactNode } from "react";
 export interface StackProps {
+/**
+* Empty lines (`Stack`) or columns (`Row`) between children.
+*
+* @defaultValue `0` for `Stack`, `1` for `Row`
+*/
 readonly gap?: number;
+/** The elements to lay out. */
 readonly children?: ReactNode;
 }
 /** Children one under another. */
@@ -161,31 +242,49 @@ export declare const Stack: ({ gap, children }: StackProps) => import("react").J
 /** Children side by side. */
 export declare const Row: ({ gap, children }: StackProps) => import("react").JSX.Element;
 export interface PanelProps {
+/** Bold title on the first line inside the border. Omit for no title. */
 readonly title?: string;
-/** Border and title color token. Default `border`. */
+/**
+* Theme token that colors the border and the title.
+*
+* @defaultValue `"border"`
+*/
 readonly tone?: "border" | "status.error" | "status.warning" | "status.success" | "status.info" | "accent";
+/** Panel content. */
 readonly children?: ReactNode;
 }
 export declare const Panel: ({ title, tone, children }: PanelProps) => import("react").JSX.Element;
 /** A horizontal rule as wide as its container. */
 export declare const Divider: () => import("react").JSX.Element;
 export interface KeyHint {
+/** The key as the user reads it, such as `enter` or `↑/↓`. */
 readonly key: string;
+/** What the key does, such as `select`. */
 readonly label: string;
 }
 /** `enter confirmar · esc voltar`: the keys that work on this screen. */
-export declare const KeyHintBar: ({ hints }: {
+export declare const KeyHintBar: ({ hints, }: {
+/** The shortcuts to show, left to right. */
 readonly hints: readonly KeyHint[];
 }) => import("react").JSX.Element;
 
 // tui/progress/ProgressBar.d.ts
 export interface ProgressBarProps {
-/** Clamped to `[0, total]`. */
+/**
+* Progress so far, clamped to `[0, total]`.
+*
+* @defaultValue `0`
+*/
 readonly value?: number;
 /** A positive integer. Without it the bar is indeterminate and animates. */
 readonly total?: number;
+/** Text shown before the bar. */
 readonly label?: string;
-/** Width in columns. Default: the terminal width. */
+/**
+* Width in columns.
+*
+* @defaultValue the terminal width
+*/
 readonly width?: number;
 }
 /**
@@ -197,12 +296,19 @@ export declare const ProgressBar: ({ value, total, label, width }: ProgressBarPr
 // tui/progress/TaskList.d.ts
 import { type TaskStatus } from "@modular-cli/ui-core";
 export interface TaskItem {
+/** What the task does. */
 readonly text: string;
+/** Task state: `pending`, `running` (animated), `done`, `failed` or `skipped`. */
 readonly status: TaskStatus;
 }
 export interface TaskListProps {
+/** The tasks, in display order. */
 readonly items: readonly TaskItem[];
-/** Width in columns. Default: the terminal width. */
+/**
+* Width in columns.
+*
+* @defaultValue the terminal width
+*/
 readonly width?: number;
 }
 /**
@@ -228,13 +334,17 @@ current: KeyHandlers;
 readonly captureText: () => () => void;
 }
 export interface KeymapProviderProps {
+/** Id of the Addon whose shortcuts are registered; it goes into conflicts. */
 readonly addonId: string;
 /** Called for each addon registration of a reserved key (the engine logs it in development). */
 readonly onConflict?: (conflict: KeyConflict) => void;
 /** Called after `ctrl+c`, once the abort signal has fired, with `CANCELLED/OPERATION_CANCELLED`. */
 readonly onCancel?: (error: CliError) => void;
+/** Called when the user presses the reserved back key (`esc`). */
 readonly onBack?: () => void;
+/** Called when the user presses the reserved help key (`?`). */
 readonly onHelp?: () => void;
+/** The tree whose shortcuts this provider resolves. */
 readonly children?: ReactNode;
 }
 export declare const KeymapProvider: ({ addonId, onConflict, onCancel, onBack, onHelp, children, }: KeymapProviderProps) => import("react").JSX.Element;
@@ -266,8 +376,19 @@ readonly colorEnabled: boolean;
 readonly style: (token: ThemeToken) => TokenStyle;
 }
 export interface ThemeProviderProps {
+/**
+* Theme name.
+*
+* @defaultValue `"dark"`
+*/
 readonly theme?: string;
+/**
+* Whether components apply colors; the shell turns it off for `NO_COLOR`.
+*
+* @defaultValue `true`
+*/
 readonly colorEnabled?: boolean;
+/** The tree that reads the theme. */
 readonly children?: ReactNode;
 }
 export declare const ThemeProvider: ({ theme, colorEnabled, children, }: ThemeProviderProps) => import("react").JSX.Element;
@@ -292,13 +413,27 @@ export declare const useCancelableAction: (addonId?: string) => CancelableAction
 import { type AddonContext, type CliError, type CommandInput, type TuiView } from "@modular-cli/sdk";
 import type { KeyConflict } from "../../domain/keymap/resolve-bindings.js";
 export interface MountTuiOptions {
+/** Id of the Addon that owns the view; used for key conflicts and errors. */
 readonly addonId: string;
+/** The Addon view component to render. */
 readonly view: TuiView;
+/** Parsed arguments and options of the command, passed to the view. */
 readonly input: CommandInput;
+/** The Addon context (config, logger, session...) passed to the view. */
 readonly context: AddonContext;
 /** Theme name. Default: the CLI setting from `context.config`. */
 readonly theme?: string;
+/**
+* Stream Ink renders to.
+*
+* @defaultValue `process.stdout`
+*/
 readonly stdout?: NodeJS.WriteStream;
+/**
+* Stream Ink reads keys from.
+*
+* @defaultValue `process.stdin`
+*/
 readonly stdin?: NodeJS.ReadStream;
 /** Environment to read `NO_COLOR` from. Default `process.env`. */
 readonly env?: Readonly<Record<string, string | undefined>>;
@@ -318,8 +453,17 @@ export declare const mountTui: (options: MountTuiOptions) => Promise<number>;
 // tui/runtime/render-to-string.d.ts
 import type { ReactNode } from "react";
 export interface RenderToStringOptions {
-/** Width of the virtual terminal. Default 80. */
+/**
+* Width of the virtual terminal.
+*
+* @defaultValue `80`
+*/
 readonly columns?: number;
+/**
+* Theme name.
+*
+* @defaultValue `"dark"`
+*/
 readonly theme?: string;
 /** Overrides the `NO_COLOR` decision. */
 readonly colorEnabled?: boolean;

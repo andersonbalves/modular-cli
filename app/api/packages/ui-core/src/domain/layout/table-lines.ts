@@ -3,7 +3,9 @@ import { columnWidths, DEFAULT_COLUMN_GAP, padEnd, truncate } from "./column-wid
 export type TableCellValue = string | number | boolean | null | undefined;
 
 export interface TableColumn {
+  /** Field of each row shown in this column. */
   readonly key: string;
+  /** Column title. */
   readonly header: string;
   /** Wanted width; defaults to the widest cell. */
   readonly width?: number;

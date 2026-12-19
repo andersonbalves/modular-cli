@@ -5,8 +5,17 @@ import { TerminalProvider } from "../providers/TerminalProvider.js";
 import { ThemeProvider } from "../providers/ThemeProvider.js";
 
 export interface RenderToStringOptions {
-  /** Width of the virtual terminal. Default 80. */
+  /**
+   * Width of the virtual terminal.
+   *
+   * @defaultValue `80`
+   */
   readonly columns?: number;
+  /**
+   * Theme name.
+   *
+   * @defaultValue `"dark"`
+   */
   readonly theme?: string;
   /** Overrides the `NO_COLOR` decision. */
   readonly colorEnabled?: boolean;

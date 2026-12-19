@@ -19,8 +19,19 @@ const DEFAULT_VALUE: ThemeValue = {
 const ThemeContext = createContext<ThemeValue>(DEFAULT_VALUE);
 
 export interface ThemeProviderProps {
+  /**
+   * Theme name.
+   *
+   * @defaultValue `"dark"`
+   */
   readonly theme?: string;
+  /**
+   * Whether components apply colors; the shell turns it off for `NO_COLOR`.
+   *
+   * @defaultValue `true`
+   */
   readonly colorEnabled?: boolean;
+  /** The tree that reads the theme. */
   readonly children?: ReactNode;
 }
 

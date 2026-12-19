@@ -5,11 +5,27 @@ import type { SelectItem } from "./SelectList.js";
 import { initialMultiSelectState, multiSelectReducer } from "./multi-select.state.js";
 
 export interface MultiSelectListProps<T> {
+  /** The rows to check. */
   readonly items: readonly SelectItem<T>[];
   /** Called with the checked values when the user presses enter. */
   readonly onSubmit: (values: readonly T[]) => void;
+  /**
+   * Indices of the rows checked at start.
+   *
+   * @defaultValue `[]`
+   */
   readonly initialSelected?: readonly number[];
+  /**
+   * Rows shown at once; the list scrolls past it.
+   *
+   * @defaultValue `7`
+   */
   readonly visibleCount?: number;
+  /**
+   * Whether the list reads the keyboard. Only one input should be focused at a time.
+   *
+   * @defaultValue `true`
+   */
   readonly isFocused?: boolean;
 }
 

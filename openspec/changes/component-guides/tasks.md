@@ -4,7 +4,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 
 ## 1. TSDoc in the public packages (app/api)
 
-- [ ] 1.1 Add English TSDoc (with `@defaultValue` where a default exists) to every prop of every props type exported by `tui-components` (`*Props`, `SelectItem`, `TaskListItem`, `DataTableColumn`, `TreeNode` and the like); comments only, no type or output change. Verify `pnpm run check` in `app/api` passes and `renderToString` snapshots are unchanged (REQ-GUIDE-04, REQ-VIS-05 unchanged output).
+- [x] 1.1 Add English TSDoc (with `@defaultValue` where a default exists) to every prop of every props type exported by `tui-components` (`*Props`, `SelectItem`, `TaskListItem`, `DataTableColumn`, `TreeNode` and the like); comments only, no type or output change. Verify `pnpm run check` in `app/api` passes and `renderToString` snapshots are unchanged (REQ-GUIDE-04, REQ-VIS-05 unchanged output).
 - [ ] 1.2 Add English TSDoc to the fields of the SDK types guides will show: `CommandDefinition`, `CommandArg`, `CommandOption`, `AddonManifest`, `TuiViewProps`, `PermissionDeclaration`, `SessionRequirement` and the block types of `blocos.mdx`. Verify `pnpm run check` in `app/api` (REQ-GUIDE-04).
 
 ## 2. `showcase demo` (app/addons-examples)

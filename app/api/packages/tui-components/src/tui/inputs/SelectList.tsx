@@ -4,16 +4,30 @@ import { Text } from "../data-display/data-display.js";
 import { initialListState, listReducer } from "./list.state.js";
 
 export interface SelectItem<T> {
+  /** Text shown in the row. */
   readonly label: string;
+  /** Value handed to `onSelect` (or `onSubmit`) when the row is chosen. */
   readonly value: T;
+  /** Muted text shown after the label. */
   readonly hint?: string;
 }
 
 export interface SelectListProps<T> {
+  /** The rows to choose from. */
   readonly items: readonly SelectItem<T>[];
+  /** Called with the value of the highlighted row when the user presses enter. */
   readonly onSelect: (value: T) => void;
-  /** Rows shown at once. Default 7. */
+  /**
+   * Rows shown at once; the list scrolls past it.
+   *
+   * @defaultValue `7`
+   */
   readonly visibleCount?: number;
+  /**
+   * Whether the list reads the keyboard. Only one input should be focused at a time.
+   *
+   * @defaultValue `true`
+   */
   readonly isFocused?: boolean;
 }
 
