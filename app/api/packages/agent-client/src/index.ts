@@ -1,5 +1,4 @@
 // @modular-cli/agent-client: a client for ACP agents and the chat view that wraps one (ADR 0023).
-export {};
 export {
   initialTranscript,
   reduceTranscript,
@@ -14,3 +13,27 @@ export {
   type TranscriptEvent,
   type TranscriptState,
 } from "./domain/transcript/transcript.js";
+export {
+  answered,
+  autoCancelsPermissions,
+  cancelAll,
+  emptyQueue,
+  enqueue,
+  nextPhase,
+  visible,
+  type PermissionQueue,
+  type PhaseStep,
+  type SessionEffect,
+  type SessionEvent,
+  type SessionPhase,
+} from "./domain/session/session.state.js";
+export {
+  encodeMentions,
+  promptBlocks,
+  type EncodedPrompt,
+  type MentionEncoder,
+  type MentionEncoding,
+  type MentionSpan,
+  type ResourceLink,
+} from "./domain/mentions/mentions.js";
+export { turnTelemetry, type TurnTelemetry } from "./domain/telemetry/telemetry.js";
