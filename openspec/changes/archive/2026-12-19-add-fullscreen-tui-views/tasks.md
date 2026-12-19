@@ -28,4 +28,4 @@ Branch: `feat/add-devin-acp-addon` (PR #33, by the user's choice). Failing tests
 
 ## 6. Gates
 
-- [ ] 6.1 `pnpm run check` in api, core and examples, under the memory cap; `openspec validate add-fullscreen-tui-views`. Verify: green.
+- [x] 6.1 `pnpm run check` in api, core and examples, under the memory cap; `openspec validate add-fullscreen-tui-views`. Verify: green.
