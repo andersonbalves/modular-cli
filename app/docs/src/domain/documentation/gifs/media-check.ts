@@ -2,7 +2,7 @@ import { err, ok, type Result } from "neverthrow";
 import { gifFileName } from "./gif-size.ts";
 
 /**
- * Every catalog component has a GIF and every GIF has a component (REQ-GIF-06). Only names are
+ * Every catalog component has a GIF and every GIF has a component (REQ-GIF-05). Only names are
  * compared: `agg` may encode the same cast to different bytes, so content is never checked.
  */
 export function checkMediaCompleteness(

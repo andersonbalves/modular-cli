@@ -5,7 +5,7 @@ import { parseCatalogComponents } from "../../../domain/documentation/gifs/gif-s
 
 /**
  * Check `docs/media` against the catalog and copy it into the site's static assets. Never regenerates
- * a GIF and never reads one: the build must work without `agg` (REQ-GIF-06).
+ * a GIF and never reads one: the build must work without `agg` (REQ-GIF-04, REQ-GIF-05).
  */
 export async function publishMedia(snapshot: string, catalogJson: string): Promise<void> {
   const catalog = parseCatalogComponents(catalogJson);

@@ -15,7 +15,7 @@ const html = () =>
     }),
   );
 
-describe("REQ-GIF-05 component demo markup", () => {
+describe("REQ-GIF-06 component demo markup", () => {
   it("describes the demo and the keys pressed in the alternative text", () => {
     const markup = html();
     expect(markup).toContain(

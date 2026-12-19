@@ -1,4 +1,4 @@
-// REQ-GIF-05: the Showcase and TUI components READMEs embed the gallery overview with a relative path.
+// REQ-GIF-06: the Showcase and TUI components READMEs embed the gallery overview with a relative path.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
