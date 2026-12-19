@@ -107,6 +107,9 @@ export const COMPONENT_ENTRIES: readonly CatalogEntry[] = [
     "expanded",
     "hiddenLines",
   ]),
+  component("ScrollView", "Área que mostra o fim do conteúdo e rola com pgup e pgdown.", [
+    "active",
+  ]),
 ];
 
 export const BLOCK_ENTRIES: readonly CatalogEntry[] = [

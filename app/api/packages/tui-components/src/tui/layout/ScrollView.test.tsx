@@ -1,27 +1,27 @@
-import { ThemeProvider } from "@modular-cli/tui-components";
 import { Box, Text } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, test, vi } from "vitest";
-import { TranscriptViewport } from "./TranscriptViewport.js";
+import { ThemeProvider } from "../providers/ThemeProvider.js";
+import { ScrollView } from "./ScrollView.js";
 
 const PAGE_UP = "\u001B[5~";
 const PAGE_DOWN = "\u001B[6~";
 const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
 
-const View = ({ count }: { readonly count: number }) => (
+const View = ({ count, active = true }: { readonly count: number; readonly active?: boolean }) => (
   <ThemeProvider colorEnabled={false}>
     <Box flexDirection="column" height={6}>
-      <TranscriptViewport active>
+      <ScrollView active={active}>
         {Array.from({ length: count }, (_, i) => (
           <Text key={i}>{`linha ${i}`}</Text>
         ))}
-      </TranscriptViewport>
+      </ScrollView>
       <Text>prompt</Text>
     </Box>
   </ThemeProvider>
 );
 
-describe("REQ-AGENT-14 transcript viewport", () => {
+describe("REQ-TUI-17/18 ScrollView", () => {
   test("shows the last lines above the prompt; pgup and pgdown scroll by a page", async () => {
     const view = render(<View count={20} />);
     await vi.waitFor(() =>
@@ -41,8 +41,17 @@ describe("REQ-AGENT-14 transcript viewport", () => {
     view.stdin.write(PAGE_UP);
     await vi.waitFor(() => expect(view.lastFrame()?.split("\n")[0]).toBe("linha 11"));
     view.rerender(<View count={24} />);
-    await vi.waitFor(() => expect(view.lastFrame()).toContain("novas mensagens"));
+    await vi.waitFor(() => expect(view.lastFrame()).toContain("conteúdo novo (pgdown)"));
     expect(view.lastFrame()?.split("\n")[0]).toBe("linha 11");
+    view.unmount();
+  });
+
+  test("does not scroll while inactive", async () => {
+    const view = render(<View count={20} active={false} />);
+    await settle();
+    view.stdin.write(PAGE_UP);
+    await settle();
+    expect(view.lastFrame()?.split("\n")[0]).toBe("linha 15");
     view.unmount();
   });
 });

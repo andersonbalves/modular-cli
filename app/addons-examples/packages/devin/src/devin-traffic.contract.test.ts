@@ -5,7 +5,7 @@ import {
   reduceTranscript,
   type TranscriptEntry,
   type TranscriptState,
-} from "@modular-cli/agent-client";
+} from "@modular-cli/acp-kit";
 import { describe, expect, test } from "vitest";
 
 // Recorded Devin 3000.17.20 traffic (task 1.1): every session/update must reach the transcript or be a

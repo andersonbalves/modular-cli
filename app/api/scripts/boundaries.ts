@@ -101,7 +101,7 @@ const buildRuleSet = (workspace: Workspace) => ({
         },
       })),
     ...workspace
-      .filter((pkg) => ["addon", "agent-client"].includes(kindOf(pkg)))
+      .filter((pkg) => ["addon", "acp-kit"].includes(kindOf(pkg)))
       .map((pkg) => ({
         name: "addons-spawn-through-port",
         comment: `${pkg.name} starts processes through the process port (REQ-PORT-11), never node:child_process`,

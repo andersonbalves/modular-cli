@@ -55,6 +55,7 @@ export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
 export { Collapsible, type CollapsibleProps } from "./tui/layout/Collapsible.js";
+export { ScrollView, type ScrollViewProps } from "./tui/layout/ScrollView.js";
 export { DiffView, type DiffViewProps } from "./tui/data-display/DiffView.js";
 export { Markdown, type MarkdownProps } from "./tui/data-display/Markdown.js";
 export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
@@ -396,6 +397,21 @@ export declare const KeyHintBar: ({ hints, }: {
 /** The shortcuts to show, left to right. */
 readonly hints: readonly KeyHint[];
 }) => import("react").JSX.Element;
+
+// tui/layout/ScrollView.d.ts
+import { type ReactNode } from "react";
+export interface ScrollViewProps {
+/** Whether `pgup`/`pgdown` scroll it. */
+readonly active: boolean;
+/** The content; what does not fit is clipped, and the end shows first. */
+readonly children?: ReactNode;
+}
+/**
+* A scroll area (REQ-TUI-17/18): fills the space its parent gives it, shows the end of its content
+* and scrolls with `pgup`/`pgdown` while `active`. Content beyond the area is clipped; while
+* scrolled up, growth does not move the visible lines and a line says there is new content below.
+*/
+export declare const ScrollView: ({ active, children }: ScrollViewProps) => import("react").JSX.Element;
 
 // tui/progress/ProgressBar.d.ts
 export interface ProgressBarProps {

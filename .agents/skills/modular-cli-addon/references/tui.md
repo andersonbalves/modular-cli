@@ -12,7 +12,7 @@ The host mounts the view inside the theme provider, the keymap provider and an e
 
 | Kind | Exports |
 |---|---|
-| Layout | `Stack`, `Row`, `Panel`, `Divider`, `KeyHintBar` |
+| Layout | `Stack`, `Row`, `Panel`, `Divider`, `KeyHintBar`, `ScrollView` |
 | Data | `Text`, `Badge`, `StatusAlert`, `Spinner`, `DataTable`, `TreeView`, `ProgressBar`, `TaskList` |
 | Input | `SelectList`, `MultiSelectList`, `TextInput`, `PromptInput` (multi-line, with `/` and `@` completion triggers) |
 | Rich text | `Markdown`, `DiffView`, `Collapsible` |
@@ -27,7 +27,7 @@ Color comes from semantic tokens (`<Text tone="status.error">`), never literal c
 
 ## Full screen (REQ-ADDON-10, REQ-TUI-16)
 
-A view is inline by default: it renders below the command and stays in the scrollback. `loadTui` returning `{ View, fullScreen: true }` mounts it on the alternate screen, restored on exit; use it for views that own the terminal, like a chat. `useScreen()` gives `{ fullScreen, rows, columns }`. Nothing scrolls by itself there: pin the footer in a `Box height={rows}` and scroll the content yourself (`AgentChatView` does it with `pgup`/`pgdown`). Outside an interactive terminal the request is ignored. In tests, `<TerminalProvider fullScreen rows={20}>` fixes the values.
+A view is inline by default: it renders below the command and stays in the scrollback. `loadTui` returning `{ View, fullScreen: true }` mounts it on the alternate screen, restored on exit; use it for views that own the terminal, like a chat. `useScreen()` gives `{ fullScreen, rows, columns }`. Nothing scrolls by itself there: pin the footer in a `Box height={rows}` and put the growing content in a `ScrollView active` (REQ-TUI-17/18): it shows the end, scrolls with `pgup`/`pgdown` and keeps the reader's place when content grows; its parent must have a height. The layout is the addon's; the kit's `AgentChatView` is one example. Outside an interactive terminal the request is ignored. In tests, `<TerminalProvider fullScreen rows={20}>` fixes the values.
 
 ## Keys (REQ-TUI-04)
 

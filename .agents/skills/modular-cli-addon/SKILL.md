@@ -13,7 +13,7 @@ The contract is the exports of `@modular-cli/sdk` (`app/api/packages/sdk/src/ind
 
 ## Worked examples
 
-Copy the shape of `app/addons-examples/packages/skills` (headless + TUI) or `packages/devin` (view-only command, `spawn` permission, config, an ACP agent wrapped with `@modular-cli/agent-client`). For `auth.fetch`, the smallest example is the acceptance fixture `app/core/acceptance/fixtures/lifecycle/sessoes`. Inside this repository, start from them rather than from `modular-cli init addon`, which generates a standalone project with its own toolchain.
+Copy the shape of `app/addons-examples/packages/skills` (headless + TUI) or `packages/devin` (view-only command, `spawn` permission, config, an ACP agent wrapped with the example library `@modular-cli/acp-kit`). For `auth.fetch`, the smallest example is the acceptance fixture `app/core/acceptance/fixtures/lifecycle/sessoes`. Inside this repository, start from them rather than from `modular-cli init addon`, which generates a standalone project with its own toolchain.
 
 For the look of a command, `app/addons-examples/packages/showcase` is the visual reference ([README](../../../app/addons-examples/packages/showcase/README.md)): `showcase gallery` shows every `tui-components` component with its props, in both themes, with and without color, at several widths, and `showcase blocks` and `showcase progress` show every presentation block and `ui` behavior as the Host draws them. Check there before inventing a layout.
 

@@ -614,7 +614,7 @@ describe("quality gates: processes start only through the port", () => {
   test.each([
     ["an addon", "addon-devin", "@modular-cli/addon-devin", "node:child_process"],
     ["an addon (bare specifier)", "addon-devin", "@modular-cli/addon-devin", "child_process"],
-    ["agent-client", "agent-client", "@modular-cli/agent-client", "node:child_process"],
+    ["acp-kit", "acp-kit", "@modular-cli/acp-kit", "node:child_process"],
   ])(
     "REQ-GATE-21 %s importing child_process fails naming the file and the process port",
     (_t, pkg, name, specifier) => {

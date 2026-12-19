@@ -21,6 +21,7 @@
     "prompt-input",
     "markdown",
     "diff-view",
-    "collapsible"
+    "collapsible",
+    "scroll-view"
   ]
 }

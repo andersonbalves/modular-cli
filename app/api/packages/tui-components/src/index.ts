@@ -77,6 +77,7 @@ export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
 export { Collapsible, type CollapsibleProps } from "./tui/layout/Collapsible.js";
+export { ScrollView, type ScrollViewProps } from "./tui/layout/ScrollView.js";
 export { DiffView, type DiffViewProps } from "./tui/data-display/DiffView.js";
 export { Markdown, type MarkdownProps } from "./tui/data-display/Markdown.js";
 export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";

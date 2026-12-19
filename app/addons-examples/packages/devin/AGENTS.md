@@ -1,6 +1,6 @@
 # @modular-cli/addon-devin (agent guide)
 
-Thin ACP wrapper: `devin [prompt...]` starts `devin acp` through `context.process` and renders the chat with `AgentChatView` from `@modular-cli/agent-client` (ADR 0023). The only permission is `spawn: ["devin"]`; there is no HTTP and no `auth`.
+Thin ACP wrapper: `devin [prompt...]` starts `devin acp` through `context.process` and renders the chat with `AgentChatView` from `@modular-cli/acp-kit` (ADR 0023). The only permission is `spawn: ["devin"]`; there is no HTTP and no `auth`.
 
 - **Layout:** `src/index.ts` (manifest: one view-only command, `binaryPath` setting), `src/domain/chat-plan.ts` (options → start args, how the session opens, first prompt), `src/domain/devin-hints.ts` (Devin's install hint on `EXECUTABLE_NOT_FOUND`), `src/tui/DevinView.tsx` (the view and the Devin extension object).
 - **Never** import `node:child_process` in `src/` (REQ-GATE-21, `pnpm run boundaries`). `scripts/smoke.ts` is outside `src/` and talks to the real Devin only through `task devin:smoke`.

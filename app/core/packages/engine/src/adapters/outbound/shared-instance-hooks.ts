@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   directoryPrefix,
   mustUseHostCopy,
@@ -12,6 +14,15 @@ export interface SharedInstanceOptions {
   /** Directories whose code must use the host's copies: the addon home and development directories. */
   readonly guardedRoots: readonly string[];
 }
+
+/** The nearest directory above a `file:` URL that holds a `package.json`, as a URL prefix. */
+const nearestPackageDir = (url: string): string | undefined => {
+  if (!url.startsWith("file:")) return undefined;
+  for (let dir = dirname(fileURLToPath(url)); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, "package.json"))) return directoryPrefix(pathToFileURL(dir).href);
+    if (dirname(dir) === dir) return undefined;
+  }
+};
 
 /**
  * Redirects imports of the shared packages made by addon code to the host's copies, so there is one
@@ -32,8 +43,12 @@ export const installSharedInstanceHooks = (
       const resolved = nextResolve(specifier, context);
       // A package the addon pulls in may live outside its directory (a pnpm workspace symlinks to
       // the store): guard it too, so its own `react` import is the host's copy.
-      const root = isGuarded(context.parentURL) ? packageRootOf(resolved.url) : undefined;
-      if (root !== undefined && !guarded.includes(root)) guarded.push(root);
+      // A workspace link resolves outside `node_modules`: its package directory is the root.
+      const root =
+        isGuarded(context.parentURL) && !isGuarded(resolved.url)
+          ? (packageRootOf(resolved.url) ?? nearestPackageDir(resolved.url))
+          : undefined;
+      if (root !== undefined) guarded.push(root);
       return resolved;
     },
   });

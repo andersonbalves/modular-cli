@@ -1,0 +1,24 @@
+---
+title: ScrollView
+description: Área que mostra o fim do conteúdo e rola com pgup e pgdown.
+---
+
+`ScrollView` ocupa o espaço que o pai dá a ele, corta o que não cabe e mostra o fim do conteúdo. Com `active`, `pgup` e `pgdown` rolam uma página menos uma linha, sem passar do topo nem do fim.
+
+## Quando usar
+
+Use em telas de [tela cheia](/docs/addons/tui/#tela-cheia) com conteúdo que cresce, como um log ou uma conversa. Com a área rolada para cima, conteúdo novo não move o que você está lendo: aparece `↓ conteúdo novo (pgdown)` até você voltar ao fim. O pai precisa ter altura definida (`height`, ou `flexGrow` dentro de uma caixa com altura); sem isso, a área cresce com o conteúdo e não há o que rolar.
+
+## Exemplo
+
+<ExampleCode file="scroll-view.tsx" />
+
+<ComponentDemo symbol="ScrollView" />
+
+Para ver ao vivo: `modular-cli showcase demo ScrollView`.
+
+## Props
+
+<ComponentProps component="ScrollView" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `ScrollView`](/docs/referencia/api/tui-components/ScrollView/).

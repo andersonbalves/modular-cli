@@ -4,13 +4,19 @@ import { describe, expect, test } from "vitest";
 
 const projectRoot = join(import.meta.dirname, "..");
 const expectedNames = [
+  "@modular-cli/acp-kit",
   "@modular-cli/addon-devin",
   "@modular-cli/addon-hello",
   "@modular-cli/addon-showcase",
   "@modular-cli/addon-skills",
 ];
 
-type Manifest = { name?: string; version?: string };
+type Manifest = {
+  name?: string;
+  version?: string;
+  dependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
 
 const readManifests = (): Manifest[] =>
   globSync("packages/**/package.json", { cwd: projectRoot })
@@ -28,5 +34,18 @@ describe("package manifests", () => {
       expect(manifest.name).toMatch(/^@modular-cli\/[a-z][a-z0-9-]*$/);
       expect(manifest.version).toBe("0.1.0");
     }
+  });
+
+  test("REQ-AGENT-15 the ACP kit takes sdk, tui-components, react and ink from the Host", () => {
+    const kit = readManifests().find((manifest) => manifest.name === "@modular-cli/acp-kit");
+    expect(Object.keys(kit?.peerDependencies ?? {}).toSorted()).toEqual([
+      "@modular-cli/sdk",
+      "@modular-cli/tui-components",
+      "ink",
+      "react",
+    ]);
+    expect(Object.keys(kit?.dependencies ?? {})).toContain("@agentclientprotocol/sdk");
+    const devin = readManifests().find((manifest) => manifest.name === "@modular-cli/addon-devin");
+    expect(Object.keys(devin?.dependencies ?? {})).toEqual(["@modular-cli/acp-kit"]);
   });
 });

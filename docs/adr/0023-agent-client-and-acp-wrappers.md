@@ -1,6 +1,6 @@
 # ADR 0023 — Agent client and ACP wrappers
 
-- **Status** — accepted
+- **Status** — accepted; the package decision (the client in app/api) is superseded by [0024](0024-api-supplies-capabilities-addons-own-protocols.md): the client is now the example library `@modular-cli/acp-kit`
 - **Date** — 2026-12-19
 
 ## Context

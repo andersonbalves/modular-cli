@@ -114,12 +114,13 @@ const show = async (linked: boolean) => {
 };
 
 describe("REQ-DEV-12 one instance while linked (integration)", () => {
-  test("control: without an active link the linked package does not get the Host's packages", async () => {
+  test("without an active link, a package the addon imports from outside node_modules is still guarded (REQ-DISC-09)", async () => {
+    // A workspace link resolves the package to its own directory, which the hooks guard from the
+    // addon's import; the link is what covers the Host's own imports of linked packages.
     const result = await show(false);
-    expect(result.code).not.toBe(0);
-    // The linked package has no ink of its own and nothing redirects it to the Host's copy.
-    expect(result.stderr).toContain("ADDON_LOAD_FAILED");
-    expect(result.stdout).not.toContain("linked ok");
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("linked ok 3");
+    expect(result.code).toBe(0);
   });
 
   test("with the link recorded the component renders with hooks and loads one react", async () => {

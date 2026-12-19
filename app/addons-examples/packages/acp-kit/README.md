@@ -1,6 +1,6 @@
-# @modular-cli/agent-client
+# @modular-cli/acp-kit
 
-Cliente para agentes que falam o [Agent Client Protocol](https://agentclientprotocol.com) (ACP), com a conversa desenhada pelos componentes do modular-cli. Serve de base para Addons que embrulham agentes de código (um "wrapper"): o Addon escolhe o executável, e o pacote cuida do resto.
+Biblioteca de exemplo (não faz parte da API pública): cliente para agentes que falam o [Agent Client Protocol](https://agentclientprotocol.com) (ACP), com a conversa desenhada pelos componentes do modular-cli. Serve de base para Addons que embrulham agentes de código (um "wrapper"): o Addon escolhe o executável, e o pacote cuida do resto. Ela mostra como um time compartilha código entre os próprios Addons sem depender da API: copie, adapte ou dependa dela como de qualquer pacote npm.
 
 ## O que traz
 
@@ -10,6 +10,8 @@ Cliente para agentes que falam o [Agent Client Protocol](https://agentclientprot
 - `AgentExtension`: ponto de extensão para mensagens fora do protocolo e para o completar por `@` (`mentions`).
 
 ## Uso
+
+Declare `@modular-cli/acp-kit` em `dependencies` do Addon (ele é instalado junto com o Addon; `sdk`, `tui-components`, `react` e `ink` vêm do Host).
 
 ```tsx
 <AgentChatView

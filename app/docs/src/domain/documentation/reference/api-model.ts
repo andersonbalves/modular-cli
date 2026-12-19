@@ -1,4 +1,4 @@
-export const apiPackages = ["sdk", "sdk-testing", "tui-components", "agent-client"] as const;
+export const apiPackages = ["sdk", "sdk-testing", "tui-components"] as const;
 
 interface CommentPart {
   text: string;

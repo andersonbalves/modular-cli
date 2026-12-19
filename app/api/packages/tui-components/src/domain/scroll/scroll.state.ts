@@ -1,5 +1,5 @@
-/** Scrolling of the full-screen transcript (REQ-AGENT-14); `offset` counts lines scrolled up from the bottom. */
-export interface ViewportState {
+/** Scrolling of a `ScrollView` (REQ-TUI-17/18); `offset` counts lines scrolled up from the bottom. */
+export interface ScrollState {
   readonly offset: number;
   /** Output arrived while scrolled up. */
   readonly unseen: boolean;
@@ -8,11 +8,11 @@ export interface ViewportState {
   readonly viewport: number;
 }
 
-export type ViewportEvent =
+export type ScrollEvent =
   | { readonly type: "measured"; readonly content: number; readonly viewport: number }
   | { readonly type: "pageUp" | "pageDown" };
 
-export const initialViewport: ViewportState = { offset: 0, unseen: false, content: 0, viewport: 0 };
+export const initialScroll: ScrollState = { offset: 0, unseen: false, content: 0, viewport: 0 };
 
 const clamp = (offset: number, content: number, viewport: number): number =>
   Math.min(Math.max(0, offset), Math.max(0, content - viewport));
@@ -20,7 +20,7 @@ const clamp = (offset: number, content: number, viewport: number): number =>
 /** One page keeps one line of context. */
 const page = (viewport: number): number => Math.max(1, viewport - 1);
 
-export const reduceViewport = (state: ViewportState, event: ViewportEvent): ViewportState => {
+export const reduceScroll = (state: ScrollState, event: ScrollEvent): ScrollState => {
   switch (event.type) {
     case "measured": {
       if (event.content === state.content && event.viewport === state.viewport) return state;

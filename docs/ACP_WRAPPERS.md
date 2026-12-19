@@ -1,6 +1,6 @@
 # Wrappers de agentes de código via ACP
 
-> Estado: **implementado** pela change `add-devin-acp-addon`. As decisões estão nas ADRs [0022 — Process port and spawn permission](adr/0022-process-port-and-spawn-permission.md) e [0023 — Agent client and ACP wrappers](adr/0023-agent-client-and-acp-wrappers.md). O exemplo é o addon `app/addons-examples/packages/devin`.
+> Estado: **implementado** pela change `add-devin-acp-addon`. As decisões estão nas ADRs [0022 — Process port and spawn permission](adr/0022-process-port-and-spawn-permission.md) e [0023 — Agent client and ACP wrappers](adr/0023-agent-client-and-acp-wrappers.md); a [0024](adr/0024-api-supplies-capabilities-addons-own-protocols.md) tirou o cliente da API: ele é a biblioteca de exemplo `@modular-cli/acp-kit` (`app/addons-examples/packages/acp-kit`). O exemplo é o addon `app/addons-examples/packages/devin`.
 
 Situação dos pontos que este documento deixava em aberto:
 

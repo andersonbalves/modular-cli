@@ -87,7 +87,7 @@ The checks SHALL fail when code in a package violates the Flow-First FCIS layer 
 - **THEN** the check does not report it
 
 ### Requirement: REQ-GATE-06 Package boundaries
-The checks SHALL fail when a package depends on a package outside its allowed set: addons only on `sdk`, `tui-components` and `agent-client`; modules only on `module-api`, `sdk` and `tui-components`; `engine` only on `sdk` and `module-api`; `module-api` only on `sdk`; `tui-components` only on `sdk` and `ui-core`; `agent-client` only on `sdk` and `tui-components`; `ui-core` on no `@modular-cli` package; `sdk` only on `ui-core`, and only its testing entry imports it. `cli` MAY also depend on `ui-core`; no other package SHALL.
+The checks SHALL fail when a package depends on one outside its allowed set. Addons: `sdk`, `tui-components`, `acp-kit`. Modules: `module-api`, `sdk`, `tui-components`. `engine`: `sdk`, `module-api`. `module-api`: `sdk`. `tui-components`: `sdk`, `ui-core`. The example library `acp-kit`: `sdk`, `tui-components`. `ui-core`: none. `sdk`: `ui-core`, from its testing entry only. Besides those, only `cli` MAY depend on `ui-core`.
 
 #### Scenario: Module imports the engine
 - **WHEN** a file in a module package imports `@modular-cli/engine`
@@ -111,8 +111,8 @@ The checks SHALL fail when a package depends on a package outside its allowed se
 - **THEN** it reaches no `@modular-cli` package, and only the testing entry reaches `ui-core`
 
 #### Scenario: Agent client imports UI core
-- **WHEN** a file in `agent-client` imports `@modular-cli/ui-core`
-- **THEN** the check fails naming `agent-client`, `ui-core` and the allowed set
+- **WHEN** a file in `acp-kit` imports `@modular-cli/ui-core`
+- **THEN** the check fails naming `acp-kit`, `ui-core` and the allowed set
 
 ### Requirement: REQ-GATE-07 Purity guards
 The checks SHALL fail when files under `domain/` or named `*.state.ts` use effects: Node.js I/O modules, `process`, `console`, `Date.now()` or `new Date()` without arguments, `Math.random()`, `crypto.randomUUID()`, or imports of `react` or `ink`.
@@ -293,7 +293,7 @@ The repository SHALL run every versioned terminal scenario against fresh builds 
 - **THEN** no documentation capture runs
 
 ### Requirement: REQ-GATE-21 Addons start processes only through the port
-The checks SHALL fail when a source file in an addon or in `agent-client` imports `node:child_process` or `child_process`, naming the file and pointing to the process port (REQ-PORT-11).
+The checks SHALL fail when a source file in an addon or in the example library `acp-kit` imports `node:child_process` or `child_process`, naming the file and pointing to the process port (REQ-PORT-11).
 
 #### Scenario: Addon imports child_process
 - **WHEN** a file in an example addon imports `node:child_process`

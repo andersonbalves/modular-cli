@@ -14,6 +14,7 @@ describe("DEMOS", () => {
       "Collapsible",
       "MultiSelectList",
       "PromptInput",
+      "ScrollView",
       "SelectList",
       "TextInput",
     ]);

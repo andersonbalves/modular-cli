@@ -9,7 +9,7 @@
   "dependencies": {
     "@modular-cli/engine": "workspace:*",
     "@modular-cli/module-api": "workspace:*",
-    "@modular-cli/sdk": "0.1.0-dev.20261219T175102429Z"
+    "@modular-cli/sdk": "0.1.0-dev.20261219T185025177Z"
   },
   "devDependencies": {
     "@cucumber/cucumber": "13.3.0",

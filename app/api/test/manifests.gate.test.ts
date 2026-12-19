@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
 const projectRoot = join(import.meta.dirname, "..");
-const expectedNames = [
-  "@modular-cli/agent-client",
-  "@modular-cli/sdk",
-  "@modular-cli/tui-components",
-  "@modular-cli/ui-core",
-];
+const expectedNames = ["@modular-cli/sdk", "@modular-cli/tui-components", "@modular-cli/ui-core"];
 
-type Manifest = { name?: string; version?: string };
+type Manifest = {
+  name?: string;
+  version?: string;
+  dependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
 
 const readManifests = (): Manifest[] =>
   globSync("packages/**/package.json", { cwd: projectRoot })
@@ -52,5 +52,12 @@ describe("package manifests", () => {
     expect(order.indexOf("@modular-cli/sdk")).toBeLessThan(
       order.indexOf("@modular-cli/tui-components"),
     );
+  });
+
+  test("REQ-AGENT-15 no public API package depends on the ACP SDK or carries the agent client", () => {
+    for (const manifest of readManifests()) {
+      expect(Object.keys(manifest.dependencies ?? {})).not.toContain("@agentclientprotocol/sdk");
+      expect(manifest.name).not.toBe("@modular-cli/agent-client");
+    }
   });
 });

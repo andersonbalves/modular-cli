@@ -78,6 +78,7 @@ const INTERACTIONS: Readonly<
     expected: ["Enviado: @README.md"],
   },
   Collapsible: { keys: [{ text: ENTER, pauseMs: 600 }], expected: ["Li o arquivo."] },
+  ScrollView: { keys: [{ text: "\u001B[5~", pauseMs: 800 }], expected: ["Linha 10 do registro"] },
 };
 
 const kebab = (name: string) => gifFileName(name).slice(0, -4);

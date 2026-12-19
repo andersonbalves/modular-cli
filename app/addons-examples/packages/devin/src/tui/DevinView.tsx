@@ -1,4 +1,4 @@
-import { AgentChatView, type AgentExtension } from "@modular-cli/agent-client";
+import { AgentChatView, type AgentExtension } from "@modular-cli/acp-kit";
 import { exitCodeOf, type TuiViewProps } from "@modular-cli/sdk";
 import { StatusAlert } from "@modular-cli/tui-components";
 import { useEffect, useMemo } from "react";

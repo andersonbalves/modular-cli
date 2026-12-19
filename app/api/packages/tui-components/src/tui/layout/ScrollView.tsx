@@ -1,22 +1,24 @@
-import { Text } from "@modular-cli/tui-components";
+import { Text } from "../data-display/data-display.js";
 import { Box, measureElement, useInput, type DOMElement } from "ink";
 import { useEffect, useReducer, useRef, type ReactNode } from "react";
-import { initialViewport, reduceViewport } from "./transcript-viewport.state.js";
+import { initialScroll, reduceScroll } from "../../domain/scroll/scroll.state.js";
+
+export interface ScrollViewProps {
+  /** Whether `pgup`/`pgdown` scroll it. */
+  readonly active: boolean;
+  /** The content; what does not fit is clipped, and the end shows first. */
+  readonly children?: ReactNode;
+}
 
 /**
- * The transcript area of a full-screen chat (REQ-AGENT-14): fills the space it gets, shows the last
- * lines and scrolls with `pgup`/`pgdown` while `active`. Content beyond the area is clipped.
+ * A scroll area (REQ-TUI-17/18): fills the space its parent gives it, shows the end of its content
+ * and scrolls with `pgup`/`pgdown` while `active`. Content beyond the area is clipped; while
+ * scrolled up, growth does not move the visible lines and a line says there is new content below.
  */
-export const TranscriptViewport = ({
-  active,
-  children,
-}: {
-  readonly active: boolean;
-  readonly children?: ReactNode;
-}) => {
+export const ScrollView = ({ active, children }: ScrollViewProps) => {
   const area = useRef<DOMElement>(null);
   const content = useRef<DOMElement>(null);
-  const [state, dispatch] = useReducer(reduceViewport, initialViewport);
+  const [state, dispatch] = useReducer(reduceScroll, initialScroll);
 
   const measure = (): void => {
     if (area.current === null || content.current === null) return;
@@ -59,7 +61,7 @@ export const TranscriptViewport = ({
           {children}
         </Box>
       </Box>
-      {state.unseen ? <Text tone="text.secondary">↓ novas mensagens (pgdown)</Text> : null}
+      {state.unseen ? <Text tone="text.secondary">↓ conteúdo novo (pgdown)</Text> : null}
     </Box>
   );
 };
