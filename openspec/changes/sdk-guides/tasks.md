@@ -8,8 +8,8 @@ Applied after `component-guides`. Each task names the test written first.
 
 ## 2. Captures for responses (app/docs)
 
-- [ ] 2.1 Red: `scenario.test.ts` accepts `showcase blocks --kind <kind>` for every block kind and `showcase errors --category <c>` with and without `--json` for each Showcase category with its exit code; rejects an unknown kind or category and a wrong exit code; first failing test "accepts showcase blocks --kind table". Green: raise `argv` max to 5 and generate the rows from two reviewed lists in `scenario.ts` (REQ-DOC-10).
-- [ ] 2.2 Add `app/docs/scenarios/respostas.yaml` with the scenarios; run `task docs:capture` under the memory cap and check each scenario validates; update the ADR 0019 command table wording if it lists commands (REQ-DOC-10).
+- [x] 2.1 Red: `scenario.test.ts` accepts `showcase blocks --kind <kind>` for every block kind and `showcase errors --category <c>` with and without `--json` for each Showcase category with its exit code; rejects an unknown kind or category and a wrong exit code; first failing test "accepts showcase blocks --kind table". Green: raise `argv` max to 5 and generate the rows from two reviewed lists in `scenario.ts` (REQ-DOC-10).
+- [x] 2.2 Add `app/docs/scenarios/respostas.yaml` with the scenarios; run `task docs:capture` under the memory cap and check each scenario validates; update the ADR 0019 command table wording if it lists commands (REQ-DOC-10).
 
 ## 3. Vocabulary checks (app/docs)
 
