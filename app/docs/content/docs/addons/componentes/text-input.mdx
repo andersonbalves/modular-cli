@@ -1,0 +1,38 @@
+---
+title: TextInput
+description: Campo de texto de uma linha.
+---
+
+`TextInput` é um campo de uma linha com cursor. Enquanto ele tem o foco, as letras que a pessoa digita, inclusive `?` e `q`, vão para o campo.
+
+## Quando usar
+
+Use para valores livres: um nome, um termo de busca, uma URL.
+
+Quando as respostas possíveis são conhecidas, use [`SelectList`](/docs/addons/componentes/select-list/): é mais rápido e não aceita valor inválido.
+
+## Exemplo
+
+<ExampleCode file="text-input.tsx" />
+
+## Teclas
+
+O componente lê o teclado só enquanto `isFocused` é verdadeiro (o padrão).
+
+| Tecla | Ação |
+| :--- | :--- |
+| letras, números e símbolos | entram no campo na posição do cursor |
+| `←`/`→` | movem o cursor |
+| `Home`/`End` | vão ao início ou ao fim |
+| `Backspace`/`Delete` | apagam antes ou depois do cursor |
+| `Enter` | chama `onSubmit` com o valor |
+
+<ComponentDemo symbol="TextInput" />
+
+Para ver ao vivo: `modular-cli showcase demo TextInput`.
+
+## Props
+
+<ComponentProps component="TextInput" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `TextInput`](/docs/referencia/api/tui-components/TextInput/).

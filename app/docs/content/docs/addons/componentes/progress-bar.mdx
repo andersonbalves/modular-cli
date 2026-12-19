@@ -1,0 +1,30 @@
+---
+title: ProgressBar
+description: Barra de progresso; sem total, fica indeterminada e anima.
+---
+
+`ProgressBar` mostra rótulo, barra e porcentagem. Sem `total`, a barra fica indeterminada e anima.
+
+## Quando usar
+
+Use para trabalho com total conhecido, como baixar arquivos ou processar itens.
+
+Para espera sem total, [`Spinner`](/docs/addons/componentes/spinner/) é mais simples. Para etapas com nome, use [`TaskList`](/docs/addons/componentes/task-list/).
+
+## Exemplo
+
+<ExampleCode file="progress-bar.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="ProgressBar" />
+
+Para ver ao vivo: `modular-cli showcase demo ProgressBar`.
+
+## Props
+
+<ComponentProps component="ProgressBar" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `ProgressBar`](/docs/referencia/api/tui-components/ProgressBar/).

@@ -1,0 +1,30 @@
+---
+title: Row
+description: Coloca os filhos lado a lado.
+---
+
+`Row` alinha os filhos na horizontal, separados por `gap` colunas (uma, por padrão).
+
+## Quando usar
+
+Use para juntar na mesma linha um rótulo e um estado, ou ações curtas.
+
+Quando o conteúdo pode não caber na largura do terminal, prefira [`Stack`](/docs/addons/componentes/stack/) ou uma [`DataTable`](/docs/addons/componentes/data-table/), que se ajusta à largura.
+
+## Exemplo
+
+<ExampleCode file="row.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="Row" />
+
+Para ver ao vivo: `modular-cli showcase demo Row`.
+
+## Props
+
+<ComponentProps component="Row" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `Row`](/docs/referencia/api/tui-components/Row/).

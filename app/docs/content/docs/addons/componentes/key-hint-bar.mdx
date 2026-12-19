@@ -1,0 +1,30 @@
+---
+title: KeyHintBar
+description: Barra com as teclas que funcionam na tela.
+---
+
+`KeyHintBar` mostra, em uma linha, as teclas que a tela aceita e o que cada uma faz: `enter confirmar · esc voltar`.
+
+## Quando usar
+
+Use no rodapé de toda tela interativa, para que ninguém precise adivinhar as teclas.
+
+Para uma lista longa de atalhos, abra uma ajuda com `?` (reservada pelo Host) em vez de lotar a barra.
+
+## Exemplo
+
+<ExampleCode file="key-hint-bar.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="KeyHintBar" />
+
+Para ver ao vivo: `modular-cli showcase demo KeyHintBar`.
+
+## Props
+
+<ComponentProps component="KeyHintBar" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `KeyHintBar`](/docs/referencia/api/tui-components/KeyHintBar/).

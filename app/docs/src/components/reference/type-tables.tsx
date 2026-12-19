@@ -29,7 +29,7 @@ async function rowsOf(packageName: string, name: string, options: TypeTableOptio
   const api = (await apiIndex()).find((entry) => entry.name === packageName);
   if (!api) throw new Error(`Tabela de tipos: o pacote "${packageName}" não existe.`);
   const rows = typeTableRows(api, name, options);
-  if (rows.isErr()) throw new Error(typeTableErrorMessage(rows.error));
+  if (rows.isErr()) throw new Error(`${typeTableErrorMessage(rows.error)} (pacote ${packageName})`);
   return rows.value;
 }
 

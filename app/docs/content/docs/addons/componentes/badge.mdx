@@ -1,0 +1,30 @@
+---
+title: Badge
+description: Etiqueta curta de estado.
+---
+
+`Badge` mostra uma palavra entre colchetes, colorida pelo tipo (`kind`): `[ativa]`, `[falhou]`.
+
+## Quando usar
+
+Use ao lado de um item, para dizer o estado dele em uma palavra.
+
+Para uma frase de resultado, use [`StatusAlert`](/docs/addons/componentes/status-alert/).
+
+## Exemplo
+
+<ExampleCode file="badge.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="Badge" />
+
+Para ver ao vivo: `modular-cli showcase demo Badge`.
+
+## Props
+
+<ComponentProps component="Badge" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `Badge`](/docs/referencia/api/tui-components/Badge/).

@@ -1,0 +1,30 @@
+---
+title: Panel
+description: Moldura com título e cor de borda semântica.
+---
+
+`Panel` desenha uma borda arredondada com título opcional. A cor da borda vem de um token (`tone`), então um painel de erro continua legível com `NO_COLOR`, pelo título.
+
+## Quando usar
+
+Use para agrupar um bloco de conteúdo com nome próprio ou destacar um aviso.
+
+Para uma mensagem de uma linha, [`StatusAlert`](/docs/addons/componentes/status-alert/) é mais leve. Para só separar seções, use [`Divider`](/docs/addons/componentes/divider/).
+
+## Exemplo
+
+<ExampleCode file="panel.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="Panel" />
+
+Para ver ao vivo: `modular-cli showcase demo Panel`.
+
+## Props
+
+<ComponentProps component="Panel" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `Panel`](/docs/referencia/api/tui-components/Panel/).

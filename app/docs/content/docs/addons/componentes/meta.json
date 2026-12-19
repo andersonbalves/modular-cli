@@ -1,0 +1,22 @@
+{
+  "title": "Componentes TUI",
+  "pages": [
+    "index",
+    "stack",
+    "row",
+    "panel",
+    "divider",
+    "key-hint-bar",
+    "text",
+    "badge",
+    "status-alert",
+    "spinner",
+    "data-table",
+    "tree-view",
+    "progress-bar",
+    "task-list",
+    "select-list",
+    "multi-select-list",
+    "text-input"
+  ]
+}
