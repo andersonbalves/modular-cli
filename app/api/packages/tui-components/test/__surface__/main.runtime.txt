@@ -40,6 +40,7 @@ truncate
 useBackHandler
 useCancelableAction
 useKeybindings
+useScreen
 useTerminalColumns
 useTheme
 useTokenStyle

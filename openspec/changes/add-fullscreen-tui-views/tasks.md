@@ -4,13 +4,13 @@ Branch: `feat/add-devin-acp-addon` (PR #33, by the user's choice). Failing tests
 
 ## 1. Full-screen mount
 
-- [ ] 1.1 [REQ-ADDON-10] `TuiModule.fullScreen?: boolean` in the SDK, with TSDoc and the surface snapshot updated. Verify: `pnpm --dir app/api run check` scope `sdk` green.
-- [ ] 1.2 [REQ-TUI-16] `mountTui({ fullScreen })` passes `alternateScreen` to Ink and provides the screen context; `useScreen()` exported. Tests: the flag reaches Ink, and `useScreen` inside and outside the mount. Verify: tests green.
+- [x] 1.1 [REQ-ADDON-10] `TuiModule.fullScreen?: boolean` in the SDK, with TSDoc and the surface snapshot updated. Verify: `pnpm --dir app/api run check` scope `sdk` green.
+- [x] 1.2 [REQ-TUI-16] `mountTui({ fullScreen })` passes `alternateScreen` to Ink and provides the screen context; `useScreen()` exported. Tests: the flag reaches Ink, and `useScreen` inside and outside the mount. Verify: tests green.
 - [ ] 1.3 [REQ-ADDON-10] `launchAddonView` passes the module's `fullScreen`. Test in `@modular-cli/cli`. Verify: tests green.
 
 ## 2. Full-screen chat
 
-- [ ] 2.1 [REQ-AGENT-14] Tests: fixed prompt at the bottom with a long transcript, `pgup`/`pgdown`, output while scrolled up, inline unchanged. Implement the viewport (design D3). Verify: agent-client tests green.
+- [x] 2.1 [REQ-AGENT-14] Tests: fixed prompt at the bottom with a long transcript, `pgup`/`pgdown`, output while scrolled up, inline unchanged. Implement the viewport (design D3). Verify: agent-client tests green.
 
 ## 3. Devin
 

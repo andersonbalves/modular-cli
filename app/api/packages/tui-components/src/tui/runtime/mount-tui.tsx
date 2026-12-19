@@ -12,6 +12,7 @@ import type { KeyConflict } from "../../domain/keymap/resolve-bindings.js";
 import { colorEnabledFor } from "@modular-cli/ui-core";
 import { AddonErrorBoundary } from "../boundary/AddonErrorBoundary.js";
 import { KeymapProvider } from "../providers/KeymapProvider.js";
+import { TerminalProvider } from "../providers/TerminalProvider.js";
 import { ThemeProvider } from "../providers/ThemeProvider.js";
 
 export interface MountTuiOptions {
@@ -39,6 +40,13 @@ export interface MountTuiOptions {
   readonly stdin?: NodeJS.ReadStream;
   /** Environment to read `NO_COLOR` from. Default `process.env`. */
   readonly env?: Readonly<Record<string, string | undefined>>;
+  /**
+   * Draws the view on the terminal's alternate screen and restores the previous content when it ends
+   * (REQ-TUI-16). Ignored outside an interactive terminal.
+   *
+   * @defaultValue `false`
+   */
+  readonly fullScreen?: boolean;
   /** An addon asked for a reserved key (the engine logs it in development). */
   readonly onConflict?: (conflict: KeyConflict) => void;
   /** The view threw while rendering: `INTERNAL/UNEXPECTED_FAILURE`. */
@@ -85,7 +93,9 @@ export const mountTui = async (options: MountTuiOptions): Promise<number> => {
             finish(exitCodeOf(error));
           }}
         >
-          {createElement(options.view as ComponentType<TuiViewProps>, props)}
+          <TerminalProvider fullScreen={options.fullScreen === true}>
+            {createElement(options.view as ComponentType<TuiViewProps>, props)}
+          </TerminalProvider>
         </AddonErrorBoundary>
       </KeymapProvider>
     </ThemeProvider>
@@ -96,6 +106,7 @@ export const mountTui = async (options: MountTuiOptions): Promise<number> => {
     ...(options.stdin === undefined ? {} : { stdin: options.stdin }),
     exitOnCtrlC: false,
     patchConsole: false,
+    alternateScreen: options.fullScreen === true,
   });
   unmount = () => instance.unmount();
   // A view may exit while it is still mounting, before `unmount` could be wired.

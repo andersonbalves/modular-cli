@@ -54,6 +54,7 @@ const standard =
 const mount = (
   handlers: Handlers,
   props: Partial<Pick<AgentChatViewProps, "extension" | "flushMs" | "initialPrompt" | "open">> = {},
+  terminal: { fullScreen?: boolean; rows?: number } = {},
 ) => {
   const agent = fakeAgent(handlers);
   const context = createTestContext({ process: agent.handler });
@@ -61,7 +62,7 @@ const mount = (
   const turns: unknown[] = [];
   const view = render(
     <ThemeProvider colorEnabled={false}>
-      <TerminalProvider columns={80}>
+      <TerminalProvider columns={80} {...terminal}>
         <KeymapProvider addonId="agent">
           <AgentChatView
             process={context.process}
@@ -708,6 +709,42 @@ describe("REQ-AGENT-10 mentions", () => {
     await chat.send("@README.md");
     await vi.waitFor(() => expect(prompts).toHaveLength(1));
     expect(prompts[0]?.prompt).toEqual([{ type: "text", text: "@README.md" }]);
+    chat.view.unmount();
+  });
+});
+
+describe("REQ-AGENT-14 full-screen layout", () => {
+  const PAGE_UP = "\u001B[5~";
+  const long = Array.from({ length: 40 }, (_, i) => `linha ${i}`).join("\n\n");
+  const answering = standard((connection) => ({
+    prompt: async () => {
+      await connection.sessionUpdate({ sessionId: "s1", update: message(long) });
+      return { stopReason: "end_turn" };
+    },
+  }));
+
+  test("the prompt, status and keys stay at the bottom; the transcript shows its end and pgup scrolls", async () => {
+    const chat = mount(answering, {}, { fullScreen: true, rows: 20 });
+    await chat.ready();
+    await chat.send("conte até 40");
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("linha 39"));
+    const lines = (chat.view.lastFrame() ?? "").split("\n");
+    expect(lines).toHaveLength(20);
+    expect(lines.slice(-4).join("\n")).toContain("Mensagem ou /comando");
+    expect(lines.at(-1)).toContain("pgup/pgdown");
+    expect(chat.view.lastFrame()).not.toContain("linha 30");
+    await chat.type(PAGE_UP);
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("linha 30"));
+    expect(chat.view.lastFrame()).not.toContain("linha 39");
+    chat.view.unmount();
+  });
+
+  test("inline, there is no scroll hint and the frame grows with the transcript", async () => {
+    const chat = mount(answering);
+    await chat.ready();
+    await chat.send("conte até 40");
+    await vi.waitFor(() => expect(chat.screen()).toContain("linha 39"));
+    expect(chat.view.lastFrame()).not.toContain("pgup/pgdown");
     chat.view.unmount();
   });
 });

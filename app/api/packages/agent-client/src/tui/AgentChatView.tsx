@@ -12,6 +12,7 @@ import {
   useBackHandler,
   useCancelableAction,
   useKeybindings,
+  useScreen,
   type CompletionTrigger,
   type SelectItem,
 } from "@modular-cli/tui-components";
@@ -27,6 +28,11 @@ import type { TranscriptEntry } from "../domain/transcript/transcript.js";
 import { PermissionPrompt } from "./PermissionPrompt.js";
 import { StatusBar } from "./StatusBar.js";
 import { ThoughtLine, ToolCallCard } from "./ToolCallCard.js";
+import { TranscriptViewport } from "./TranscriptViewport.js";
+
+/** Entries a full-screen transcript keeps rendered. */
+// shortcut: older entries cannot be scrolled back to; virtualize the list if long sessions need them.
+const FULL_SCREEN_ENTRIES = 200;
 
 export interface AgentChatViewProps {
   /** The `process` port of the addon context. */
@@ -118,7 +124,8 @@ const WorkingLine = ({ since }: { readonly since: number }) => {
 
 /**
  * The chat of an ACP agent: transcript, prompt, permissions, modes and the working line (REQ-AGENT-05..09).
- * Finished entries go to `Static` so they are never redrawn; the stream is flushed at most every `flushMs`.
+ * Inline, finished entries go to `Static` so they are never redrawn; full screen, the transcript scrolls
+ * above a fixed footer (REQ-AGENT-14). The stream is flushed at most every `flushMs`.
  */
 export const AgentChatView = (props: AgentChatViewProps) => {
   const { signal } = useCancelableAction("agent-client");
@@ -126,6 +133,7 @@ export const AgentChatView = (props: AgentChatViewProps) => {
   // Every item offered by `@`, by the text it inserts: a label still whole in the text is a mention.
   const offered = useRef(new Map<string, MentionItem>());
   const { screen, transcript, phase, permission } = session;
+  const { fullScreen, rows } = useScreen();
 
   useBackHandler(session.back, screen.kind === "chat" || screen.kind === "picker");
   useKeybindings({ "shift+tab": session.cycleMode });
@@ -214,19 +222,10 @@ export const AgentChatView = (props: AgentChatViewProps) => {
         ]),
   ];
 
-  return (
-    <Box flexDirection="column">
-      <Static items={entries.slice(0, done)}>
-        {(entry) => (
-          <Box key={entry.id}>
-            <EntryView entry={entry} />
-          </Box>
-        )}
-      </Static>
-      {entries.slice(done).map((entry) => (
-        <EntryView key={entry.id} entry={entry} />
-      ))}
-      {session.turnStartedAt === undefined ? null : <WorkingLine since={session.turnStartedAt} />}
+  const working =
+    session.turnStartedAt === undefined ? null : <WorkingLine since={session.turnStartedAt} />;
+  const footer = (
+    <>
       {screen.kind === "picker" ? (
         <Box flexDirection="column">
           <Text tone="accent">{screen.title}</Text>
@@ -241,10 +240,45 @@ export const AgentChatView = (props: AgentChatViewProps) => {
       <KeyHintBar
         hints={[
           { key: "esc", label: phase === "turn" ? "interromper" : "voltar" },
+          ...(fullScreen ? [{ key: "pgup/pgdown", label: "rolar" }] : []),
           { key: "shift+tab", label: "modo" },
           { key: "ctrl+c", label: "sair" },
         ]}
       />
+    </>
+  );
+
+  // Full screen: the footer stays at the bottom and the transcript scrolls above it (REQ-AGENT-14).
+  if (fullScreen) {
+    return (
+      <Box flexDirection="column" height={rows}>
+        <TranscriptViewport active={screen.kind === "chat" && permission === undefined}>
+          {entries.slice(-FULL_SCREEN_ENTRIES).map((entry) => (
+            <EntryView key={entry.id} entry={entry} />
+          ))}
+          {working}
+        </TranscriptViewport>
+        <Box flexDirection="column" flexShrink={0}>
+          {footer}
+        </Box>
+      </Box>
+    );
+  }
+
+  return (
+    <Box flexDirection="column">
+      <Static items={entries.slice(0, done)}>
+        {(entry) => (
+          <Box key={entry.id}>
+            <EntryView entry={entry} />
+          </Box>
+        )}
+      </Static>
+      {entries.slice(done).map((entry) => (
+        <EntryView key={entry.id} entry={entry} />
+      ))}
+      {working}
+      {footer}
     </Box>
   );
 };

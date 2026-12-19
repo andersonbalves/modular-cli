@@ -450,6 +450,14 @@ readonly onExit: (exitCode: number) => void;
 export type TuiView = (props: TuiViewProps) => unknown;
 export interface TuiModule {
 readonly View: TuiView;
+/**
+* Draws the view on the terminal's alternate screen, like vim or htop; the Host restores the
+* previous content when it ends (REQ-ADDON-10). Read the screen size with `useScreen()` from
+* `@modular-cli/tui-components`.
+*
+* @defaultValue `false`
+*/
+readonly fullScreen?: boolean;
 }
 export interface CommandDefinition {
 /** Lowercase kebab-case segments, e.g. `["skills", "list"]`. */

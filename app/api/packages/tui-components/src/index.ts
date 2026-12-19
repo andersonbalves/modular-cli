@@ -30,7 +30,12 @@ export {
   useTokenStyle,
   type ThemeProviderProps,
 } from "./tui/providers/ThemeProvider.js";
-export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
+export {
+  TerminalProvider,
+  useScreen,
+  useTerminalColumns,
+  type ScreenInfo,
+} from "./tui/providers/TerminalProvider.js";
 export {
   KeymapProvider,
   useBackHandler,
