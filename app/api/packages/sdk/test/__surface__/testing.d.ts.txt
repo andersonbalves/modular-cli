@@ -18,22 +18,40 @@ export declare const EXIT_SUCCESS = 0;
 import type { CliErrorCategory } from "./categories.js";
 /** Stable, machine-readable identifier: UPPER_SNAKE_CASE (REQ-ERR-03). */
 export type ErrorCode = Uppercase<string>;
+/** Facts about the failure; only strings, numbers and booleans, so they survive `--json`. */
 export type ErrorDetails = Readonly<Record<string, string | number | boolean>>;
 /** The single failure shape shared by addons, modules and the host (REQ-ERR-01). Plain frozen data, no class. */
 export interface CliError {
+/** Marks the value as a `CliError`; use `isCliError` to test it. */
 readonly _tag: "CliError";
+/** Decides the exit code. */
 readonly category: CliErrorCategory;
+/** Stable identifier consumers may match on. */
 readonly code: ErrorCode;
+/** What went wrong, for people. Never match on it. */
 readonly message: string;
+/** What to try next. */
 readonly hint?: string;
+/** Whether trying again may work; always `false` for `INTERNAL`. */
 readonly recoverable: boolean;
+/** Extra facts, written to `--json`. */
 readonly details?: ErrorDetails;
+/** The original failure; never written to `--json`. */
 readonly cause?: unknown;
 }
+/** Optional parts of a `CliError`. */
 export interface CliErrorOptions {
+/** What to try next. */
 readonly hint?: string | undefined;
+/**
+* Whether trying again may work; ignored for `INTERNAL`.
+*
+* @defaultValue `true`
+*/
 readonly recoverable?: boolean | undefined;
+/** Extra facts, written to `--json`. */
 readonly details?: ErrorDetails | undefined;
+/** The original failure, kept for diagnosis and never written to `--json`. */
 readonly cause?: unknown;
 }
 /** Runtime counterpart of the `ErrorCode` type: the full pattern of REQ-ERR-03. */
@@ -54,7 +72,9 @@ export declare const isCliError: (value: unknown) => value is CliError;
 // domain/execution/execution-env.d.ts
 /** Facts about the current run that decide between headless and TUI mode (REQ-ADDON-06). */
 export interface ExecutionEnv {
+/** Standard output is an interactive terminal. */
 readonly isTty: boolean;
+/** The run happens in a CI environment. */
 readonly isCi: boolean;
 /** `--json` was requested. */
 readonly jsonOutput: boolean;
@@ -63,15 +83,19 @@ readonly forceNoTui: boolean;
 /** Test/acceptance switch: behave as if the user asked for the TUI. */
 readonly simulateTui: boolean;
 }
+/** How a command runs: `headless` returns a `Result`, `tui` opens its Ink view. */
 export type ExecutionMode = "headless" | "tui";
 /** Parsed command line as the host hands it to a command. */
 export interface CommandInput {
+/** Positional arguments by name; a variadic argument is a list. */
 readonly args: Readonly<Record<string, string | readonly string[] | undefined>>;
+/** Options by long name, parsed to the declared type. */
 readonly options: Readonly<Record<string, string | number | boolean | undefined>>;
 }
 
 // domain/execution/headless-output.d.ts
 import type { Block } from "../presentation/block.js";
+/** Any value that survives a round trip through JSON. */
 export type JsonValue = string | number | boolean | null | readonly JsonValue[] | {
 readonly [key: string]: JsonValue;
 };
@@ -81,7 +105,9 @@ readonly [key: string]: JsonValue;
 * (REQ-PRES-02).
 */
 export interface HeadlessOutput {
+/** The machine contract: written as `data` by `--json`. */
 readonly data: JsonValue;
+/** Presentation for people; ignored by `--json`. */
 readonly blocks?: readonly Block[];
 }
 
@@ -269,14 +295,19 @@ import type { TelemetryPort } from "./telemetry-port.js";
 * install policy, file system or process access.
 */
 export interface AddonContext {
+/** The Addon's manifest `id`. */
 readonly addonId: string;
 /** Computed by the host, never declared by the addon. */
 readonly trustTier: TrustTier;
 /** Granted, not declared. */
 readonly permissions: GrantedPermissions;
+/** Reads the settings, working directory and granted environment variables. */
 readonly config: ConfigPort;
+/** Writes log records owned by the Host. */
 readonly logger: LoggerPort;
+/** Records events and spans owned by the Host. */
 readonly telemetry: TelemetryPort;
+/** The signed-in session and authenticated HTTP requests; needs the `auth` permission. */
 readonly auth: AuthPort;
 }
 
@@ -285,10 +316,14 @@ import type { ResultAsync } from "neverthrow";
 import type { CliError } from "../errors/cli-error.js";
 /** What an addon may know about the signed-in user. Never a token or credential (REQ-PORT-07). */
 export interface AuthSession {
+/** Stable identifier of the user. */
 readonly userId: string;
+/** Name shown to people. */
 readonly userName: string;
+/** Scopes the session carries. */
 readonly scopes: readonly string[];
 }
+/** What a session must have for a call to proceed. */
 export interface SessionRequirement {
 /**
 * Scopes the session must have; a session without one of them fails with `AUTH`.
@@ -297,9 +332,13 @@ export interface SessionRequirement {
 */
 readonly scopes?: readonly string[];
 }
+/** The signed-in user's session and authenticated requests. The Addon needs the `auth` permission. */
 export interface AuthPort {
+/** The current session, or `null` when nobody is signed in. */
 getSession(): ResultAsync<AuthSession | null, CliError>;
+/** The current session; fails with `AUTH` when there is none or it lacks a required scope. */
 requireSession(requirement?: SessionRequirement): ResultAsync<AuthSession, CliError>;
+/** Runs `fn` with the session once the requirement is met, and returns its result unchanged. */
 withSession<T>(fn: (session: AuthSession) => ResultAsync<T, CliError>, requirement?: SessionRequirement): ResultAsync<T, CliError>;
 /** Resolves to `Ok(Response)` for every HTTP status; only session and transport failures are `Err` (REQ-PORT-09). */
 fetch(input: string | URL, init?: RequestInit): ResultAsync<Response, CliError>;
@@ -308,13 +347,18 @@ fetch(input: string | URL, init?: RequestInit): ResultAsync<Response, CliError>;
 // domain/ports/config-port.d.ts
 /** The only CLI settings an addon may read (REQ-PORT-03). */
 export interface PublicCliSettings {
+/** Name of the active theme. */
 readonly theme: string;
+/** Whether the user allows telemetry. */
 readonly telemetryEnabled: boolean;
 }
+/** Read-only access to configuration. Nothing here changes a setting. */
 export interface ConfigPort {
 /** The value of `key` only when it is in the granted `env` permissions; otherwise `undefined` (REQ-PORT-02). */
 getEnv(key: string): string | undefined;
+/** The directory the command was started from. */
 getCwd(): string;
+/** The CLI settings an Addon may read. */
 getCliSettings(): PublicCliSettings;
 /** The addon's own section of the CLI configuration, decoded with its config schema when declared. */
 getAddonSettings<T = Readonly<Record<string, unknown>>>(): T;
@@ -325,17 +369,24 @@ import type { AddonContext } from "./addon-context.js";
 import type { UiPort } from "./ui-port.js";
 /** What a headless handler receives: the addon context plus `ui`. Views get the plain `AddonContext` (REQ-PORT-01). */
 export interface HeadlessContext extends AddonContext {
+/** Spinners and progress bars written to stderr. */
 readonly ui: UiPort;
 }
 
 // domain/ports/logger-port.d.ts
 import type { ResultAsync } from "neverthrow";
 import type { CliError } from "../errors/cli-error.js";
+/** Extra fields attached to a log record. */
 export type LogMetadata = Readonly<Record<string, unknown>>;
+/** Log records owned by the Host, which decides where they go and which are shown. */
 export interface LoggerPort {
+/** Detail for diagnosing a problem; shown with `--verbose`. */
 debug(message: string, metadata?: LogMetadata): void;
+/** A normal event worth recording. */
 info(message: string, metadata?: LogMetadata): void;
+/** Something unexpected that did not stop the command. */
 warn(message: string, metadata?: LogMetadata): void;
+/** A failure the command reports. */
 error(message: string, metadata?: LogMetadata): void;
 /** Resolves after the record is durably queued; a failure is a value, never a throw. */
 critical(message: string, metadata?: LogMetadata): ResultAsync<void, CliError>;
@@ -344,15 +395,22 @@ critical(message: string, metadata?: LogMetadata): ResultAsync<void, CliError>;
 // domain/ports/telemetry-port.d.ts
 import type { ResultAsync } from "neverthrow";
 import type { CliError } from "../errors/cli-error.js";
+/** A value an event or span attribute may carry. */
 export type TelemetryValue = string | number | boolean;
+/** Named values attached to an event or span. */
 export type TelemetryAttributes = Readonly<Record<string, TelemetryValue>>;
+/** The span a `telemetry.span` callback receives. */
 export interface SpanHandle {
+/** Sets an attribute on the span. */
 setAttribute(key: string, value: TelemetryValue): void;
+/** Records a point-in-time event inside the span. */
 addEvent(name: string, attributes?: TelemetryAttributes): void;
 }
+/** Events and spans owned by the Host, which adds the Addon id and sends them when telemetry is enabled. */
 export interface TelemetryPort {
 /** Fire and forget. */
 track(name: string, attributes?: TelemetryAttributes): void;
+/** Like `track`, but resolves once the event is queued; a failure is a value. */
 trackImmediate(name: string, attributes?: TelemetryAttributes): ResultAsync<void, CliError>;
 /**
 * Runs `fn` inside a span that is a child of the current command span and returns its result unchanged.
@@ -364,6 +422,7 @@ span<T>(name: string, fn: (span: SpanHandle) => ResultAsync<T, CliError>, attrib
 // domain/ports/ui-port.d.ts
 /** A spinner on stderr. Every method returns synchronously, never throws and has no failure value (REQ-PORT-10). */
 export interface SpinnerHandle {
+/** Replaces the label. */
 update(label: string): void;
 /** Ends the spinner as a success line, `text` replacing the label. */
 succeed(text?: string): void;
@@ -376,13 +435,17 @@ stop(): void;
 export interface ProgressHandle {
 /** Moves forward by `n` steps (default 1); never decreases. */
 advance(n?: number): void;
+/** Moves to `value` steps, optionally changing the label. */
 set(value: number, label?: string): void;
+/** Ends the bar as a success. */
 done(): void;
+/** Ends the bar as a failure. */
 fail(): void;
 }
 export interface ProgressOptions {
 /** A positive integer; anything else makes the bar indeterminate. */
 readonly total: number;
+/** Text shown next to the bar. */
 readonly label?: string;
 }
 /**
@@ -390,7 +453,9 @@ readonly label?: string;
 * `--verbose` and `--json`, and never changes a command's outcome (REQ-PRES-06 to REQ-PRES-09).
 */
 export interface UiPort {
+/** Starts a spinner with `label`. */
 spinner(label: string): SpinnerHandle;
+/** Starts a progress bar. */
 progress(options: ProgressOptions): ProgressHandle;
 }
 
@@ -508,6 +573,7 @@ import { type Clock } from "./fakes/clock.js";
 import { type LogCapture } from "./fakes/logger-fake.js";
 import { type EventCapture, type SpanCapture } from "./fakes/telemetry-fake.js";
 import { type UiEvent } from "./fakes/ui-fake.js";
+/** What the fake context starts with. Every field has a default. */
 export interface TestContextOptions {
 /** Default `test-addon`. */
 readonly addonId?: string;
@@ -525,6 +591,7 @@ readonly session?: AuthSession | null;
 readonly scopes?: readonly string[];
 /** Answers every `auth.fetch`. Without it, `auth.fetch` fails with `NETWORK/REQUEST_FAILED`. */
 readonly http?: HttpHandler;
+/** Overrides of the CLI settings the Addon may read. */
 readonly cliSettings?: Partial<PublicCliSettings>;
 /** The addon's own configuration section. Default `{}`. */
 readonly addonSettings?: unknown;

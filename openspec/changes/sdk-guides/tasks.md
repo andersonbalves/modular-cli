@@ -4,7 +4,7 @@ Applied after `component-guides`. Each task names the test written first.
 
 ## 1. TSDoc (app/api)
 
-- [ ] 1.1 Add English TSDoc to the exports and fields the SDK guides show in tables and do not yet have: `AddonContext`, `HeadlessContext`, `HeadlessModule`, `HeadlessOutput`, `CommandInput`, `ExecutionEnv`, the port interfaces and their handles/options, `CliError`, `CliErrorOptions`, `ErrorCatalogEntry`, envelopes, and the `sdk-testing` options and captures. Verify `pnpm run check` in `app/api` (REQ-GUIDE-04 via REQ-SDKG-05).
+- [x] 1.1 Add English TSDoc to the exports and fields the SDK guides show in tables and do not yet have: `AddonContext`, `HeadlessContext`, `HeadlessModule`, `HeadlessOutput`, `CommandInput`, `ExecutionEnv`, the port interfaces and their handles/options, `CliError`, `CliErrorOptions`, `ErrorCatalogEntry`, envelopes, and the `sdk-testing` options and captures. Verify `pnpm run check` in `app/api` (REQ-GUIDE-04 via REQ-SDKG-05).
 
 ## 2. Captures for responses (app/docs)
 

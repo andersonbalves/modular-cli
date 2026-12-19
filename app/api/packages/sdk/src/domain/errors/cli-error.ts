@@ -3,24 +3,42 @@ import type { CliErrorCategory } from "./categories.js";
 /** Stable, machine-readable identifier: UPPER_SNAKE_CASE (REQ-ERR-03). */
 export type ErrorCode = Uppercase<string>;
 
+/** Facts about the failure; only strings, numbers and booleans, so they survive `--json`. */
 export type ErrorDetails = Readonly<Record<string, string | number | boolean>>;
 
 /** The single failure shape shared by addons, modules and the host (REQ-ERR-01). Plain frozen data, no class. */
 export interface CliError {
+  /** Marks the value as a `CliError`; use `isCliError` to test it. */
   readonly _tag: "CliError";
+  /** Decides the exit code. */
   readonly category: CliErrorCategory;
+  /** Stable identifier consumers may match on. */
   readonly code: ErrorCode;
+  /** What went wrong, for people. Never match on it. */
   readonly message: string;
+  /** What to try next. */
   readonly hint?: string;
+  /** Whether trying again may work; always `false` for `INTERNAL`. */
   readonly recoverable: boolean;
+  /** Extra facts, written to `--json`. */
   readonly details?: ErrorDetails;
+  /** The original failure; never written to `--json`. */
   readonly cause?: unknown;
 }
 
+/** Optional parts of a `CliError`. */
 export interface CliErrorOptions {
+  /** What to try next. */
   readonly hint?: string | undefined;
+  /**
+   * Whether trying again may work; ignored for `INTERNAL`.
+   *
+   * @defaultValue `true`
+   */
   readonly recoverable?: boolean | undefined;
+  /** Extra facts, written to `--json`. */
   readonly details?: ErrorDetails | undefined;
+  /** The original failure, kept for diagnosis and never written to `--json`. */
   readonly cause?: unknown;
 }
 

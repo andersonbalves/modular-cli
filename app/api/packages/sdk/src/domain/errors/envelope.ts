@@ -5,29 +5,45 @@ import { EXIT_SUCCESS } from "./categories.js";
 import type { CliError, ErrorCode } from "./cli-error.js";
 import { exitCodeOf } from "./exit-codes.js";
 
+/** Version of the `--json` document; changes only on a breaking change. */
 export const ENVELOPE_SCHEMA_VERSION = 1;
 
+/** The `--json` document of a command that succeeded. */
 export interface SuccessEnvelope {
+  /** Version of the document shape. */
   readonly schemaVersion: 1;
+  /** Always `true`. */
   readonly ok: true;
+  /** The handler's `data`. */
   readonly data: JsonValue;
+  /** One line for people, when the command has one. */
   readonly message?: string;
 }
 
+/** The `--json` document of a command that failed. */
 export interface FailureEnvelope {
+  /** Version of the document shape. */
   readonly schemaVersion: 1;
+  /** Always `false`. */
   readonly ok: false;
+  /** The failure, without `cause` and `recoverable`. */
   readonly error: {
+    /** Decides the exit code. */
     readonly category: CliErrorCategory;
+    /** Stable identifier consumers may match on. */
     readonly code: ErrorCode;
+    /** What went wrong, for people. */
     readonly message: string;
+    /** What to try next. */
     readonly hint?: string;
+    /** Extra facts; only strings, numbers and booleans are kept. */
     readonly details?: Readonly<Record<string, string | number | boolean>>;
     /** The addon id, or `host` for failures raised by the CLI itself. */
     readonly source: string;
   };
 }
 
+/** What `--json` writes: one of the two envelopes. */
 export type Envelope = SuccessEnvelope | FailureEnvelope;
 
 /** Only string, number and boolean survive; non-finite numbers would not round-trip through JSON. */

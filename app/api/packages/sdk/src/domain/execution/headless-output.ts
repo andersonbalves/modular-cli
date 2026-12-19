@@ -1,5 +1,6 @@
 import type { Block } from "../presentation/block.js";
 
+/** Any value that survives a round trip through JSON. */
 export type JsonValue =
   | string
   | number
@@ -14,6 +15,8 @@ export type JsonValue =
  * (REQ-PRES-02).
  */
 export interface HeadlessOutput {
+  /** The machine contract: written as `data` by `--json`. */
   readonly data: JsonValue;
+  /** Presentation for people; ignored by `--json`. */
   readonly blocks?: readonly Block[];
 }
