@@ -30,6 +30,8 @@ export type TranscriptEntry =
       readonly toolKind: string | undefined;
       readonly content: readonly ToolContent[];
       readonly rawInput: unknown;
+      /** Paths the tool call touches, as the agent reported them. */
+      readonly locations: readonly string[];
     }
   | { readonly kind: "plan"; readonly id: string; readonly items: readonly PlanItem[] }
   | {
@@ -81,14 +83,14 @@ export type TranscriptEvent =
       readonly type: "opened";
       readonly sessionId: string;
       readonly modes?: readonly AgentMode[];
-      readonly currentModeId?: string;
+      readonly currentModeId?: string | undefined;
       readonly configOptions?: readonly ConfigOption[];
     }
   /** Modes and config options that arrive after the session was opened (a loaded session). */
   | {
       readonly type: "details";
       readonly modes?: readonly AgentMode[];
-      readonly currentModeId?: string;
+      readonly currentModeId?: string | undefined;
       readonly configOptions?: readonly ConfigOption[];
     }
   | { readonly type: "update"; readonly sessionId: string; readonly update: unknown }
@@ -165,6 +167,13 @@ const append = (
   return { ...state, entries: [...state.entries, entry], seq: state.seq + 1 };
 };
 
+const decodeLocations = (value: unknown): readonly string[] | undefined =>
+  Array.isArray(value)
+    ? value.flatMap((item) =>
+        isObj(item) && typeof item["path"] === "string" ? [item["path"]] : [],
+      )
+    : undefined;
+
 const upsertToolCall = (state: TranscriptState, update: Obj): TranscriptState => {
   const id = str(update["toolCallId"]);
   if (id === undefined) return state;
@@ -172,6 +181,7 @@ const upsertToolCall = (state: TranscriptState, update: Obj): TranscriptState =>
   const status = decodeStatus(update["status"]);
   const content = decodeContents(update["content"]);
   const toolKind = str(update["kind"]);
+  const locations = decodeLocations(update["locations"]);
   const index = state.entries.findIndex((entry) => entry.kind === "toolCall" && entry.id === id);
   const current = state.entries[index];
   if (current?.kind === "toolCall") {
@@ -182,6 +192,7 @@ const upsertToolCall = (state: TranscriptState, update: Obj): TranscriptState =>
       toolKind: toolKind ?? current.toolKind,
       content: content ?? current.content,
       rawInput: "rawInput" in update ? update["rawInput"] : current.rawInput,
+      locations: locations ?? current.locations,
     };
     return { ...state, entries: state.entries.map((entry, at) => (at === index ? next : entry)) };
   }
@@ -193,6 +204,7 @@ const upsertToolCall = (state: TranscriptState, update: Obj): TranscriptState =>
     toolKind,
     content: content ?? [],
     rawInput: update["rawInput"],
+    locations: locations ?? [],
   };
   return { ...state, entries: [...state.entries, entry], seq: state.seq + 1 };
 };

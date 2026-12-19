@@ -121,7 +121,7 @@ export interface AgentConnection {
 const TAIL = 20;
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-const describeExit = (exit: ProcessExit): string =>
+export const describeExit = (exit: ProcessExit): string =>
   exit.signal === null ? `código ${exit.code ?? "?"}` : `sinal ${exit.signal}`;
 
 const messageOf = (error: unknown): string =>

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { TranscriptEntry } from "../transcript/transcript.js";
 import { turnTelemetry } from "./telemetry.js";
 
 describe("REQ-AGENT-13 turnTelemetry", () => {
@@ -13,6 +14,7 @@ describe("REQ-AGENT-13 turnTelemetry", () => {
       toolKind: undefined,
       content: [],
       rawInput: { path: "/x" },
+      locations: ["/x"],
     },
     {
       kind: "toolCall",
@@ -22,8 +24,9 @@ describe("REQ-AGENT-13 turnTelemetry", () => {
       toolKind: undefined,
       content: [],
       rawInput: undefined,
+      locations: [],
     },
-  ] as const;
+  ] satisfies TranscriptEntry[];
 
   test("counts and the stop reason only", () => {
     expect(turnTelemetry(entries, "end_turn", 1234.6)).toEqual({

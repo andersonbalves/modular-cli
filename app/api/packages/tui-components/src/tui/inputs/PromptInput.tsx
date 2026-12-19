@@ -13,8 +13,11 @@ import {
 import { initialPromptState, isSubmittable, promptReducer } from "./prompt.state.js";
 
 export interface PromptInputProps {
-  /** Called with the text when the user presses `enter` on non-blank text; the field is then cleared. */
-  readonly onSubmit: (text: string) => void;
+  /**
+   * Called with the text when the user presses `enter` on non-blank text; the field is then cleared.
+   * Return `false` to refuse the text: it stays in the field.
+   */
+  readonly onSubmit: (text: string) => void | false;
   /**
    * Muted text shown while the field is empty.
    *
@@ -137,8 +140,7 @@ export const PromptInput = ({
         if (k.meta || k.shift) dispatch({ type: "newline" });
         else if (list) accept(items[selected] ?? (items[0] as CompletionItem));
         else if (isSubmittable(state.value)) {
-          onSubmit(state.value);
-          dispatch({ type: "submit" });
+          if (onSubmit(state.value) !== false) dispatch({ type: "submit" });
         }
       } else if (input === "\n" || (k.ctrl && input === "j")) dispatch({ type: "newline" });
       else if (k.upArrow) {

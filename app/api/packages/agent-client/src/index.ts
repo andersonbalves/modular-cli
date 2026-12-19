@@ -50,3 +50,8 @@ export {
   type SessionOpened,
   type SessionSummary,
 } from "./application/session/agent-session.flow.js";
+export type { AgentExtension } from "./application/session/extension.js";
+export { AgentChatView, type AgentChatViewProps } from "./tui/AgentChatView.js";
+export { ToolCallCard } from "./tui/ToolCallCard.js";
+export { PermissionPrompt } from "./tui/PermissionPrompt.js";
+export { StatusBar } from "./tui/StatusBar.js";

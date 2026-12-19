@@ -9,7 +9,7 @@ description: Campo de prompt multilinha com histórico e completion.
 
 Use para escrever mensagens longas ou comandos com sugestões. Para um valor curto de uma linha, use [`TextInput`](/docs/addons/componentes/text-input/).
 
-Cada gatilho (`CompletionTrigger`) diz o caractere que abre a lista e uma função que devolve os itens para o texto digitado depois dele. Uma resposta para uma consulta antiga é descartada, e a lista mostra `carregando…` enquanto a resposta não chega.
+Cada gatilho (`CompletionTrigger`) diz o caractere que abre a lista e uma função que devolve os itens para o texto digitado depois dele. Se `onSubmit` devolver `false`, o texto é recusado e continua no campo (útil quando a conversa ainda não aceita uma nova mensagem). Uma resposta para uma consulta antiga é descartada, e a lista mostra `carregando…` enquanto a resposta não chega.
 
 ## Exemplo
 

@@ -61,6 +61,15 @@ describe("REQ-TUI-11 PromptInput twin", () => {
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith("um\ndois\ntres");
   });
 
+  test("onSubmit returning false keeps the text in the field", async () => {
+    const onSubmit = vi.fn(() => false as const);
+    const { stdin, lastFrame } = render(mono(<PromptInput onSubmit={onSubmit} />));
+    await tick();
+    await press(stdin, "o", "i", ENTER);
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith("oi");
+    expect(lastFrame()).toContain("oi");
+  });
+
   test("blank text is not submitted", async () => {
     const onSubmit = vi.fn();
     const { stdin } = render(mono(<PromptInput onSubmit={onSubmit} />));

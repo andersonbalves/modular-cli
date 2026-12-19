@@ -255,8 +255,11 @@ export declare const findActiveTrigger: (value: string, cursor: number, triggers
 // tui/inputs/PromptInput.d.ts
 import { type CompletionTrigger } from "./prompt-completion.js";
 export interface PromptInputProps {
-/** Called with the text when the user presses `enter` on non-blank text; the field is then cleared. */
-readonly onSubmit: (text: string) => void;
+/**
+* Called with the text when the user presses `enter` on non-blank text; the field is then cleared.
+* Return `false` to refuse the text: it stays in the field.
+*/
+readonly onSubmit: (text: string) => void | false;
 /**
 * Muted text shown while the field is empty.
 *

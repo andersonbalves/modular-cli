@@ -199,4 +199,26 @@ describe("REQ-AGENT-04 transcript", () => {
     expect(state.modes).toEqual([{ id: "a", name: "A" }]);
     expect(state.currentModeId).toBe("a");
   });
+
+  test("tool call locations are kept and updated", () => {
+    const state = run([
+      { type: "opened", sessionId: "s" },
+      {
+        type: "update",
+        sessionId: "s",
+        update: {
+          sessionUpdate: "tool_call",
+          toolCallId: "t",
+          title: "x",
+          locations: [{ path: "/a.ts" }, { line: 1 }],
+        },
+      },
+      {
+        type: "update",
+        sessionId: "s",
+        update: { sessionUpdate: "tool_call_update", toolCallId: "t", status: "completed" },
+      },
+    ]);
+    expect(state.entries[0]).toMatchObject({ locations: ["/a.ts"], status: "completed" });
+  });
 });
