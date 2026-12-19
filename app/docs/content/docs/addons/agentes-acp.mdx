@@ -49,7 +49,18 @@ const extension: AgentExtension = {
 };
 ```
 
-Sem `extension`, o cliente é ACP puro.
+`mentions` liga o completar por `@`. `search` devolve os itens da busca, e `encode` diz como um item aceito vai para o agente: como texto reescrito ou como link de recurso. O Addon `devin` lista arquivos e diretórios do cwd e envia `@<caminho absoluto>`:
+
+```ts
+const extension: AgentExtension = {
+  mentions: {
+    search: async (query) => [{ label: "README.md", detail: "arquivo" }],
+    encode: (item) => ({ kind: "text", replacement: `@${cwd}/${item.label}` }),
+  },
+};
+```
+
+Sem `extension`, o cliente é ACP puro e o texto com `@` vai como foi digitado.
 
 ## Privacidade e texto do agente
 

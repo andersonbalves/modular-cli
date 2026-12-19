@@ -39,7 +39,9 @@ export interface AgentChatViewProps {
     readonly args: readonly string[];
     readonly path?: string;
   };
+  /** Working directory of the agent's sessions, usually `context.config.getCwd()`. */
   readonly cwd: string;
+  /** How the client introduces itself to the agent in `initialize`. */
   readonly client: { readonly name: string; readonly version: string };
   /**
    * How the session opens.
@@ -51,6 +53,11 @@ export interface AgentChatViewProps {
   readonly initialPrompt?: string;
   /** What the wrapper adds to plain ACP. */
   readonly extension?: AgentExtension;
+  /**
+   * How long the agent has to answer `initialize`, in ms; past it the view fails with `NETWORK/AGENT_TIMEOUT`.
+   *
+   * @defaultValue `30000`
+   */
   readonly startTimeoutMs?: number;
   /** Minimum time between redraws caused by the stream, in ms. */
   readonly flushMs?: number;

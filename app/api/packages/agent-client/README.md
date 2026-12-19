@@ -7,7 +7,7 @@ Cliente para agentes que falam o [Agent Client Protocol](https://agentclientprot
 - `AgentChatView`: chat com transcrição (markdown, pensamentos recolhidos, tool calls com diff, plano), linha de trabalho com tempo, pedido de permissão em fila, modos e opções de configuração, `esc` para interromper e `ctrl+c` para sair.
 - `startAgent`: handshake ACP sobre a porta `process` do SDK (versão 1, sem sistema de arquivos nem terminal), login, abrir, retomar e listar sessões.
 - Núcleo puro: `reduceTranscript`, `nextPhase`, a fila de permissões, `encodeMentions` e `turnTelemetry`.
-- `AgentExtension`: ponto de extensão para mensagens fora do protocolo.
+- `AgentExtension`: ponto de extensão para mensagens fora do protocolo e para o completar por `@` (`mentions`).
 
 ## Uso
 
@@ -16,7 +16,7 @@ Cliente para agentes que falam o [Agent Client Protocol](https://agentclientprot
   process={context.process}
   agentName="Meu agente"
   start={{ executable: "meu-agente", args: ["acp"] }}
-  cwd={process.cwd()}
+  cwd={context.config.getCwd()}
   client={{ name: "meu-addon", version: "1.0.0" }}
   onDone={(resultado) => onExit(resultado.isOk() ? 0 : 130)}
 />
