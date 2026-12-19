@@ -18,7 +18,7 @@ import {
 import { Box, Static } from "ink";
 import type { Result } from "neverthrow";
 import { useEffect, useState } from "react";
-import type { OpenHow } from "../application/session/agent-session.flow.js";
+import { useAgentSession, type OpenChoice } from "./useAgentSession.js";
 import type { AgentExtension } from "../application/session/extension.js";
 import { sanitizeAgentText } from "../domain/text/sanitize.js";
 import type { TurnTelemetry } from "../domain/telemetry/telemetry.js";
@@ -26,7 +26,6 @@ import type { TranscriptEntry } from "../domain/transcript/transcript.js";
 import { PermissionPrompt } from "./PermissionPrompt.js";
 import { StatusBar } from "./StatusBar.js";
 import { ThoughtLine, ToolCallCard } from "./ToolCallCard.js";
-import { useAgentSession } from "./useAgentSession.js";
 
 export interface AgentChatViewProps {
   /** The `process` port of the addon context. */
@@ -46,7 +45,9 @@ export interface AgentChatViewProps {
    *
    * @defaultValue `{ kind: "new" }`
    */
-  readonly open?: OpenHow;
+  readonly open?: OpenChoice;
+  /** Sent as the first turn once the session is open. */
+  readonly initialPrompt?: string;
   /** What the wrapper adds to plain ACP. */
   readonly extension?: AgentExtension;
   readonly startTimeoutMs?: number;

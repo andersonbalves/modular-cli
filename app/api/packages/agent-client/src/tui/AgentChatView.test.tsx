@@ -5,7 +5,7 @@ import { render } from "ink-testing-library";
 import type { Result } from "neverthrow";
 import { describe, expect, test, vi } from "vitest";
 import { fakeAgent, INITIALIZED } from "../../test/fake-agent.js";
-import { AgentChatView } from "./AgentChatView.js";
+import { AgentChatView, type AgentChatViewProps } from "./AgentChatView.js";
 
 const ENTER = "\r";
 const ESC = "\u001B";
@@ -51,7 +51,10 @@ const standard =
       ...extra(connection, spawn),
     }) as never;
 
-const mount = (handlers: Handlers, props: { flushMs?: number } = {}) => {
+const mount = (
+  handlers: Handlers,
+  props: { flushMs?: number; initialPrompt?: string; open?: AgentChatViewProps["open"] } = {},
+) => {
   const agent = fakeAgent(handlers);
   const context = createTestContext({ process: agent.handler });
   const done: Result<void, unknown>[] = [];
@@ -519,6 +522,99 @@ describe("REQ-AGENT-11 crash and restart", () => {
     await chat.type(ENTER);
     await vi.waitFor(() => expect(loads).toHaveLength(1));
     expect(chat.agent.controls.spawns()).toBe(2);
+    chat.view.unmount();
+  });
+});
+
+describe("REQ-DEVIN-02 how the chat opens", () => {
+  test("an initial prompt is sent as the first turn", async () => {
+    const prompts: unknown[] = [];
+    const chat = mount(
+      standard(() => ({
+        prompt: (request: unknown) => {
+          prompts.push(request);
+          return Promise.resolve({ stopReason: "end_turn" });
+        },
+      })),
+      { initialPrompt: "explique este repositório" },
+    );
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(prompts[0]).toMatchObject({
+      sessionId: "s1",
+      prompt: [{ type: "text", text: "explique este repositório" }],
+    });
+    await vi.waitFor(() => expect(chat.screen()).toContain("❭ explique este repositório"));
+    chat.view.unmount();
+  });
+
+  test("pick lists the sessions before opening one and loads the chosen session", async () => {
+    const loads: unknown[] = [];
+    let created = 0;
+    const chat = mount(
+      standard(() => ({
+        listSessions: () =>
+          Promise.resolve({
+            sessions: [
+              { sessionId: "a1", cwd: "/work", title: "Primeira" },
+              { sessionId: "b2", cwd: "/work", title: "Segunda" },
+            ],
+          }),
+        newSession: () => {
+          created += 1;
+          return Promise.resolve({ sessionId: "s1" });
+        },
+        loadSession: (request: unknown) => {
+          loads.push(request);
+          return Promise.resolve({});
+        },
+      })),
+      { open: { kind: "pick" } },
+    );
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("Segunda"));
+    await settle();
+    await chat.type(DOWN);
+    await chat.type(ENTER);
+    await vi.waitFor(() => expect(loads).toHaveLength(1));
+    expect(loads[0]).toMatchObject({ sessionId: "b2" });
+    expect(created).toBe(0);
+    chat.view.unmount();
+  });
+
+  test("esc on the picker opens a new session instead", async () => {
+    let created = 0;
+    const chat = mount(
+      standard(() => ({
+        listSessions: () =>
+          Promise.resolve({ sessions: [{ sessionId: "a1", cwd: "/work", title: "Primeira" }] }),
+        newSession: () => {
+          created += 1;
+          return Promise.resolve({ sessionId: "s1" });
+        },
+      })),
+      { open: { kind: "pick" } },
+    );
+    await vi.waitFor(() => expect(chat.view.lastFrame()).toContain("Primeira"));
+    await settle();
+    await chat.type(ESC);
+    await chat.ready();
+    expect(created).toBe(1);
+    chat.view.unmount();
+  });
+
+  test("pick with no saved session opens a new one", async () => {
+    let created = 0;
+    const chat = mount(
+      standard(() => ({
+        listSessions: () => Promise.resolve({ sessions: [] }),
+        newSession: () => {
+          created += 1;
+          return Promise.resolve({ sessionId: "s1" });
+        },
+      })),
+      { open: { kind: "pick" } },
+    );
+    await chat.ready();
+    expect(created).toBe(1);
     chat.view.unmount();
   });
 });

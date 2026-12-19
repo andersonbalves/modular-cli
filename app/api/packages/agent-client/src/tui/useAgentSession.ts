@@ -47,7 +47,9 @@ export interface UseAgentSessionOptions {
    *
    * @defaultValue `{ kind: "new" }`
    */
-  readonly open?: OpenHow;
+  readonly open?: OpenChoice;
+  /** Sent as the first turn once the session is open. */
+  readonly initialPrompt?: string;
   readonly extension?: AgentExtension;
   readonly startTimeoutMs?: number;
   /**
@@ -64,10 +66,15 @@ export interface UseAgentSessionOptions {
   readonly onTurn?: (telemetry: TurnTelemetry) => void;
 }
 
+/** How the session opens, or `pick`: list the saved sessions and let the person choose (`--resume` without a value). */
+export type OpenChoice = OpenHow | { readonly kind: "pick" };
+
 export interface PickerState {
   readonly title: string;
   readonly items: readonly SelectItem<string>[];
   readonly apply: (value: string) => void;
+  /** What `esc` does; without it the picker just closes. */
+  readonly cancel?: () => void;
 }
 
 export type Screen =
@@ -130,7 +137,9 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
     done: false,
     generation: 0,
+    initialSent: false,
   }).current;
+  const submitRef = useRef<(text: string) => void | false>(() => false);
 
   const flush = useCallback(() => {
     if (core.timer !== undefined) clearTimeout(core.timer);
@@ -202,19 +211,48 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
       else move({ type: "authenticated" });
       void connection;
       setScreen({ kind: "chat" });
+      const initial = opts.current.initialPrompt;
+      if (initial !== undefined && initial.trim() !== "" && !core.initialSent) {
+        core.initialSent = true;
+        submitRef.current(initial);
+      }
     },
     [core, move],
   );
 
   const open = useCallback(
-    async (connection: AgentConnection, how: OpenHow) => {
-      const result = await connection.openSession(how);
-      if (result.isErr()) {
-        const error = result.error;
-        setScreen({ kind: "failed", error, stderr: connection.stderrTail() });
-        return;
-      }
-      afterOpen(connection, result.value);
+    async (connection: AgentConnection, choice: OpenChoice) => {
+      const openWith = async (how: OpenHow) => {
+        const result = await connection.openSession(how);
+        if (result.isErr()) {
+          const error = result.error;
+          setScreen({ kind: "failed", error, stderr: connection.stderrTail() });
+          return;
+        }
+        afterOpen(connection, result.value);
+      };
+      if (choice.kind !== "pick") return openWith(choice);
+      const listed = await connection.listSessions();
+      const sessions = listed.isOk() ? listed.value : [];
+      if (sessions.length === 0) return openWith({ kind: "new" });
+      setScreen({
+        kind: "picker",
+        title: "Retomar sessão",
+        items: sessions.map((session) => ({
+          label: session.title ?? session.sessionId,
+          value: session.sessionId,
+          ...(session.updatedAt === undefined ? {} : { hint: session.updatedAt }),
+        })),
+        apply: (sessionId) => {
+          setScreen({ kind: "starting" });
+          void openWith({ kind: "load", sessionId });
+        },
+        cancel: () => {
+          setScreen({ kind: "starting" });
+          void openWith({ kind: "new" });
+        },
+      });
+      return undefined;
     },
     [afterOpen],
   );
@@ -279,7 +317,7 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
         return;
       }
       core.connection = started.value;
-      const how: OpenHow =
+      const how: OpenChoice =
         resume !== undefined && started.value.info.loadSession
           ? { kind: "load", sessionId: resume }
           : (o.open ?? { kind: "new" });
@@ -307,10 +345,11 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
 
   const runTurn = useCallback(
     async (text: string) => {
+      // The opened session may still be waiting for the throttled flush.
+      flush();
       const connection = core.connection;
       const sessionId = core.transcript.sessionId;
       if (connection === undefined || sessionId === undefined) return;
-      flush();
       push({ type: "user", text });
       flush();
       const before = core.transcript.entries.length;
@@ -451,10 +490,13 @@ export const useAgentSession = (options: UseAgentSessionOptions): AgentSession =
     [core, clientCommand, runTurn],
   );
 
+  submitRef.current = submit;
+
   const back = useCallback(() => {
-    if (screen.kind === "picker") setScreen({ kind: "chat" });
-    else move({ type: "interrupt" });
-  }, [screen.kind, move]);
+    if (screen.kind !== "picker") move({ type: "interrupt" });
+    else if (screen.cancel !== undefined) screen.cancel();
+    else setScreen({ kind: "chat" });
+  }, [screen, move]);
 
   const answerPermission = useCallback(
     (optionId: string) => {
