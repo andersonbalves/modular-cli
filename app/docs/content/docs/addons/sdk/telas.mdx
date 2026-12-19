@@ -1,0 +1,31 @@
+---
+title: Telas
+description: Como um comando abre uma tela interativa e o que ela recebe.
+---
+
+Uma tela é uma função que o Host monta com o Ink quando o comando roda em modo `tui`. O SDK não depende do React: ele só define o contrato. Os componentes vêm de [Componentes TUI](/docs/addons/componentes/), e o roteiro de uma tela completa está em [Telas interativas](/docs/addons/tui/).
+
+## Exemplo
+
+<ExampleCode file="sdk/telas.ts" />
+
+O exemplo devolve `null` para não depender do React; uma tela real devolve elementos Ink.
+
+## O contrato
+
+`loadTui` resolve para um [`TuiModule`](/docs/referencia/api/sdk/TuiModule/), que tem a `View`. A `View` é um [`TuiView`](/docs/referencia/api/sdk/TuiView/): uma função de `TuiViewProps` que devolve o que o Ink desenha.
+
+<ApiTypeTable package="sdk" name="TuiViewProps" />
+
+`onExit(código)` encerra a tela; o Host termina o processo com esse código. Use `0` no sucesso e `exitCodeOfCategory` para uma falha.
+
+## Diferenças em relação ao handler
+
+| | Handler headless | Tela |
+| :--- | :--- | :--- |
+| Contexto | `HeadlessContext` (com `ui`) | `AddonContext` |
+| Devolve | `Result` com `data` e `blocks` | elementos Ink |
+| Falha | `CliError` | o que a tela mostrar, e um código de `onExit` |
+| `--json` | escreve o envelope | não se aplica; o comando resolve para headless |
+
+Se o comando tem os dois carregadores, `resolveMode` escolhe entre eles; veja [Comandos](/docs/addons/sdk/comandos/#modo-headless-ou-tela).

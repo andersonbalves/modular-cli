@@ -1,0 +1,36 @@
+---
+title: Addon e manifesto
+description: O que um Addon declara com defineAddon e como o Host o valida.
+---
+
+Um Addon é, antes de tudo, um **manifesto**: dados estáticos, sem efeitos, que dizem ao Host quem é o Addon, que comandos ele registra e o que ele pede. Importar o manifesto nunca carrega código de comando; isso só acontece quando o comando roda ([carregamento em dois estágios](/docs/arquitetura/gerado/decisoes/0002-two-stage-lazy-loading/)).
+
+## Exemplo
+
+<ExampleCode file="sdk/addon.ts" />
+
+[`defineAddon`](/docs/referencia/api/sdk/defineAddon/) devolve o próprio objeto, com os tipos literais preservados e o formato conferido onde você o define. O manifesto é o `export default` do pacote.
+
+## O manifesto
+
+<ApiTypeTable package="sdk" name="AddonManifest" />
+
+Cada valor de `configFields` descreve uma configuração que o Addon lê com [`config.getAddonSettings()`](/docs/addons/sdk/portas/config/):
+
+<ApiTypeTable package="sdk" name="ConfigField" />
+
+## O que o Host confere
+
+Ao carregar o Addon, o Host chama [`validateManifest`](/docs/referencia/api/sdk/validateManifest/) e recusa o que não passar:
+
+- `id` em kebab-case minúsculo, com até [`ADDON_ID_MAX_LENGTH`](/docs/referencia/api/sdk/ADDON_ID_MAX_LENGTH/) caracteres (confira com [`isValidAddonId`](/docs/referencia/api/sdk/isValidAddonId/));
+- `apiVersion` entre as [`SUPPORTED_API_VERSIONS`](/docs/referencia/api/sdk/SUPPORTED_API_VERSIONS/); a versão atual é [`API_VERSION`](/docs/referencia/api/sdk/API_VERSION/). Um Addon de outra versão falha com `VALIDATION/UNSUPPORTED_API_VERSION`;
+- todo comando começa pelo prefixo do Addon (`commandPrefix`, ou o `id`) e não usa uma raiz reservada ([`RESERVED_ROOTS`](/docs/referencia/api/sdk/RESERVED_ROOTS/));
+- nomes de variáveis em `permissions.env` seguem [`ENV_NAME_PATTERN`](/docs/referencia/api/sdk/ENV_NAME_PATTERN/);
+- nenhum caminho de comando repetido, e todo comando declara `loadHeadless`, `loadTui` ou ambos.
+
+Cada problema vira uma linha da mensagem de `VALIDATION/INVALID_MANIFEST`, com o caminho do campo. Você roda a mesma conferência nos seus testes com `validateManifest(manifesto).isOk()` (veja o [kit de testes](/docs/addons/sdk/testes/)).
+
+## Permissões
+
+`permissions` é um **pedido**. O que o Addon recebe de verdade depende do nível de confiança e do que a pessoa concedeu; veja [Permissões e confiança](/docs/addons/permissoes/). O guia da porta [`auth`](/docs/addons/sdk/portas/auth/) mostra o que muda quando a permissão é negada.

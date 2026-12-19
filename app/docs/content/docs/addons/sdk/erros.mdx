@@ -1,0 +1,40 @@
+---
+title: Erros
+description: "CliError e cliError: como representar uma falha esperada, com categoria, código e dica."
+---
+
+Toda falha esperada de um Addon é um [`CliError`](/docs/referencia/api/sdk/CliError/): um dado imutável, não uma exceção ([erros como valores](/docs/arquitetura/gerado/decisoes/0001-errors-as-values/)). O mesmo formato é usado pelos Addons, pelos módulos e pelo próprio Host, e é ele que o Host transforma em mensagem para pessoas, em `--json` e em código de saída.
+
+## Exemplo
+
+<ExampleCode file="sdk/erros.ts" />
+
+## O formato
+
+<ApiTypeTable package="sdk" name="CliError" />
+
+- **`category`** decide o código de saída. São sete, e há uma fábrica para cada: `cliError.validation`, `auth`, `notFound`, `conflict`, `network`, `internal` e `cancelled`. Cada categoria tem uma página em [Respostas › Erros](/docs/addons/respostas/erros/).
+- **`code`** é o contrato estável: `UPPER_SNAKE_CASE`, validado por [`isValidErrorCode`](/docs/referencia/api/sdk/isValidErrorCode/). Quem automatiza o seu comando compara o `code`, nunca a `message`.
+- **`message`** e **`hint`** são texto para pessoas e podem mudar a qualquer versão.
+- **`details`** guarda fatos curtos (texto, número ou booleano) e vai para o `--json`.
+- **`cause`** guarda o erro original para diagnóstico e **nunca** vai para a saída.
+
+As fábricas aceitam estas opções:
+
+<ApiTypeTable package="sdk" name="CliErrorOptions" />
+
+`INTERNAL` nunca é recuperável, mesmo que você peça. [`isCliError`](/docs/referencia/api/sdk/isCliError/) reconhece o valor pela etiqueta `_tag`, e por isso funciona mesmo quando duas cópias do SDK estão carregadas.
+
+## Códigos do SDK
+
+O SDK define os códigos das falhas que ele mesmo produz (manifesto inválido, sessão ausente, esquema que falhou, e assim por diante) em [`ERROR_CATALOG`](/docs/referencia/api/sdk/ERROR_CATALOG/), cada um com a categoria e o texto padrão. O objeto [`sdkErrors`](/docs/referencia/api/sdk/sdkErrors/) tem uma função para criar cada um, com a mensagem e a dica já preenchidas; use-o quando o seu Addon quiser devolver exatamente a mesma falha do Host.
+
+<ApiTypeTable package="sdk" name="ErrorCatalogEntry" />
+
+## Categorias e códigos de saída
+
+[`EXIT_CODES`](/docs/referencia/api/sdk/EXIT_CODES/) mapeia cada categoria ao código de saída do processo, e [`exitCodeOf`](/docs/referencia/api/sdk/exitCodeOf/) o calcula a partir de um `CliError`. A tabela completa, com a saída real de cada categoria, está em [Códigos de saída](/docs/addons/respostas/codigos-de-saida/).
+
+## Fora do vocabulário
+
+Uma exceção que escapa do handler não é um `CliError`: o Host a captura e a transforma em `INTERNAL/UNEXPECTED_FAILURE`. Para chamadas que podem lançar, converta no lugar com `fromPromise` ou `fromThrowable` ([`Result`](/docs/addons/sdk/result/)).

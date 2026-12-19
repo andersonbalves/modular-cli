@@ -1,0 +1,32 @@
+---
+title: Porta ui
+description: Spinner e barra de progresso para esperas longas, sempre em stderr.
+---
+
+`ui` mostra que algo está acontecendo enquanto o handler espera. O Host é o dono dela: escreve só em `stderr`, adapta-se a terminal, CI, `--verbose` e `--json`, e nunca muda o resultado do comando ([apresentação a cargo do Host](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)). Como a saída não vai para `stdout`, o `--json` continua limpo.
+
+## Exemplo
+
+<ExampleCode file="sdk/porta-ui.ts" />
+
+## Spinner
+
+`ui.spinner(rótulo)` devolve um [`SpinnerHandle`](/docs/referencia/api/sdk/SpinnerHandle/). Todo método é síncrono, não lança e não tem valor de falha.
+
+<ApiTypeTable package="sdk" name="SpinnerHandle" />
+
+Termine sempre o spinner com `succeed`, `fail` ou `stop`. Fora de um terminal ele fica em silêncio; com `--verbose`, escreve uma linha por marco.
+
+## Barra de progresso
+
+`ui.progress(opções)` devolve um [`ProgressHandle`](/docs/referencia/api/sdk/ProgressHandle/). Valores fora do intervalo são ajustados, nunca um erro.
+
+<ApiTypeTable package="sdk" name="ProgressOptions" />
+
+<ApiTypeTable package="sdk" name="ProgressHandle" />
+
+Se `total` não for um inteiro positivo, a barra fica indeterminada. Para ver as duas funcionando: `modular-cli showcase progress` e `modular-cli showcase spinner`.
+
+<Callout type="info" title="Só em handlers">
+`ui` existe no `HeadlessContext`. Uma tela desenha o próprio progresso com [`ProgressBar`](/docs/addons/componentes/progress-bar/) e [`Spinner`](/docs/addons/componentes/spinner/).
+</Callout>

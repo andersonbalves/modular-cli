@@ -1,0 +1,24 @@
+---
+title: SDK
+description: Um guia por área do @modular-cli/sdk, com exemplo, tabelas de campos e links para a referência.
+---
+
+O `@modular-cli/sdk` é o contrato público entre um Addon e o Host: tipos, funções puras e as portas pelas quais o Addon pede serviços. Ele não contém efeitos; quem lê arquivos, fala com a rede e escreve no terminal é o Host. Os guias abaixo explicam cada área, mostram um exemplo que o build compila e listam os campos dos tipos principais.
+
+Para aprender a criar um Addon passo a passo, siga o [roteiro](/docs/addons/). Estes guias são para consulta: cada um responde a uma pergunta.
+
+| Área | Pergunta que responde |
+| :--- | :--- |
+| [Addon e manifesto](/docs/addons/sdk/addon/) | O que o Addon declara e como o Host o valida? |
+| [Comandos](/docs/addons/sdk/comandos/) | Como descrevo um comando, seus argumentos e opções? |
+| [Handlers headless](/docs/addons/sdk/handlers/) | O que o handler recebe e o que devolve? |
+| [Telas](/docs/addons/sdk/telas/) | Como um comando abre uma tela interativa? |
+| [Portas](/docs/addons/sdk/portas/) | Que serviços o Host entrega ao Addon? |
+| [Erros](/docs/addons/sdk/erros/) | Como represento uma falha esperada? |
+| [`Result`](/docs/addons/sdk/result/) | Quais ferramentas o SDK reexporta para compor resultados? |
+| [Decodificação](/docs/addons/sdk/decodificacao/) | Como valido dados que não controlo? |
+| [Kit de testes](/docs/addons/sdk/testes/) | Como testo o Addon sem rede nem terminal? |
+
+Depois de um comando devolver seu resultado, o Host o transforma em saída para pessoas, em `--json` e em código de saída. Isso está em [Respostas](/docs/addons/respostas/). As razões do estilo funcional do SDK estão em [Programação funcional](/docs/addons/programacao-funcional/).
+
+A [referência da API](/docs/referencia/api/sdk/) tem uma página para cada símbolo exportado; estes guias contam o que a referência não conta: quando usar cada peça.

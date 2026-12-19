@@ -1,0 +1,44 @@
+---
+title: Comandos
+description: "Como descrever um comando com defineCommand: argumentos, opções, exemplos e escolha do modo."
+---
+
+Cada item de `commands` no manifesto é um `CommandDefinition`: o caminho que a pessoa digita, a descrição que aparece na ajuda e os carregadores do código. [`defineCommand`](/docs/referencia/api/sdk/defineCommand/) confere o formato e mantém os tipos literais.
+
+## Exemplo
+
+<ExampleCode file="sdk/comandos.ts" />
+
+## Campos do comando
+
+<ApiTypeTable package="sdk" name="CommandDefinition" />
+
+O `path` segue o prefixo do Addon (`skills` no exemplo) e vira a linha de comando: `modular-cli skills install lint`. A ajuda (`--help`) é montada de `summary`, `description`, `examples`, `args` e `options`, sem você escrever texto de ajuda à parte.
+
+### Argumentos
+
+<ApiTypeTable package="sdk" name="CommandArg" />
+
+Os valores chegam em `input.args`, pelo `name`. Só o último argumento pode ser variádico, e então o valor é uma lista.
+
+### Opções
+
+<ApiTypeTable package="sdk" name="CommandOption" />
+
+Os valores chegam em `input.options`, já convertidos para o `type` declarado. Um argumento ou opção `required` ausente faz o Host falhar com `VALIDATION` antes de carregar o seu código.
+
+## Modo headless ou tela
+
+Um comando pode ter `loadHeadless`, `loadTui` ou os dois. Com os dois, `resolveMode` decide a partir da entrada e do ambiente. O SDK traz os resolvedores comuns:
+
+| Resolvedor | Abre a tela quando |
+| :--- | :--- |
+| [`tuiWhenInteractive`](/docs/referencia/api/sdk/tuiWhenInteractive/) | o terminal permite |
+| [`tuiWhenMissingArgs`](/docs/referencia/api/sdk/tuiWhenMissingArgs/) | falta um dos argumentos nomeados |
+| [`tuiWhenFlag`](/docs/referencia/api/sdk/tuiWhenFlag/) | a opção booleana nomeada foi passada |
+
+Um resolvedor nunca força a tela onde ela não pode abrir. [`canOpenTui`](/docs/referencia/api/sdk/canOpenTui/) exige terminal interativo, fora de CI, sem `--json` e sem `--no-tui`. O resolvedor recebe estes fatos do ambiente:
+
+<ApiTypeTable package="sdk" name="ExecutionEnv" />
+
+Um comando sem `loadHeadless` só existe como tela; onde a tela não abre, o Host falha com `VALIDATION/TUI_REQUIRED`. O que cada modo devolve está em [Handlers headless](/docs/addons/sdk/handlers/) e [Telas](/docs/addons/sdk/telas/).

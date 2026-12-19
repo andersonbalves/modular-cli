@@ -1,0 +1,28 @@
+---
+title: Porta config
+description: A configuração do Addon, as variáveis de ambiente concedidas e o diretório atual.
+---
+
+`config` é a única forma de o Addon ler configuração. Ela é só leitura: nada aqui altera um valor, e o Addon não enxerga o ambiente inteiro nem a configuração de outros Addons.
+
+## Exemplo
+
+<ExampleCode file="sdk/porta-config.ts" />
+
+## Métodos
+
+<ApiTypeTable package="sdk" name="ConfigPort" />
+
+- `getAddonSettings<T>()` devolve a seção do Addon na configuração da CLI. Se o manifesto declara `loadConfigSchema`, o valor já passa pelo esquema; declare os campos em `configFields`, descritos em [Addon e manifesto](/docs/addons/sdk/addon/#o-manifesto).
+- `getEnv(chave)` devolve o valor só se a variável estiver nas permissões `env` **concedidas**; caso contrário, `undefined`. Pedir uma variável no manifesto não basta; veja [Permissões e confiança](/docs/addons/permissoes/).
+- `getCwd()` é o diretório de onde o comando foi iniciado.
+
+## Configurações da CLI
+
+`getCliSettings()` devolve só o que um Addon pode saber do Host:
+
+<ApiTypeTable package="sdk" name="PublicCliSettings" />
+
+## Nos testes
+
+`createTestContext({ env, cwd, addonSettings, cliSettings })` define o que a porta devolve. Por padrão, toda chave de `env` é concedida; use `grantedPermissions` para testar a negação.
