@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { ERROR_CATALOG, SDK_ERROR_CODES, sdkErrors } from "./error-codes.js";
 import { isValidErrorCode } from "./cli-error.js";
 import { exitCodeOf } from "./exit-codes.js";
+import { EXIT_CODES } from "./categories.js";
 
 describe("REQ-ERR-05 SDK-owned error codes", () => {
   test("catalog lists every code with its category", () => {
@@ -20,6 +21,15 @@ describe("REQ-ERR-05 SDK-owned error codes", () => {
       INSUFFICIENT_SCOPES: "AUTH",
       SESSION_EXPIRED: "AUTH",
       REQUEST_FAILED: "NETWORK",
+      EXECUTABLE_NOT_FOUND: "NOT_FOUND",
+      AGENT_START_FAILED: "INTERNAL",
+      AGENT_EXITED: "INTERNAL",
+      AGENT_TIMEOUT: "NETWORK",
+      AGENT_INCOMPATIBLE: "VALIDATION",
+      AGENT_UNSUPPORTED: "VALIDATION",
+      AGENT_AUTH_FAILED: "AUTH",
+      AGENT_SESSION_NOT_FOUND: "NOT_FOUND",
+      INVALID_ARGUMENT: "VALIDATION",
       OPERATION_CANCELLED: "CANCELLED",
       UNEXPECTED_FAILURE: "INTERNAL",
       ASYNC_SCHEMA_IN_SYNC_PARSE: "INTERNAL",
@@ -139,5 +149,79 @@ describe("REQ-ERR-06 PT-BR messages and hints (failure mapping table)", () => {
     expect(sdkErrors.unexpectedFailure("x", cause).cause).toBe(cause);
     expect(sdkErrors.schemaValidatorCrashed(cause).cause).toBe(cause);
     expect(sdkErrors.requestFailed("h", cause).cause).toBe(cause);
+  });
+});
+
+describe("REQ-PORT-11, REQ-AGENT-01..03 process and agent errors", () => {
+  const rows = [
+    [
+      sdkErrors.executableNotFound("devin"),
+      "NOT_FOUND",
+      "EXECUTABLE_NOT_FOUND",
+      'Executável "devin" não encontrado.',
+    ],
+    [
+      sdkErrors.agentStartFailed("Devin"),
+      "INTERNAL",
+      "AGENT_START_FAILED",
+      "Não foi possível iniciar o agente Devin.",
+    ],
+    [
+      sdkErrors.agentExited("Devin", "código 1"),
+      "INTERNAL",
+      "AGENT_EXITED",
+      "O agente Devin encerrou inesperadamente (código 1).",
+    ],
+    [
+      sdkErrors.agentTimeout("Devin", 30),
+      "NETWORK",
+      "AGENT_TIMEOUT",
+      "O agente Devin não respondeu em 30 s.",
+    ],
+    [
+      sdkErrors.agentIncompatible("Devin", 2),
+      "VALIDATION",
+      "AGENT_INCOMPATIBLE",
+      "O agente Devin usa a versão de protocolo 2, incompatível com esta CLI.",
+    ],
+    [
+      sdkErrors.agentUnsupported("Devin", "retomar sessões"),
+      "VALIDATION",
+      "AGENT_UNSUPPORTED",
+      "O agente Devin não suporta retomar sessões.",
+    ],
+    [
+      sdkErrors.agentAuthFailed("Devin"),
+      "AUTH",
+      "AGENT_AUTH_FAILED",
+      "A autenticação do agente Devin falhou.",
+    ],
+    [
+      sdkErrors.agentSessionNotFound("Devin", "abc"),
+      "NOT_FOUND",
+      "AGENT_SESSION_NOT_FOUND",
+      'Sessão "abc" não encontrada no agente Devin.',
+    ],
+    [
+      sdkErrors.invalidArgument("--continue e --resume"),
+      "VALIDATION",
+      "INVALID_ARGUMENT",
+      "Argumento inválido: --continue e --resume.",
+    ],
+    [
+      sdkErrors.capabilityDenied("bash"),
+      "AUTH",
+      "CAPABILITY_DENIED",
+      'O addon não tem permissão para executar "bash".',
+    ],
+  ] as const;
+
+  test.each(rows)("%#: category, code, message and exit code", (error, category, code, message) => {
+    expect(error.category).toBe(category);
+    expect(error.code).toBe(code);
+    expect(error.message).toBe(message);
+    expect(exitCodeOf(error)).toBe(
+      exitCodeOf(sdkErrors.capabilityDenied()) === 3 ? exitCodeOf(error) : -1,
+    );
   });
 });

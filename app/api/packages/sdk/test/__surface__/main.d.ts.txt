@@ -201,6 +201,50 @@ readonly category: "NETWORK";
 readonly message: "Falha de comunicação com <host>.";
 readonly hint: "Verifique sua conexão ou VPN.";
 };
+readonly EXECUTABLE_NOT_FOUND: {
+readonly category: "NOT_FOUND";
+readonly message: 'Executável "<executable>" não encontrado.';
+readonly hint: "Instale o programa e confirme que ele está no PATH.";
+};
+readonly AGENT_START_FAILED: {
+readonly category: "INTERNAL";
+readonly message: "Não foi possível iniciar o agente <agent>.";
+readonly hint: "Execute novamente com --verbose para ver o detalhe.";
+};
+readonly AGENT_EXITED: {
+readonly category: "INTERNAL";
+readonly message: "O agente <agent> encerrou inesperadamente (<status>).";
+readonly hint: "Reinicie a conversa; execute com --verbose para ver o detalhe.";
+};
+readonly AGENT_TIMEOUT: {
+readonly category: "NETWORK";
+readonly message: "O agente <agent> não respondeu em <seconds> s.";
+readonly hint: "Verifique sua conexão e tente novamente.";
+};
+readonly AGENT_INCOMPATIBLE: {
+readonly category: "VALIDATION";
+readonly message: "O agente <agent> usa a versão de protocolo <version>, incompatível com esta CLI.";
+readonly hint: "Atualize o agente ou a CLI.";
+};
+readonly AGENT_UNSUPPORTED: {
+readonly category: "VALIDATION";
+readonly message: "O agente <agent> não suporta <feature>.";
+};
+readonly AGENT_AUTH_FAILED: {
+readonly category: "AUTH";
+readonly message: "A autenticação do agente <agent> falhou.";
+readonly hint: "Autentique-se no próprio agente e tente novamente.";
+};
+readonly AGENT_SESSION_NOT_FOUND: {
+readonly category: "NOT_FOUND";
+readonly message: 'Sessão "<session>" não encontrada no agente <agent>.';
+readonly hint: "Liste as sessões ou inicie uma nova conversa.";
+};
+readonly INVALID_ARGUMENT: {
+readonly category: "VALIDATION";
+readonly message: "Argumento inválido: <reason>.";
+readonly hint: "Execute com --help para ver as opções.";
+};
 readonly OPERATION_CANCELLED: {
 readonly category: "CANCELLED";
 readonly message: "Operação cancelada pelo usuário.";
@@ -234,7 +278,16 @@ readonly reservedCommandRoot: (path: string) => CliError;
 readonly commandOutsideNamespace: (path: string, prefix: string) => CliError;
 readonly schemaValidationFailed: (issues: readonly string[]) => CliError;
 readonly tuiRequired: (command: string) => CliError;
-readonly capabilityDenied: () => CliError;
+readonly capabilityDenied: (executable?: string) => CliError;
+readonly executableNotFound: (executable: string) => CliError;
+readonly agentStartFailed: (agent: string, cause?: unknown) => CliError;
+readonly agentExited: (agent: string, status: string) => CliError;
+readonly agentTimeout: (agent: string, seconds: number) => CliError;
+readonly agentIncompatible: (agent: string, version: number | string) => CliError;
+readonly agentUnsupported: (agent: string, feature: string) => CliError;
+readonly agentAuthFailed: (agent: string) => CliError;
+readonly agentSessionNotFound: (agent: string, session: string) => CliError;
+readonly invalidArgument: (reason: string) => CliError;
 readonly noSession: () => CliError;
 readonly insufficientScopes: (missing: readonly string[]) => CliError;
 readonly sessionExpired: () => CliError;
