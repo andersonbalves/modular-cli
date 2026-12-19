@@ -19,6 +19,18 @@ export const GIF_NAMES: NamedFiles = {
   fix: "regenere com task docs:gifs",
 };
 
+/** Demos of example addons, kept apart from the catalog components (REQ-GIF-07). */
+export const ADDON_GIF_NAMES: NamedFiles = {
+  extension: ".gif",
+  ignore: [],
+  what: "GIFs de addons",
+  where: "docs/media/addons",
+  fix: "regenere com task docs:gifs",
+};
+
+/** The example addons that have a demo; each is `docs/media/addons/<name>.gif`. */
+export const ADDON_DEMOS: readonly string[] = ["devin"];
+
 export const GUIDE_NAMES: NamedFiles = {
   extension: ".mdx",
   ignore: ["index.mdx"],

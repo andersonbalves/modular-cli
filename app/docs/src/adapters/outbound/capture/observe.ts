@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { performance } from "node:perf_hooks";
 import * as pty from "node-pty";
@@ -42,14 +42,22 @@ export async function scenarioEnvironment(
     join(cliHome, "config.yaml"),
     "cli:\n  telemetry:\n    enabled: false\n  showFarewell: false\n",
   );
+  const examples = join(workspace.snapshot, "app/addons-examples/packages");
+  // The Devin demo runs the addon against `demo/devin`, a scripted agent, never the real Devin (REQ-GIF-07).
+  const devin = scenario.argv[0] === "devin";
   return workspace.environment({
+    ...(devin
+      ? {
+          PATH: `${join(examples, "devin/demo")}${delimiter}${process.env.PATH ?? "/usr/bin:/bin"}`,
+        }
+      : {}),
     HOME: home,
     USERPROFILE: home,
     XDG_CONFIG_HOME: join(home, ".config"),
     MODULAR_CLI_HOME: cliHome,
     // Set here, never by a scenario file: the planner rejects any environment key (ADR 0019).
-    MODULAR_CLI_DEV_ADDONS: ["hello", "showcase"]
-      .map((name) => join(workspace.snapshot, "app/addons-examples/packages", name))
+    MODULAR_CLI_DEV_ADDONS: ["hello", "showcase", ...(devin ? ["devin"] : [])]
+      .map((name) => join(examples, name))
       .join(","),
     TERM: "xterm-256color",
     FORCE_COLOR: "1",

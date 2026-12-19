@@ -13,6 +13,8 @@ import {
   GIF_COLUMNS,
   GIF_ROWS,
   deriveGifScenarios,
+  DEVIN_DEMO_FILE,
+  devinDemoScenario,
   overviewScenario,
   parseCatalogComponents,
 } from "../../../../domain/documentation/gifs/gif-scenarios.ts";
@@ -76,9 +78,11 @@ export async function generateComponentGifs(request: GifRequest): Promise<GifRes
         file: join("components", gifFileName(component)),
       })),
       { scenario: overviewScenario(catalog.value.length), file: "gallery.gif" },
+      { scenario: devinDemoScenario(), file: DEVIN_DEMO_FILE },
     ];
 
     await mkdir(join(staging, "components"), { recursive: true });
+    await mkdir(join(staging, "addons"), { recursive: true });
     const casts = join(workspace.root, "casts");
     await mkdir(casts);
     const sizes = new Map<string, GifSize>();
