@@ -9,7 +9,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 
 ## 2. `showcase demo` (app/addons-examples)
 
-- [ ] 2.1 Red: `demo.state.test.ts` for the pure `demoExitKey` (`esc` exits everywhere, `q` exits except in `TextInput`); first failing test "esc exits every demo". Green: implement `tui/demo.state.ts` (REQ-SHOW-10).
+- [x] 2.1 Red: `demo.state.test.ts` for the pure `demoExitKey` (`esc` exits everywhere, `q` exits except in `TextInput`); first failing test "esc exits every demo". Green: implement `tui/demo.state.ts` (REQ-SHOW-10).
 - [ ] 2.2 Red: `DemoView.test.tsx` with `ink-testing-library`: renders only the named demo with its title and the `esc sair` hint, `↓`/`Enter` reach `SelectList`, `esc` calls `onExit(0)`, `q` types in `TextInput`; first failing test "renders only the named demo". Green: `tui/DemoView.tsx` (REQ-SHOW-10).
 - [ ] 2.3 Red: handler tests for `demoHandler` (unknown name → `VALIDATION/UNKNOWN_COMPONENT`, exit 2, names listed in message and `details`; known name headless → `VALIDATION/TUI_REQUIRED`) and `index.test.ts` (seven commands; `showcase demo` declares one required arg, both loaders and a `resolveMode` that answers `tui` only for a catalog name). Green: register the command and handler (REQ-SHOW-02, REQ-SHOW-10).
 - [ ] 2.4 Red: `catalog.test.ts` expects components' `where` to be `showcase demo <Name>`. Green: update `domain/catalog.ts`; update the README traceability table (REQ-SHOW-02 seven commands, REQ-SHOW-10) and the Showcase `AGENTS.md` if it lists commands.
