@@ -35,4 +35,5 @@ a documentação não exige BDD nem E2E.
 | `REQ-DOC-10` | `scenario.ts`, `observe.ts`, `scenarios/*.yaml` | [scenario.test.ts](../../../../domain/documentation/capture/scenario.test.ts), [observe.int.test.ts](../../../../adapters/outbound/capture/observe.int.test.ts) |
 | `REQ-DOC-03` | `map-reference.ts`, `generate-reference.ts` | [map-reference.test.ts](../../../../domain/documentation/reference/map-reference.test.ts) |
 | `REQ-DOC-05` | `validation.ts`, `observe.ts`, `terminal.tsx` | [scenario.test.ts](../../../../domain/documentation/capture/scenario.test.ts), [terminal.test.ts](../../../../components/terminal/terminal.test.ts) |
+| `REQ-GIF-05`, `REQ-GUIDE-01` | `media-check.ts`, `publish-media.ts` | [media-check.test.ts](../../../../domain/documentation/gifs/media-check.test.ts), [publish-media.int.test.ts](../../../../adapters/outbound/reference/publish-media.int.test.ts) |
 | `REQ-GATE-20` | `scripts/prek-wrapper.mjs`, `scripts/verify-docs-push.mjs` | verificação manual |

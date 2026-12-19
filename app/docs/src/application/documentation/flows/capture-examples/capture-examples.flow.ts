@@ -14,7 +14,10 @@ import {
   type Recording,
 } from "../../../../adapters/outbound/capture/observe.ts";
 import { checkLinks } from "../../../../adapters/outbound/reference/check-links.ts";
-import { publishMedia } from "../../../../adapters/outbound/reference/publish-media.ts";
+import {
+  checkGuidePages,
+  publishMedia,
+} from "../../../../adapters/outbound/reference/publish-media.ts";
 import { generateReviewedContent } from "../../../../adapters/outbound/reference/reviewed-content.ts";
 import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
 import { plan, type Scenario } from "../../../../domain/documentation/capture/scenario.ts";
@@ -179,6 +182,7 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       if (!catalogRecording)
         throw new Error("gif media: scenario showcase-catalog-json is missing");
       await publishMedia(workspace.snapshot, catalogRecording.stdout);
+      await checkGuidePages(workspace.snapshot, catalogRecording.stdout);
       await writeLegacyApi(join(docs, "public/generated/reference"), request.basePath ?? "");
       if (request.developmentOutput) {
         const output = request.developmentOutput;

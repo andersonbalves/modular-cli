@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { publishMedia } from "./publish-media.ts";
+import { checkGuidePages, publishMedia } from "./publish-media.ts";
 
 let snapshot: string;
 beforeEach(async () => {
@@ -52,5 +52,29 @@ describe("publishMedia", () => {
   it("fails when the catalog cannot be read", async () => {
     await media();
     await expect(publishMedia(snapshot, "not json")).rejects.toThrow(/catalog/);
+  });
+});
+
+describe("REQ-GUIDE-01 checkGuidePages", () => {
+  const guides = async (...names: string[]) => {
+    const dir = join(snapshot, "app/docs/content/docs/addons/componentes");
+    await mkdir(dir, { recursive: true });
+    for (const name of ["index.mdx", "meta.json", ...names]) await writeFile(join(dir, name), name);
+  };
+
+  it("passes when every catalog component has a guide page", async () => {
+    await guides("stack.mdx", "select-list.mdx");
+    await expect(
+      checkGuidePages(snapshot, catalog("Stack", "SelectList")),
+    ).resolves.toBeUndefined();
+  });
+
+  it("fails naming the component without a page and the page without a component", async () => {
+    await guides("stack.mdx", "gone.mdx");
+    const failure = checkGuidePages(snapshot, catalog("Stack", "SelectList"));
+    await expect(failure).rejects.toThrow(/select-list\.mdx/);
+    await expect(checkGuidePages(snapshot, catalog("Stack", "SelectList"))).rejects.toThrow(
+      /gone\.mdx/,
+    );
   });
 });
