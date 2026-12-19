@@ -8,10 +8,11 @@ vi.mock("../stdin.js", () => ({
   optionalStdin: (stdin: unknown) => ({ stdin }),
 }));
 
-describe("REQ-CMD-08 addon view host", () => {
+describe("REQ-CMD-08 / REQ-TUI-19 addon view host", () => {
   test("mounts the request and resolves with its exit code", async () => {
     const request = {
       addonId: "a",
+      commandPath: ["a", "set"],
       view: () => null,
       input: { args: {}, options: {} },
       context: {},

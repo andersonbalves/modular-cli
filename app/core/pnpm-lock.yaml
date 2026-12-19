@@ -215,8 +215,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
     devDependencies:
       '@cucumber/cucumber':
         specifier: 13.3.0
@@ -246,17 +246,17 @@ importers:
         specifier: workspace:*
         version: link:../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
       '@modular-cli/self-manager':
         specifier: workspace:*
         version: link:../modules/self-manager
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@modular-cli/ui-core':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -299,8 +299,8 @@ importers:
         specifier: workspace:*
         version: link:../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
       '@standard-schema/spec':
         specifier: 1.1.0
         version: 1.1.0
@@ -324,8 +324,8 @@ importers:
   packages/module-api:
     dependencies:
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
 
   packages/modules/addon-manager:
     dependencies:
@@ -333,11 +333,11 @@ importers:
         specifier: workspace:*
         version: link:../../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       ink:
         specifier: ^8.0.0
         version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
@@ -370,8 +370,8 @@ importers:
         specifier: workspace:*
         version: link:../../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
 
   packages/modules/config-manager:
     dependencies:
@@ -379,11 +379,11 @@ importers:
         specifier: workspace:*
         version: link:../../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
       '@modular-cli/tui-components':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       ink:
         specifier: ^8.0.0
         version: 8.0.0(@types/react@19.3.3)(react@19.3.1)
@@ -404,8 +404,8 @@ importers:
         specifier: workspace:*
         version: link:../../module-api
       '@modular-cli/sdk':
-        specifier: 0.1.0-dev.20261219T185025177Z
-        version: 0.1.0-dev.20261219T185025177Z
+        specifier: 0.1.0-dev.20261219T202423033Z
+        version: 0.1.0-dev.20261219T202423033Z
 
 packages:
 
@@ -553,17 +553,17 @@ packages:
     bundledDependencies:
       - npm
 
-  '@modular-cli/sdk@0.1.0-dev.20261219T185025177Z':
-    resolution: {integrity: sha512-a4zGz2SCOXkvb6TE49b1i0F/O5SEHzThByZXRNMUXnOCovcHifcJcCEu7w9ZXu39EJjf1os8ZKjCkpC8BA6c9g==}
+  '@modular-cli/sdk@0.1.0-dev.20261219T202423033Z':
+    resolution: {integrity: sha512-K6U6XO4FCVhZxz3J163aY3CTZx94TN5esw0SvaX4gKhGfFXf6pq0Ikxicq6hy1BJ/iGOkk9eNn0i4iXShBA5mA==}
 
-  '@modular-cli/tui-components@0.1.0-dev.20261219T185025177Z':
-    resolution: {integrity: sha512-1qYhf/8zq10DGeu98P4BAs4pXYneXDFG53XlhK+a1JOiWAMPmYz52vHV/LaixHB/XSTXven8KCxpd71HXiLvEQ==}
+  '@modular-cli/tui-components@0.1.0-dev.20261219T202423033Z':
+    resolution: {integrity: sha512-GP10LXC1ghUqwNtzhlO/yalvnwFkzwZC6ueKTRFZovbrdtczZ3b614G37BYoRPNPkNcOCyVkgIrdYdiMsgRLOQ==}
     peerDependencies:
       ink: ^8.0.0
       react: ^19.3.0
 
-  '@modular-cli/ui-core@0.1.0-dev.20261219T185025177Z':
-    resolution: {integrity: sha512-UlVYbY6MBpDaAYTXlkYwoSBAbKzAPf6iYurLScMh9A3neg674QqRGF0dqlUR8HtWsWYCVeKHv6q3JXBLDrGQPQ==}
+  '@modular-cli/ui-core@0.1.0-dev.20261219T202423033Z':
+    resolution: {integrity: sha512-FAZMzyHUiY9NJ+HpisCZjBQPGAdu94VsvmLuL9GhaRwjPGnpqh8JwUO7VY/eCzo1JapvtaKp3jC2I2RT+P637w==}
 
   '@opentelemetry/api@1.9.1':
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
@@ -2460,23 +2460,23 @@ snapshots:
   '@modular-cli/runtime-win32-x64@0.1.0':
     optional: true
 
-  '@modular-cli/sdk@0.1.0-dev.20261219T185025177Z':
+  '@modular-cli/sdk@0.1.0-dev.20261219T202423033Z':
     dependencies:
-      '@modular-cli/ui-core': 0.1.0-dev.20261219T185025177Z
+      '@modular-cli/ui-core': 0.1.0-dev.20261219T202423033Z
       '@standard-schema/spec': 1.1.0
       neverthrow: 8.2.0
       ts-pattern: 5.9.2
 
-  '@modular-cli/tui-components@0.1.0-dev.20261219T185025177Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@modular-cli/tui-components@0.1.0-dev.20261219T202423033Z(ink@8.0.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@modular-cli/sdk': 0.1.0-dev.20261219T185025177Z
-      '@modular-cli/ui-core': 0.1.0-dev.20261219T185025177Z
+      '@modular-cli/sdk': 0.1.0-dev.20261219T202423033Z
+      '@modular-cli/ui-core': 0.1.0-dev.20261219T202423033Z
       diff: 9.0.0
       ink: 8.0.0(@types/react@19.3.3)(react@19.3.1)
       marked: 18.4.2
       react: 19.3.1
 
-  '@modular-cli/ui-core@0.1.0-dev.20261219T185025177Z': {}
+  '@modular-cli/ui-core@0.1.0-dev.20261219T202423033Z': {}
 
   '@opentelemetry/api@1.9.1': {}
 

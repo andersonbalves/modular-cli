@@ -136,4 +136,18 @@ describe("REQ-EXEC run command", () => {
     );
     expect(tui).toHaveBeenCalledWith(expect.objectContaining({ fullScreen: true }));
   });
+
+  test("REQ-TUI-19 the command path reaches the TUI port for the Host header", async () => {
+    const tui = vi.fn(async () => 0);
+    const imported = okAsync(
+      manifest({ resolveMode: () => "tui", loadTui: async () => ({ View: () => null }) }),
+    );
+    await runCommand(
+      deps(imported, tui),
+      input({
+        env: { isTty: true, isCi: false, jsonOutput: false, forceNoTui: false } as never,
+      }),
+    );
+    expect(tui).toHaveBeenCalledWith(expect.objectContaining({ commandPath: ["demo"] }));
+  });
 });

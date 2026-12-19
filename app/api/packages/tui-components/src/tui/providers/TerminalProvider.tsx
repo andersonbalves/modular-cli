@@ -5,6 +5,7 @@ interface Fixed {
   readonly columns?: number;
   readonly rows?: number;
   readonly fullScreen?: boolean;
+  readonly reservedRows?: number;
 }
 
 const TerminalContext = createContext<Fixed>({});
@@ -18,6 +19,7 @@ export const TerminalProvider = ({
   columns,
   rows,
   fullScreen,
+  reservedRows,
   children,
 }: {
   /** Fixed width in columns. */
@@ -26,6 +28,8 @@ export const TerminalProvider = ({
   readonly rows?: number;
   /** Whether the view is drawn full screen (REQ-TUI-16). */
   readonly fullScreen?: boolean;
+  /** Rows the Host frame takes from the terminal; `useScreen().rows` is the rest (REQ-TUI-16). */
+  readonly reservedRows?: number;
   readonly children?: ReactNode;
 }) => {
   const outer = useContext(TerminalContext);
@@ -34,6 +38,7 @@ export const TerminalProvider = ({
     ...(columns === undefined ? {} : { columns }),
     ...(rows === undefined ? {} : { rows }),
     ...(fullScreen === undefined ? {} : { fullScreen }),
+    ...(reservedRows === undefined ? {} : { reservedRows }),
   };
   return <TerminalContext.Provider value={value}>{children}</TerminalContext.Provider>;
 };
@@ -57,7 +62,7 @@ export const useScreen = (): ScreenInfo => {
   const size = useWindowSize();
   return {
     fullScreen: fixed.fullScreen ?? false,
-    rows: fixed.rows ?? size.rows,
+    rows: Math.max(0, (fixed.rows ?? size.rows) - (fixed.reservedRows ?? 0)),
     columns: fixed.columns ?? size.columns,
   };
 };

@@ -194,11 +194,11 @@ Prompts, agent messages, tool call content, file paths and command arguments SHA
 - **THEN** the recorded event has the stop reason, the duration and `toolCalls: 2`, and no attribute contains prompt or file text
 
 ### Requirement: REQ-AGENT-14 Full-screen chat layout
-When the view is mounted full screen, the prompt (or what replaces it), the status bar and the key hints SHALL stay at the bottom, and the transcript SHALL fill the rest, showing its latest lines. `pgup` and `pgdown` SHALL scroll the transcript by one page, and new output SHALL NOT move a transcript the reader scrolled up. Mounted inline, the view SHALL keep today's rendering.
+When the view is mounted full screen, the prompt (or what replaces it), the status bar and the key hints SHALL stay at the bottom, and the transcript SHALL fill the rest of the body the Host leaves it (REQ-TUI-16), showing its latest lines. `pgup` and `pgdown` SHALL scroll the transcript by one page, and new output SHALL NOT move a transcript the reader scrolled up. Mounted inline, the view SHALL keep today's rendering.
 
 #### Scenario: Fixed prompt
 - **WHEN** a full-screen chat of 30 rows has a transcript longer than the screen
-- **THEN** the prompt, status bar and key hints occupy the last rows, and the rows above show the end of the transcript
+- **THEN** the Host header holds the first row, the prompt, status bar and key hints occupy the last rows, and the rows between show the end of the transcript
 
 #### Scenario: Scroll back
 - **WHEN** the user presses `pgup` in that chat

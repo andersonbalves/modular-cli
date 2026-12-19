@@ -34,4 +34,13 @@ describe("REQ-TUI-16 screen information", () => {
     );
     expect(nested.lastFrame()).toBe("true 30 100");
   });
+
+  test("rows are the terminal's less the rows the Host frame reserves", () => {
+    const framed = render(
+      <TerminalProvider rows={30} reservedRows={1}>
+        <Screen />
+      </TerminalProvider>,
+    );
+    expect(framed.lastFrame()).toMatch(/^false 29 \d+$/u);
+  });
 });

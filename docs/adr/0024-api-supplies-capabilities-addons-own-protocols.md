@@ -12,6 +12,7 @@ ADR 0023 put the ACP client and its chat view in `@modular-cli/agent-client`, a 
 - **The public API (`sdk`, `tui-components`, `ui-core`) supplies capabilities and generic building blocks only.** Capabilities are what needs the Host: ports (`process`, `config`, `auth`...), permissions (`spawn`) and Host behavior such as full screen. Building blocks are protocol-free components (`Markdown`, `DiffView`, `PromptInput`, `Collapsible`, `ScrollView`).
 - **Protocols, flows and layouts belong to addons.** The ACP client moves to `@modular-cli/acp-kit`, an example library in `app/addons-examples/packages/acp-kit`. It is published with the examples and is not a contract. An addon declares it as an ordinary dependency, installed with the addon; its `react`, `ink`, `sdk` and `tui-components` imports resolve to the Host's copies through the shared-instance hooks (REQ-DISC-09), which also guard a workspace-linked dependency by its package directory.
 - **The transcript viewport becomes `ScrollView`** in `tui-components` (REQ-TUI-17/18): a generic bottom-anchored scroll area that any addon can use.
+- **The Host keeps one reserved area: the frame** (REQ-TUI-19/20), a one-row header and a footer empty for now, around every view. Everything else on screen, key hints included, is the addon's.
 - **A component joins the API when it is generic**: no protocol types, no product wording, useful to more than one kind of addon.
 
 ## Consequences
