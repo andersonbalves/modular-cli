@@ -84,6 +84,13 @@ export type TranscriptEvent =
       readonly currentModeId?: string;
       readonly configOptions?: readonly ConfigOption[];
     }
+  /** Modes and config options that arrive after the session was opened (a loaded session). */
+  | {
+      readonly type: "details";
+      readonly modes?: readonly AgentMode[];
+      readonly currentModeId?: string;
+      readonly configOptions?: readonly ConfigOption[];
+    }
   | { readonly type: "update"; readonly sessionId: string; readonly update: unknown }
   | { readonly type: "user"; readonly text: string }
   | { readonly type: "notice"; readonly level: "info" | "warn" | "error"; readonly text: string };
@@ -296,6 +303,13 @@ export const reduceTranscript = (
         modes: event.modes ?? [],
         currentModeId: event.currentModeId,
         configOptions: event.configOptions ?? [],
+      };
+    case "details":
+      return {
+        ...state,
+        modes: event.modes ?? state.modes,
+        currentModeId: event.currentModeId ?? state.currentModeId,
+        configOptions: event.configOptions ?? state.configOptions,
       };
     case "update":
       return state.sessionId !== undefined && event.sessionId === state.sessionId

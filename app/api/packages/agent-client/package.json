@@ -21,6 +21,7 @@
     "@agentclientprotocol/sdk": "1.9.0",
     "@modular-cli/sdk": "workspace:^",
     "@modular-cli/tui-components": "workspace:^",
+    "neverthrow": "8.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

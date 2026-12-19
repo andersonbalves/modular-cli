@@ -37,3 +37,16 @@ export {
   type ResourceLink,
 } from "./domain/mentions/mentions.js";
 export { turnTelemetry, type TurnTelemetry } from "./domain/telemetry/telemetry.js";
+export { sanitizeAgentText } from "./domain/text/sanitize.js";
+export {
+  startAgent,
+  type AgentCallbacks,
+  type AgentConnection,
+  type AgentInfo,
+  type AgentStart,
+  type AuthMethod,
+  type OpenHow,
+  type OpenResult,
+  type SessionOpened,
+  type SessionSummary,
+} from "./application/session/agent-session.flow.js";

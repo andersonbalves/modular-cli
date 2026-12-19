@@ -189,4 +189,14 @@ describe("REQ-AGENT-04 transcript", () => {
     ]);
     expect(state.entries).toEqual([{ kind: "user", id: "user-0", text: "olá" }]);
   });
+
+  test("details fill modes and config options without resetting the entries", () => {
+    const state = run([
+      { type: "user", text: "oi" },
+      { type: "details", modes: [{ id: "a", name: "A" }], currentModeId: "a" },
+    ]);
+    expect(state.entries).toHaveLength(1);
+    expect(state.modes).toEqual([{ id: "a", name: "A" }]);
+    expect(state.currentModeId).toBe("a");
+  });
 });
