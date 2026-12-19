@@ -55,9 +55,9 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 8. Component demo GIFs (REQ-GIF-01 to REQ-GIF-06, REQ-DEV-15, REQ-DX-11)
 
-- [ ] 8.1 Write ADR 0021 (versioned GIFs as a scoped exception to ADR 0019, `agg` as optional tool) as `proposed`; update `docs/adr/README.md`; verify the ADR scan lists it only once accepted.
-- [ ] 8.2 Red: unit tests for the pure derivation (one scenario per catalog component, none for exclusions, stable order, per-component key script) and the size check (uniform, landscape); first failing test is "derives one scenario per catalog component". Verify they fail.
-- [ ] 8.3 Green: implement the derivation and size check in `domain/documentation/gifs/`; add a property test that scenarios equal catalog minus exclusions; verify all pass.
+- [x] 8.1 Write ADR 0021 (versioned GIFs as a scoped exception to ADR 0019, `agg` as optional tool) as `proposed`; update `docs/adr/README.md`; verify the ADR scan lists it only once accepted.
+- [x] 8.2 Red: unit tests for the pure derivation (one scenario per catalog component, none for exclusions, stable order, per-component key script) and the size check (uniform, landscape); first failing test is "derives one scenario per catalog component". Verify they fail.
+- [x] 8.3 Green: implement the derivation and size check in `domain/documentation/gifs/`; add a property test that scenarios equal catalog minus exclusions; verify all pass.
 - [ ] 8.4 Implement outbound adapters (catalog read from Showcase `dist`, `agg` process with bounded redacted stderr, staged atomic promotion) and `generate-component-gifs.flow.ts` with its `.flow.mmd` from design.md and README traceability table; verify with adapter integration tests including interruption (exit 130, previous GIFs kept).
 - [ ] 8.5 Add optional-tier support to `scripts/check-tools.mjs` with `agg` (tested v1.9.0) and the `docs:gifs` Taskfile task; verify setup passes without `agg` and `task docs:gifs` stops naming `agg` and its installation page.
 - [ ] 8.6 Add the build completeness check (missing and orphan GIFs, no byte comparison) and copy `docs/media/` into the static assets; verify both failure cases and a successful build without `agg` installed.

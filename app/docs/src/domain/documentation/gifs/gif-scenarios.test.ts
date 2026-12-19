@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import {
+  GIF_COLUMNS,
+  GIF_ROWS,
+  deriveGifScenarios,
+  overviewScenario,
+  parseCatalogComponents,
+} from "./gif-scenarios";
+
+const DOWN = "\x1b[B";
+const catalog = [
+  { id: "Stack", kind: "component", title: "Stack" },
+  { id: "SelectList", kind: "component", title: "SelectList" },
+  { id: "TextInput", kind: "component", title: "TextInput" },
+  { id: "block:table", kind: "block", title: "table" },
+  { id: "ui:spinner", kind: "ui", title: "ui.spinner" },
+];
+
+describe("parseCatalogComponents", () => {
+  const envelope = (data: unknown) => JSON.stringify({ schemaVersion: 1, ok: true, data });
+
+  it("keeps only components, in catalog order", () => {
+    expect(
+      parseCatalogComponents(envelope(catalog))
+        ._unsafeUnwrap()
+        .map((c) => c.id),
+    ).toEqual(["Stack", "SelectList", "TextInput"]);
+  });
+
+  it("rejects output that is not a success envelope with a list of entries", () => {
+    for (const text of ["", "not json", JSON.stringify({ ok: false }), envelope({ a: 1 })])
+      expect(parseCatalogComponents(text).isErr(), text).toBe(true);
+  });
+});
+
+describe("deriveGifScenarios", () => {
+  const scenarios = () =>
+    deriveGifScenarios(
+      parseCatalogComponents(JSON.stringify({ ok: true, data: catalog }))._unsafeUnwrap(),
+    );
+
+  it("derives one scenario per catalog component", () => {
+    expect(scenarios().map((s) => s.component)).toEqual(["Stack", "SelectList", "TextInput"]);
+  });
+
+  it("derives none for blocks and ui entries", () => {
+    expect(scenarios().some((s) => s.component.startsWith("block:"))).toBe(false);
+  });
+
+  it("opens the gallery at a fixed size and runs only the gallery command", () => {
+    for (const { scenario } of scenarios()) {
+      expect(scenario.argv).toEqual(["showcase", "gallery"]);
+      expect([scenario.columns, scenario.rows]).toEqual([GIF_COLUMNS, GIF_ROWS]);
+      expect(scenario.mode).toBe("replay");
+    }
+  });
+
+  it("walks down to the component by its position in the catalog, then leaves the gallery", () => {
+    const [stack, select] = scenarios();
+    const downs = (s: typeof stack) => {
+      const input = s!.scenario.input;
+      return input.slice(
+        0,
+        input.findIndex((step) => step.text === "\r"),
+      ).length;
+    };
+    expect(downs(stack)).toBe(0);
+    expect(downs(select)).toBe(1);
+    const last = select!.scenario.input.at(-1);
+    expect(last?.text).toBe("\x1b");
+  });
+
+  it("scripts the keys of an interactive component and expects its visible result", () => {
+    const select = scenarios()[1]!.scenario;
+    expect(select.input.map((i) => i.text)).toContain("\r");
+    expect(select.expected).toContain("Escolhida: caju");
+    const text = scenarios()[2]!.scenario;
+    expect(
+      text.input.filter((i) => i.text.length === 1 && /[a-z ]/i.test(i.text)).length,
+    ).toBeGreaterThan(3);
+  });
+
+  it("gives every scenario a unique id that is safe as a file name", () => {
+    const ids = scenarios().map((s) => s.scenario.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9-]*$/);
+  });
+
+  it("paces every key press with a pause so the recording is watchable", () => {
+    for (const { scenario } of scenarios())
+      for (const step of scenario.input) expect(step.pauseMs ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe("overviewScenario", () => {
+  it("shows the gallery, switches the theme and leaves", () => {
+    const scenario = overviewScenario(3);
+    expect(scenario.argv).toEqual(["showcase", "gallery"]);
+    expect(scenario.input.map((i) => i.text)).toContain("t");
+    expect(scenario.input.at(-1)?.text).toBe("\x1b");
+  });
+});

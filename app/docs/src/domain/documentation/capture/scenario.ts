@@ -10,7 +10,14 @@ const scenarioSchema = z.strictObject({
   rows: z.number().int().min(5).max(100),
   deadlineMs: z.number().int().min(100).max(120_000),
   input: z
-    .array(z.strictObject({ after: z.string().min(1).max(200), text: z.string().min(1).max(100) }))
+    .array(
+      z.strictObject({
+        after: z.string().min(1).max(200),
+        text: z.string().min(1).max(100),
+        /** Extra wait before the text is written, to pace recordings meant to be watched. */
+        pauseMs: z.number().int().min(0).max(5000).optional(),
+      }),
+    )
     .max(4),
   expected: z.array(z.string().min(1).max(500)).min(1).max(20),
   exitCode: z.number().int().min(0).max(255),
