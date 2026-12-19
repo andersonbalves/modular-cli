@@ -1,0 +1,30 @@
+---
+title: DataTable
+description: Tabela que sempre cabe no terminal.
+---
+
+`DataTable` mostra registros em colunas. Ela sempre cabe no terminal: as colunas mais largas encolhem e as células são cortadas com reticências.
+
+## Quando usar
+
+Use para listas de registros com os mesmos campos.
+
+Para os campos de um único registro, uma `Stack` de `Text` lê melhor. Para hierarquias, use [`TreeView`](/docs/addons/componentes/tree-view/).
+
+## Exemplo
+
+<ExampleCode file="data-table.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="DataTable" />
+
+Para ver ao vivo: `modular-cli showcase demo DataTable`.
+
+## Props
+
+<ComponentProps component="DataTable" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `DataTable`](/docs/referencia/api/tui-components/DataTable/).

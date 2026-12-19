@@ -1,0 +1,37 @@
+---
+title: SelectList
+description: Lista de escolha única.
+---
+
+`SelectList` deixa a pessoa escolher um item de uma lista. `onSelect` recebe o `value` do item quando ela pressiona Enter.
+
+## Quando usar
+
+Use quando a pessoa precisa escolher exatamente uma opção entre poucas ou muitas.
+
+Para escolher várias, use [`MultiSelectList`](/docs/addons/componentes/multi-select-list/). Para um valor livre, use [`TextInput`](/docs/addons/componentes/text-input/).
+
+## Exemplo
+
+<ExampleCode file="select-list.tsx" />
+
+## Teclas
+
+O componente lê o teclado só enquanto `isFocused` é verdadeiro (o padrão).
+
+| Tecla | Ação |
+| :--- | :--- |
+| `↑`/`↓` ou `k`/`j` | move o destaque |
+| `PageUp`/`PageDown` | pula uma página da lista (`visibleCount` itens) |
+| `Home`/`End` | vai ao primeiro ou ao último item |
+| `Enter` | chama `onSelect` com o item destacado |
+
+<ComponentDemo symbol="SelectList" />
+
+Para ver ao vivo: `modular-cli showcase demo SelectList`.
+
+## Props
+
+<ComponentProps component="SelectList" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `SelectList`](/docs/referencia/api/tui-components/SelectList/).

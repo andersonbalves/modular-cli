@@ -300,19 +300,34 @@ import type { AddonContext } from "../ports/addon-context.js";
 import type { HeadlessContext } from "../ports/headless-context.js";
 import { type Checked, type Issue } from "./issue.js";
 export interface CommandArg {
+/** Name shown in help and the key of the value in `input.args`; lowercase kebab-case. */
 readonly name: string;
+/** One line shown in help. */
 readonly description?: string;
-/** Defaults to false. */
+/**
+* Whether the command fails with `VALIDATION` when the value is missing.
+*
+* @defaultValue `false`
+*/
 readonly required?: boolean;
 /** Collects the remaining positional values; only the last argument may be variadic. */
 readonly variadic?: boolean;
 }
 export type CommandOptionType = "string" | "number" | "boolean";
 export interface CommandOption {
+/** Long name, used as `--name`; lowercase kebab-case. */
 readonly name: string;
+/** One-letter alias, used as `-x`. */
 readonly short?: string;
+/** One line shown in help. */
 readonly description?: string;
+/** How the value is parsed: `string`, `number` or `boolean` (a flag without value). */
 readonly type: CommandOptionType;
+/**
+* Whether the command fails with `VALIDATION` when the option is missing.
+*
+* @defaultValue `false`
+*/
 readonly required?: boolean;
 }
 /** What `loadHeadless` resolves to (REQ-ADDON-05). */
@@ -320,7 +335,9 @@ export interface HeadlessModule {
 execute(input: CommandInput, context: HeadlessContext): Result<HeadlessOutput, CliError> | ResultAsync<HeadlessOutput, CliError>;
 }
 export interface TuiViewProps {
+/** Parsed arguments and options of the command. */
 readonly input: CommandInput;
+/** The ports the view may use: config, logger, auth, storage and the like. */
 readonly context: AddonContext;
 /** Ends the view; `mountTui` resolves with this exit code. */
 readonly onExit: (exitCode: number) => void;
@@ -333,17 +350,24 @@ readonly View: TuiView;
 export interface CommandDefinition {
 /** Lowercase kebab-case segments, e.g. `["skills", "list"]`. */
 readonly path: readonly string[];
+/** One line shown in the command list. */
 readonly summary: string;
+/** Longer text shown in the command's help. */
 readonly description?: string;
+/** Full command lines shown in the command's help. */
 readonly examples?: readonly string[];
+/** Positional arguments, in order. */
 readonly args?: readonly CommandArg[];
+/** Named options. */
 readonly options?: readonly CommandOption[];
+/** Picks `tui` or `headless` from the input and the environment when the command has both loaders. */
 readonly resolveMode?: ModeResolver;
 /**
 * Stage 2 of lazy loading: imported only when the command runs headless. A command declares
 * `loadHeadless`, `loadTui` or both (REQ-ADDON-09); one without `loadHeadless` is view-only.
 */
 readonly loadHeadless?: () => Promise<HeadlessModule>;
+/** Stage 2 of lazy loading: imported only when the command opens its Ink view. */
 readonly loadTui?: () => Promise<TuiModule>;
 }
 /** Identity helper that keeps literal types and checks the shape at the definition site. */
@@ -375,9 +399,17 @@ import type { ApiVersion } from "./api-version.js";
 import type { CommandDefinition } from "./command-definition.js";
 import type { PermissionDeclaration } from "./permissions.js";
 export interface ConfigField {
+/** Key of the value in the Addon's configuration section. */
 readonly key: string;
+/** One line shown by `config` commands. */
 readonly description: string;
+/** How the value is parsed. */
 readonly type: "string" | "number" | "boolean";
+/**
+* Whether the Addon needs the value to run.
+*
+* @defaultValue `false`
+*/
 readonly required?: boolean;
 /** The value is kept in the host's secrets file, never in `config.yaml`. */
 readonly secret?: boolean;
@@ -389,14 +421,21 @@ readonly secret?: boolean;
 export interface AddonManifest {
 /** `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, at most 40 characters. */
 readonly id: string;
+/** Name shown to people, such as in `addon list`. */
 readonly name: string;
+/** The Addon's semver version; matches its package version. */
 readonly version: string;
+/** Major version of the SDK contract the Addon was built for; the Host refuses one it does not support. */
 readonly apiVersion: ApiVersion;
+/** One line shown in the Addon list. */
 readonly description: string;
+/** The commands the Addon adds, each under its command prefix. */
 readonly commands: readonly CommandDefinition[];
+/** What the Addon asks for: session and environment variables. Omit to ask for nothing. */
 readonly permissions?: PermissionDeclaration;
 /** First command segment the addon owns; defaults to the addon id. */
 readonly commandPrefix?: string;
+/** Configuration values the Addon reads, shown by `config` commands. */
 readonly configFields?: readonly ConfigField[];
 /** Lazy: resolves to the Standard Schema of the addon's configuration section. */
 readonly loadConfigSchema?: () => Promise<StandardSchemaV1>;
@@ -431,7 +470,17 @@ export declare const ENV_NAME_PATTERN: RegExp;
 export declare const isValidEnvName: (value: unknown) => value is string;
 /** What an addon asks for in its manifest. A request only: the host decides what is granted. */
 export interface PermissionDeclaration {
+/**
+* Whether the Addon uses the signed-in session through `context.auth`.
+*
+* @defaultValue `false`
+*/
 readonly auth?: boolean;
+/**
+* Names of the environment variables the Addon reads, matching `^[A-Z_][A-Z0-9_]*$`.
+*
+* @defaultValue `[]`
+*/
 readonly env?: readonly string[];
 }
 /** What the host actually granted (declared ∩ approved by the user). Never declared by the addon. */
@@ -486,6 +535,11 @@ readonly userName: string;
 readonly scopes: readonly string[];
 }
 export interface SessionRequirement {
+/**
+* Scopes the session must have; a session without one of them fails with `AUTH`.
+*
+* @defaultValue `[]`
+*/
 readonly scopes?: readonly string[];
 }
 export interface AuthPort {
@@ -597,48 +651,84 @@ export type TextTone = (typeof TEXT_TONES)[number];
 export declare const MAX_SECTION_DEPTH = 3;
 export type TableCell = string | number | boolean | null;
 export interface TableBlockColumn {
+/** Field of each row shown in this column. */
 readonly key: string;
+/** Column title. */
 readonly header: string;
 /** Wanted width; defaults to the widest cell. */
 readonly width?: number;
 }
 export interface TreeBlockNode {
+/** Text of the node. */
 readonly label: string;
+/** Child nodes, drawn indented under this one. */
 readonly children?: readonly TreeBlockNode[];
 }
 export interface KeyValueEntry {
+/** Field name, shown in the left column. */
 readonly key: string;
+/** Field value, shown in the right column. */
 readonly value: string;
 }
 export type Block = {
+/** Block kind. */
 readonly kind: "status";
+/** Sets the symbol and color: `success`, `error`, `warning` or `info`. */
 readonly level: StatusBlockLevel;
+/** The result in one line. */
 readonly text: string;
 } | {
+/** Block kind. */
 readonly kind: "text";
+/** A paragraph; it wraps to the terminal width. */
 readonly text: string;
+/**
+* `primary`, `secondary` or `muted` (for next steps).
+*
+* @defaultValue `"primary"`
+*/
 readonly tone?: TextTone;
 } | {
+/** Block kind. */
 readonly kind: "table";
+/** Columns in display order. */
 readonly columns: readonly TableBlockColumn[];
+/** One record per row, read by each column `key`. */
 readonly rows: readonly Readonly<Record<string, TableCell>>[];
 } | {
+/** Block kind. */
 readonly kind: "tree";
+/** Root nodes of the hierarchy. */
 readonly nodes: readonly TreeBlockNode[];
 } | {
+/** Block kind. */
 readonly kind: "keyValue";
+/** The fields of one record, in display order. */
 readonly entries: readonly KeyValueEntry[];
 } | {
+/** Block kind. */
 readonly kind: "section";
+/** Section heading. */
 readonly title: string;
+/** Blocks grouped under the heading; sections nest at most three levels. */
 readonly blocks: readonly Block[];
 } | {
+/** Block kind. */
 readonly kind: "list";
+/** One line per item. */
 readonly items: readonly string[];
+/**
+* Numbers the items instead of bullets.
+*
+* @defaultValue `false`
+*/
 readonly ordered?: boolean;
 } | {
+/** Block kind. */
 readonly kind: "code";
+/** Code to show verbatim, such as a command to copy. */
 readonly text: string;
+/** Language name, for highlighting where supported. */
 readonly language?: string;
 };
 

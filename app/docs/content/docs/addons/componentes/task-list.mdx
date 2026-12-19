@@ -1,0 +1,30 @@
+---
+title: TaskList
+description: Tarefas com um estado cada; a que roda é animada.
+---
+
+`TaskList` lista etapas com um estado cada (`pending`, `running`, `done`, `failed`, `skipped`). A etapa em andamento é animada, e o símbolo de cada estado dispensa a cor.
+
+## Quando usar
+
+Use para mostrar o andamento de uma sequência de etapas nomeadas, como uma instalação.
+
+Para uma única espera, use [`Spinner`](/docs/addons/componentes/spinner/) ou [`ProgressBar`](/docs/addons/componentes/progress-bar/).
+
+## Exemplo
+
+<ExampleCode file="task-list.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="TaskList" />
+
+Para ver ao vivo: `modular-cli showcase demo TaskList`.
+
+## Props
+
+<ComponentProps component="TaskList" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `TaskList`](/docs/referencia/api/tui-components/TaskList/).

@@ -16,7 +16,10 @@ export type ThemeToken = (typeof THEME_TOKENS)[number];
 
 /** What a component applies to a piece of text. Empty when colors are off (REQ-TUI-03). */
 export interface TokenStyle {
+  /** Foreground color. Absent when colors are off. */
   readonly color?: string;
+  /** Bold text. */
   readonly bold?: boolean;
+  /** Dimmed text. */
   readonly dimColor?: boolean;
 }

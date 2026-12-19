@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { describeKeys } from "../../domain/documentation/gifs/gif-scenarios";
+import { describeKeys, OVERVIEW_KEYS } from "../../domain/documentation/gifs/gif-scenarios";
 import { gifFileName, readGifSize } from "../../domain/documentation/gifs/gif-size";
 import { PlayableGif } from "./playable-gif";
 
@@ -38,7 +38,7 @@ export async function GalleryDemo() {
     <PlayableGif
       src={`${basePath}/generated/media/gallery.gif`}
       component="a galeria de componentes"
-      keys="↓ ↓ ↓, t, t, Esc"
+      keys={OVERVIEW_KEYS}
       width={size.value.width}
       height={size.value.height}
     />

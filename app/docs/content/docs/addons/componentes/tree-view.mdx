@@ -1,0 +1,30 @@
+---
+title: TreeView
+description: Árvore com ramos indentados.
+---
+
+`TreeView` desenha uma hierarquia com ramos (`├─`, `└─`) e filhos indentados.
+
+## Quando usar
+
+Use para estruturas aninhadas: diretórios, dependências, grupos.
+
+Para registros planos, use [`DataTable`](/docs/addons/componentes/data-table/).
+
+## Exemplo
+
+<ExampleCode file="tree-view.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="TreeView" />
+
+Para ver ao vivo: `modular-cli showcase demo TreeView`.
+
+## Props
+
+<ComponentProps component="TreeView" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `TreeView`](/docs/referencia/api/tui-components/TreeView/).

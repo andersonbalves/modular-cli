@@ -20,6 +20,7 @@ export interface Reflection {
   typeParameter?: Reflection[];
   defaultValue?: string;
   default?: ReflectedType;
+  sources?: { line: number }[];
   comment?: {
     summary?: CommentPart[];
     blockTags?: { tag: string; content: CommentPart[] }[];

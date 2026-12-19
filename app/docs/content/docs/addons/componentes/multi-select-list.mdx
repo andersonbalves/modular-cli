@@ -1,0 +1,39 @@
+---
+title: MultiSelectList
+description: Lista de escolha múltipla.
+---
+
+`MultiSelectList` deixa a pessoa marcar vários itens. `onSubmit` recebe os valores marcados quando ela pressiona Enter.
+
+## Quando usar
+
+Use quando a pessoa pode escolher zero, uma ou várias opções.
+
+Para uma única escolha, use [`SelectList`](/docs/addons/componentes/select-list/).
+
+## Exemplo
+
+<ExampleCode file="multi-select-list.tsx" />
+
+## Teclas
+
+O componente lê o teclado só enquanto `isFocused` é verdadeiro (o padrão).
+
+| Tecla | Ação |
+| :--- | :--- |
+| `↑`/`↓` ou `k`/`j` | move o destaque |
+| `PageUp`/`PageDown` | pula uma página da lista |
+| `Home`/`End` | vai ao primeiro ou ao último item |
+| `Espaço` | marca ou desmarca o item destacado |
+| `a` | marca ou desmarca todos |
+| `Enter` | chama `onSubmit` com os valores marcados |
+
+<ComponentDemo symbol="MultiSelectList" />
+
+Para ver ao vivo: `modular-cli showcase demo MultiSelectList`.
+
+## Props
+
+<ComponentProps component="MultiSelectList" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `MultiSelectList`](/docs/referencia/api/tui-components/MultiSelectList/).

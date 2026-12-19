@@ -1,4 +1,4 @@
-import { validateManifest, type CommandDefinition } from "@modular-cli/sdk";
+import { validateManifest, type CommandDefinition, type ExecutionEnv } from "@modular-cli/sdk";
 import { createTestContext, runCommand } from "@modular-cli/sdk/testing";
 import { describe, expect, test } from "vitest";
 import manifest from "./index.js";
@@ -14,11 +14,12 @@ describe("@modular-cli/addon-showcase manifest", () => {
     expect(validateManifest(manifest).isOk()).toBe(true);
   });
 
-  test("REQ-SHOW-02 exposes the six commands", () => {
+  test("REQ-SHOW-02 exposes the seven commands", () => {
     expect(manifest.commands.map(({ path }) => path.join(" ")).toSorted()).toEqual(
       [
         "showcase blocks",
         "showcase catalog",
+        "showcase demo",
         "showcase errors",
         "showcase gallery",
         "showcase progress",
@@ -27,7 +28,7 @@ describe("@modular-cli/addon-showcase manifest", () => {
     );
   });
 
-  test("REQ-SHOW-02 gallery is view-only and the others are headless only", () => {
+  test("REQ-SHOW-02 gallery is view-only and the others but demo are headless only", () => {
     expect(cmd("gallery").loadHeadless).toBeUndefined();
     expect(typeof cmd("gallery").loadTui).toBe("function");
     for (const name of ["catalog", "blocks", "progress", "spinner", "errors"]) {
@@ -52,6 +53,30 @@ describe("@modular-cli/addon-showcase manifest", () => {
     )._unsafeUnwrapErr();
     expect(error.category).toBe("VALIDATION");
     expect(error.code).toBe("TUI_REQUIRED");
+  });
+
+  test("REQ-SHOW-10 demo takes one required component and has both loaders", async () => {
+    const demo = cmd("demo");
+    expect(demo.args).toEqual([expect.objectContaining({ name: "component", required: true })]);
+    expect(typeof (await demo.loadTui!()).View).toBe("function");
+    expect(typeof (await demo.loadHeadless!()).execute).toBe("function");
+  });
+
+  test("REQ-SHOW-10 demo opens the TUI only for a catalog component on a terminal", () => {
+    const terminal: ExecutionEnv = {
+      isTty: true,
+      isCi: false,
+      jsonOutput: false,
+      forceNoTui: false,
+      simulateTui: false,
+    };
+    const mode = (component: string, env: ExecutionEnv = terminal) =>
+      cmd("demo").resolveMode?.({ args: { component }, options: {} }, env);
+    expect(mode("SelectList")).toBe("tui");
+    expect(mode("Nope")).toBe("headless");
+    expect(mode("block:table")).toBe("headless");
+    expect(mode("SelectList", { ...terminal, isCi: true })).toBe("headless");
+    expect(mode("SelectList", { ...terminal, jsonOutput: true })).toBe("headless");
   });
 
   test("REQ-SHOW-07 the options carry their types", () => {

@@ -16,6 +16,7 @@ import {
   overviewScenario,
   parseCatalogComponents,
 } from "../../../../domain/documentation/gifs/gif-scenarios.ts";
+import { trimLeadingBlank } from "../../../../domain/documentation/gifs/trim-leading-blank.ts";
 import {
   checkUniformLandscape,
   gifFileName,
@@ -85,7 +86,9 @@ export async function generateComponentGifs(request: GifRequest): Promise<GifRes
     for (const { scenario, file } of jobs) {
       const recording: Recording = await captureScenario(workspace, scenario);
       const cast = join(casts, `${scenario.id}.cast`);
-      await writeFile(cast, asciicast(recording, scenario.id));
+      // The GIF starts on the first painted frame, never on the empty terminal (REQ-GIF-03).
+      const events = trimLeadingBlank(recording.events, recording.screens);
+      await writeFile(cast, asciicast({ ...recording, events }, scenario.id));
       const gif = join(staging, file);
       const converted = await convertCast({
         command: converter,

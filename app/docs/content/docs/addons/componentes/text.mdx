@@ -1,0 +1,30 @@
+---
+title: Text
+description: Texto colorido por token semântico, nunca por cor literal.
+---
+
+`Text` escreve texto com a cor de um token do tema (`tone`) e, se quiser, em negrito. É a base de todo texto das telas.
+
+## Quando usar
+
+Use para qualquer texto: `text.secondary` para detalhes, `text.muted` para próximos passos, `status.*` para estados.
+
+Para um estado com símbolo e rótulo, use [`StatusAlert`](/docs/addons/componentes/status-alert/) ou [`Badge`](/docs/addons/componentes/badge/): o significado não pode depender só da cor.
+
+## Exemplo
+
+<ExampleCode file="text.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="Text" />
+
+Para ver ao vivo: `modular-cli showcase demo Text`.
+
+## Props
+
+<ComponentProps component="Text" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `Text`](/docs/referencia/api/tui-components/Text/).

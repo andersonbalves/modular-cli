@@ -4,9 +4,11 @@ import { Text } from "../data-display/data-display.js";
 import { Panel } from "../layout/layout.js";
 
 export interface AddonErrorBoundaryProps {
+  /** Id of the Addon whose view this boundary wraps; it goes into the reported error. */
   readonly addonId: string;
   /** Receives `INTERNAL/UNEXPECTED_FAILURE` for the render error; the host decides what to do with it. */
   readonly onError?: (error: CliError) => void;
+  /** The Addon view to protect. */
   readonly children?: ReactNode;
 }
 

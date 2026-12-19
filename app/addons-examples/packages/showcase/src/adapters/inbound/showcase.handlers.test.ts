@@ -1,11 +1,12 @@
 import { BLOCK_KINDS, EXIT_CODES, exitCodeOf } from "@modular-cli/sdk";
 import { createTestContext, renderBlocks, type UiEvent } from "@modular-cli/sdk/testing";
 import { describe, expect, test } from "vitest";
-import { CATALOG } from "../../domain/catalog.js";
+import { CATALOG, COMPONENT_ENTRIES } from "../../domain/catalog.js";
 import { ERROR_DEMO_CATEGORIES } from "../../domain/error-demos.js";
 import {
   blocksHandler,
   catalogHandler,
+  demoHandler,
   errorsHandler,
   progressHandler,
   spinnerHandler,
@@ -142,5 +143,32 @@ describe("showcase errors", () => {
       expect(exitCodeOf(error)).toBe(2);
       for (const id of ERROR_DEMO_CATEGORIES) expect(error.message).toContain(id);
     }
+  });
+});
+
+describe("showcase demo", () => {
+  const demo = (component: string | undefined) =>
+    demoHandler.execute({ args: { component }, options: {} }, ctx());
+
+  test("REQ-SHOW-10 an unknown component fails as VALIDATION and lists the names", async () => {
+    const error = (await demo("Nope"))._unsafeUnwrapErr();
+    expect(error.category).toBe("VALIDATION");
+    expect(error.code).toBe("UNKNOWN_COMPONENT");
+    expect(exitCodeOf(error)).toBe(2);
+    expect(error.message).toContain("Nope");
+    const names = COMPONENT_ENTRIES.map(({ id }) => id);
+    for (const name of names) expect(error.message).toContain(name);
+    expect(error.details).toEqual({ components: names.join(", ") });
+  });
+
+  test("REQ-SHOW-10 a block or ui entry is not a component", async () => {
+    expect((await demo("block:table"))._unsafeUnwrapErr().code).toBe("UNKNOWN_COMPONENT");
+  });
+
+  test("REQ-SHOW-10 a known component without a terminal fails as TUI_REQUIRED", async () => {
+    const error = (await demo("SelectList"))._unsafeUnwrapErr();
+    expect(error.category).toBe("VALIDATION");
+    expect(error.code).toBe("TUI_REQUIRED");
+    expect(exitCodeOf(error)).toBe(2);
   });
 });

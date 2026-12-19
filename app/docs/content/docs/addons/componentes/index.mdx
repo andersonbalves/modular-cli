@@ -1,0 +1,29 @@
+---
+title: Componentes TUI
+description: Um guia por componente de @modular-cli/tui-components, com exemplo, teclas, demonstração e props.
+---
+
+Os componentes de `@modular-cli/tui-components` montam as telas interativas de um Addon. Cada guia diz para que o componente serve, quando preferir outro, traz um exemplo que compila, as teclas que ele lê, uma demonstração gravada e a tabela de props gerada do código.
+
+<GalleryDemo />
+
+| Componente | Tipo | Para que serve |
+| :--- | :--- | :--- |
+| [`Stack`](/docs/addons/componentes/stack/) | Layout | Empilha os filhos, um sob o outro. |
+| [`Row`](/docs/addons/componentes/row/) | Layout | Coloca os filhos lado a lado. |
+| [`Panel`](/docs/addons/componentes/panel/) | Layout | Moldura com título e cor de borda semântica. |
+| [`Divider`](/docs/addons/componentes/divider/) | Layout | Linha horizontal da largura do contêiner. |
+| [`KeyHintBar`](/docs/addons/componentes/key-hint-bar/) | Layout | Barra com as teclas que funcionam na tela. |
+| [`Text`](/docs/addons/componentes/text/) | Dados | Texto colorido por token semântico, nunca por cor literal. |
+| [`Badge`](/docs/addons/componentes/badge/) | Dados | Etiqueta curta de estado. |
+| [`StatusAlert`](/docs/addons/componentes/status-alert/) | Dados | Linha de status; símbolo e rótulo carregam o sentido sem cor. |
+| [`Spinner`](/docs/addons/componentes/spinner/) | Dados | Indicador animado de trabalho em andamento. |
+| [`DataTable`](/docs/addons/componentes/data-table/) | Dados | Tabela que sempre cabe no terminal. |
+| [`TreeView`](/docs/addons/componentes/tree-view/) | Dados | Árvore com ramos indentados. |
+| [`ProgressBar`](/docs/addons/componentes/progress-bar/) | Dados | Barra de progresso; sem total, fica indeterminada e anima. |
+| [`TaskList`](/docs/addons/componentes/task-list/) | Dados | Tarefas com um estado cada; a que roda é animada. |
+| [`SelectList`](/docs/addons/componentes/select-list/) | Entrada | Lista de escolha única. |
+| [`MultiSelectList`](/docs/addons/componentes/multi-select-list/) | Entrada | Lista de escolha múltipla. |
+| [`TextInput`](/docs/addons/componentes/text-input/) | Entrada | Campo de texto de uma linha. |
+
+Para montar a tela que usa esses componentes, veja [telas interativas (TUI)](/docs/addons/tui/). Para vê-los no seu terminal, rode `modular-cli showcase gallery` ou `modular-cli showcase demo <Componente>` da [vitrine](/docs/addons/showcase/).

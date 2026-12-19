@@ -1,0 +1,30 @@
+---
+title: StatusAlert
+description: Linha de status; símbolo e rótulo carregam o sentido sem cor.
+---
+
+`StatusAlert` escreve uma linha de status com símbolo, rótulo e mensagem (`✔ Sucesso: …`), igual ao bloco `status` da saída headless.
+
+## Quando usar
+
+Use para o resultado de uma ação ou um aviso que a pessoa precisa ler.
+
+Para um estado em uma palavra ao lado de um item, use [`Badge`](/docs/addons/componentes/badge/). Para um aviso com mais conteúdo, use [`Panel`](/docs/addons/componentes/panel/) com `tone`.
+
+## Exemplo
+
+<ExampleCode file="status-alert.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="StatusAlert" />
+
+Para ver ao vivo: `modular-cli showcase demo StatusAlert`.
+
+## Props
+
+<ComponentProps component="StatusAlert" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `StatusAlert`](/docs/referencia/api/tui-components/StatusAlert/).

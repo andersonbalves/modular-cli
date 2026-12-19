@@ -1,5 +1,7 @@
 export interface TreeNode {
+  /** Text of the node. */
   readonly label: string;
+  /** Child nodes, drawn indented under this one. */
   readonly children?: readonly TreeNode[];
 }
 

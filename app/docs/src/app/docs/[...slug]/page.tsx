@@ -3,6 +3,9 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import { notFound } from "next/navigation";
 import { CommandIndex } from "../../../components/reference/command-index";
 import { GalleryDemo } from "../../../components/reference/component-demo";
+import { ApiTypeTable, ComponentProps } from "../../../components/reference/type-tables";
+import { ExampleCode } from "../../../components/reference/example-code";
+import { ComponentDemo } from "../../../components/reference/component-demo";
 import { Terminal } from "../../../components/terminal/terminal";
 import { Mermaid } from "../../../components/mermaid/mermaid";
 import { ModuleNavigation } from "../../../components/module/module-navigation";
@@ -39,6 +42,10 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
             Terminal,
             CommandIndex,
             GalleryDemo,
+            ApiTypeTable,
+            ComponentProps,
+            ComponentDemo,
+            ExampleCode,
             ModuleNavigation,
             Tab,
             Tabs,

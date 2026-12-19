@@ -6,7 +6,17 @@ export const isValidEnvName = (value: unknown): value is string =>
 
 /** What an addon asks for in its manifest. A request only: the host decides what is granted. */
 export interface PermissionDeclaration {
+  /**
+   * Whether the Addon uses the signed-in session through `context.auth`.
+   *
+   * @defaultValue `false`
+   */
   readonly auth?: boolean;
+  /**
+   * Names of the environment variables the Addon reads, matching `^[A-Z_][A-Z0-9_]*$`.
+   *
+   * @defaultValue `[]`
+   */
   readonly env?: readonly string[];
 }
 

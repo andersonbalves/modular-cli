@@ -1,0 +1,30 @@
+---
+title: Spinner
+description: Indicador animado de trabalho em andamento.
+---
+
+`Spinner` anima um indicador com um rótulo opcional enquanto algo acontece.
+
+## Quando usar
+
+Use enquanto espera algo sem duração conhecida, como uma chamada de rede.
+
+Quando o total é conhecido, use [`ProgressBar`](/docs/addons/componentes/progress-bar/). Para várias etapas, use [`TaskList`](/docs/addons/componentes/task-list/).
+
+## Exemplo
+
+<ExampleCode file="spinner.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="Spinner" />
+
+Para ver ao vivo: `modular-cli showcase demo Spinner`.
+
+## Props
+
+<ComponentProps component="Spinner" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `Spinner`](/docs/referencia/api/tui-components/Spinner/).

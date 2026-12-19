@@ -1,0 +1,30 @@
+---
+title: Stack
+description: Empilha os filhos, um sob o outro.
+---
+
+`Stack` é a coluna básica de uma tela: cada filho ocupa uma linha (ou mais) abaixo do anterior, com `gap` linhas vazias entre eles.
+
+## Quando usar
+
+Use para montar a estrutura vertical de uma tela: título, conteúdo e rodapé.
+
+Para colocar itens lado a lado, use [`Row`](/docs/addons/componentes/row/). Para emoldurar um grupo com título, use [`Panel`](/docs/addons/componentes/panel/).
+
+## Exemplo
+
+<ExampleCode file="stack.tsx" />
+
+## Teclas
+
+Nenhuma. O componente não lê o teclado; quem decide as teclas da tela é a sua `View`, com `useKeybindings`.
+
+<ComponentDemo symbol="Stack" />
+
+Para ver ao vivo: `modular-cli showcase demo Stack`.
+
+## Props
+
+<ComponentProps component="Stack" />
+
+A assinatura completa e os tipos relacionados estão na [referência de `Stack`](/docs/referencia/api/tui-components/Stack/).

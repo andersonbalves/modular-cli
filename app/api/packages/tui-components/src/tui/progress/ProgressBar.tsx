@@ -4,12 +4,21 @@ import { Text } from "../data-display/data-display.js";
 import { useTerminalColumns } from "../providers/TerminalProvider.js";
 
 export interface ProgressBarProps {
-  /** Clamped to `[0, total]`. */
+  /**
+   * Progress so far, clamped to `[0, total]`.
+   *
+   * @defaultValue `0`
+   */
   readonly value?: number;
   /** A positive integer. Without it the bar is indeterminate and animates. */
   readonly total?: number;
+  /** Text shown before the bar. */
   readonly label?: string;
-  /** Width in columns. Default: the terminal width. */
+  /**
+   * Width in columns.
+   *
+   * @defaultValue the terminal width
+   */
   readonly width?: number;
 }
 

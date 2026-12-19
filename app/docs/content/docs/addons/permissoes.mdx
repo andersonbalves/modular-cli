@@ -23,6 +23,10 @@ export default defineAddon({
 });
 ```
 
+`permissions` é um `PermissionDeclaration`:
+
+<ApiTypeTable package="sdk" name="PermissionDeclaration" />
+
 ## O que cada nível recebe
 
 | Permissão | `builtin` e `official` | `community` (inclui `.tgz` e diretórios de desenvolvimento) |
@@ -42,6 +46,10 @@ Um diretório em `MODULAR_CLI_DEV_ADDONS` é `community` e sem concessões: `aut
 const token = context.config.getEnv("SKILLS_TOKEN"); // só variáveis concedidas
 const resposta = await context.auth.fetch(url);      // nunca expõe o token
 ```
+
+Para exigir escopos, passe um `SessionRequirement` para `context.auth.requireSession` ou `context.auth.withSession`:
+
+<ApiTypeTable package="sdk" name="SessionRequirement" />
 
 `auth.fetch` devolve `Ok(Response)` para todo status HTTP: verifique `response.ok` e decodifique o corpo como `unknown`. As falhas de autenticação têm códigos estáveis:
 

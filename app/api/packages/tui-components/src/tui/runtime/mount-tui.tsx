@@ -15,13 +15,27 @@ import { KeymapProvider } from "../providers/KeymapProvider.js";
 import { ThemeProvider } from "../providers/ThemeProvider.js";
 
 export interface MountTuiOptions {
+  /** Id of the Addon that owns the view; used for key conflicts and errors. */
   readonly addonId: string;
+  /** The Addon view component to render. */
   readonly view: TuiView;
+  /** Parsed arguments and options of the command, passed to the view. */
   readonly input: CommandInput;
+  /** The Addon context (config, logger, session...) passed to the view. */
   readonly context: AddonContext;
   /** Theme name. Default: the CLI setting from `context.config`. */
   readonly theme?: string;
+  /**
+   * Stream Ink renders to.
+   *
+   * @defaultValue `process.stdout`
+   */
   readonly stdout?: NodeJS.WriteStream;
+  /**
+   * Stream Ink reads keys from.
+   *
+   * @defaultValue `process.stdin`
+   */
   readonly stdin?: NodeJS.ReadStream;
   /** Environment to read `NO_COLOR` from. Default `process.env`. */
   readonly env?: Readonly<Record<string, string | undefined>>;
