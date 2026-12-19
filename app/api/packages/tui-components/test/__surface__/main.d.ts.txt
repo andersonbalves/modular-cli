@@ -54,6 +54,8 @@ export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/Task
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { Collapsible, type CollapsibleProps } from "./tui/layout/Collapsible.js";
+export { DiffView, type DiffViewProps } from "./tui/data-display/DiffView.js";
 export { Markdown, type MarkdownProps } from "./tui/data-display/Markdown.js";
 export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
 export type { CompletionItem, CompletionTrigger } from "./tui/inputs/prompt-completion.js";
@@ -143,6 +145,36 @@ export declare const TreeView: ({ nodes, }: {
 /** Root nodes; each one draws its children indented under it. */
 readonly nodes: readonly TreeNode[];
 }) => import("react").JSX.Element;
+
+// tui/data-display/DiffView.d.ts
+export interface DiffViewProps {
+/** Path shown in the header. */
+readonly path: string;
+/** Text before the change; leave it out for a new file. */
+readonly oldText?: string | undefined;
+/** Text after the change. */
+readonly newText: string;
+/**
+* Unchanged lines shown around each change.
+*
+* @defaultValue `3`
+*/
+readonly context?: number;
+/**
+* Most lines to draw; the rest is cut with a line saying how many are hidden.
+*
+* @defaultValue `30`
+*/
+readonly maxLines?: number;
+/**
+* Width to cut lines at.
+*
+* @defaultValue the terminal width
+*/
+readonly width?: number;
+}
+/** Unified hunks with line numbers; `+` and `-` mark changes in addition to color (REQ-TUI-14). */
+export declare const DiffView: ({ path, oldText, newText, context, maxLines, width, }: DiffViewProps) => import("react").JSX.Element;
 
 // tui/data-display/Markdown.d.ts
 export interface MarkdownProps {
@@ -303,6 +335,21 @@ readonly onSubmit?: (value: string) => void;
 readonly isFocused?: boolean;
 }
 export declare const TextInput: ({ initialValue, placeholder, onChange, onSubmit, isFocused, }: TextInputProps) => import("react").JSX.Element;
+
+// tui/layout/Collapsible.d.ts
+import type { ReactNode } from "react";
+export interface CollapsibleProps {
+/** One line shown next to the marker. */
+readonly summary: string;
+/** Whether the children show. The view owns the state and flips it with a key of its choice. */
+readonly expanded: boolean;
+/** How many lines the children have; shown while collapsed so people know what is hidden. */
+readonly hiddenLines?: number;
+/** What the summary hides. */
+readonly children?: ReactNode;
+}
+/** A summary line with an expand marker (`▸` collapsed, `▾` expanded) over its children (REQ-TUI-15). */
+export declare const Collapsible: ({ summary, expanded, hiddenLines, children }: CollapsibleProps) => import("react").JSX.Element;
 
 // tui/layout/layout.d.ts
 import type { ReactNode } from "react";

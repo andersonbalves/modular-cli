@@ -1,7 +1,9 @@
 AddonErrorBoundary
 Badge
+Collapsible
 DEFAULT_THEME
 DataTable
+DiffView
 Divider
 KeyHintBar
 KeymapProvider
