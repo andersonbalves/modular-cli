@@ -27,7 +27,7 @@ describe("REQ-POL-01/02 embedded policy", () => {
   });
 
   test("a community ceiling with auth is rejected with INVALID_POLICY (what the gate protects against)", () => {
-    const broken = { ...embeddedPolicy, communityCeiling: { auth: true, env: [] } };
+    const broken = { ...embeddedPolicy, communityCeiling: { auth: true, env: [], spawn: [] } };
     const error = validatePolicy(broken)._unsafeUnwrapErr();
     expect(error.code).toBe("INVALID_POLICY");
   });

@@ -7,6 +7,8 @@ export type AddonOrigin = "registry" | "tarball" | "local";
 export interface PermissionCeiling {
   readonly auth: boolean;
   readonly env: readonly string[];
+  /** Executable names the source may start; the single entry `"*"` allows any valid name. */
+  readonly spawn: readonly string[];
 }
 
 export interface PolicyModuleView {
@@ -32,6 +34,8 @@ export interface PackageDescription {
   readonly declared: PermissionDeclaration;
   /** Environment variables the user granted (only meaningful for community addons). */
   readonly grantedEnv?: readonly string[];
+  /** Executables the user granted (only meaningful for community addons). */
+  readonly grantedSpawn?: readonly string[];
 }
 
 export interface PermissionEvaluation {

@@ -32,7 +32,7 @@ const sampleInstalled: readonly InstalledAddonView[] = [
     trustTier: "official",
     enabled: true,
     declared: { env: [] },
-    effective: { auth: false, env: [] },
+    effective: { auth: false, env: [], spawn: [] },
     cache: { status: "valid" },
   },
   {
@@ -43,7 +43,7 @@ const sampleInstalled: readonly InstalledAddonView[] = [
     trustTier: "community",
     enabled: true,
     declared: { env: ["TOKEN"] },
-    effective: { auth: false, env: ["TOKEN"] },
+    effective: { auth: false, env: ["TOKEN"], spawn: [] },
     cache: { status: "invalid", errorCode: "INVALID_MANIFEST" },
   },
 ];
@@ -61,8 +61,8 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
         origin: "registry",
         resolvedHost: "localhost:48873",
         declared: { env: [] },
-        effective: { auth: false, env: [] },
-        ceiling: { auth: false, env: [] },
+        effective: { auth: false, env: [], spawn: [] },
+        ceiling: { auth: false, env: [], spawn: [] },
         existingGrant: [],
         requiresConsent: false,
       },
@@ -85,16 +85,18 @@ const makeFakeModuleContext = (overrides: Partial<AddonAdminPort> = {}) => {
   };
 
   const policy: PolicyView = {
-    modules: [{ packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } }],
+    modules: [
+      { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [], spawn: [] } },
+    ],
     catalog: [],
     trustedRegistries: ["localhost:48873"],
     allowAddonInstall: true,
     allowCommunityAddons: true,
-    communityCeiling: { auth: false, env: ["TOKEN"] },
+    communityCeiling: { auth: false, env: ["TOKEN"], spawn: [] },
     telemetry: { auditAlwaysOn: true },
     evaluate: () => ({
       trustTier: "community",
-      effective: { auth: false, env: [] },
+      effective: { auth: false, env: [], spawn: [] },
       aboveCeiling: [],
     }),
   };

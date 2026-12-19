@@ -60,7 +60,7 @@ const sampleState: Readonly<Record<string, AddonStateEntry>> = {
     origin: "registry",
     selector: "^1.0.0",
     installedAt: "2026-01-01T00:00:00.000Z",
-    grants: { env: ["TOKEN"] },
+    grants: { env: ["TOKEN"], spawn: [] },
   },
 };
 
@@ -234,7 +234,7 @@ describe("REQ-INST-04/08/11/12 journal recovery and fail-closed boot", () => {
               trustedRegistries: ["localhost:48873"],
               allowAddonInstall: true,
               allowCommunityAddons: true,
-              communityCeiling: { auth: false, env: [] },
+              communityCeiling: { auth: false, env: [], spawn: [] },
             }),
         },
         home,

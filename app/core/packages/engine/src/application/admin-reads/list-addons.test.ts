@@ -7,7 +7,7 @@ const source = {
   trustTier: "community",
   enabled: false,
   declared: {},
-  effective: { auth: false, env: [] },
+  effective: { auth: false, env: [], spawn: [] },
   cache: { status: "valid" },
 } as unknown as CommandSource;
 
@@ -21,8 +21,8 @@ describe("REQ-MOD-03 installed addon views", () => {
         trustTier: "community",
         enabled: false,
         declared: {},
-        granted: { env: [] },
-        effective: { auth: false, env: [] },
+        granted: { env: [], spawn: [] },
+        effective: { auth: false, env: [], spawn: [] },
         cache: { status: "valid" },
       },
     ]);

@@ -77,13 +77,15 @@ export const commitPrepared = async (
     for (const item of prepared.items) {
       const grantedEnv = grantedByPackage.get(item.packageName) ?? [];
       const existing = currentState[item.packageName];
+      // An update keeps the executables already granted; new ones need consent (REQ-INST-07).
+      const grantedSpawn = existing?.grants.spawn ?? [];
       nextState[item.packageName] = {
         enabled: existing?.enabled ?? true,
         origin: item.origin,
         ...(item.source === undefined ? {} : { source: item.source }),
         ...(item.selector === undefined ? {} : { selector: item.selector }),
         installedAt,
-        grants: { env: [...grantedEnv] },
+        grants: { env: [...grantedEnv], spawn: [...grantedSpawn] },
       };
       currentCacheEntries[item.packageName] = {
         key: item.cacheKey,
@@ -96,6 +98,7 @@ export const commitPrepared = async (
         origin: item.origin,
         declared: item.declared,
         grantedEnv,
+        grantedSpawn,
       });
       views.push({
         packageName: item.packageName,

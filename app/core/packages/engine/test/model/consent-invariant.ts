@@ -12,7 +12,7 @@ export const consentCeilingProperty = (decide: typeof decideConsent) => {
       packageName: "@community/demo",
       tier: "community",
       declared: { env: declared },
-      ceiling: { auth: false, env: ceiling },
+      ceiling: { auth: false, env: ceiling, spawn: [] },
       previous,
       trust: true,
       grantEnv: granted,

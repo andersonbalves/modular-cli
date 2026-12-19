@@ -8,8 +8,8 @@ const preview: ConsentPreview = {
   trustTier: "community",
   origin: "registry",
   declared: { env: ["A", "B"] },
-  effective: { auth: false, env: [] },
-  ceiling: { auth: false, env: ["*"] },
+  effective: { auth: false, env: [], spawn: [] },
+  ceiling: { auth: false, env: ["*"], spawn: [] },
   existingGrant: ["A"],
   requiresConsent: true,
 };

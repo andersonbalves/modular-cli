@@ -155,7 +155,7 @@ const run = async (deps: BootDeps, input: BootInput): Promise<Result<BootResult,
     ? Object.fromEntries(
         Object.entries(state.entries).map(([pkg, entry]) => [
           pkg,
-          { ...entry, grants: { env: [] } },
+          { ...entry, grants: { env: [], spawn: [] } },
         ]),
       )
     : state.entries;

@@ -21,7 +21,7 @@ export interface InstalledAddonView {
   readonly enabled: boolean;
   readonly installedAt?: string;
   readonly declared: PermissionDeclaration;
-  readonly granted?: { readonly env: readonly string[] };
+  readonly granted?: { readonly env: readonly string[]; readonly spawn: readonly string[] };
   readonly effective: GrantedPermissions;
   readonly cache: CacheStatus;
 }
@@ -92,6 +92,6 @@ export interface AddonAdminPort {
   setEnabled(packageName: string, enabled: boolean): ResultAsync<void, CliError>;
   setGrants(
     packageName: string,
-    grants: { readonly env: readonly string[] },
+    grants: { readonly env: readonly string[]; readonly spawn?: readonly string[] },
   ): ResultAsync<void, CliError>;
 }

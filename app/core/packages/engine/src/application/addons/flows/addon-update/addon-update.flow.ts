@@ -231,6 +231,7 @@ export const prepareUpdate = async (
       if (postGate.isErr()) return cleanupAndFail(postGate.error);
 
       const existingGrant = state[stagedPkg.packageName]?.grants.env ?? [];
+      const existingSpawnGrant = state[stagedPkg.packageName]?.grants.spawn ?? [];
       const ceiling = ceilingFor(deps.policy, { packageName: stagedPkg.packageName, trustTier });
       const evaluated = effectivePermissions(deps.policy, {
         packageName: stagedPkg.packageName,
@@ -238,6 +239,7 @@ export const prepareUpdate = async (
         origin: "registry",
         declared: inspected.value.permissions,
         grantedEnv: existingGrant,
+        grantedSpawn: existingSpawnGrant,
       });
 
       items.push({

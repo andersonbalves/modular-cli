@@ -24,6 +24,7 @@ export interface CommandSource {
   readonly trustTier: TrustTier;
   readonly declared: PermissionDeclaration;
   readonly grantedEnv?: readonly string[];
+  readonly grantedSpawn?: readonly string[];
   readonly effective: GrantedPermissions;
   /** Declared permissions above the ceiling (audited when the source runs). */
   readonly aboveCeiling: readonly string[];
@@ -78,6 +79,7 @@ const releaseSource = (
     origin: "registry",
     declared: manifest.permissions,
     grantedEnv: [],
+    grantedSpawn: [],
   });
   return {
     kind,
@@ -99,6 +101,7 @@ const communitySource = (
   origin: AddonOrigin,
   manifest: ManifestData,
   grantedEnv: readonly string[],
+  grantedSpawn: readonly string[],
 ): CommandSource => {
   const { effective, aboveCeiling } = effectivePermissions(policy, {
     packageName: base.packageName,
@@ -106,6 +109,7 @@ const communitySource = (
     origin,
     declared: manifest.permissions,
     grantedEnv,
+    grantedSpawn,
   });
   return {
     ...base,
@@ -164,6 +168,7 @@ export const buildSources = (input: SourceInput): Sources => {
       origin: addon.origin,
       declared: manifest.permissions,
       grantedEnv: addon.grantedEnv,
+      grantedSpawn: addon.grantedSpawn,
     });
     const view: CommandSource = {
       kind: "installed",
@@ -173,6 +178,7 @@ export const buildSources = (input: SourceInput): Sources => {
       trustTier,
       declared: manifest.permissions,
       grantedEnv: addon.grantedEnv,
+      grantedSpawn: addon.grantedSpawn,
       effective,
       aboveCeiling,
       manifest,
@@ -233,6 +239,7 @@ export const buildSources = (input: SourceInput): Sources => {
           { kind: "dev", packageName: dev.packageName, directory: dev.directory },
           "local",
           dev.outcome.manifest,
+          [],
           [],
         ),
       );

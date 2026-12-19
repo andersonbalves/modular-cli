@@ -9,7 +9,7 @@ const item = {
   resolvedHost: "h",
   declared: {},
   effective: { auth: false, env: [] },
-  ceiling: { auth: false, env: [] },
+  ceiling: { auth: false, env: [], spawn: [] },
   existingGrant: [],
   requiresConsent: true,
   selector: "*",

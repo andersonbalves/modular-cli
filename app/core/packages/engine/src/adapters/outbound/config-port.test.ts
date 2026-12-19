@@ -5,7 +5,7 @@ const make = (env: string[], denied: string[] = []) =>
   createConfigPort({
     env: { TOKEN: "t", OTHER: "o" },
     cwd: "/work",
-    permissions: { auth: false, env },
+    permissions: { auth: false, env, spawn: [] },
     cliSettings: { theme: "dark", telemetryEnabled: true },
     addonSettings: { limit: 3, token: "secret-t" },
     onEnvDenied: (name) => denied.push(name),

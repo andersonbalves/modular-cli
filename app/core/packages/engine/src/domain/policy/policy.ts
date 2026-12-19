@@ -56,3 +56,6 @@ export const ANY_ENV = "*";
 
 export const ceilingAllowsEnv = (ceiling: PermissionCeiling, name: string): boolean =>
   ceiling.env.includes(ANY_ENV) || ceiling.env.includes(name);
+
+export const ceilingAllowsSpawn = (ceiling: PermissionCeiling, name: string): boolean =>
+  ceiling.spawn.includes(ANY_ENV) || ceiling.spawn.includes(name);

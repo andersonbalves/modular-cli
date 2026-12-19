@@ -259,6 +259,7 @@ export const prepareInstall = async (
     );
     const existingState = decodeState(stateText, deps.home.paths.addonsStateFile).entries;
     const existingGrant = existingState[stagedPkg.packageName]?.grants.env ?? [];
+    const existingSpawnGrant = existingState[stagedPkg.packageName]?.grants.spawn ?? [];
     const ceiling = ceilingFor(deps.policy, { packageName: stagedPkg.packageName, trustTier });
     const evaluated = effectivePermissions(deps.policy, {
       packageName: stagedPkg.packageName,
@@ -266,6 +267,7 @@ export const prepareInstall = async (
       origin,
       declared: inspected.value.permissions,
       grantedEnv: existingGrant,
+      grantedSpawn: existingSpawnGrant,
     });
 
     const item: PreparedPackageItem = {

@@ -1,4 +1,4 @@
-import { isValidEnvName } from "@modular-cli/sdk";
+import { isValidEnvName, isValidExecutableName } from "@modular-cli/sdk";
 import type { AddonOrigin } from "@modular-cli/module-api";
 import { warning, type HostWarning } from "./warnings.js";
 
@@ -11,7 +11,7 @@ export interface AddonStateEntry {
   readonly source?: string;
   readonly selector?: string;
   readonly installedAt: string;
-  readonly grants: { readonly env: readonly string[] };
+  readonly grants: { readonly env: readonly string[]; readonly spawn: readonly string[] };
 }
 
 export interface DecodedState {
@@ -61,6 +61,11 @@ const decodeEntry = (
   if (!Array.isArray(env) || !env.every((name) => isValidEnvName(name))) {
     return reject("grants.env deve listar nomes de variáveis válidos");
   }
+  // Absent in files written before `spawn` existed: it decodes as no grant.
+  const spawn = grants["spawn"] ?? [];
+  if (!Array.isArray(spawn) || !spawn.every((name) => isValidExecutableName(name))) {
+    return reject("grants.spawn deve listar nomes de executáveis válidos");
+  }
   if (raw["origin"] === "registry" && raw["selector"] === undefined) {
     warnings.push(
       warning(
@@ -78,7 +83,7 @@ const decodeEntry = (
       : {}),
     installedAt: raw["installedAt"],
     // Any `auth` grant in the file is ignored: community addons never receive it (ADR 0009).
-    grants: { env: [...(env as string[])] },
+    grants: { env: [...(env as string[])], spawn: [...(spawn as string[])] },
   };
 };
 

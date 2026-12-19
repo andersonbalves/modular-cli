@@ -12,9 +12,9 @@ const preview: ConsentPreview = {
   trustTier: "community",
   origin: "registry",
   resolvedHost: "registry.npmjs.org",
-  declared: { auth: false, env: ["API_KEY", "DEBUG_MODE"] },
-  effective: { auth: false, env: [] },
-  ceiling: { auth: false, env: ["*"] },
+  declared: { auth: false, env: ["API_KEY", "DEBUG_MODE"], spawn: [] },
+  effective: { auth: false, env: [], spawn: [] },
+  ceiling: { auth: false, env: ["*"], spawn: [] },
   existingGrant: [],
   requiresConsent: true,
 };
