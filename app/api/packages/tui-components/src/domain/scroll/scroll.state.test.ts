@@ -1,18 +1,14 @@
 import { describe, expect, test } from "vitest";
-import {
-  initialViewport,
-  reduceViewport,
-  type ViewportEvent,
-} from "./transcript-viewport.state.js";
+import { initialScroll, reduceScroll, type ScrollEvent } from "./scroll.state.js";
 
-const run = (events: readonly ViewportEvent[]) => events.reduce(reduceViewport, initialViewport);
-const measured = (content: number, viewport = 10): ViewportEvent => ({
+const run = (events: readonly ScrollEvent[]) => events.reduce(reduceScroll, initialScroll);
+const measured = (content: number, viewport = 10): ScrollEvent => ({
   type: "measured",
   content,
   viewport,
 });
 
-describe("REQ-AGENT-14 transcript scrolling", () => {
+describe("REQ-TUI-17/18 scroll area", () => {
   test("follows the bottom while new lines arrive", () => {
     expect(run([measured(30), measured(40)])).toMatchObject({ offset: 0, unseen: false });
   });
@@ -30,7 +26,7 @@ describe("REQ-AGENT-14 transcript scrolling", () => {
     const up = run([measured(30), { type: "pageUp" }, measured(34)]);
     expect(up).toMatchObject({ offset: 13, unseen: true });
     const back = [{ type: "pageDown" } as const, { type: "pageDown" } as const].reduce(
-      reduceViewport,
+      reduceScroll,
       up,
     );
     expect(back).toMatchObject({ offset: 0, unseen: false });
@@ -40,5 +36,11 @@ describe("REQ-AGENT-14 transcript scrolling", () => {
     expect(
       run([measured(30), { type: "pageUp" }, { type: "pageUp" }, measured(30, 25)]).offset,
     ).toBe(3);
+  });
+
+  test("a shorter area while scrolled up keeps the first visible line", () => {
+    // 30 lines, 10 rows, one page up: the first visible line is line 12 (offset 9).
+    const shrunk = run([measured(30), { type: "pageUp" }, measured(30, 8)]);
+    expect(30 - shrunk.offset - 8 + 1).toBe(12);
   });
 });
