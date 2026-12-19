@@ -24,7 +24,7 @@ See proposal.md for motivation. Current state that shapes the approach, all in `
 
 ## Decisions
 
-**1. Scan ADRs, keep slug overrides as data.** The importer reads `docs/adr/*.md`, keeps files whose `Status` is accepted (existing regex) and publishes them under `decisoes/`. The two historical slugs stay in a small override map so published links survive. Alternative: a list per ADR, rejected because it is the cause of the current gap. ADR 0012 is "partially superseded" and stays out until its status line is accepted again; ADR 0020 is proposed and stays out.
+**1. Scan ADRs, keep slug overrides as data.** The importer reads `docs/adr/*.md`, keeps files whose `Status` is accepted (existing regex) and publishes them under `decisoes/`. The two historical slugs stay in a small override map so published links survive. Alternative: a list per ADR, rejected because it is the cause of the current gap. A status that starts with "accepted" counts, so ADR 0012 ("accepted, partially superseded") stays published; ADR 0020 is proposed and stays out. The selection is a pure function in `domain/documentation/reference/decisions.ts`; the importer only reads files and writes pages.
 
 **2. Rewrite, then delete.** The six absorbed documents are deleted only in the task group that publishes their replacement, and `check-links` fails on links to removed files (REQ-DOC-12). `docs/CLI_STRUCTURE.mmd` is imported as a diagram instead of copied. `docs/ACP_WRAPPERS.md` is untouched and not imported.
 

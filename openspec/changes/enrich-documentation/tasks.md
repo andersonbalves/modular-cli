@@ -4,10 +4,10 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 1. ADR import by scan (REQ-DOC-06)
 
-- [ ] 1.1 Red: write `reviewed-content.test.ts` cases for a new accepted ADR, a proposed ADR, a superseded ADR and a malformed ADR over fixtures; first failing test is "publishes an accepted ADR absent from the old list". Verify they fail.
-- [ ] 1.2 Green: replace the fixed ADR list in `adapters/outbound/reference/reviewed-content.ts` with a scan of `docs/adr/`, keeping the 0018 and 0019 slug overrides as data; verify the tests pass and the built `arquitetura/gerado/decisoes/` lists 0013 to 0017 and 0021 once accepted, and omits 0020.
-- [ ] 1.3 Add a property test (`.pbt.test.ts`): any set of ADR files yields exactly the accepted ones, sorted, with unique routes; verify it passes.
-- [ ] 1.4 Update `docs/adr/README.md` index and the Architecture decisions index page text; verify `task docs:check` link check passes.
+- [x] 1.1 Red: write `reviewed-content.test.ts` cases for a new accepted ADR, a proposed ADR, a superseded ADR and a malformed ADR over fixtures; first failing test is "publishes an accepted ADR absent from the old list". Verify they fail.
+- [x] 1.2 Green: replace the fixed ADR list in `adapters/outbound/reference/reviewed-content.ts` with a scan of `docs/adr/`, keeping the 0018 and 0019 slug overrides as data; verify the tests pass and the built `arquitetura/gerado/decisoes/` lists 0013 to 0017 and 0021 once accepted, and omits 0020.
+- [x] 1.3 Add a property test (`.pbt.test.ts`): any set of ADR files yields exactly the accepted ones, sorted, with unique routes; verify it passes.
+- [x] 1.4 Update `docs/adr/README.md` index and the Architecture decisions index page text; verify `task docs:check` link check passes.
 
 ## 2. Capture planner and real-output scenarios (REQ-DOC-10)
 
@@ -19,8 +19,8 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 3. Imported diagrams (REQ-DOC-07)
 
-- [ ] 3.1 Red: test that a named diagram with a missing source fails with its path; verify it fails first.
-- [ ] 3.2 Green: add `docs/CLI_STRUCTURE.mmd` and the command execution, watch and self-update flow files to the diagram list; verify the test passes and each page renders with the diagram controls (existing viewer tests).
+- [x] 3.1 Red: test that a named diagram with a missing source fails with its path; verify it fails first.
+- [x] 3.2 Green: add `docs/CLI_STRUCTURE.mmd` and the command execution, watch and self-update flow files to the diagram list; verify the test passes and each page renders with the diagram controls (existing viewer tests).
 
 ## 4. Addon authoring track (REQ-DOC-08, REQ-DX-10, REQ-DX-12)
 
