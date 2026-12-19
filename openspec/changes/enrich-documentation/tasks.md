@@ -11,11 +11,11 @@ Every group lands its own tests and docs. All work is in `app/docs` unless a pat
 
 ## 2. Capture planner and real-output scenarios (REQ-DOC-10)
 
-- [ ] 2.1 Red: add planner tests in `scenario.test.ts` for the allowed-scenario table (Showcase catalog, same with `--json`, an unknown-command error, empty `addon list`), still rejecting arbitrary argv, environment and paths; first failing test is "accepts `showcase catalog`". Verify they fail.
-- [ ] 2.2 Green: replace the two hard-coded argument checks in `domain/documentation/capture/scenario.ts` with the fixed table and let `exitCode` be a number constrained per scenario; verify planner tests pass and Hello scenarios are unchanged.
-- [ ] 2.3 Extend the capture workspace build (`adapters/outbound/capture/prepare.ts`) to build the Showcase and pass it to the Host through the development Addon variable set by the adapter only; verify with an adapter integration test (`.int.test.ts`) that the variable is absent from scenario input and present in the child.
-- [ ] 2.4 Add the four scenarios to `scenarios/` with expectations taken from real output; verify `task docs:verify` passes at HEAD and fails when an expectation is altered.
-- [ ] 2.5 Update `capture-examples.flow.ts` flow diagram (`flow.mmd` or its descriptive-name replacement per the AGENTS naming rule), its README traceability table and ADR 0019's Consequences line on the allowlist; verify `pnpm run boundaries` passes.
+- [x] 2.1 Red: add planner tests in `scenario.test.ts` for the allowed-scenario table (Showcase catalog, same with `--json`, an unknown-command error, empty `addon list`), still rejecting arbitrary argv, environment and paths; first failing test is "accepts `showcase catalog`". Verify they fail.
+- [x] 2.2 Green: replace the two hard-coded argument checks in `domain/documentation/capture/scenario.ts` with the fixed table and let `exitCode` be a number constrained per scenario; verify planner tests pass and Hello scenarios are unchanged.
+- [x] 2.3 Extend the capture workspace build (`adapters/outbound/capture/prepare.ts`) to build the Showcase and pass it to the Host through the development Addon variable set by the adapter only; verify with an adapter integration test (`.int.test.ts`) that the variable is absent from scenario input and present in the child.
+- [x] 2.4 Add the four scenarios to `scenarios/` with expectations taken from real output; verify `task docs:verify` passes at HEAD and fails when an expectation is altered.
+- [x] 2.5 Update `capture-examples.flow.ts` flow diagram (`flow.mmd` or its descriptive-name replacement per the AGENTS naming rule), its README traceability table and ADR 0019's Consequences line on the allowlist; verify `pnpm run boundaries` passes.
 
 ## 3. Imported diagrams (REQ-DOC-07)
 

@@ -31,7 +31,7 @@ function secretValues(): readonly string[] {
     .map(([, value]) => value ?? "");
 }
 
-async function scenarioEnvironment(
+export async function scenarioEnvironment(
   workspace: CaptureWorkspace,
   scenario: Scenario,
 ): Promise<NodeJS.ProcessEnv> {
@@ -47,7 +47,10 @@ async function scenarioEnvironment(
     USERPROFILE: home,
     XDG_CONFIG_HOME: join(home, ".config"),
     MODULAR_CLI_HOME: cliHome,
-    MODULAR_CLI_DEV_ADDONS: join(workspace.snapshot, "app/addons-examples/packages/hello"),
+    // Set here, never by a scenario file: the planner rejects any environment key (ADR 0019).
+    MODULAR_CLI_DEV_ADDONS: ["hello", "showcase"]
+      .map((name) => join(workspace.snapshot, "app/addons-examples/packages", name))
+      .join(","),
     TERM: "xterm-256color",
     FORCE_COLOR: "1",
   });

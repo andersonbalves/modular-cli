@@ -13,7 +13,7 @@ const scenarioSchema = z.strictObject({
     .array(z.strictObject({ after: z.string().min(1).max(200), text: z.string().min(1).max(100) }))
     .max(4),
   expected: z.array(z.string().min(1).max(500)).min(1).max(20),
-  exitCode: z.literal(0),
+  exitCode: z.number().int().min(0).max(255),
 });
 const documentSchema = z.strictObject({
   version: z.literal(1),
@@ -22,6 +22,79 @@ const documentSchema = z.strictObject({
 
 export type Scenario = Readonly<z.infer<typeof scenarioSchema>>;
 export type InvalidScenario = Readonly<{ kind: "invalid-scenario"; reason: string }>;
+
+type Input = Readonly<{ after: string; text: string }>;
+/** One command a scenario may run, with the exact mode, input and exit status it is documented with. */
+type Rule = Readonly<{
+  mode: Scenario["mode"];
+  argv: readonly string[];
+  exitCode: number;
+  input: readonly Input[];
+  /** Texts the scenario must expect, in this order (other expectations may sit between them). */
+  anchors: readonly string[];
+}>;
+
+/** Fixed table, not patterns: widening it means widening this list in code review (ADR 0019). */
+const allowed: readonly Rule[] = [
+  { mode: "static", argv: ["hello", "say", "Ana"], exitCode: 0, input: [], anchors: ["Olá, Ana!"] },
+  {
+    mode: "replay",
+    argv: ["hello", "ask"],
+    exitCode: 0,
+    input: [
+      { after: "Qual é o seu nome?", text: "Ana\r" },
+      { after: "Olá, Ana!", text: "q" },
+    ],
+    anchors: ["Qual é o seu nome?", "Olá, Ana!"],
+  },
+  { mode: "static", argv: ["showcase", "catalog"], exitCode: 0, input: [], anchors: ["Stack"] },
+  {
+    mode: "static",
+    argv: ["showcase", "catalog", "--json"],
+    exitCode: 0,
+    input: [],
+    anchors: ['"schemaVersion":1'],
+  },
+  {
+    mode: "static",
+    argv: ["nope"],
+    exitCode: 2,
+    input: [],
+    anchors: ["Comando desconhecido 'nope'"],
+  },
+  {
+    mode: "static",
+    argv: ["addon", "list"],
+    exitCode: 0,
+    input: [],
+    anchors: ["@modular-cli/self-manager"],
+  },
+];
+
+const sameList = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((value, index) => value === b[index]);
+
+/** True when every anchor appears in `expected`, each after the previous one. */
+const inOrder = (expected: readonly string[], anchors: readonly string[]) => {
+  let from = 0;
+  for (const anchor of anchors) {
+    const at = expected.indexOf(anchor, from);
+    if (at < 0) return false;
+    from = at + 1;
+  }
+  return true;
+};
+
+const matches = (scenario: Scenario, rule: Rule) =>
+  scenario.mode === rule.mode &&
+  scenario.exitCode === rule.exitCode &&
+  sameList(scenario.argv, rule.argv) &&
+  scenario.input.length === rule.input.length &&
+  scenario.input.every(
+    (item, index) =>
+      item.after === rule.input[index]?.after && item.text === rule.input[index]?.text,
+  ) &&
+  inOrder(scenario.expected, rule.anchors);
 
 /** Decode untrusted scenario data. The CLI command and synthetic input are deliberately allowlisted. */
 export function plan(input: unknown): Result<readonly Scenario[], InvalidScenario> {
@@ -34,23 +107,7 @@ export function plan(input: unknown): Result<readonly Scenario[], InvalidScenari
     if (seen.has(scenario.id))
       return err({ kind: "invalid-scenario", reason: "duplicate scenario id" });
     seen.add(scenario.id);
-    const args = JSON.stringify(scenario.argv);
-    const headless =
-      scenario.mode === "static" &&
-      args === JSON.stringify(["hello", "say", "Ana"]) &&
-      scenario.input.length === 0 &&
-      scenario.expected.includes("Olá, Ana!");
-    const interactive =
-      scenario.mode === "replay" &&
-      args === JSON.stringify(["hello", "ask"]) &&
-      scenario.input.length === 2 &&
-      scenario.input[0]?.after === "Qual é o seu nome?" &&
-      scenario.input[0]?.text === "Ana\r" &&
-      scenario.input[1]?.after === "Olá, Ana!" &&
-      scenario.input[1]?.text === "q" &&
-      scenario.expected.indexOf("Qual é o seu nome?") >= 0 &&
-      scenario.expected.indexOf("Olá, Ana!") > scenario.expected.indexOf("Qual é o seu nome?");
-    if (!headless && !interactive)
+    if (!allowed.some((rule) => matches(scenario, rule)))
       return err({ kind: "invalid-scenario", reason: "command or input is not allowed" });
   }
   return ok(result.value.scenarios);

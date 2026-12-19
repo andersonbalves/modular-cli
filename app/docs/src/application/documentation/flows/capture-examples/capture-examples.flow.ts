@@ -3,7 +3,7 @@ import {
   captureTuiPreviews,
 } from "../../../../adapters/outbound/reference/capture-tui-previews.ts";
 import { writeLegacyApi } from "../../../../adapters/outbound/reference/write-legacy-api.ts";
-import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { CaptureWorkspace } from "../../../../adapters/outbound/capture/prepare.ts";
@@ -15,7 +15,7 @@ import {
 import { checkLinks } from "../../../../adapters/outbound/reference/check-links.ts";
 import { generateReviewedContent } from "../../../../adapters/outbound/reference/reviewed-content.ts";
 import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
-import { plan } from "../../../../domain/documentation/capture/scenario.ts";
+import { plan, type Scenario } from "../../../../domain/documentation/capture/scenario.ts";
 
 export type CaptureRequest = Readonly<{
   repository: string;
@@ -157,6 +157,29 @@ async function promote(output: string, staging: string): Promise<void> {
   }
 }
 
+/** Read every `app/docs/scenarios/*.yaml`, plan each file and require unique ids across all of them. */
+async function readScenarios(snapshot: string): Promise<readonly Scenario[]> {
+  const dir = join(snapshot, "app/docs/scenarios");
+  const names = (await readdir(dir)).filter((name) => name.endsWith(".yaml")).sort();
+  if (names.length === 0) throw new Error("scenario source app/docs/scenarios has no files");
+  const all: Scenario[] = [];
+  for (const name of names) {
+    let raw: unknown;
+    try {
+      raw = parse(await readFile(join(dir, name), "utf8"));
+    } catch {
+      throw new Error(`scenario source app/docs/scenarios/${name} is missing or malformed`);
+    }
+    const planned = plan(raw);
+    if (planned.isErr()) throw new Error(`scenario source ${name}: ${planned.error.reason}`);
+    all.push(...planned.value);
+  }
+  const ids = new Set(all.map((scenario) => scenario.id));
+  if (ids.size !== all.length)
+    throw new Error("scenario source: duplicate scenario id across files");
+  return all;
+}
+
 /** Resolve source, validate scenarios, build isolated inputs, capture and optionally publish. */
 export async function captureExamples(request: CaptureRequest): Promise<readonly string[]> {
   const workspace = await CaptureWorkspace.create();
@@ -168,21 +191,11 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
     await workspace.copySource(request.repository, request.revision);
     await rejectTrackedRecordings(workspace, request);
     await verifyRunnerRevision(workspace, request);
-    let raw: unknown;
-    try {
-      raw = parse(
-        await readFile(join(workspace.snapshot, "app/docs/scenarios/hello.yaml"), "utf8"),
-      );
-    } catch {
-      throw new Error("scenario source app/docs/scenarios/hello.yaml is missing or malformed");
-    }
-    const scenarios = plan(raw);
-    if (scenarios.isErr()) throw new Error(`scenario source: ${scenarios.error.reason}`);
+    const scenarios = await readScenarios(workspace.snapshot);
     await requireRegistry(request.signal);
     await workspace.buildInputs();
     const recordings: Recording[] = [];
-    for (const scenario of scenarios.value)
-      recordings.push(await captureScenario(workspace, scenario));
+    for (const scenario of scenarios) recordings.push(await captureScenario(workspace, scenario));
     if (request.output !== null) {
       const parent = join(request.repository, "app/docs");
       const staging = join(parent, `.capture-${process.pid}-${crypto.randomUUID()}`);
