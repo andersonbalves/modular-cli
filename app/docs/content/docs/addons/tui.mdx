@@ -30,6 +30,8 @@ export function View({ onExit }: { onExit: (code: number) => void }) {
 
 A tela recebe `{ input, context, onExit }`. Encerre sempre com `onExit(código)`; em caso de falha, mostre um `StatusAlert` e saia com o código de saída do erro.
 
+<ApiTypeTable package="sdk" name="TuiViewProps" />
+
 Ligue a tela no manifesto, também com carregamento adiado:
 
 ```ts

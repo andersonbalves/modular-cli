@@ -49,16 +49,67 @@ defineCommand({
 
 O vocabulário é fechado. Um bloco fora dele faz o comando falhar com `INTERNAL/INVALID_ADDON_OUTPUT`, antes de qualquer escrita.
 
-| Bloco | Campos | Use para |
-| :--- | :--- | :--- |
-| `status` | `level` (`success`, `error`, `warning`, `info`), `text` | o resultado em uma linha |
-| `text` | `text`, `tone?` (`primary`, `secondary`, `muted`) | um parágrafo; `muted` para próximos passos |
-| `table` | `columns` (`key`, `header`, `width?`), `rows` | listas de registros |
-| `tree` | `nodes` (`label`, `children?`) | hierarquias |
-| `keyValue` | `entries` (`key`, `value`) | os campos de um registro |
-| `section` | `title`, `blocks` | agrupar blocos, até três níveis |
-| `list` | `items`, `ordered?` | enumerações curtas |
-| `code` | `text`, `language?` | comandos para copiar |
+Os campos de cada bloco vêm dos tipos do SDK (`Block` e os tipos que ele usa).
+
+### `status`
+
+Use para o resultado em uma linha.
+
+<ApiTypeTable package="sdk" name="Block" kind="status" />
+
+### `text`
+
+Use para um parágrafo; `muted` para próximos passos.
+
+<ApiTypeTable package="sdk" name="Block" kind="text" />
+
+### `table`
+
+Use para listas de registros.
+
+<ApiTypeTable package="sdk" name="Block" kind="table" />
+
+Cada coluna é um `TableBlockColumn`:
+
+<ApiTypeTable package="sdk" name="TableBlockColumn" />
+
+### `tree`
+
+Use para hierarquias.
+
+<ApiTypeTable package="sdk" name="Block" kind="tree" />
+
+Cada nó é um `TreeBlockNode`:
+
+<ApiTypeTable package="sdk" name="TreeBlockNode" />
+
+### `keyValue`
+
+Use para os campos de um registro.
+
+<ApiTypeTable package="sdk" name="Block" kind="keyValue" />
+
+Cada par é um `KeyValueEntry`:
+
+<ApiTypeTable package="sdk" name="KeyValueEntry" />
+
+### `section`
+
+Use para agrupar blocos, até três níveis.
+
+<ApiTypeTable package="sdk" name="Block" kind="section" />
+
+### `list`
+
+Use para enumerações curtas.
+
+<ApiTypeTable package="sdk" name="Block" kind="list" />
+
+### `code`
+
+Use para comandos para copiar.
+
+<ApiTypeTable package="sdk" name="Block" kind="code" />
 
 Para ver cada bloco desenhado pelo Host, execute `modular-cli showcase blocks`, ou um só: `modular-cli showcase blocks --kind table`.
 
