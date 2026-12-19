@@ -14,7 +14,13 @@ const decodeSessions = (raw) =>
         typeof item === "object" &&
         typeof item.id === "string" &&
         typeof item.status === "string"
-          ? [{ id: item.id, status: item.status, title: typeof item.title === "string" ? item.title : item.id }]
+          ? [
+              {
+                id: item.id,
+                status: item.status,
+                title: typeof item.title === "string" ? item.title : item.id,
+              },
+            ]
           : [],
       )
     : [];
@@ -43,7 +49,10 @@ export default {
                     cliError.network("SESSIONS_API_ERROR", "Resposta JSON inválida.", { cause }),
                   )
                 : errAsync(
-                    cliError.network("SESSIONS_API_ERROR", `Falha ao consultar sessões (HTTP ${response.status}).`),
+                    cliError.network(
+                      "SESSIONS_API_ERROR",
+                      `Falha ao consultar sessões (HTTP ${response.status}).`,
+                    ),
                   ),
             )
             .map((json) => {
