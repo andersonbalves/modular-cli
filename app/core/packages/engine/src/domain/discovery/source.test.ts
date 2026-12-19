@@ -29,6 +29,7 @@ const installed = (name: string, over: Partial<InstalledAddon> = {}): InstalledA
   origin: "registry",
   enabled: true,
   grantedEnv: [],
+  grantedSpawn: [],
   ...over,
 });
 
@@ -188,10 +189,12 @@ describe("REQ-DISC-08 development directories", () => {
   const dev: DevAddon = {
     directory: "/d/mine",
     packageName: "mine",
-    outcome: { manifest: manifest("mine", { permissions: { auth: true, env: ["X"] } }) },
+    outcome: {
+      manifest: manifest("mine", { permissions: { auth: true, env: ["X"], spawn: ["devin"] } }),
+    },
   };
 
-  test("are local, community and get no grants", () => {
+  test("are local, community and receive their declarations without a grant, never auth", () => {
     const [source] = buildSources(base({ devAddons: [dev], devRequested: true })).sources.filter(
       (s) => s.kind === "dev",
     );
@@ -199,7 +202,7 @@ describe("REQ-DISC-08 development directories", () => {
       origin: "local",
       trustTier: "community",
       directory: "/d/mine",
-      effective: { auth: false, env: [] },
+      effective: { auth: false, env: ["X"], spawn: ["devin"] },
     });
   });
 

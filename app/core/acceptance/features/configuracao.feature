@@ -37,12 +37,12 @@ Funcionalidade: Gerenciamento de configuração
   @REQ-CFG-04
   Cenário: config addon grava campo declarado em config.yaml e rejeita chave não declarada
     Dado um diretório da CLI vazio
-    Quando executo "addon install @modular-cli/addon-devin@dev --json"
+    Quando executo "addon install @modular-cli/fixture-sessoes --json"
     Então o código de saída é 0
-    Quando executo "config addon devin set baseUrl https://api.devin.local --json"
+    Quando executo "config addon sessoes set baseUrl https://api.devin.local --json"
     Então o código de saída é 0
     E o arquivo "config.yaml" do diretório da CLI contém "https://api.devin.local"
-    Quando executo "config addon devin set desconhecido valor --json"
+    Quando executo "config addon sessoes set desconhecido valor --json"
     Então o código de saída é 4
     E o JSON tem "error.code" igual a "\"UNKNOWN_SETTING\""
 

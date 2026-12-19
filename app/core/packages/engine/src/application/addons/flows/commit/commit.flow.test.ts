@@ -40,7 +40,7 @@ const transaction = (trustTier: "community" | "official"): PreparedAddonTransact
         origin: "registry",
         trustTier,
         declared: {},
-        ceiling: { auth: false, env: [] },
+        ceiling: { auth: false, env: [], spawn: [] },
         existingGrant: [],
         manifest: { id: "p" },
         cacheKey: { version: "1.0.0" },

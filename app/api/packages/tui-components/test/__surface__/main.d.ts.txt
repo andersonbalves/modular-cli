@@ -44,8 +44,8 @@ export declare const chordOf: (input: string, key: KeyFlags) => string | undefin
 export { THEME_NAMES, DEFAULT_THEME, type ThemeName, THEME_TOKENS, type ThemeToken, type TokenStyle, colorEnabledFor, isThemeName, resolveThemeName, resolveToken, RESERVED_KEYS, isReservedKey, type ReservedAction, type ReservedKey, columnWidths, truncate, viewportWindow, type Viewport, type TableCellValue, type TableColumn, type TreeNode, } from "@modular-cli/ui-core";
 export { chordOf, resolveBindings, type KeyConflict } from "./domain/keymap/resolve-bindings.js";
 export { ThemeProvider, useTheme, useTokenStyle, type ThemeProviderProps, } from "./tui/providers/ThemeProvider.js";
-export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
-export { KeymapProvider, useKeybindings, type KeyHandlers, type KeymapProviderProps, } from "./tui/providers/KeymapProvider.js";
+export { TerminalProvider, useScreen, useTerminalColumns, type ScreenInfo, } from "./tui/providers/TerminalProvider.js";
+export { KeymapProvider, useBackHandler, useKeybindings, type KeyHandlers, type KeymapProviderProps, } from "./tui/providers/KeymapProvider.js";
 export { useCancelableAction, type CancelableAction, } from "./tui/providers/use-cancelable-action.js";
 export { Divider, KeyHintBar, Panel, Row, Stack, type KeyHint, type PanelProps, type StackProps, } from "./tui/layout/layout.js";
 export { Badge, DataTable, Spinner, StatusAlert, Text, TreeView, type BadgeProps, type DataTableProps, type Kind, type StatusAlertProps, type TextProps, } from "./tui/data-display/data-display.js";
@@ -54,6 +54,11 @@ export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/Task
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { Collapsible, type CollapsibleProps } from "./tui/layout/Collapsible.js";
+export { DiffView, type DiffViewProps } from "./tui/data-display/DiffView.js";
+export { Markdown, type MarkdownProps } from "./tui/data-display/Markdown.js";
+export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
+export type { CompletionItem, CompletionTrigger } from "./tui/inputs/prompt-completion.js";
 export { AddonErrorBoundary, type AddonErrorBoundaryProps, } from "./tui/boundary/AddonErrorBoundary.js";
 export { mountTui, type MountTuiOptions } from "./tui/runtime/mount-tui.js";
 export { renderToString, type RenderToStringOptions } from "./tui/runtime/render-to-string.js";
@@ -141,6 +146,50 @@ export declare const TreeView: ({ nodes, }: {
 readonly nodes: readonly TreeNode[];
 }) => import("react").JSX.Element;
 
+// tui/data-display/DiffView.d.ts
+export interface DiffViewProps {
+/** Path shown in the header. */
+readonly path: string;
+/** Text before the change; leave it out for a new file. */
+readonly oldText?: string | undefined;
+/** Text after the change. */
+readonly newText: string;
+/**
+* Unchanged lines shown around each change.
+*
+* @defaultValue `3`
+*/
+readonly context?: number;
+/**
+* Most lines to draw; the rest is cut with a line saying how many are hidden.
+*
+* @defaultValue `30`
+*/
+readonly maxLines?: number;
+/**
+* Width to cut lines at.
+*
+* @defaultValue the terminal width
+*/
+readonly width?: number;
+}
+/** Unified hunks with line numbers; `+` and `-` mark changes in addition to color (REQ-TUI-14). */
+export declare const DiffView: ({ path, oldText, newText, context, maxLines, width, }: DiffViewProps) => import("react").JSX.Element;
+
+// tui/data-display/Markdown.d.ts
+export interface MarkdownProps {
+/** CommonMark text. Incomplete text (a stream in progress) renders without error. */
+readonly children: string;
+/**
+* Width to wrap at.
+*
+* @defaultValue the terminal width
+*/
+readonly width?: number;
+}
+/** Markdown rendered with semantic tokens and symbols that survive `NO_COLOR` (REQ-TUI-13). */
+export declare const Markdown: ({ children, width }: MarkdownProps) => import("react").JSX.Element;
+
 // tui/inputs/MultiSelectList.d.ts
 import type { SelectItem } from "./SelectList.js";
 export interface MultiSelectListProps<T> {
@@ -168,6 +217,71 @@ readonly visibleCount?: number;
 readonly isFocused?: boolean;
 }
 export declare const MultiSelectList: <T>({ items, onSubmit, initialSelected, visibleCount, isFocused, }: MultiSelectListProps<T>) => import("react").JSX.Element;
+
+// tui/inputs/prompt-completion.d.ts
+/** A completion trigger: a character that opens a list (REQ-TUI-12). */
+export interface CompletionTrigger {
+/** The character that opens the list, such as `/` or `@`. */
+readonly char: string;
+/**
+* Opens the list only when the character starts the whole text (a slash command).
+*
+* @defaultValue `false`
+*/
+readonly atStartOnly?: boolean;
+/** Items for the text typed after the trigger. An aborted `signal` means the answer is no longer wanted. */
+readonly provider: (query: string, signal: AbortSignal) => Promise<readonly CompletionItem[]>;
+}
+export interface CompletionItem {
+/** Shown in the list. */
+readonly label: string;
+/** Replaces the trigger and the query; the trigger character is part of it. */
+readonly insertText: string;
+/** Muted text after the label, such as a type or a description. */
+readonly detail?: string;
+}
+/** The trigger under the cursor: where it starts (code points) and the query typed after it. */
+export interface ActiveTrigger {
+readonly trigger: CompletionTrigger;
+readonly from: number;
+readonly query: string;
+}
+/**
+* Finds the trigger whose token ends at `cursor`: the token starts at a trigger character that is at
+* the start of the text or follows whitespace, and holds no whitespace up to the cursor.
+*/
+export declare const findActiveTrigger: (value: string, cursor: number, triggers: readonly CompletionTrigger[]) => ActiveTrigger | undefined;
+
+// tui/inputs/PromptInput.d.ts
+import { type CompletionTrigger } from "./prompt-completion.js";
+export interface PromptInputProps {
+/**
+* Called with the text when the user presses `enter` on non-blank text; the field is then cleared.
+* Return `false` to refuse the text: it stays in the field.
+*/
+readonly onSubmit: (text: string) => void | false;
+/**
+* Muted text shown while the field is empty.
+*
+* @defaultValue `""`
+*/
+readonly placeholder?: string;
+/** Completion triggers such as `/` and `@`. */
+readonly triggers?: readonly CompletionTrigger[];
+/**
+* How many completion items show at once.
+*
+* @defaultValue `6`
+*/
+readonly maxItems?: number;
+/**
+* Whether the field reads the keyboard.
+*
+* @defaultValue `true`
+*/
+readonly isFocused?: boolean;
+}
+export declare const PromptInput: ({ onSubmit, placeholder, triggers, maxItems, isFocused, }: PromptInputProps) => import("react").JSX.Element;
 
 // tui/inputs/SelectList.d.ts
 export interface SelectItem<T> {
@@ -224,6 +338,21 @@ readonly onSubmit?: (value: string) => void;
 readonly isFocused?: boolean;
 }
 export declare const TextInput: ({ initialValue, placeholder, onChange, onSubmit, isFocused, }: TextInputProps) => import("react").JSX.Element;
+
+// tui/layout/Collapsible.d.ts
+import type { ReactNode } from "react";
+export interface CollapsibleProps {
+/** One line shown next to the marker. */
+readonly summary: string;
+/** Whether the children show. The view owns the state and flips it with a key of its choice. */
+readonly expanded: boolean;
+/** How many lines the children have; shown while collapsed so people know what is hidden. */
+readonly hiddenLines?: number;
+/** What the summary hides. */
+readonly children?: ReactNode;
+}
+/** A summary line with an expand marker (`▸` collapsed, `▾` expanded) over its children (REQ-TUI-15). */
+export declare const Collapsible: ({ summary, expanded, hiddenLines, children }: CollapsibleProps) => import("react").JSX.Element;
 
 // tui/layout/layout.d.ts
 import type { ReactNode } from "react";
@@ -332,6 +461,10 @@ current: KeyHandlers;
 }) => () => void;
 /** A text field is focused: typed characters, `?` included, must reach it instead of opening help. */
 readonly captureText: () => () => void;
+/** Pushes a back handler; the most recent one receives `esc`. Returns the removal function. */
+readonly pushBack: (handler: {
+current: () => void;
+}) => () => void;
 }
 export interface KeymapProviderProps {
 /** Id of the Addon whose shortcuts are registered; it goes into conflicts. */
@@ -355,16 +488,38 @@ export declare const KeymapProvider: ({ addonId, onConflict, onCancel, onBack, o
 export declare const useKeybindings: (handlers: KeyHandlers) => void;
 /** Marks a text field as focused while `active`, so `?` is typed instead of opening help. No-op without a provider. */
 export declare const useTextCapture: (active: boolean) => void;
+/**
+* Handles `esc` while mounted and `active`. The most recently mounted active handler receives it
+* (REQ-TUI-04); without one, `esc` does nothing. No-op without a provider.
+*/
+export declare const useBackHandler: (handler: () => void, active?: boolean) => void;
 export declare const useKeymapSignal: () => AbortSignal;
 
 // tui/providers/TerminalProvider.d.ts
 import { type ReactNode } from "react";
-/** Fixes the terminal width for static rendering and tests; live runs read it from Ink. */
-export declare const TerminalProvider: ({ columns, children, }: {
-readonly columns: number;
+/**
+* Fixes terminal facts for static rendering and tests; live runs read the size from Ink. `mountTui`
+* sets `fullScreen` for views mounted on the alternate screen. Nested providers keep the outer
+* values they do not set.
+*/
+export declare const TerminalProvider: ({ columns, rows, fullScreen, children, }: {
+/** Fixed width in columns. */
+readonly columns?: number;
+/** Fixed height in rows. */
+readonly rows?: number;
+/** Whether the view is drawn full screen (REQ-TUI-16). */
+readonly fullScreen?: boolean;
 readonly children?: ReactNode;
 }) => import("react").JSX.Element;
 export declare const useTerminalColumns: () => number;
+/** What a view knows about its screen: drawn full screen or inline, and the size, following resizes. */
+export interface ScreenInfo {
+readonly fullScreen: boolean;
+readonly rows: number;
+readonly columns: number;
+}
+/** The screen of the current view (REQ-TUI-16); `fullScreen` is `false` unless `mountTui` was asked for it. */
+export declare const useScreen: () => ScreenInfo;
 
 // tui/providers/ThemeProvider.d.ts
 import { type ReactNode } from "react";
@@ -437,6 +592,13 @@ readonly stdout?: NodeJS.WriteStream;
 readonly stdin?: NodeJS.ReadStream;
 /** Environment to read `NO_COLOR` from. Default `process.env`. */
 readonly env?: Readonly<Record<string, string | undefined>>;
+/**
+* Draws the view on the terminal's alternate screen and restores the previous content when it ends
+* (REQ-TUI-16). Ignored outside an interactive terminal.
+*
+* @defaultValue `false`
+*/
+readonly fullScreen?: boolean;
 /** An addon asked for a reserved key (the engine logs it in development). */
 readonly onConflict?: (conflict: KeyConflict) => void;
 /** The view threw while rendering: `INTERNAL/UNEXPECTED_FAILURE`. */

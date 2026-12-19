@@ -83,7 +83,13 @@ describe("createEngine wires only the ports it is given", () => {
       .filter((file) => /\.(ts|tsx)$/.test(file) && !/\.test\.tsx?$/.test(file))
       .filter((file) => !relative(SRC, file).startsWith("adapters"))
       .filter((file) =>
-        /\bprocess\b/.test(readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")),
+        // The `process` key of the addon context and import paths are not the Node global.
+        /\bprocess\b/.test(
+          readFileSync(file, "utf8")
+            .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
+            .replace(/from\s+"[^"]*"/g, "")
+            .replace(/\bprocess\s*:/g, ""),
+        ),
       )
       .map((file) => relative(SRC, file));
     expect(offenders).toEqual([]);

@@ -14,16 +14,21 @@ export interface AddonListRow {
 const formatPermissions = (effective: {
   readonly auth: boolean;
   readonly env: readonly string[];
+  readonly spawn?: readonly string[];
 }): string => {
   const parts: string[] = [];
   if (effective.auth) parts.push("auth");
   if (effective.env.length > 0) parts.push(`env:${effective.env.join(",")}`);
+  if ((effective.spawn ?? []).length > 0) parts.push(`spawn:${effective.spawn!.join(",")}`);
   return parts.length > 0 ? parts.join(" ") : "nenhuma";
 };
 
 /** The same wording for one permission set; `auth` is absent for grants, which only carry variables. */
-export const describePermissions = (auth: boolean | undefined, env: readonly string[]): string =>
-  formatPermissions({ auth: auth === true, env });
+export const describePermissions = (
+  auth: boolean | undefined,
+  env: readonly string[],
+  spawn: readonly string[] = [],
+): string => formatPermissions({ auth: auth === true, env, spawn });
 
 /**
  * Combines modules, built-in catalog addons and installed addons into a unified list for `addon list`
@@ -44,7 +49,7 @@ export const buildAddonListEntries = (
       trustTier: "builtin",
       origin: "local",
       enabled: true,
-      permissions: formatPermissions({ auth: mod.ceiling.auth, env: mod.ceiling.env }),
+      permissions: formatPermissions(mod.ceiling),
       status: "valid",
     });
   }
@@ -58,7 +63,7 @@ export const buildAddonListEntries = (
       trustTier: "builtin",
       origin: "local",
       enabled: true,
-      permissions: formatPermissions({ auth: entry.ceiling.auth, env: entry.ceiling.env }),
+      permissions: formatPermissions(entry.ceiling),
       status: "valid",
     });
   }

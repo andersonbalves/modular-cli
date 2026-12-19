@@ -9,6 +9,8 @@
   "include": [
     "packages/*/src",
     "packages/*/*/src",
+    "packages/*/demo",
+    "packages/*/scripts",
     "test/**/*.ts",
     "scripts/**/*.ts",
     "vitest.config.ts"

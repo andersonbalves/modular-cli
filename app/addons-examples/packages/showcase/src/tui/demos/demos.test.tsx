@@ -11,7 +11,9 @@ describe("DEMOS", () => {
 
   test("REQ-SHOW-06 only input components are interactive", () => {
     expect([...INTERACTIVE_DEMOS].toSorted()).toEqual([
+      "Collapsible",
       "MultiSelectList",
+      "PromptInput",
       "SelectList",
       "TextInput",
     ]);

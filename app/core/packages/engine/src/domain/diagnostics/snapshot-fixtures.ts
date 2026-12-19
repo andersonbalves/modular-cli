@@ -60,7 +60,7 @@ export const snapshotOf = (
               enabled: addon.enabled ?? true,
               origin: "tarball",
               installedAt: "2026-01-01T00:00:00.000Z",
-              grants: { env: [] },
+              grants: { env: [], spawn: [] },
             },
           ]),
         ),

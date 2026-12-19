@@ -94,6 +94,8 @@ export {
 export {
   ENV_NAME_PATTERN,
   isValidEnvName,
+  EXECUTABLE_NAME_PATTERN,
+  isValidExecutableName,
   type GrantedPermissions,
   type PermissionDeclaration,
   type TrustTier,
@@ -122,6 +124,12 @@ export type {
   UiPort,
 } from "./domain/ports/ui-port.js";
 export type { AuthPort, AuthSession, SessionRequirement } from "./domain/ports/auth-port.js";
+export type {
+  ProcessExit,
+  ProcessHandle,
+  ProcessPort,
+  SpawnOptions,
+} from "./domain/ports/process-port.js";
 export type { ConfigPort, PublicCliSettings } from "./domain/ports/config-port.js";
 export type { LogMetadata, LoggerPort } from "./domain/ports/logger-port.js";
 export type {

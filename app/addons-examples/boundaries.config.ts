@@ -42,16 +42,18 @@ export const layerRules: LayerRule[] = [
 const named: Record<string, readonly string[]> = {
   "@modular-cli/sdk": [],
   "@modular-cli/tui-components": ["sdk"],
+  "@modular-cli/agent-client": ["sdk", "tui-components"],
   "@modular-cli/module-api": ["sdk"],
   "@modular-cli/engine": ["sdk", "module-api"],
 };
 
 const MODULE_ALLOWED = ["module-api", "sdk", "tui-components"] as const;
-const ADDON_ALLOWED = ["sdk", "tui-components"] as const;
+const ADDON_ALLOWED = ["sdk", "tui-components", "agent-client"] as const;
 
 export type PackageKind =
   | "sdk"
   | "tui-components"
+  | "agent-client"
   | "module-api"
   | "engine"
   | "cli"

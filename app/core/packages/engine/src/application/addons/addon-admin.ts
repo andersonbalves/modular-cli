@@ -182,6 +182,7 @@ export const createPreparedHandleManager = (
             return doCommit(prepared, {
               ...(options?.trust === undefined ? {} : { trust: options.trust }),
               ...(options?.grantEnv === undefined ? {} : { grantEnv: options.grantEnv }),
+              ...(options?.grantSpawn === undefined ? {} : { grantSpawn: options.grantSpawn }),
             });
           }),
         uninstall: (packageName) =>

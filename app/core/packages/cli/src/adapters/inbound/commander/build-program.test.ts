@@ -24,6 +24,7 @@ const leaf = {
       options: [
         { name: "count", short: "c", type: "number" },
         { name: "force", type: "boolean" },
+        { name: "resume", type: "string", valueOptional: true },
       ],
     },
   },
@@ -91,6 +92,13 @@ describe("REQ-CMD command program", () => {
       path: ["demo", "add"],
       input: { args: { name: "a", rest: ["b", "c"] }, options: { count: 2, force: true } },
     });
+  });
+
+  test("an option with an optional value is true without one and the value with one", async () => {
+    const bare = await parseProgram(setup(), ["demo", "add", "a", "--resume"]);
+    expect(bare).toMatchObject({ kind: "command", input: { options: { resume: true } } });
+    const given = await parseProgram(setup(), ["demo", "add", "a", "--resume", "s1"]);
+    expect(given).toMatchObject({ kind: "command", input: { options: { resume: "s1" } } });
   });
 
   test("turns bad input into a PT-BR usage error", async () => {

@@ -11,7 +11,7 @@ const source = (over: Partial<CommandSource> = {}): CommandSource => ({
   origin: "tarball",
   trustTier: "community",
   declared: {},
-  effective: { auth: false, env: [] },
+  effective: { auth: false, env: [], spawn: [] },
   aboveCeiling: [],
   manifest: {
     id: "skills",

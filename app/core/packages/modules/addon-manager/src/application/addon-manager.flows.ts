@@ -4,6 +4,7 @@ import {
   errAsync,
   ok,
   okAsync,
+  type Block,
   type CliError,
   type HeadlessOutput,
   type ResultAsync,
@@ -25,6 +26,25 @@ const parseCsvOption = (raw: unknown): readonly string[] => {
     .filter((s) => s.length > 0);
 };
 
+/** Names the executables a community addon declared and did not receive, so `--trust` alone never looks complete. */
+const notGrantedBlocks = (view: {
+  readonly trustTier: string;
+  readonly declared: { readonly spawn?: readonly string[] };
+  readonly effective: { readonly spawn: readonly string[] };
+}): Block[] => {
+  const missing = (view.declared.spawn ?? []).filter(
+    (name) => !view.effective.spawn.includes(name),
+  );
+  if (view.trustTier !== "community" || missing.length === 0) return [];
+  return [
+    {
+      kind: "status",
+      level: "warning",
+      text: `Executáveis não concedidos: ${missing.join(", ")}. Use --grant-spawn para permitir.`,
+    },
+  ];
+};
+
 export const runInstallFlow = (
   context: ModuleHeadlessContext,
   input: {
@@ -32,6 +52,7 @@ export const runInstallFlow = (
     readonly registry?: string;
     readonly trust?: boolean;
     readonly grantEnv?: readonly string[];
+    readonly grantSpawn?: readonly string[];
   },
 ): ResultAsync<HeadlessOutput, CliError> => {
   const parsed = parseInstallSpec(input.spec);
@@ -50,6 +71,7 @@ export const runInstallFlow = (
         .commit(prepared, {
           ...(input.trust === undefined ? {} : { trust: input.trust }),
           ...(input.grantEnv === undefined ? {} : { grantEnv: input.grantEnv }),
+          ...(input.grantSpawn === undefined ? {} : { grantSpawn: input.grantSpawn }),
         })
         .map((installed): HeadlessOutput => {
           const view = installed[0]!;
@@ -61,6 +83,7 @@ export const runInstallFlow = (
                 level: "success",
                 text: `Addon ${view.packageName}@${view.version} instalado (${view.trustTier}).`,
               },
+              ...notGrantedBlocks(view),
             ],
             data: {
               packageName: view.packageName,
@@ -68,7 +91,11 @@ export const runInstallFlow = (
               trustTier: view.trustTier,
               origin: view.origin,
               ...(view.source === undefined ? {} : { source: view.source }),
-              effective: { auth: view.effective.auth, env: [...view.effective.env] },
+              effective: {
+                auth: view.effective.auth,
+                env: [...view.effective.env],
+                spawn: [...view.effective.spawn],
+              },
               ...(preview === undefined
                 ? {}
                 : {
@@ -78,10 +105,12 @@ export const runInstallFlow = (
                       declared: {
                         auth: preview.declared.auth ?? false,
                         env: [...(preview.declared.env ?? [])],
+                        spawn: [...(preview.declared.spawn ?? [])],
                       },
                       effective: {
                         auth: preview.effective.auth,
                         env: [...preview.effective.env],
+                        spawn: [...preview.effective.spawn],
                       },
                     },
                   }),
@@ -102,6 +131,7 @@ export const runUpdateFlow = (
     readonly registry?: string;
     readonly trust?: boolean;
     readonly grantEnv?: readonly string[];
+    readonly grantSpawn?: readonly string[];
   },
 ): ResultAsync<HeadlessOutput, CliError> => {
   const spinner = context.ui.spinner("Procurando atualizações…");
@@ -121,6 +151,7 @@ export const runUpdateFlow = (
         .commit(prepared, {
           ...(input.trust === undefined ? {} : { trust: input.trust }),
           ...(input.grantEnv === undefined ? {} : { grantEnv: input.grantEnv }),
+          ...(input.grantSpawn === undefined ? {} : { grantSpawn: input.grantSpawn }),
         })
         .map((updated): HeadlessOutput => {
           spinner.stop();
@@ -146,10 +177,12 @@ export const runUpdateFlow = (
                 declared: {
                   auth: preview.declared.auth ?? false,
                   env: [...(preview.declared.env ?? [])],
+                  spawn: [...(preview.declared.spawn ?? [])],
                 },
                 effective: {
                   auth: preview.effective.auth,
                   env: [...preview.effective.env],
+                  spawn: [...preview.effective.spawn],
                 },
               })),
             },
@@ -218,6 +251,8 @@ export const runPermissionsFlow = (
     readonly packageName: string;
     readonly grantEnv?: string;
     readonly revokeEnv?: string;
+    readonly grantSpawn?: string;
+    readonly revokeSpawn?: string;
   },
 ): ResultAsync<HeadlessOutput, CliError> => {
   const listed = context.addons.list();
@@ -233,12 +268,23 @@ export const runPermissionsFlow = (
 
   const toGrant = parseCsvOption(input.grantEnv);
   const toRevoke = new Set(parseCsvOption(input.revokeEnv));
+  const spawnToGrant = parseCsvOption(input.grantSpawn);
+  const spawnToRevoke = new Set(parseCsvOption(input.revokeSpawn));
   const currentGranted = target.granted?.env ?? target.effective.env;
+  const currentSpawn = target.granted?.spawn ?? target.effective.spawn;
 
-  if (toGrant.length > 0 || toRevoke.size > 0) {
+  if (
+    toGrant.length > 0 ||
+    toRevoke.size > 0 ||
+    spawnToGrant.length > 0 ||
+    spawnToRevoke.size > 0
+  ) {
     const nextEnv = [...new Set([...currentGranted.filter((e) => !toRevoke.has(e)), ...toGrant])];
+    const nextSpawn = [
+      ...new Set([...currentSpawn.filter((e) => !spawnToRevoke.has(e)), ...spawnToGrant]),
+    ];
     return context.addons
-      .setGrants(input.packageName, { env: nextEnv })
+      .setGrants(input.packageName, { env: nextEnv, spawn: nextSpawn })
       .map((): HeadlessOutput => ({
         blocks: [
           {
@@ -250,6 +296,7 @@ export const runPermissionsFlow = (
         data: {
           packageName: input.packageName,
           grantedEnv: nextEnv,
+          grantedSpawn: nextSpawn,
         },
       }));
   }
@@ -260,6 +307,7 @@ export const runPermissionsFlow = (
       : (context.policy.catalog.find((c) => c.packageName === target.packageName)?.ceiling ?? {
           auth: false,
           env: [],
+          spawn: [],
         });
 
   return okAsync({
@@ -270,13 +318,24 @@ export const runPermissionsFlow = (
         entries: [
           {
             key: "Declaradas",
-            value: describePermissions(target.declared.auth ?? false, target.declared.env ?? []),
+            value: describePermissions(
+              target.declared.auth ?? false,
+              target.declared.env ?? [],
+              target.declared.spawn ?? [],
+            ),
           },
-          { key: "Limite", value: describePermissions(ceiling.auth, ceiling.env) },
-          { key: "Concedidas", value: describePermissions(undefined, currentGranted) },
+          { key: "Limite", value: describePermissions(ceiling.auth, ceiling.env, ceiling.spawn) },
+          {
+            key: "Concedidas",
+            value: describePermissions(undefined, currentGranted, currentSpawn),
+          },
           {
             key: "Efetivas",
-            value: describePermissions(target.effective.auth, target.effective.env),
+            value: describePermissions(
+              target.effective.auth,
+              target.effective.env,
+              target.effective.spawn,
+            ),
           },
         ],
       },
@@ -284,10 +343,18 @@ export const runPermissionsFlow = (
     data: {
       packageName: target.packageName,
       trustTier: target.trustTier,
-      declared: { auth: target.declared.auth ?? false, env: [...(target.declared.env ?? [])] },
-      ceiling: { auth: ceiling.auth, env: [...ceiling.env] },
-      granted: { env: [...currentGranted] },
-      effective: { auth: target.effective.auth, env: [...target.effective.env] },
+      declared: {
+        auth: target.declared.auth ?? false,
+        env: [...(target.declared.env ?? [])],
+        spawn: [...(target.declared.spawn ?? [])],
+      },
+      ceiling: { auth: ceiling.auth, env: [...ceiling.env], spawn: [...ceiling.spawn] },
+      granted: { env: [...currentGranted], spawn: [...currentSpawn] },
+      effective: {
+        auth: target.effective.auth,
+        env: [...target.effective.env],
+        spawn: [...target.effective.spawn],
+      },
     },
   });
 };

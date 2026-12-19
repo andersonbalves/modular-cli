@@ -140,7 +140,7 @@ describe("REQ-POL-02 validatePolicy", () => {
 
   test("rejects a community ceiling with auth: true", () => {
     const raw = clone();
-    raw["communityCeiling"] = { auth: true, env: [] };
+    raw["communityCeiling"] = { auth: true, env: [], spawn: [] };
     expect(issuesOf(raw)).toContain("communityCeiling.auth");
   });
 
@@ -198,5 +198,23 @@ describe("REQ-POL-02 validatePolicy", () => {
     const raw = clone();
     raw["communityCeiling"] = { auth: false, env: "ALL" };
     expect(issuesOf(raw)).toContain("communityCeiling.env");
+  });
+
+  test("REQ-POL-06 rejects a ceiling without spawn, naming it", () => {
+    const raw = clone();
+    delete (raw["communityCeiling"] as Record<string, unknown>)["spawn"];
+    expect(issuesOf(raw)).toContain("communityCeiling.spawn");
+    const modules = clone();
+    delete (modules["modules"] as { ceiling: Record<string, unknown> }[])[0]!.ceiling["spawn"];
+    expect(issuesOf(modules)).toContain("modules[0].ceiling.spawn");
+  });
+
+  test("REQ-POL-06 rejects an invalid executable name and accepts the wildcard", () => {
+    const raw = clone();
+    (raw["communityCeiling"] as Record<string, unknown>)["spawn"] = ["../sh"];
+    expect(issuesOf(raw)).toContain("communityCeiling.spawn[0]");
+    const ok = clone();
+    (ok["communityCeiling"] as Record<string, unknown>)["spawn"] = ["*", "devin"];
+    expect(validatePolicy(ok).isOk()).toBe(true);
   });
 });

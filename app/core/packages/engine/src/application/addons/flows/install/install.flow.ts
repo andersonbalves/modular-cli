@@ -56,6 +56,7 @@ export const installAddon = (
       .commit(prepared, {
         ...(request.trust === undefined ? {} : { trust: request.trust }),
         ...(request.grantEnv === undefined ? {} : { grantEnv: request.grantEnv }),
+        ...(request.grantSpawn === undefined ? {} : { grantSpawn: request.grantSpawn }),
       })
       .map((views) => views[0]!),
   );

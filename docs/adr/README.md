@@ -28,5 +28,7 @@ Cross-cutting decisions that apply to every project (api, core, addons). Decisio
 | [0019](0019-reproducible-terminal-capture.md) | Reproducible terminal capture | accepted |
 | [0020](0020-native-documentation-reference.md) | Native documentation reference | proposed |
 | [0021](0021-versioned-component-gifs.md) | Versioned component GIFs | accepted |
+| [0022](0022-process-port-and-spawn-permission.md) | Process port and spawn permission | accepted |
+| [0023](0023-agent-client-and-acp-wrappers.md) | Agent client and ACP wrappers | accepted |
 
 Format: short MADR (Context, Decision, Consequences, Alternatives considered). New decisions take the next number; superseded ones keep their file and change status to `superseded by NNNN`.

@@ -30,9 +30,15 @@ export {
   useTokenStyle,
   type ThemeProviderProps,
 } from "./tui/providers/ThemeProvider.js";
-export { TerminalProvider, useTerminalColumns } from "./tui/providers/TerminalProvider.js";
+export {
+  TerminalProvider,
+  useScreen,
+  useTerminalColumns,
+  type ScreenInfo,
+} from "./tui/providers/TerminalProvider.js";
 export {
   KeymapProvider,
+  useBackHandler,
   useKeybindings,
   type KeyHandlers,
   type KeymapProviderProps,
@@ -70,6 +76,11 @@ export { TaskList, type TaskItem, type TaskListProps } from "./tui/progress/Task
 export { SelectList, type SelectItem, type SelectListProps } from "./tui/inputs/SelectList.js";
 export { MultiSelectList, type MultiSelectListProps } from "./tui/inputs/MultiSelectList.js";
 export { TextInput, type TextInputProps } from "./tui/inputs/TextInput.js";
+export { Collapsible, type CollapsibleProps } from "./tui/layout/Collapsible.js";
+export { DiffView, type DiffViewProps } from "./tui/data-display/DiffView.js";
+export { Markdown, type MarkdownProps } from "./tui/data-display/Markdown.js";
+export { PromptInput, type PromptInputProps } from "./tui/inputs/PromptInput.js";
+export type { CompletionItem, CompletionTrigger } from "./tui/inputs/prompt-completion.js";
 export {
   AddonErrorBoundary,
   type AddonErrorBoundaryProps,

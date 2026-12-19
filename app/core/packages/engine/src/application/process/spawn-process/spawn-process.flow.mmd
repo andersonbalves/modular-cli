@@ -1,0 +1,14 @@
+flowchart TD
+    I["addon: process.spawn(executable, args, options)"] --> A{"D: authorizeSpawn(granted, executable, path)"}
+    A -->|not granted or path mismatch| D["E: audit security.spawn_denied (once per executable)"] --> F1["F: AUTH/CAPABILITY_DENIED"]
+    A -->|granted| R{"E: path given or resolve on PATH"}
+    R -->|not found| F2["F: NOT_FOUND/EXECUTABLE_NOT_FOUND"]
+    R --> S["E: child_process.spawn (no shell)"]
+    S -->|ENOENT| F2
+    S -->|other failure| F3["F: INTERNAL/AGENT_START_FAILED"]
+    S --> H["P: register handle + open span (executable, argCount)"]
+    H --> U["addon uses stdin / stdout / stderr"]
+    U -->|kill() or signal aborts| K["E: SIGTERM, then SIGKILL after the grace period"]
+    U -->|command ends| C["E: closeAll() kills every live child and waits"]
+    K --> X["P: close span with exit status"]
+    C --> X

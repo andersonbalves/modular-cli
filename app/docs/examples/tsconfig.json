@@ -7,11 +7,14 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": [],
+    "types": ["node"],
+    "typeRoots": ["../../api/packages/agent-client/node_modules/@types"],
     "paths": {
       "@modular-cli/sdk": ["../../api/packages/sdk/dist/index.d.ts"],
       "@modular-cli/sdk/testing": ["../../api/packages/sdk/dist/testing.d.ts"],
       "@modular-cli/tui-components": ["../../api/packages/tui-components/dist/index.d.ts"],
+      "@modular-cli/agent-client": ["../../api/packages/agent-client/dist/index.d.ts"],
+      "ink": ["../../api/packages/tui-components/node_modules/ink/build/index.d.ts"],
       "react": ["../../api/packages/tui-components/node_modules/@types/react/index.d.ts"],
       "react/jsx-runtime": [
         "../../api/packages/tui-components/node_modules/@types/react/jsx-runtime.d.ts"

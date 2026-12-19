@@ -22,16 +22,16 @@ export const embeddedPolicy = {
     auditAlwaysOn: true,
   },
   modules: [
-    { packageName: "@modular-cli/auth-manager", ceiling: { auth: false, env: [] } },
-    { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [] } },
-    { packageName: "@modular-cli/config-manager", ceiling: { auth: false, env: [] } },
-    { packageName: "@modular-cli/self-manager", ceiling: { auth: false, env: [] } },
+    { packageName: "@modular-cli/auth-manager", ceiling: { auth: false, env: [], spawn: [] } },
+    { packageName: "@modular-cli/addon-manager", ceiling: { auth: false, env: [], spawn: [] } },
+    { packageName: "@modular-cli/config-manager", ceiling: { auth: false, env: [], spawn: [] } },
+    { packageName: "@modular-cli/self-manager", ceiling: { auth: false, env: [], spawn: [] } },
   ],
   catalog: [],
   trustedRegistries: [],
   allowAddonInstall: true,
   allowCommunityAddons: true,
-  communityCeiling: { auth: false, env: ["*"] },
+  communityCeiling: { auth: false, env: ["*"], spawn: ["*"] },
 } as const;
 
 /** The embedded adapter of the policy source port. */

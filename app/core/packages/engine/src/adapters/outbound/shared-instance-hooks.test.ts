@@ -5,7 +5,7 @@ import { installSharedInstanceHooks } from "./shared-instance-hooks.js";
 type Resolve = (
   specifier: string,
   context: { parentURL: string },
-  next: (specifier: string, context: { parentURL: string }) => unknown,
+  next: (specifier: string, context: { parentURL: string }) => { url: string },
 ) => unknown;
 const node = vi.hoisted(() => ({ deregister: vi.fn(), registerHooks: vi.fn() }));
 vi.mock("node:module", () => ({ registerHooks: node.registerHooks }));
@@ -19,11 +19,22 @@ describe("shared instance hooks (design D6)", () => {
     });
     const [options] = node.registerHooks.mock.calls[0] ?? [];
     const { resolve } = options as { resolve: Resolve };
-    const next = (_specifier: string, context: { parentURL: string }) => context.parentURL;
+    // Stands in for Node's resolution: answers with the parent it was asked from.
+    const next = (_specifier: string, context: { parentURL: string }) => ({
+      url: context.parentURL,
+    });
     const addon = pathToFileURL("/addons/a/i.js").href;
-    expect(resolve("react", { parentURL: addon }, next)).toBe("file:///host/x.js");
-    expect(resolve("./local.js", { parentURL: addon }, next)).toBe(addon);
-    expect(resolve("react", { parentURL: "file:///other.js" }, next)).toBe("file:///other.js");
+    expect(resolve("react", { parentURL: addon }, next)).toEqual({ url: "file:///host/x.js" });
+    expect(resolve("./local.js", { parentURL: addon }, next)).toEqual({ url: addon });
+    expect(resolve("react", { parentURL: "file:///other.js" }, next)).toEqual({
+      url: "file:///other.js",
+    });
+    // A dependency of the addon resolved outside its directory (a pnpm workspace) is guarded too.
+    const dep = "file:///w/node_modules/.pnpm/c@1/node_modules/@m/agent-client/dist/i.js";
+    expect(resolve("@m/agent-client", { parentURL: addon }, () => ({ url: dep }))).toEqual({
+      url: dep,
+    });
+    expect(resolve("react", { parentURL: dep }, next)).toEqual({ url: "file:///host/x.js" });
     hooks.deregister();
     expect(node.deregister).toHaveBeenCalled();
   });

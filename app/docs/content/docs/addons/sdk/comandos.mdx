@@ -25,7 +25,7 @@ Os valores chegam em `input.args`, pelo `name`. Só o último argumento pode ser
 
 <ApiTypeTable package="sdk" name="CommandOption" />
 
-Os valores chegam em `input.options`, já convertidos para o `type` declarado. Um argumento ou opção `required` ausente faz o Host falhar com `VALIDATION` antes de carregar o seu código.
+Os valores chegam em `input.options`, já convertidos para o `type` declarado. Uma opção `string` com `valueOptional: true` também pode vir sem valor: `--resume` chega como `""` e `--resume abc` como `"abc"`. Um argumento ou opção `required` ausente faz o Host falhar com `VALIDATION` antes de carregar o seu código.
 
 ## Modo headless ou tela
 

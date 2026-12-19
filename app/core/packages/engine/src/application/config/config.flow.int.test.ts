@@ -40,7 +40,7 @@ const devinSource: CommandSource = {
   trustTier: "official",
   enabled: true,
   declared: { auth: true },
-  effective: { auth: true, env: [] },
+  effective: { auth: true, env: [], spawn: [] },
   aboveCeiling: [],
   cache: { status: "valid" },
   manifest: {

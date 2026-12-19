@@ -1,4 +1,11 @@
-import { isValidEnvName, type CliError, type Result, err, ok } from "@modular-cli/sdk";
+import {
+  isValidEnvName,
+  isValidExecutableName,
+  type CliError,
+  type Result,
+  err,
+  ok,
+} from "@modular-cli/sdk";
 import { engineErrors } from "../errors/engine-errors.js";
 import {
   ANY_ENV,
@@ -39,8 +46,22 @@ const decodeCeiling = (
       }
     });
   }
+  const spawn = value["spawn"];
+  if (!Array.isArray(spawn)) {
+    issues.push(`${where}.spawn: deve ser uma lista`);
+  } else {
+    spawn.forEach((name: unknown, index) => {
+      if (name !== ANY_ENV && !isValidExecutableName(name)) {
+        issues.push(`${where}.spawn[${index}]: nome de executável inválido`);
+      }
+    });
+  }
   if (issues.length > before) return undefined;
-  return { auth: value["auth"] as boolean, env: [...(env as string[])] };
+  return {
+    auth: value["auth"] as boolean,
+    env: [...(env as string[])],
+    spawn: [...(spawn as string[])],
+  };
 };
 
 const decodeModule = (

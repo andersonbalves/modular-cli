@@ -8,7 +8,7 @@ const entry = {
   source: "@acme/skills@1.0.0",
   selector: "^1.0.0",
   installedAt: "2026-12-11T10:00:00.000Z",
-  grants: { env: ["TOKEN"] },
+  grants: { env: ["TOKEN"], spawn: [] },
 };
 const doc = (addons: unknown, schemaVersion: unknown = 1): string =>
   JSON.stringify({ schemaVersion, addons });
@@ -40,9 +40,25 @@ describe("REQ-HOME-04 decodeState", () => {
     expect(decoded.entries["@acme/x"]!.source).toBeUndefined();
   });
 
+  test("an old state file without grants.spawn decodes it as no grant", () => {
+    const old = { ...entry, grants: { env: ["TOKEN"] } };
+    expect(decodeState(doc({ p: old }), FILE).entries["p"]!.grants).toEqual({
+      env: ["TOKEN"],
+      spawn: [],
+    });
+  });
+
+  test("grants.spawn is read", () => {
+    const next = { ...entry, grants: { env: [], spawn: ["devin"] } };
+    expect(decodeState(doc({ p: next }), FILE).entries["p"]!.grants.spawn).toEqual(["devin"]);
+  });
+
   test("defaults missing grants and an absent addons map", () => {
     const { grants: _grants, ...withoutGrants } = entry;
-    expect(decodeState(doc({ p: withoutGrants }), FILE).entries["p"]!.grants).toEqual({ env: [] });
+    expect(decodeState(doc({ p: withoutGrants }), FILE).entries["p"]!.grants).toEqual({
+      env: [],
+      spawn: [],
+    });
     expect(decodeState(JSON.stringify({ schemaVersion: 1 }), FILE)).toEqual({
       entries: {},
       warnings: [],
@@ -51,7 +67,7 @@ describe("REQ-HOME-04 decodeState", () => {
 
   test("ignores an auth grant: it is never accepted", () => {
     const decoded = decodeState(doc({ p: { ...entry, grants: { env: [], auth: true } } }), FILE);
-    expect(decoded.entries["p"]!.grants).toEqual({ env: [] });
+    expect(decoded.entries["p"]!.grants).toEqual({ env: [], spawn: [] });
   });
 
   test("ignores an invalid entry with a warning naming the package, keeping the others", () => {
@@ -68,6 +84,7 @@ describe("REQ-HOME-04 decodeState", () => {
     ["bad source", { ...entry, source: 1 }],
     ["bad grants", { ...entry, grants: 1 }],
     ["bad env grant", { ...entry, grants: { env: ["not valid"] } }],
+    ["bad spawn grant", { ...entry, grants: { spawn: ["../bin/sh"] } }],
   ])("rejects an entry with %s", (_name, value) => {
     const decoded = decodeState(doc({ p: value }), FILE);
     expect(decoded.entries).toEqual({});

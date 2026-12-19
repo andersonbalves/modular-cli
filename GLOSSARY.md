@@ -31,16 +31,20 @@ Canonical vocabulary for code, specs, ADRs and documentation. Use these terms ex
 | **Catalog** | The official list shipped with the CLI. It marks modules and built-in addons, lists official addons for discovery, and acts as the trust allowlist. | marketplace (for the data) |
 | **Trust tier** | Computed trust level of an addon: `builtin` (shipped with the CLI), `official` (in the catalog and installed from a trusted registry) or `community` (anything else). Never declared by the addon. | trust level |
 | **Origin** | Where an installed addon came from: `registry`, `tarball` (local `.tgz`) or `local` (development directory). | source |
-| **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`). | scope |
+| **Permission** | A capability an addon declares it needs in its manifest (e.g. `auth`, `env`, `spawn`). | scope |
 | **Grant** | The user's decision to allow a permission for an addon, recorded in `state/addons.json` at install. For community addons the effective set is declared ∩ community ceiling ∩ grant. | |
-| **Consent** | Explicit user approval before committing a community addon (interactive TUI confirmation or `--trust` + `--grant-env` in headless mode). | |
+| **Consent** | Explicit user approval before committing a community addon (interactive TUI confirmation or `--trust` with `--grant-env` and `--grant-spawn` in headless mode). | |
 | **Prepared operation** | A staged install or update waiting for consent: a single-use handle, owned by the command that prepared it, that holds the `addons` lock and the staged generation until `commit` or `abort`. | pending install, transaction (in prose) |
 | **Install scripts allowlist** | The `installScripts` list on an `official` catalog entry naming the exact packages allowed to run `npm rebuild` after commit. | |
 | **Auth broker** | The host service that performs authenticated calls for addons; addons never see tokens. | |
 | **Token store** | Where the auth broker keeps the user's tokens (a file in the CLI home with owner-only mode; the OS keychain later), behind `TokenStorePort`. Never reachable from an addon. | token cache |
 | **Identity provider** | The OAuth2/OIDC service that authenticates the user and issues the tokens used by the auth broker. | IdP |
 | **Audience** | An exact policy-approved host, including a non-default port, that may receive the user's access token. | |
-| **Port** | An interface of the SDK (`ConfigPort`, `LoggerPort`, `TelemetryPort`, `AuthPort`, and `UiPort` for headless handlers) through which the host gives an addon a service. An addon reaches effects only through ports. | service, API |
+| **Port** | An interface of the SDK (`ConfigPort`, `LoggerPort`, `TelemetryPort`, `AuthPort`, `ProcessPort`, and `UiPort` for headless handlers) through which the host gives an addon a service. An addon reaches effects only through ports. | service, API |
+| **Process port** | `context.process`: the SDK port through which an addon starts a granted executable and talks to it over stdio (`spawn` → `ProcessHandle`). The engine resolves `PATH`, audits denials and kills leftovers when the command ends (ADR 0022). | exec, child process (in contracts) |
+| **Agent client** | `@modular-cli/agent-client`: the generic ACP client (connection, session controller, transcript reducer, `AgentChatView`) that agent wrappers build on (ADR 0023). | ACP SDK (that is the upstream library) |
+| **Full-screen view** | A TUI view whose module sets `fullScreen: true`: the Host draws it on the terminal's alternate screen and restores the previous content when it ends; the view reads it with `useScreen()` (REQ-ADDON-10, REQ-TUI-16). | alt screen mode |
+| **Agent wrapper** | An addon that starts a coding agent's ACP mode through the process port and shows the chat with the agent client, adding only an extension object for vendor features (for example the `devin` example addon). | agent addon, plugin |
 | **Handler** | The object a command's `loadHeadless` resolves to: `execute(input, context)` returns a `Result` of output or `CliError`. | controller |
 | **Error category** | One of the seven classes of failure (`INTERNAL`, `VALIDATION`, `AUTH`, `NOT_FOUND`, `CONFLICT`, `NETWORK`, `CANCELLED`) every `CliError` belongs to; each maps to exactly one exit code. | error type |
 | **JSON envelope** | The single versioned document (`schemaVersion`, `ok`, `data` or `error`) a headless command writes to stdout with `--json`; published as a JSON Schema by the SDK. | JSON output |

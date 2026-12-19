@@ -17,6 +17,10 @@
     "task-list",
     "select-list",
     "multi-select-list",
-    "text-input"
+    "text-input",
+    "prompt-input",
+    "markdown",
+    "diff-view",
+    "collapsible"
   ]
 }

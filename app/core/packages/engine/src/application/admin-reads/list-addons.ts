@@ -11,7 +11,7 @@ const viewOf = (source: CommandSource): InstalledAddonView => ({
   enabled: source.enabled,
   ...(source.installedAt === undefined ? {} : { installedAt: source.installedAt }),
   declared: source.declared,
-  granted: { env: [...(source.grantedEnv ?? [])] },
+  granted: { env: [...(source.grantedEnv ?? [])], spawn: [...(source.grantedSpawn ?? [])] },
   effective: source.effective,
   cache: source.cache,
 });

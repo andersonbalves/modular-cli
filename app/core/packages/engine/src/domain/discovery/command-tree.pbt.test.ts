@@ -24,7 +24,7 @@ const source = (
     origin: "registry",
     trustTier: "official",
     declared: {},
-    effective: { auth: false, env: [] },
+    effective: { auth: false, env: [], spawn: [] },
     aboveCeiling: [],
     manifest,
     enabled: true,

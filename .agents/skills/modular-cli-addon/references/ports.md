@@ -1,8 +1,8 @@
 # AddonContext ports
 
-Spec: [addon-ports](../../../../openspec/specs/addon-ports/spec.md), [addon-execution](../../../../openspec/specs/addon-execution/spec.md). `context` carries `addonId`, `trustTier`, `permissions` (granted), `config`, `logger`, `telemetry`, `auth` (REQ-PORT-01). A headless handler gets a `HeadlessContext`, which adds `ui` (spinner and progress on stderr, see [errors-and-output.md](errors-and-output.md#waiting-contextui-req-port-10-req-pres-06-to-09)); a TUI view gets the plain `AddonContext`.
+Spec: [addon-ports](../../../../openspec/specs/addon-ports/spec.md), [addon-execution](../../../../openspec/specs/addon-execution/spec.md). `context` carries `addonId`, `trustTier`, `permissions` (granted), `config`, `logger`, `telemetry`, `auth` and `process` (REQ-PORT-01, REQ-PORT-11). A headless handler gets a `HeadlessContext`, which adds `ui` (spinner and progress on stderr, see [errors-and-output.md](errors-and-output.md#waiting-contextui-req-port-10-req-pres-06-to-09)); a TUI view gets the plain `AddonContext`.
 
-There is no port for the file system, subprocesses, the installed-addon list or the policy.
+There is no port for the file system, the installed-addon list or the policy. Never import `node:child_process` in `src/`: the `addons-spawn-through-port` gate (`pnpm run boundaries`) rejects it.
 
 ## config (REQ-PORT-02, 03, REQ-EXEC-02)
 
@@ -36,3 +36,20 @@ There is no port for the file system, subprocesses, the installed-addon list or 
 | `NETWORK/REQUEST_FAILED` | transport failure |
 
 For unauthenticated HTTP, the global `fetch` in `adapters/outbound/` is available; map its rejection to `cliError.network`.
+
+## process (REQ-PORT-11, 12, ADR 0022)
+
+`context.process.spawn(executable, args, { path?, cwd?, signal? })` returns `ResultAsync<ProcessHandle, CliError>`. The handle has `stdout` (`AsyncIterable<Uint8Array>`), `stderrLines` (`AsyncIterable<string>`), `write(bytes)`, `end()`, `exited` (a promise of the exit code and signal) and `kill()`. It has no pid. The host runs no shell, resolves `PATH` itself and kills what is still running when the command ends.
+
+`executable` must be a name listed in `permissions.spawn` and granted. A `path` (for example from a `binaryPath` setting) must end in that same name.
+
+| Failure | When |
+|---|---|
+| `AUTH/CAPABILITY_DENIED` | the name is not granted, or `path` has another file name |
+| `NOT_FOUND/EXECUTABLE_NOT_FOUND` | not on `PATH` or at `path`; add an install hint for your tool |
+
+In tests, `createTestContext({ process: handler })` from `@modular-cli/sdk/testing` scripts the child.
+
+## Wrapping an ACP agent (ADR 0023)
+
+`@modular-cli/agent-client` renders a whole agent chat. In a view, use `<AgentChatView process={context.process} agentName start={{ executable, args, path? }} cwd client open initialPrompt? extension? onDone />`. `open` is `{ kind: "new" }` (the default), `{ kind: "continue" }`, `{ kind: "pick" }` or `{ kind: "load", sessionId }`. The optional `extension` adds vendor features: `onExtNotification`, `onExtRequest`, and `mentions: { search(query, signal), encode(item) }` for `@` completion. Return `{ View, fullScreen: true }` from `loadTui` so the chat owns the terminal: prompt and status pinned at the bottom, transcript scrolled with `pgup`/`pgdown`. `packages/devin` is the worked example; `demo/devin` there is a scripted agent for recordings. Its `test/fake-agent.ts` is a scripted ACP agent for view tests.

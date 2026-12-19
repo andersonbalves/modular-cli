@@ -10,7 +10,14 @@ import type { SpanHandle, TelemetryPort } from "./telemetry-port.js";
 describe("REQ-PORT-01..09 contracts (type level)", () => {
   test("AddonContext exposes exactly the listed members", () => {
     expectTypeOf<keyof AddonContext>().toEqualTypeOf<
-      "addonId" | "trustTier" | "permissions" | "config" | "logger" | "telemetry" | "auth"
+      | "addonId"
+      | "trustTier"
+      | "permissions"
+      | "config"
+      | "logger"
+      | "telemetry"
+      | "auth"
+      | "process"
     >();
     expectTypeOf<AddonContext["trustTier"]>().toEqualTypeOf<TrustTier>();
     expectTypeOf<AddonContext["permissions"]>().toEqualTypeOf<GrantedPermissions>();

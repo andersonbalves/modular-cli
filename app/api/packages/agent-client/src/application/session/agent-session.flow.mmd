@@ -1,0 +1,22 @@
+flowchart TD
+    I["Wrapper config + command input"] --> S["E: process.spawn(executable, args)"]
+    S -->|denied| F1["F: AUTH/CAPABILITY_DENIED"]
+    S -->|missing| F2["F: NOT_FOUND/EXECUTABLE_NOT_FOUND"]
+    S --> H["E: initialize (timeout)"]
+    H -->|exit before answer| F3["F: INTERNAL/AGENT_START_FAILED"]
+    H -->|timeout| F4["F: NETWORK/AGENT_TIMEOUT"]
+    H --> V{"D: protocol version == 1"}
+    V -->|no| F5["F: VALIDATION/AGENT_INCOMPATIBLE"]
+    V -->|yes| O{"D: new / load / continue"}
+    O -->|load unsupported| F6["F: VALIDATION/AGENT_UNSUPPORTED"]
+    O --> N["E: session/new or session/load"]
+    N -->|auth required| A["E: authenticate(method chosen by user)"]
+    A -->|fails| F7["F: AUTH/AGENT_AUTH_FAILED"]
+    A --> N
+    N -->|load fails| F8["F: NOT_FOUND/AGENT_SESSION_NOT_FOUND"]
+    N --> L["P: reduceTranscript(updates)"]
+    L --> P["E: session/prompt (text + resource links)"]
+    P --> L
+    P -->|esc| C["E: session/cancel"]
+    L -->|permission request| Q["P: enqueue request"] --> R["E: answer selected option"]
+    L -->|process exits| F9["F: INTERNAL/AGENT_EXITED (offer restart)"]
