@@ -1,18 +1,80 @@
 ---
 title: Host e carregamento adiado
+description: O ciclo de um comando, do boot à saída.
 ---
 
-O Host combina a entrada da CLI com o Engine. Os Addons usam somente os contratos públicos do SDK e dos componentes TUI; módulos embutidos usam a Module API privilegiada. Addons não importam o Engine.
+O Host combina a entrada da CLI com o Engine. Os Addons usam somente os contratos públicos do SDK e dos componentes TUI; módulos embutidos usam a Module API privilegiada. Um Addon nunca importa o Engine.
 
-No primeiro estágio, o Host lê a política, a configuração, o estado e os dados dos manifestos para montar a árvore de comandos. O cache é derivável e pode ser reconstruído. No segundo estágio, o comando selecionado carrega seu handler ou sua tela Ink.
+## Estágio 1: boot, sem importar Addons
+
+O boot lê apenas dados: a política, o `config.yaml`, o estado, o cache de manifestos e os manifestos embutidos.
 
 ```mermaid
 flowchart TD
   A[Entrada e CLI home] --> B[Política, configuração e estado]
-  B --> C[Manifestos e árvore de comandos]
-  C --> D[Selecionar comando e modo]
-  D --> E[Carregar handler ou TUI]
-  E --> F[Resultado humano ou envelope JSON]
+  B --> C[Reconciliar lockfile e estado]
+  C --> D[Plano do cache: reaproveitar ou reconstruir só o que mudou]
+  D --> E[Árvore de comandos e avisos]
+  E --> F[Commander: ajuda, versão e resolução do comando]
 ```
 
-Os fluxos seguem Flow-First FCIS: decisões determinísticas em `domain/`, orquestração em `application/` e efeitos nos adapters. Os diagramas `flow.mmd` descrevem a implementação de cada fluxo.
+- A política é validada a cada boot; se for inválida, o comando falha com `INTERNAL/INVALID_POLICY`. O `config.yaml` é lido com avisos por chave: a CLI nunca falha por causa dele.
+- A **confiança** (`builtin`, `official`, `community`) é calculada, nunca armazenada. As **permissões** efetivas são as declaradas limitadas pelo teto da política; para `community`, limitadas ainda pela concessão do usuário, e `auth` nunca é concedida.
+- O cache (`addons/manifest-cache.json`) guarda só dados e é derivável: uma entrada ausente ou corrompida é reconstruída com um aviso. Um Addon inválido, por exemplo com `apiVersion: 2`, é ignorado com um aviso e não derruba os outros.
+- Diretórios em `MODULAR_CLI_DEV_ADDONS` são importados a cada execução, sem cache, e tratados como `community` sem concessões.
+
+O diagrama completo está em [Fluxo de inicialização do Host](/docs/arquitetura/gerado/boot/).
+
+## Estágio 2: execução do comando
+
+Só agora o código do comando escolhido é carregado.
+
+```mermaid
+flowchart TD
+  P[Comando selecionado] --> M[Modo: headless ou TUI]
+  M --> I[import do manifesto da fonte escolhida]
+  I -->|falha| X[ADDON_LOAD_FAILED e invalida a entrada do cache]
+  I --> S[Decodifica a seção do Addon no config.yaml]
+  S -->|inválida| V[VALIDATION/INVALID_ADDON_SETTINGS]
+  S --> C[Contexto: config, logger, telemetria, auth e sinal de cancelamento]
+  C --> H[Handler headless ou view Ink]
+  H --> N[Normaliza o resultado]
+  N --> B[Valida os blocos]
+  B --> O[Saída humana, envelope JSON ou código da view]
+```
+
+- **Modo.** Headless ou TUI, conforme TTY, CI, `--json`, `--no-tui` e o `resolveMode` do comando.
+- **Saída.** O handler devolve `{ data, blocks? }`. Sem `--json`, o Host desenha os blocos com o tema, `NO_COLOR` e a largura do terminal; com `--json`, escreve exatamente um envelope em `stdout`, e os avisos vão sempre para `stderr`. Um bloco fora do vocabulário falha com `INTERNAL/INVALID_ADDON_OUTPUT` antes de qualquer escrita ([ADR 0016](/docs/arquitetura/gerado/decisoes/0016-host-owned-headless-presentation/)).
+- **Códigos de saída.** 0 em sucesso; o código da categoria na falha (`NOT_FOUND` é 4); 2 em erro de uso; o código devolvido pela view no modo TUI; 130 no cancelamento.
+- **Cancelamento.** O primeiro `SIGINT` aborta o comando e a CLI espera ele terminar; um comando cancelado nunca imprime sucesso. O segundo sai na hora com 130.
+- **Auditoria.** Variável de ambiente negada, uso negado de `auth` e violações do contrato geram eventos de auditoria; veja [Telemetria](/docs/arquitetura/telemetria/).
+
+O fluxo está em [Fluxo de execução de um comando](/docs/arquitetura/gerado/execucao-comando/).
+
+## Uma instância dos pacotes compartilhados
+
+`@modular-cli/sdk`, `@modular-cli/tui-components`, `react` e `ink` precisam existir uma só vez na execução; senão os hooks do React quebram e `instanceof` falha. O Host registra hooks síncronos de resolução que redirecionam essas importações, feitas a partir do diretório de Addons ou de diretórios de desenvolvimento, para as cópias do Host. Um Addon que traga o próprio `react` renderiza normalmente, com o tema do Host.
+
+## CLI home
+
+```text
+~/.modular-cli/                 (ou MODULAR_CLI_HOME)
+  config.yaml                   do usuário: seção `cli` e uma seção por Addon
+  state/addons.json             da CLI: ativo, origem, concessões
+  state/secrets.json            da CLI: segredos, modo 0600
+  locks/                        travas e journal para recuperação após interrupção
+  addons/current                ponteiro para a geração ativa
+  addons/generations/<n>/       projeto npm: o que está instalado
+  addons/manifest-cache.json    derivado, reconstruível
+  runtime/  versions/  bin/     a própria CLI (ADR 0004)
+```
+
+As escritas são atômicas (arquivo temporário no mesmo diretório e `rename`) e as leituras nunca travam. Se o diretório não puder ser usado, o comando falha com `INTERNAL/CLI_HOME_UNAVAILABLE` citando o caminho.
+
+## Módulos embutidos
+
+Um módulo só recebe o contexto privilegiado se o pacote constar na lista de módulos da política **e** for carregado da release; um pacote de mesmo nome instalado como Addon é `community`. O Host tem quatro: `addon-manager`, `auth-manager`, `config-manager` e `self-manager`.
+
+## Fluxos
+
+Decisões determinísticas ficam em `domain/`, a orquestração em `application/` e os efeitos nos adapters. Cada fluxo tem um diagrama no repositório; veja a [instalação de Addon](/docs/arquitetura/gerado/instalacao-addon/), a [autoatualização](/docs/arquitetura/gerado/atualizacao-cli/) e o [modo `--watch`](/docs/arquitetura/gerado/modo-watch/).

@@ -2,5 +2,17 @@
   "title": "Desenvolvimento de Addons",
   "description": "Crie e publique seus Addons",
   "root": true,
-  "pages": ["index", "primeiro-addon", "skills", "devin"]
+  "pages": [
+    "index",
+    "primeiro-addon",
+    "blocos",
+    "tui",
+    "permissoes",
+    "testes",
+    "watch",
+    "instalar-e-distribuir",
+    "showcase",
+    "skills",
+    "devin"
+  ]
 }

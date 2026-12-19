@@ -1,0 +1,40 @@
+---
+title: Vitrine de componentes
+description: Veja cada componente e cada bloco funcionando antes de usá-los.
+---
+
+A vitrine é um Addon de exemplo que mostra, ao vivo, tudo o que o SDK e os componentes TUI oferecem. Ela roda direto do repositório, sem instalar nada.
+
+```sh
+(cd app/addons-examples && pnpm run build)
+MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- showcase catalog
+```
+
+<Terminal id="showcase-catalog" />
+
+## A galeria interativa
+
+O comando `showcase gallery` abre uma galeria com todos os componentes: a lista à esquerda, a prévia à direita, e `t` troca o tema. A página de cada componente na [referência](/docs/referencia/api/tui-components/) tem a sua própria demonstração.
+
+<GalleryDemo />
+
+## Comandos
+
+| Comando | Mostra |
+| :--- | :--- |
+| `showcase catalog` | tudo o que a vitrine cobre e onde ver (`--json` para scripts) |
+| `showcase blocks` | um exemplo de cada bloco de apresentação (`--kind table` para um só) |
+| `showcase progress` | a barra de progresso da porta `ui` (`--steps`, `--delay`, `--fail`) |
+| `showcase gallery` | a galeria interativa de componentes |
+
+A galeria lista cada componente de `tui-components` com uma prévia ao vivo e permite alternar tema, cor e largura.
+
+```sh
+MODULAR_CLI_DEV_ADDONS=app/addons-examples/packages/showcase task cli -- showcase gallery
+```
+
+## Sempre em dia com o SDK
+
+A vitrine não depende de lista mantida à mão: um teste compara o catálogo com as exportações públicas de `tui-components` e falha quando falta um componente, a menos que a exclusão esteja declarada com o motivo. Por isso o catálogo reflete o contrato real.
+
+Para trabalhar na vitrine e ver as mudanças na hora, use `task dev:watch -- showcase gallery` ([modo `--watch`](/docs/addons/watch/)).

@@ -1,0 +1,79 @@
+---
+title: Diagnóstico somente leitura
+description: Investigue a CLI e descubra seus comandos sem alterar nada.
+---
+
+Três consultas somente leitura ajudam a investigar um problema ou a descobrir o que a CLI oferece. Elas não criam o diretório da CLI, não recuperam operações interrompidas, não reconstroem o cache, não importam o código de Addons, não enviam telemetria e não acessam a rede ([ADR 0013](/docs/arquitetura/gerado/decisoes/0013-read-only-diagnostics-and-conformance-versioning/)).
+
+```sh
+modular-cli self doctor                 # saúde da CLI
+modular-cli self commands               # comandos disponíveis
+modular-cli self describe config get    # um comando
+```
+
+Todas aceitam `--json`. Uma consulta concluída termina em 0, mesmo que aponte problemas.
+
+| Código | Quando |
+| :--- | :--- |
+| 0 | a inspeção terminou |
+| 1 | não foi possível ler os arquivos (`INTERNAL/UNEXPECTED_FAILURE`) |
+| 2 | uso incorreto: argumento ou opção a mais, ou `describe` sem caminho |
+| 4 | o caminho não está no catálogo (`NOT_FOUND/COMMAND_NOT_FOUND`) |
+
+## `self doctor`
+
+```text
+✔ Sucesso: runtime: CLI 0.1.0, SDK 0.1.0, Node.js 26.15.1 (linux).
+✔ Sucesso: home: Diretório da CLI em /home/ana/.modular-cli.
+✔ Sucesso: config: config.yaml válido.
+✔ Sucesso: state: Estado dos addons legível.
+✔ Sucesso: addons: Nenhum addon instalado.
+✔ Sucesso: cache: Cache de manifestos atual.
+✔ Sucesso: registry: Registry configurado (default: registry.npmjs.org).
+ℹ Info: registry-reachability: O diagnóstico não acessa a rede.
+✔ Sucesso: recovery: Nenhuma recuperação pendente.
+```
+
+Os itens e as mensagens variam com a sua instalação. Com `--json`, `data.checks` é uma lista sempre na mesma ordem:
+
+| `check` | O que olha |
+| :--- | :--- |
+| `runtime` | versões da CLI, do SDK e do Node.js, e a plataforma |
+| `home` | se o diretório da CLI existe |
+| `config` | `config.yaml` |
+| `state` | `state/addons.json` |
+| `addons` | a geração ativa de Addons |
+| `cache` | o cache de manifestos |
+| `registry` | os hosts de registro do `.npmrc` e das variáveis `npm_config_*`, sem credenciais |
+| `registry-reachability` | sempre `unavailable`: nada é testado na rede |
+| `recovery` | uma operação de Addons interrompida |
+
+Cada item tem `check`, `status` (`ok`, `warning`, `error` ou `unavailable`), `code` (estável, use-o em scripts), `message` (pode mudar) e, quando há o que fazer, `nextStep`. `unavailable` significa que não há evidência: não é o mesmo que saudável. `SNAPSHOT_CHANGED` indica que os arquivos mudaram durante a leitura; execute de novo.
+
+## `self commands` e `self describe`
+
+`data` de `self commands` é o catálogo, versionado por `catalogVersion` (independente do `schemaVersion` do envelope):
+
+```json
+{
+  "catalogVersion": 1,
+  "partial": false,
+  "commands": [
+    {
+      "path": ["self", "doctor"],
+      "summary": "Verifica a saúde da CLI sem alterar nada",
+      "origin": { "kind": "host", "addonId": "self-manager" },
+      "effects": "read-only",
+      "requirements": { "auth": false, "env": [] }
+    }
+  ],
+  "diagnostics": []
+}
+```
+
+- `effects` e `outputs` valem `"unknown"` quando o Host não pode garantir: **desconhecido não é somente leitura**.
+- `partial: true` indica que algum comando pode faltar, e `diagnostics` diz por quê (`ADDON_DISABLED`, `ADDON_INVALID`, `CACHE_UNAVAILABLE`, `DEV_ADDONS_NOT_INSPECTED` e outros).
+- Os Addons aparecem a partir do cache de manifestos. Logo depois de instalar ou atualizar a CLI, o catálogo pode sair parcial até um comando comum, como `modular-cli addon list`, reconstruir o cache.
+- O catálogo nunca inclui valores de configuração, segredos ou tokens.
+
+`self describe <caminho...>` devolve `{ "catalogVersion", "partial", "command" }`, com o mesmo formato de `commands[]`. Um Addon chamado `doctor` não conflita: a raiz `self` é reservada.

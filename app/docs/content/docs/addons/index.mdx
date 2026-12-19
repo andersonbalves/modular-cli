@@ -1,6 +1,22 @@
 ---
 title: Desenvolvimento de Addons
-description: Crie funcionalidades para o modular-cli.
+description: Do primeiro comando à publicação, em ordem.
 ---
 
-Os Addons usam o SDK público do modular-cli para registrar comandos e apresentar funcionalidades na CLI.
+Um Addon é um pacote npm que registra comandos no modular-cli usando só o SDK público. Siga os guias na ordem: cada um parte do que o anterior deixou pronto, e todos podem ser abertos direto pela busca.
+
+| Etapa | Guia | Ao final você terá |
+| :--- | :--- | :--- |
+| 1 | [Seu primeiro Addon](/docs/addons/primeiro-addon/) | um Addon criado, compilado, executado e publicado em um registro de teste |
+| 2 | [Saída headless com blocos](/docs/addons/blocos/) | comandos que mostram tabelas e status no terminal e entregam JSON estável a scripts |
+| 3 | [Telas interativas (TUI)](/docs/addons/tui/) | uma tela Ink com os componentes oficiais e atalhos de teclado |
+| 4 | [Permissões e confiança](/docs/addons/permissoes/) | o Addon pedindo só o que precisa e falhando com clareza quando algo é negado |
+| 5 | [Testes](/docs/addons/testes/) | handlers, manifesto e telas testados sem rede nem terminal |
+| 6 | [Modo `--watch`](/docs/addons/watch/) | o comando reexecutando a cada compilação |
+| 7 | [Instalar e distribuir](/docs/addons/instalar-e-distribuir/) | o Addon instalado por outra pessoa, com atualização, reversão e remoção |
+
+Para ver os componentes funcionando antes de usá-los, abra a [vitrine](/docs/addons/showcase/). Os Addons [Skills](/docs/addons/skills/) e [Devin](/docs/addons/devin/) são exemplos completos.
+
+<Callout type="info" title="Pré-requisito">
+Os guias usam a [CLI instalada](/docs/documentacao/instalacao/) e um registro npm de teste. Neste repositório, `task setup` sobe o Verdaccio em `http://localhost:48873/`.
+</Callout>

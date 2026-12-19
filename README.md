@@ -2,7 +2,8 @@
 
 CLI modular e extensível por addons, escrita em TypeScript sobre Node.js 26. A CLI monta a árvore de comandos a partir de manifestos (sem importar os addons), executa cada comando em modo _headless_ ou em TUI (Ink) e aplica uma política de confiança e permissões embutida na release.
 
-- Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) e [`docs/CLI_STRUCTURE.mmd`](docs/CLI_STRUCTURE.mmd)
+- Arquitetura: [`app/docs/content/docs/arquitetura/`](app/docs/content/docs/arquitetura/) e [`docs/CLI_STRUCTURE.mmd`](docs/CLI_STRUCTURE.mmd)
+- Como contribuir: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Decisões: [`docs/adr/`](docs/adr/README.md)
 - Vocabulário: [`GLOSSARY.md`](GLOSSARY.md)
 

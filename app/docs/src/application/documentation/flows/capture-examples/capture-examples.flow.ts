@@ -3,9 +3,10 @@ import {
   captureTuiPreviews,
 } from "../../../../adapters/outbound/reference/capture-tui-previews.ts";
 import { writeLegacyApi } from "../../../../adapters/outbound/reference/write-legacy-api.ts";
-import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { promote, requireRegistry } from "../../../../adapters/outbound/capture/outputs.ts";
 import { CaptureWorkspace } from "../../../../adapters/outbound/capture/prepare.ts";
 import {
   asciicast,
@@ -13,9 +14,10 @@ import {
   type Recording,
 } from "../../../../adapters/outbound/capture/observe.ts";
 import { checkLinks } from "../../../../adapters/outbound/reference/check-links.ts";
+import { publishMedia } from "../../../../adapters/outbound/reference/publish-media.ts";
 import { generateReviewedContent } from "../../../../adapters/outbound/reference/reviewed-content.ts";
 import { generateReference } from "../../../../adapters/outbound/reference/generate-reference.ts";
-import { plan } from "../../../../domain/documentation/capture/scenario.ts";
+import { plan, type Scenario } from "../../../../domain/documentation/capture/scenario.ts";
 
 export type CaptureRequest = Readonly<{
   repository: string;
@@ -97,20 +99,6 @@ async function verifyRunnerRevision(
   }
 }
 
-async function requireRegistry(signal: AbortSignal): Promise<void> {
-  try {
-    const response = await fetch("http://localhost:48873/-/ping", {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]),
-    });
-    if (!response.ok) throw new Error("unavailable");
-  } catch {
-    if (signal.aborted) throw new Error("interrupted");
-    throw new Error(
-      "local registry unavailable at localhost:48873; start it with task registry:up",
-    );
-  }
-}
-
 async function writeCaptures(staging: string, recordings: readonly Recording[]): Promise<void> {
   await mkdir(staging);
   for (const recording of recordings) {
@@ -128,33 +116,27 @@ async function writeCaptures(staging: string, recordings: readonly Recording[]):
   }
 }
 
-/** Replace only after all generation succeeds; retain the previous directory on failure. */
-async function promote(output: string, staging: string): Promise<void> {
-  const lock = `${output}.lock`;
-  try {
-    await mkdir(lock);
-  } catch {
-    throw new Error("capture output is busy; retry after the other run finishes");
-  }
-  const previous = `${staging}.previous`;
-  let movedPrevious = false;
-  try {
+/** Read every `app/docs/scenarios/*.yaml`, plan each file and require unique ids across all of them. */
+async function readScenarios(snapshot: string): Promise<readonly Scenario[]> {
+  const dir = join(snapshot, "app/docs/scenarios");
+  const names = (await readdir(dir)).filter((name) => name.endsWith(".yaml")).sort();
+  if (names.length === 0) throw new Error("scenario source app/docs/scenarios has no files");
+  const all: Scenario[] = [];
+  for (const name of names) {
+    let raw: unknown;
     try {
-      await rename(output, previous);
-      movedPrevious = true;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      raw = parse(await readFile(join(dir, name), "utf8"));
+    } catch {
+      throw new Error(`scenario source app/docs/scenarios/${name} is missing or malformed`);
     }
-    try {
-      await rename(staging, output);
-    } catch (error) {
-      if (movedPrevious) await rename(previous, output);
-      throw error;
-    }
-    if (movedPrevious) await rm(previous, { recursive: true, force: true });
-  } finally {
-    await rm(lock, { recursive: true, force: true });
+    const planned = plan(raw);
+    if (planned.isErr()) throw new Error(`scenario source ${name}: ${planned.error.reason}`);
+    all.push(...planned.value);
   }
+  const ids = new Set(all.map((scenario) => scenario.id));
+  if (ids.size !== all.length)
+    throw new Error("scenario source: duplicate scenario id across files");
+  return all;
 }
 
 /** Resolve source, validate scenarios, build isolated inputs, capture and optionally publish. */
@@ -168,21 +150,11 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
     await workspace.copySource(request.repository, request.revision);
     await rejectTrackedRecordings(workspace, request);
     await verifyRunnerRevision(workspace, request);
-    let raw: unknown;
-    try {
-      raw = parse(
-        await readFile(join(workspace.snapshot, "app/docs/scenarios/hello.yaml"), "utf8"),
-      );
-    } catch {
-      throw new Error("scenario source app/docs/scenarios/hello.yaml is missing or malformed");
-    }
-    const scenarios = plan(raw);
-    if (scenarios.isErr()) throw new Error(`scenario source: ${scenarios.error.reason}`);
+    const scenarios = await readScenarios(workspace.snapshot);
     await requireRegistry(request.signal);
     await workspace.buildInputs();
     const recordings: Recording[] = [];
-    for (const scenario of scenarios.value)
-      recordings.push(await captureScenario(workspace, scenario));
+    for (const scenario of scenarios) recordings.push(await captureScenario(workspace, scenario));
     if (request.output !== null) {
       const parent = join(request.repository, "app/docs");
       const staging = join(parent, `.capture-${process.pid}-${crypto.randomUUID()}`);
@@ -201,6 +173,12 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
       await captureTuiPreviews(workspace.snapshot, join(docs, "generated"));
       await captureSelection(workspace.snapshot, join(docs, "generated"), request.signal);
       await generateReviewedContent(workspace);
+      const catalogRecording = recordings.find(
+        (recording) => recording.scenario.id === "showcase-catalog-json",
+      );
+      if (!catalogRecording)
+        throw new Error("gif media: scenario showcase-catalog-json is missing");
+      await publishMedia(workspace.snapshot, catalogRecording.stdout);
       await writeLegacyApi(join(docs, "public/generated/reference"), request.basePath ?? "");
       if (request.developmentOutput) {
         const output = request.developmentOutput;
@@ -209,6 +187,8 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
         await mkdir(publicParent, { recursive: true });
         const generatedStaging = `${output}.staging-${process.pid}-${crypto.randomUUID()}`;
         const referenceStaging = `${reference}.staging-${process.pid}-${crypto.randomUUID()}`;
+        const media = join(publicParent, "media");
+        const mediaStaging = `${media}.staging-${process.pid}-${crypto.randomUUID()}`;
         const reviewed = join(request.repository, "app/docs/content/docs/arquitetura/gerado");
         const reviewedStaging = `${reviewed}.staging-${process.pid}-${crypto.randomUUID()}`;
         try {
@@ -222,6 +202,11 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
             errorOnExist: true,
             force: false,
           });
+          await cp(join(docs, "public/generated/media"), mediaStaging, {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+          });
           await cp(join(docs, "content/docs/arquitetura/gerado"), reviewedStaging, {
             recursive: true,
             errorOnExist: true,
@@ -229,11 +214,13 @@ export async function captureExamples(request: CaptureRequest): Promise<readonly
           });
           if (request.signal.aborted) throw new Error("interrupted");
           await promote(reference, referenceStaging);
+          await promote(media, mediaStaging);
           await promote(reviewed, reviewedStaging);
           await promote(output, generatedStaging);
         } finally {
           await rm(generatedStaging, { recursive: true, force: true });
           await rm(referenceStaging, { recursive: true, force: true });
+          await rm(mediaStaging, { recursive: true, force: true });
           await rm(reviewedStaging, { recursive: true, force: true });
         }
       }

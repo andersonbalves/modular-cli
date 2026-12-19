@@ -2,5 +2,5 @@
   "title": "Arquitetura",
   "description": "Fluxos e decisões do projeto",
   "root": true,
-  "pages": ["index", "host", "contribuicao", "gerado"]
+  "pages": ["index", "host", "telemetria", "diagnostico", "contribuicao", "gerado"]
 }

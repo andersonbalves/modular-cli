@@ -43,6 +43,59 @@ describe("REQ-DEV-14 scenario planning", () => {
   });
 });
 
+const real = {
+  catalog: {
+    ...headless,
+    id: "showcase-catalog",
+    argv: ["showcase", "catalog"],
+    expected: ["Tipo", "Stack"],
+  },
+  json: {
+    ...headless,
+    id: "showcase-catalog-json",
+    argv: ["showcase", "catalog", "--json"],
+    expected: ['"schemaVersion":1', '"id":"Stack"'],
+  },
+  unknown: {
+    ...headless,
+    id: "unknown-command",
+    argv: ["nope"],
+    expected: ["Comando desconhecido 'nope'"],
+    exitCode: 2,
+  },
+  list: {
+    ...headless,
+    id: "addon-list",
+    argv: ["addon", "list"],
+    expected: ["Pacote", "@modular-cli/self-manager"],
+  },
+};
+
+describe("REQ-DOC-10 real output scenarios", () => {
+  it("accepts the Showcase catalog, its JSON form, an error and the empty addon list", () => {
+    for (const scenario of Object.values(real))
+      expect(plan(document([scenario])).isOk(), scenario.id).toBe(true);
+  });
+  it("keeps the exit code each allowed command is documented with", () => {
+    expect(plan(document([{ ...real.unknown, exitCode: 0 }])).isErr()).toBe(true);
+    expect(plan(document([{ ...real.catalog, exitCode: 2 }])).isErr()).toBe(true);
+  });
+  it("rejects commands, modes and arguments outside the table", () => {
+    for (const scenario of [
+      { ...real.catalog, argv: ["showcase", "progress"] },
+      { ...real.catalog, argv: ["showcase", "catalog", "--debug-telemetry"] },
+      { ...real.unknown, argv: ["addon", "install"] },
+      { ...real.catalog, mode: "replay" },
+      { ...real.list, input: [{ after: "Pacote", text: "q" }] },
+      { ...real.json, expected: [] },
+    ])
+      expect(plan(document([scenario])).isErr()).toBe(true);
+  });
+  it("requires each scenario to expect its anchor text", () => {
+    expect(plan(document([{ ...real.catalog, expected: ["something else"] }])).isErr()).toBe(true);
+  });
+});
+
 describe("REQ-DOC-05 capture validation", () => {
   it("requires ordered rendered states and the expected exit", () => {
     const scenario = plan(document([replay]))._unsafeUnwrap()[0]!;

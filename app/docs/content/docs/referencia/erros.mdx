@@ -1,5 +1,5 @@
 ---
-title: Categorias e códigos de saída
+title: Envelope JSON e códigos de saída
 ---
 
 Toda falha pública possui categoria e código estável. A mensagem e a dica são apresentadas em português e podem mudar; automações devem usar a categoria, o código e o código de saída.
@@ -16,3 +16,33 @@ Toda falha pública possui categoria e código estável. A mensagem e a dica sã
 | `CANCELLED` | 130 |
 
 Em modo `--json`, a CLI escreve um único envelope versionado em stdout. Um erro contém `category`, `code`, `message`, `source` e, quando disponíveis, `hint` e `details`; pilhas e causas internas não são serializadas.
+
+## Envelope `--json`
+
+Com `--json`, a CLI escreve em `stdout` exatamente um envelope por execução. Avisos e mensagens de progresso vão para `stderr`, então o `stdout` pode ser lido por um script.
+
+Sucesso, com os dados que o comando entrega:
+
+```json
+{ "schemaVersion": 1, "ok": true, "data": [{ "id": "Stack", "kind": "component" }] }
+```
+
+Falha, com a categoria e o código estáveis:
+
+```json
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "error": {
+    "category": "VALIDATION",
+    "code": "INVALID_USAGE",
+    "message": "Comando desconhecido 'nope'.",
+    "hint": "Execute com --help.",
+    "source": "host"
+  }
+}
+```
+
+Os blocos de apresentação nunca fazem parte do envelope: só `data`. `schemaVersion` muda apenas em alterações incompatíveis do formato. Veja a saída real do catálogo da vitrine em [Saída headless com blocos](/docs/addons/blocos/).
+
+Sem `--json`, uma falha aparece em `stderr` como `✖ [CATEGORIA] mensagem`, seguida de `Dica: …` quando há uma. O código de saída é o mesmo nos dois modos.

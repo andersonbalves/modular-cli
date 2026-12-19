@@ -2,6 +2,8 @@
 
 Vitrine viva da identidade visual: mostra cada componente de `@modular-cli/tui-components`, cada tipo de bloco de apresentação e cada comportamento da porta `ui` como o Host realmente os desenha. É também a implementação de referência de um addon que segue essa identidade. Só depende do SDK público e de `tui-components`.
 
+![Galeria de componentes no terminal: a lista de componentes à esquerda, a prévia à direita e a troca de tema](../../../../docs/media/gallery.gif)
+
 ## Como rodar
 
 A partir da raiz do repositório:

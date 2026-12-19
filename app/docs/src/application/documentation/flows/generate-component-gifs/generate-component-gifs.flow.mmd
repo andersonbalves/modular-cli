@@ -1,0 +1,20 @@
+---
+title: Gerar os GIFs dos componentes
+---
+flowchart TD
+  C0[E: converter instalado?] --> C1{D: agg presente?}
+  C1 -- não --> F2[F: converter-missing, saída 2]
+  C1 -- sim --> W[E: isolar fontes e compilar o Showcase]
+  W --> A[E: ler o catálogo do Showcase compilado]
+  A --> B{D: catálogo legível?}
+  B -- não --> F1[F: catalog-unreadable]
+  B -- sim --> P[P: derivar um cenário por componente e a visão geral]
+  P --> E0[E: gravar cada cenário num PTY isolado]
+  E0 --> E1{D: estados esperados visíveis e saída 0?}
+  E1 -- não --> F3[F: recording-rejected]
+  E1 -- sim --> G[E: converter o cast em GIF]
+  G --> H{D: conversão ok?}
+  H -- não --> F4[F: conversion-failed]
+  H -- sim --> I[P: tamanho uniforme e paisagem]
+  I --> J[E: promover os GIFs de uma vez em docs/media]
+  J --> S[SIGINT: limpa e mantém os GIFs anteriores, saída 130]

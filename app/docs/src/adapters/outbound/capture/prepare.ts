@@ -253,6 +253,7 @@ export class CaptureWorkspace {
     await Promise.all([
       readFile(join(this.snapshot, "app/core/packages/cli/dist/index.js")),
       readFile(join(this.snapshot, "app/addons-examples/packages/hello/dist/index.js")),
+      readFile(join(this.snapshot, "app/addons-examples/packages/showcase/dist/index.js")),
     ]);
   }
 }

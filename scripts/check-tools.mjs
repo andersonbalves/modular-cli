@@ -24,6 +24,17 @@ const tools = [
   { name: "Docker Compose", cmd: "docker", args: ["compose", "version"], min: "2.20.0" },
 ];
 
+// Optional tools: reported, never blocking. Each says which task needs it (REQ-DEV-15).
+const optional = [
+  {
+    name: "agg",
+    cmd: "agg",
+    args: ["--version"],
+    task: "docs:gifs",
+    hint: "https://github.com/asciinema/agg#installation (tested: 1.9.0)",
+  },
+];
+
 const problems = tools.flatMap(({ name, cmd, args, min, hint }) => {
   const result = spawnSync(cmd, args, { encoding: "utf8" });
   const suffix = hint ? ` (${hint})` : "";
@@ -38,5 +49,10 @@ if (problems.length > 0) {
   console.error(problems.join("\n"));
   console.error("setup stopped before changing anything.");
   process.exit(1);
+}
+for (const { name, cmd, args, task, hint } of optional) {
+  const result = spawnSync(cmd, args, { encoding: "utf8" });
+  if (result.error || result.status !== 0)
+    console.log(`note: ${name} not found; only \`task ${task}\` needs it. Install: ${hint}`);
 }
 console.log("tools: ok");

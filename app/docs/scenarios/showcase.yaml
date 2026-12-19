@@ -1,0 +1,22 @@
+version: 1
+scenarios:
+  - id: showcase-catalog
+    mode: static
+    command: modular-cli
+    argv: [showcase, catalog]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Tipo", "Onde ver", "Stack", "ProgressBar"]
+    exitCode: 0
+  - id: showcase-catalog-json
+    mode: static
+    command: modular-cli
+    argv: [showcase, catalog, --json]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ['"schemaVersion":1', '"ok":true', '"id":"Stack"']
+    exitCode: 0

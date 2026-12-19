@@ -3,7 +3,7 @@ title: Instalação e manutenção
 description: Instale, atualize e reverta a CLI.
 ---
 
-A instalação inicial requer Node.js 18 ou superior e acesso a um registro npm que contenha `@modular-cli/cli` e os pacotes de runtime da sua plataforma. A release inclui seu próprio Node.js e npm para as execuções seguintes.
+A instalação inicial requer Node.js 18 ou superior (versões anteriores são recusadas com `LAUNCHER_NODE_TOO_OLD`) e acesso a um registro npm que contenha `@modular-cli/cli` e os pacotes de runtime da sua plataforma. A release inclui seu próprio Node.js e npm para as execuções seguintes, então o Node.js do sistema só é usado nesta etapa.
 
 ```sh
 npm install -g @modular-cli/cli
@@ -11,7 +11,29 @@ modular-cli --version
 modular-cli --help
 ```
 
-O launcher prepara a instalação em `~/.modular-cli`. Em um terminal interativo, ele pergunta antes de alterar o PATH; em CI, mostra as instruções sem alterar o perfil do shell. Defina `MODULAR_CLI_HOME` para escolher outro diretório.
+Há runtime embutido para `linux-x64`, `linux-arm64`, `darwin-x64`, `darwin-arm64` e `win32-x64`. Hoje só `linux-x64` é validado de ponta a ponta; as demais têm testes estruturais.
+
+O pacote instalado pelo npm é só um launcher: ele baixa o runtime da sua plataforma (`@modular-cli/runtime-<os>-<cpu>`) e não executa scripts de instalação. Por isso `npm install -g --ignore-scripts @modular-cli/cli` também funciona.
+
+## Primeira execução
+
+Na primeira execução o launcher cria a instalação em `~/.modular-cli` (ou no diretório de `MODULAR_CLI_HOME`):
+
+<Files>
+  <Folder name=".modular-cli" defaultOpen>
+    <Folder name="runtime"><File name="<versão-do-node>/  (Node.js e npm embutidos)" /></Folder>
+    <Folder name="versions"><File name="<versão-da-cli>/  e current (aponta para a ativa)" /></Folder>
+    <Folder name="bin"><File name="modular-cli, modular-cli.cmd" /></Folder>
+  </Folder>
+</Files>
+
+Se a instalação for interrompida antes de `versions/current` ser gravado, a próxima execução recomeça a preparação sem deixar diretórios parciais.
+
+### Adicionar `bin/` ao PATH
+
+- **Em um terminal interativo**, a CLI pergunta antes de incluir `~/.modular-cli/bin` no PATH. Se você aceitar, ela grava um bloco marcado (`# >>> modular-cli >>>` … `# <<< modular-cli <<<`) em `~/.bashrc`, `~/.zshrc` ou `~/.config/fish/config.fish`, sem alterar o resto do arquivo.
+- **Sem terminal interativo** (CI, scripts), nenhum perfil é alterado: as instruções do seu shell vão para `stderr`. Para bash, por exemplo, `export PATH='/home/usuario/.modular-cli/bin':"$PATH"`.
+- **No Windows**, a CLI mostra o comando PowerShell para incluir `bin/` no PATH do usuário.
 
 ## Atualizar e reverter
 
@@ -45,7 +67,11 @@ Para voltar à versão anterior já instalada, execute o rollback.
 modular-cli self rollback
 ```
 
-A atualização verifica a nova versão antes de torná-la ativa. Se falhar, a versão anterior continua disponível. `self rollback` exige uma versão anterior já instalada e não altera os Addons nem a configuração.
+A atualização instala a nova versão em um diretório temporário, executa `--version` com o runtime dela e só então troca `versions/current`. Se a verificação falhar, a versão atual continua ativa. Execuções que já estavam rodando continuam na versão com que começaram, e duas atualizações ao mesmo tempo não são executadas: a segunda falha com `OPERATION_IN_PROGRESS`.
+
+Atualizar não altera `addons/`, `state/` nem `config.yaml`. Na primeira execução de uma versão nova, a CLI avisa sobre cada Addon instalado cujo SDK declarado não é compatível com ela; o aviso indica `modular-cli addon update` como correção. `self rollback` exige uma versão anterior já instalada e não altera os Addons nem a configuração; sem ela, falha com `NOT_FOUND/NO_ROLLBACK_AVAILABLE`.
+
+Para diagnosticar a instalação sem alterá-la, use `modular-cli self doctor`.
 
 ## Desinstalar
 
@@ -58,7 +84,24 @@ modular-cli self uninstall --yes
 npm uninstall -g @modular-cli/cli
 ```
 
-O primeiro comando mantém os dados do usuário. Acrescente `--purge` somente se quiser removê-los também. A remoção automática do PATH no Windows ainda não está disponível.
+Sem `--yes`, nada é removido e o comando termina com código 2 (`Confirme com --yes.`). A desinstalação remove o bloco marcado do PATH nos perfis de shell, `bin/`, `runtime/` e `versions/`, e mantém `config.yaml`, `state/` e `addons/`; com `--purge`, a pasta `~/.modular-cli` inteira é removida. O pacote do npm só sai com `npm uninstall -g @modular-cli/cli`. A remoção automática do PATH no Windows ainda não está disponível.
+
+## Códigos de saída
+
+| Código | Quando |
+| :--- | :--- |
+| 0 | sucesso, inclusive "já atualizada" |
+| 1 | falha interna (`UPDATE_VERIFICATION_FAILED`, `CLI_HOME_UNAVAILABLE`) |
+| 2 | uso incorreto ou confirmação necessária (`CONFIRMATION_REQUIRED`) |
+| 4 | não encontrado (`VERSION_NOT_FOUND`, `NO_ROLLBACK_AVAILABLE`) |
+| 5 | conflito, como outra atualização em andamento (`OPERATION_IN_PROGRESS`) |
+| 6 | registro indisponível (`REGISTRY_UNAVAILABLE`) |
+
+## Variáveis e arquivos
+
+- `MODULAR_CLI_HOME` muda o diretório da instalação (padrão `~/.modular-cli`).
+- `config.yaml` guarda as preferências do usuário; a CLI nunca o reescreve sozinha.
+- A configuração npm do usuário (`~/.npmrc`, registro, proxy) é usada para baixar as versões.
 
 ## Solução de problemas
 

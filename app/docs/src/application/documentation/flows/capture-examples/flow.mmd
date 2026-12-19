@@ -1,8 +1,8 @@
 flowchart TD
     A["E: copy working sources or archive the revision"] --> R["E: reject tracked recordings and a changed verifier"]
-    R --> B["P: decode and authorize scenarios (plan)"]
+    R --> B["E: read every scenarios file; P: decode and authorize against the fixed command table (plan)"]
     B -->|invalid| F["F: redacted failure"]
-    B -->|valid| C["E: require registry, build api, core and Hello in isolation"]
+    B -->|valid| C["E: require registry, build api, core and the example Addons in isolation"]
     C --> D{"D: mode"}
     D -->|static| H["E: collect stdout and stderr"]
     D -->|replay| T["E: drive PTY and record asciicast"]

@@ -21,4 +21,4 @@ Módulo embutido da `modular-cli` que gerencia a própria instalação: atualiza
 | `REQ-INSTL-05` | `engine/.../adapters/outbound/self/uninstall-cli.ts` | `uninstall-cli.test.ts`, acceptance `desinstalacao.feature` |
 | `REQ-INSTL-01` | `cli/launcher-bootstrap.cjs`, `engine/.../flows/bootstrap/` | `cli/test/launcher.test.cjs`, acceptance `primeira-execucao.feature` |
 
-Guia para a pessoa usuária: [docs/INSTALACAO.md](../../../../../docs/INSTALACAO.md).
+Guia para a pessoa usuária: [instalação e manutenção](../../../../../app/docs/content/docs/documentacao/instalacao.mdx).

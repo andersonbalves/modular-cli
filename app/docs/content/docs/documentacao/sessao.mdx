@@ -1,0 +1,48 @@
+---
+title: Sessão e login
+description: Entre, consulte e encerre a sua sessão.
+---
+
+Alguns Addons chamam serviços que exigem uma sessão. A CLI cuida do login e guarda os tokens; nenhum Addon os vê, nem os Addons comunitários, que nunca recebem acesso à autenticação.
+
+Veja se há uma sessão ativa:
+
+```sh
+modular-cli auth status
+```
+
+Sem sessão, o resultado é este:
+
+```text
+ℹ Info: Nenhuma sessão ativa. Execute modular-cli login.
+```
+
+## Entrar
+
+```sh
+modular-cli login
+```
+
+O login usa autorização PKCE com um retorno em uma porta local (loopback). Em um terminal com navegador, a CLI o abre; sem navegador, como em um servidor, ela imprime a URL para você abrir manualmente em outra máquina.
+
+Depois de entrar, `modular-cli auth status` mostra o usuário, os escopos e a expiração da sessão, sem exibir tokens.
+
+## Sair
+
+```sh
+modular-cli logout
+```
+
+Isso remove os tokens locais. Encerrar uma sessão que não existe também é seguro.
+
+## Onde ficam os tokens
+
+Os tokens ficam em `auth/tokens.json`, dentro do diretório da CLI, com permissão 0600 (somente o seu usuário lê). Não os copie nem os versione.
+
+<Callout type="info" title="Integração provisória">
+A integração com o provedor de identidade ainda é provisória. No desenvolvimento deste repositório, o login usa um provedor mock (`task registry:up`). O desenho está na [ADR 0008](/docs/arquitetura/gerado/decisoes/0008-pkce-loopback-auth-with-pluggable-browser/).
+</Callout>
+
+## Quando um Addon pede sessão
+
+Um Addon com a permissão `auth` falha com `AUTH/NO_SESSION` se você não entrou, e com `AUTH/SESSION_EXPIRED` se a sessão não pôde ser renovada. Em ambos os casos, execute `modular-cli login` e repita o comando. Veja [Solução de problemas](/docs/documentacao/solucao-de-problemas/).

@@ -1,0 +1,112 @@
+---
+title: Saída headless com blocos
+description: Mostre resultados ao usuário e entregue dados estáveis a scripts.
+---
+
+Um handler headless devolve `data` (o contrato para máquinas) e, opcionalmente, `blocks` (a apresentação para pessoas). O Host desenha os blocos com o tema, a largura do terminal e `NO_COLOR`; seu Addon nunca escreve no terminal.
+
+Veja o resultado antes de escrever código. O catálogo da vitrine é um comando headless real:
+
+<Terminal id="showcase-catalog" />
+
+Com `--json`, o mesmo comando entrega só `data`, em um envelope por execução:
+
+<Terminal id="showcase-catalog-json" />
+
+## Escreva um handler
+
+```ts
+import { ok } from "@modular-cli/sdk";
+
+export const listHandler = {
+  execute() {
+    return ok({
+      data: [{ id: "a", installed: true }],
+      blocks: [
+        { kind: "status", level: "success", text: "1 skill encontrada." },
+        {
+          kind: "table",
+          columns: [{ key: "id", header: "Skill" }],
+          rows: [{ id: "a" }],
+        },
+      ],
+    });
+  },
+};
+```
+
+Ligue o handler no manifesto com um carregamento adiado, para o Host só importá-lo quando o comando rodar:
+
+```ts
+defineCommand({
+  path: ["list", "skill"],
+  summary: "Lista as skills",
+  loadHeadless: async () => (await import("./adapters/inbound/skills.handlers.js")).listHandler,
+});
+```
+
+## Os oito blocos
+
+O vocabulário é fechado. Um bloco fora dele faz o comando falhar com `INTERNAL/INVALID_ADDON_OUTPUT`, antes de qualquer escrita.
+
+| Bloco | Campos | Use para |
+| :--- | :--- | :--- |
+| `status` | `level` (`success`, `error`, `warning`, `info`), `text` | o resultado em uma linha |
+| `text` | `text`, `tone?` (`primary`, `secondary`, `muted`) | um parágrafo; `muted` para próximos passos |
+| `table` | `columns` (`key`, `header`, `width?`), `rows` | listas de registros |
+| `tree` | `nodes` (`label`, `children?`) | hierarquias |
+| `keyValue` | `entries` (`key`, `value`) | os campos de um registro |
+| `section` | `title`, `blocks` | agrupar blocos, até três níveis |
+| `list` | `items`, `ordered?` | enumerações curtas |
+| `code` | `text`, `language?` | comandos para copiar |
+
+Para ver cada bloco desenhado pelo Host, execute `modular-cli showcase blocks`, ou um só: `modular-cli showcase blocks --kind table`.
+
+<Callout type="warn" title="Texto simples">
+Passe texto simples: o Host remove sequências de controle e de escape de toda string. Nunca use `console.log`, `process.stdout.write` nem códigos ANSI; isso corrompe o envelope `--json`.
+</Callout>
+
+## Falhas esperadas são valores
+
+Devolva um `CliError`; não lance exceções. O `code` é o contrato estável, e a mensagem e a dica podem mudar.
+
+```ts
+import { cliError, err } from "@modular-cli/sdk";
+
+return err(
+  cliError.notFound("SKILL_NOT_FOUND", `Skill desconhecida: ${name}.`, {
+    hint: "Execute modular-cli list skill.",
+    details: { name },
+  }),
+);
+```
+
+Cada categoria tem um código de saída: `VALIDATION` (2), `AUTH` (3), `NOT_FOUND` (4), `CONFLICT` (5), `NETWORK` (6), `CANCELLED` (130) e `INTERNAL` (1). Veja o resultado de um erro real:
+
+<Terminal id="unknown-command" />
+
+Um handler que lança uma exceção vira `INTERNAL/UNEXPECTED_FAILURE`. Para chamadas que devolvem promessas, use `ResultAsync.fromPromise(promessa, paraCliError)`.
+
+## Esperas longas
+
+Quando o handler espera por algo que a pessoa notaria, use `context.ui`. A saída vai para `stderr`, então o `--json` continua limpo.
+
+```ts
+execute(_input, context) {
+  const espera = context.ui.spinner("Consultando sessões…");
+  return context.auth
+    .fetch(url)
+    .map((resposta) => {
+      espera.stop();
+      return paraSaida(resposta);
+    })
+    .mapErr((erro) => {
+      espera.fail();
+      return erro;
+    });
+}
+```
+
+`ui.progress({ total, label? })` mostra uma barra com `advance`, `set`, `done` e `fail`. Fora de um terminal, o spinner fica em silêncio, e com `--verbose` escreve uma linha por marco.
+
+Próximo passo: [telas interativas](/docs/addons/tui/).

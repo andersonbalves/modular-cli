@@ -1,0 +1,22 @@
+version: 1
+scenarios:
+  - id: unknown-command
+    mode: static
+    command: modular-cli
+    argv: [nope]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["[VALIDATION]", "Comando desconhecido 'nope'", "Execute com --help."]
+    exitCode: 2
+  - id: addon-list
+    mode: static
+    command: modular-cli
+    argv: [addon, list]
+    columns: 80
+    rows: 24
+    deadlineMs: 30000
+    input: []
+    expected: ["Pacote", "Confiança", "@modular-cli/self-manager"]
+    exitCode: 0

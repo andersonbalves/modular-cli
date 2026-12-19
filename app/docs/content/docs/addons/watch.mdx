@@ -1,0 +1,66 @@
+---
+title: Modo --watch
+description: Reexecute o comando do seu Addon a cada compilação.
+---
+
+Com `--watch` como primeiro argumento, a CLI roda o comando em um processo filho e o reinicia sempre que o seu Addon em desenvolvimento muda. Use dois terminais: um compila, o outro observa.
+
+<Steps>
+<Step>
+
+## Compile em modo contínuo
+
+No diretório do Addon (o projeto gerado por `init addon` já tem o script `dev`):
+
+```sh
+pnpm run dev
+```
+
+</Step>
+<Step>
+
+## Observe o comando
+
+Em outro terminal, aponte a CLI para o Addon e passe `--watch` antes do comando:
+
+```sh
+MODULAR_CLI_DEV_ADDONS=./meu-addon modular-cli --watch meuaddon hello
+```
+
+A cada compilação, o comando roda de novo com o código novo. Edite, salve e veja o resultado.
+
+</Step>
+</Steps>
+
+## O que a CLI observa
+
+A CLI observa o `package.json` e o diretório do ponto de entrada do Addon (normalmente `dist/`). Mudanças fora dessas raízes, ou em `node_modules`, não reiniciam nada. Uma compilação que reescreve vários arquivos de uma vez causa um único reinício, depois de 300 ms sem novas alterações. Cada execução importa o código atual, então uma mudança no resumo de um comando já aparece na próxima ajuda.
+
+Uma execução que falha, por exemplo por causa de uma compilação quebrada, não encerra a observação: corrija a compilação e o comando roda de novo. Quando um comando termina com código 0, a CLI mostra o código e espera a próxima mudança.
+
+## Saída e teclas
+
+As mensagens do supervisor vão para `stderr`; por isso, com `--json`, o `stdout` de cada execução continua sendo exatamente um envelope.
+
+- `Ctrl+C` com o comando em execução cancela o comando e a CLI continua esperando.
+- `Ctrl+C` com a CLI esperando encerra com código 0. Duas vezes em menos de um segundo encerram na hora.
+
+## Limites
+
+<Callout type="warn" title="Regras do modo">
+`--watch` precisa ser o primeiro argumento e não funciona em CI: a CLI falha com `WATCH_IN_CI` (código 2). Sem `MODULAR_CLI_DEV_ADDONS`, falha com `NOTHING_TO_WATCH` e uma dica com o nome da variável.
+</Callout>
+
+Em sistemas de arquivos que não emitem eventos, como discos montados no WSL, troque os eventos por uma varredura periódica:
+
+```sh
+MODULAR_CLI_WATCH_INTERVAL=500 MODULAR_CLI_DEV_ADDONS=./meu-addon modular-cli --watch meuaddon hello
+```
+
+O valor é em milissegundos. Um Addon em `MODULAR_CLI_DEV_ADDONS` é tratado como `community` e sem concessões, então `auth` é negado e variáveis de ambiente não são entregues; veja [permissões](/docs/addons/permissoes/).
+
+## Trabalhando na própria CLI
+
+Quem altera o código deste repositório usa `task dev:watch -- showcase gallery`, que recompila `app/core` e `app/addons-examples` e reinicia o comando a cada mudança. Para que edições em `app/api` apareçam, rode `task dev:link` antes e `task dev:unlink` depois. O link existe só na árvore de trabalho e nunca é commitado: os hooks de commit e push e a CI o recusam. O desenho completo está na [ADR 0017](/docs/arquitetura/gerado/decisoes/0017-supervised-restart-and-development-links/).
+
+Próximo passo: [instalar e distribuir](/docs/addons/instalar-e-distribuir/).
