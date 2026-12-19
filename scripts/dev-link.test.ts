@@ -60,6 +60,8 @@ describe("REQ-DEV-11 link", () => {
     const state = JSON.parse(file(".user/dev-link.json")) as { packages: string[]; projects: Record<string, { lockHash: string }> };
     assert.deepEqual(Object.keys(state.projects), ["app/core", "app/addons-examples"]);
     assert.ok(state.packages.includes("@modular-cli/ui-core"));
+    assert.ok(state.packages.includes("@modular-cli/agent-client"));
+    assert.match(file("app/core/pnpm-workspace.yaml"), /"@modular-cli\/agent-client": link:\.\.\/api\/packages\/agent-client/u);
     assert.equal(file(".user/dev-link/app-core/pnpm-lock.yaml"), LOCK);
   });
 

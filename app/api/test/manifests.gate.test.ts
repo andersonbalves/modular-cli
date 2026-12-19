@@ -4,7 +4,12 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
 const projectRoot = join(import.meta.dirname, "..");
-const expectedNames = ["@modular-cli/sdk", "@modular-cli/tui-components", "@modular-cli/ui-core"];
+const expectedNames = [
+  "@modular-cli/agent-client",
+  "@modular-cli/sdk",
+  "@modular-cli/tui-components",
+  "@modular-cli/ui-core",
+];
 
 type Manifest = { name?: string; version?: string };
 

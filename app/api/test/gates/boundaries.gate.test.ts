@@ -258,6 +258,14 @@ const forbiddenImports: PackageCase[] = [
     allowed: "sdk, ui-core",
   },
   {
+    title: "agent-client imports ui-core",
+    pkg: "agent-client",
+    name: "@modular-cli/agent-client",
+    file: "tui/view.ts",
+    specifier: "@modular-cli/ui-core",
+    allowed: "sdk, tui-components",
+  },
+  {
     title: "module-api imports the engine",
     pkg: "module-api",
     name: "@modular-cli/module-api",
@@ -325,6 +333,30 @@ const forbiddenImports: PackageCase[] = [
 
 // Allowed package directions.
 const allowedImports: PackageCase[] = [
+  {
+    title: "agent-client imports the sdk",
+    pkg: "agent-client",
+    name: "@modular-cli/agent-client",
+    file: "domain/session.ts",
+    specifier: "@modular-cli/sdk",
+    allowed: "",
+  },
+  {
+    title: "agent-client imports tui-components",
+    pkg: "agent-client",
+    name: "@modular-cli/agent-client",
+    file: "tui/view.ts",
+    specifier: "@modular-cli/tui-components",
+    allowed: "",
+  },
+  {
+    title: "addon imports agent-client",
+    pkg: "addon-devin",
+    name: "@modular-cli/addon-devin",
+    file: "tui/chat.ts",
+    specifier: "@modular-cli/agent-client",
+    allowed: "",
+  },
   {
     title: "module imports module-api",
     pkg: "modules/addon-manager",
