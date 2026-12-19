@@ -6,7 +6,7 @@ The site has no page that teaches how to use each TUI component. The component G
 
 ## What Changes
 
-- A **Components** group in the Addon path: one guide page per public visual component of `@modular-cli/tui-components` (what it is for, when to use it and when not, a minimal example, its keys, its GIF and its props table), plus an index with the gallery overview.
+- A **Componentes TUI** group in the Addon path: one guide page per public visual component of `@modular-cli/tui-components` (what it is for, when to use it and when not, a minimal example, its keys, its GIF and its props table), plus an index with the gallery overview.
 - **Isolated component demos**: the Showcase gains `showcase demo <Component>`, an interactive command that renders only that component's existing demo, focused and full width, and exits on `esc` or `q`. GIFs record this command instead of the gallery, so each GIF shows only the component in use.
 - **GIF format**: no empty leading frame (recording starts at the first painted frame); the gallery overview walks through every catalog component.
 - **Generated type tables**: an MDX component renders a Fumadocs `TypeTable` from the TypeDoc reference already generated for `sdk`, `sdk-testing` and `tui-components`, by package and export name. Component guides, the API reference page of each component (its props, resolved from its first parameter) and guides that list SDK fields (blocks, command definition, manifest, view props) use it instead of hand-written tables.

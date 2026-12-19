@@ -41,7 +41,7 @@ Order follows the projects' dependency (api → addons-examples → docs). Each 
 
 - [ ] 6.1 `openspec validate component-guides --strict`; confirm no GLOSSARY term or ADR is needed (ADR 0021 unchanged in substance).
 - [ ] 6.2 Run `task check`, `task docs:build`, `task docs:verify` and the Showcase acceptance scenarios one at a time under the memory cap; record commands, results and `Memory peak` in the PR.
-- [ ] 6.3 Walk the Components group in the exported site under a base path with external requests blocked: navigation order, each guide's GIF and props table, search finds a component by name.
+- [ ] 6.3 Walk the Componentes TUI group in the exported site under a base path with external requests blocked: navigation order, each guide's GIF and props table, search finds a component by name.
 
 ## Workflow follow-up
 

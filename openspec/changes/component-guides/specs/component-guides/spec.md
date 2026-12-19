@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-GUIDE-01 One guide per public component
-The Addon section SHALL contain a Components group with one guide page for every public visual component that the Showcase catalog lists, and an index page. The set of guide pages MUST match the catalog: the build SHALL fail naming each catalog component without a guide and each guide without a catalog component.
+The Addon section SHALL contain a Componentes TUI group with one guide page for every public visual component that the Showcase catalog lists, and an index page. The set of guide pages MUST match the catalog: the build SHALL fail naming each catalog component without a guide and each guide without a catalog component.
 
 #### Scenario: Every component has a guide
 - **WHEN** the site is built
-- **THEN** each catalog component (for example `SelectList`) has a guide page under the Components group of the Addon section
-- **AND** the Components index lists every guide with a one-line summary and shows the gallery overview
+- **THEN** each catalog component (for example `SelectList`) has a guide page under the Componentes TUI group of the Addon section
+- **AND** the Componentes TUI index lists every guide with a one-line summary and shows the gallery overview
 
 #### Scenario: New component without a guide
 - **WHEN** a component is added to the Showcase catalog and no guide page exists for it

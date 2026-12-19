@@ -48,7 +48,7 @@ Every GIF SHALL loop forever, use one landscape size shared by all component GIF
 - **THEN** its first frame shows the component, not an empty terminal
 
 ### Requirement: REQ-GIF-06 Where demos appear
-Each component's guide page and its reference page SHALL show its GIF with a text alternative describing the keys used. The Components index, the Showcase page and the Showcase and TUI components READMEs SHALL show the gallery overview; the READMEs SHALL embed it with a relative path that renders in plain Markdown.
+Each component's guide page and its reference page SHALL show its GIF with a text alternative describing the keys used. The Componentes TUI index, the Showcase page and the Showcase and TUI components READMEs SHALL show the gallery overview; the READMEs SHALL embed it with a relative path that renders in plain Markdown.
 
 #### Scenario: Component page
 - **WHEN** a reader opens the guide or the reference page of a component with a GIF
