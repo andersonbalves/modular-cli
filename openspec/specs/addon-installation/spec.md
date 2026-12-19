@@ -73,7 +73,7 @@ npm SHALL run with install scripts disabled. After commit, install scripts SHALL
 - **THEN** after commit the install scripts of `better-sqlite3` run, and no other package's scripts run
 
 ### Requirement: REQ-INST-07 Consent
-Before commit, the user SHALL see the package, version, trust tier, origin, and declared versus effective permissions. In headless mode, a community addon SHALL require `--trust`, and each environment variable to grant SHALL be listed in `--grant-env`; otherwise the operation fails with `AUTH/CONSENT_REQUIRED` listing what was requested.
+Before commit, the user SHALL see the package, version, trust tier, origin, and declared versus effective permissions, including each executable it may start. In headless mode, a community addon SHALL require `--trust`, each environment variable to grant SHALL be listed in `--grant-env`, and each executable to grant SHALL be listed in `--grant-spawn`; otherwise the operation fails with `AUTH/CONSENT_REQUIRED` listing what was requested.
 
 #### Scenario: Headless community without trust
 - **WHEN** a community addon is installed with `--json` and without `--trust`
@@ -82,6 +82,18 @@ Before commit, the user SHALL see the package, version, trust tier, origin, and 
 #### Scenario: Partial env grant
 - **WHEN** a community addon declares `env: ["A","B"]` and is installed with `--trust --grant-env A`
 - **THEN** the grant recorded is `env: ["A"]`
+
+#### Scenario: Spawn grant
+- **WHEN** a community addon declares `spawn: ["devin"]` and is installed with `--trust --grant-spawn devin`
+- **THEN** the grant recorded is `spawn: ["devin"]`
+
+#### Scenario: Spawn not granted
+- **WHEN** a community addon declares `spawn: ["devin"]` and is installed with `--trust` only
+- **THEN** it is committed with `spawn: []` and the preview states that `devin` was not granted
+
+#### Scenario: Interactive consent shows executables
+- **WHEN** a community addon declaring `spawn: ["devin"]` is installed in the TUI
+- **THEN** the confirmation lists `devin` as an executable the addon may start, and the user can grant or refuse it
 
 #### Scenario: Official install
 - **WHEN** an official addon is installed in headless mode without flags
