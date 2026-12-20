@@ -6,6 +6,7 @@ import { DevinDemo, GalleryDemo } from "../../../components/reference/component-
 import { ApiTypeTable, ComponentProps } from "../../../components/reference/type-tables";
 import { ExampleCode } from "../../../components/reference/example-code";
 import { ComponentDemo } from "../../../components/reference/component-demo";
+import { ComponentCatalog } from "../../../components/reference/component-catalog";
 import { Terminal } from "../../../components/terminal/terminal";
 import { Mermaid } from "../../../components/mermaid/mermaid";
 import { ModuleNavigation } from "../../../components/module/module-navigation";
@@ -14,6 +15,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 import { Steps, Step } from "fumadocs-ui/components/steps";
 import { File, Files, Folder } from "fumadocs-ui/components/files";
 import { source } from "../../../lib/source";
+import { markdownUrl } from "../../../lib/agent-docs";
+import { CopySource } from "../../../components/copy-source";
 
 export function generateStaticParams() {
   return source.generateParams();
@@ -34,6 +37,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
     <DocsPage toc={toc}>
       <DocsTitle>{page.data.title}</DocsTitle>
       {page.data.description && <DocsDescription>{page.data.description}</DocsDescription>}
+      <CopySource href={markdownUrl(page)} />
       <DocsBody>
         <Body
           components={{
@@ -46,6 +50,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
             ApiTypeTable,
             ComponentProps,
             ComponentDemo,
+            ComponentCatalog,
             ExampleCode,
             ModuleNavigation,
             Tab,

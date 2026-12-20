@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { TerminalBar } from "../terminal/terminal-bar";
 
 type Props = Readonly<{
   src: string;
@@ -17,6 +18,9 @@ export function PlayableGif({ src, component, keys, width, height }: Props) {
   const [playing, setPlaying] = useState(false);
   return (
     <figure className="component-gif" data-playing={playing}>
+      <div className="component-gif-bar">
+        <TerminalBar title={component} />
+      </div>
       <div className="component-gif-frame" style={{ aspectRatio: `${width} / ${height}` }}>
         <img
           className="component-gif-image"

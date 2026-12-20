@@ -3,6 +3,8 @@ title: Arquitetura
 description: Como o modular-cli é organizado e por quê.
 ---
 
+Esta seção é para quem desenvolve a CLI. Comece por [como contribuir](/docs/arquitetura/contribuicao/) para preparar o ambiente e conhecer o fluxo de trabalho. Para criar um Addon usando o SDK público, siga o [guia de Addons](/docs/addons/).
+
 O projeto separa decisões determinísticas dos efeitos externos em fluxos explícitos (Flow-First FCIS). O núcleo é puro, a casca faz o I/O, e cada fluxo tem um diagrama e testes ligados aos requisitos.
 
 ```mermaid

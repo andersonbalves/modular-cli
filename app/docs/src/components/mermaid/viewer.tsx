@@ -1,7 +1,7 @@
 "use client";
 
 import DOMPurify from "dompurify";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   TransformComponent,
   TransformWrapper,
@@ -124,21 +124,22 @@ export default function Viewer({ chart }: { chart: string }) {
       URL.revokeObjectURL(url);
     }
   }
+  // The SVG fits the viewport at scale 1. Discard stale pan/zoom offsets when
+  // the panel changes size, including fullscreen and sidebar transitions.
   function fit() {
-    const viewport = panel.current?.querySelector<HTMLElement>(".diagram-viewport");
-    const graphic = panel.current?.querySelector<SVGSVGElement>(".diagram-content svg");
-    if (!viewport || !graphic || !controls.current) return;
-    const box = graphic.viewBox.baseVal;
-    const width = box.width || graphic.getBoundingClientRect().width;
-    const height = box.height || graphic.getBoundingClientRect().height;
-    if (width > 0 && height > 0)
-      void controls.current.centerView(
-        Math.max(
-          0.1,
-          Math.min(8, viewport.clientWidth / width, viewport.clientHeight / height) * 0.9,
-        ),
-      );
+    void controls.current?.resetTransform(0);
   }
+  useLayoutEffect(() => {
+    const viewport = panel.current?.querySelector<HTMLElement>(".diagram-viewport");
+    if (!svg || !viewport) return;
+    const box = viewport.querySelector("svg")?.viewBox.baseVal;
+    if (box && box.width > 0 && box.height > 0)
+      viewport.style.aspectRatio = `${box.width} / ${box.height}`;
+    const observer = new ResizeObserver(fit);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [svg]);
+
   async function fullscreen() {
     try {
       if (document.fullscreenElement === panel.current) await document.exitFullscreen();
@@ -211,8 +212,8 @@ export default function Viewer({ chart }: { chart: string }) {
           ref={controls}
           initialScale={1}
           minScale={0.1}
-          maxScale={8}
-          onInit={() => requestAnimationFrame(fit)}
+          maxScale={32}
+          centerZoomedOut
           wheel={{ disabled: true }}
           doubleClick={{ disabled: true }}
         >

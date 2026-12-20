@@ -26,6 +26,18 @@ export async function CommandIndex() {
   const help = await file("cli-help.txt");
   return (
     <>
+      <h2>Contratos públicos</h2>
+      <ul>
+        <li>
+          <Link href="/docs/referencia/api/sdk">SDK</Link>
+        </li>
+        <li>
+          <Link href="/docs/referencia/api/sdk-testing">Helpers de teste do SDK</Link>
+        </li>
+        <li>
+          <Link href="/docs/referencia/api/tui-components">Componentes TUI</Link>
+        </li>
+      </ul>
       <h2>Comandos</h2>
       {groupCommandPages(pages).map(([family, commands]) => (
         <section key={family}>
@@ -45,18 +57,6 @@ export async function CommandIndex() {
       <h2>Opções globais</h2>
       <p>A ajuda abaixo é gerada pela CLI compilada.</p>
       <pre>{help}</pre>
-      <h2>Contratos públicos</h2>
-      <ul>
-        <li>
-          <Link href="/docs/referencia/api/sdk">SDK</Link>
-        </li>
-        <li>
-          <Link href="/docs/referencia/api/sdk-testing">Helpers de teste do SDK</Link>
-        </li>
-        <li>
-          <Link href="/docs/referencia/api/tui-components">Componentes TUI</Link>
-        </li>
-      </ul>
     </>
   );
 }
